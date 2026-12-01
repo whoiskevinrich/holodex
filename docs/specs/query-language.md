@@ -88,6 +88,11 @@ needs a well-defined query to translate into, and today there isn't one.
 - **Condition**: one test on a video, written `field:value`. Fields:
   - **tag**: the video has this Tag or one of its descendants. A Tag's aliases are accepted.
   - **person**: anyone credited on the video is this person (any credit).
+  - **person:( … )**: anyone credited on the video (any credit) matches every condition inside the
+    brackets, e.g. `person:(age:<30)`. The conditions inside are about the person, not the video:
+    any Person field the owner has mapped, plus the fields Holodex calculates for a person, such as
+    age. One pair of brackets is one person. Two `person:( … )` conditions may be met by two
+    different people.
   - **studio**: one of the video's studios is this studio.
   - **category**, **resolution**, **year**, **duration**: today's browse facets. *year* and
     *duration* take a comparison or a range.
@@ -125,6 +130,8 @@ makes the grouping visible.
   grows.
 - As the owner, I want a mistyped Tag or person name to be pointed out, not to silently return
   nothing, so that I trust an empty result.
+- As the owner, I want to find videos by what their people are like, not just who they are, so
+  that I can ask for "videos with someone under 30 in them" without naming anyone.
 
 **Visitor**
 - As a visitor, I want to combine Tags, people, studio and duration so that I can find what I'm in
@@ -136,6 +143,8 @@ makes the grouping visible.
 **Edge cases**
 - As anyone, when my query matches nothing, I want to see the query I ran and a way to edit it,
   not a blank grid.
+- As anyone, I want the search box to tell me which fields I can search, so that I can tell an
+  empty result from a field that can't be searched.
 - As a visitor, if a shared link contains an owner-only condition, I want a clear message that part
   of it isn't available, not someone else's private result set.
 
@@ -221,10 +230,39 @@ playlist re-runs it; *Edit filter* edits it on the playlist page ([F89](smart-pl
 - [ ] Renaming a Tag, person or studio in a saved query changes how the query reads, not what it
       matches.
 
+**P0-11 Conditions on a person's fields.** `person:( … )` matches a video when at least one person
+credited on it, in any role, meets every condition inside the brackets.
+- [ ] Inside the brackets, AND, OR, NOT and parentheses work as they do outside. Only Person fields
+      are allowed there; a video field inside (`person:(tag:comedy)`) is an error naming the field
+      (P0-7), and so is a `person:( … )` inside another.
+- [ ] A condition tests the person's **resolved** value: the one the person's page shows after the
+      owner's source choices and corrections, never a single provider's raw value.
+- [ ] Calculated fields work inside the brackets. `age` is the age the person's page shows: the
+      current age for a living person, the age at death for one who has died.
+- [ ] `person:(age:<30) person:(age:>60)` returns videos with someone under 30 **and** someone over
+      60 (two people); `person:(age:>30 age:<40)` needs one person in their thirties.
+- [ ] A person with no value for a field never meets a condition on it. `-person:(age:<30)` keeps
+      videos whose people's ages are unknown.
+- [ ] A visitor can use only the Person fields shown to visitors on a person's page; any other is
+      refused by the server as owner-only (P0-8).
+- [ ] The brackets count toward the nesting and condition limits (P0-9).
+
+**P0-12 Syntax help that can't go out of date.** The search box shows what can be searched, built
+from the same list of fields the server accepts, so a new field appears in the help the day it can be
+searched.
+- [ ] While the box is empty it shows a short hint that fields can be searched, naming a few.
+- [ ] The full help is one click away in the search panel, in plain mode as well as query mode. It
+      lists every field the viewer may use (video fields, Person fields for `person:( … )`, the
+      owner's mapped fields), the operators, and example queries.
+- [ ] Each Person field in the help says how often it is known ("age: known for 64% of people"), so
+      a thin result reads as thin data, not a broken search. Owner and visitors both see it.
+- [ ] A visitor's help never lists an owner-only field.
+- [ ] A term with an unknown field (`foo:bar`) says the field can't be searched and offers the help
+      (P0-7), never an empty result.
+
 ### P1: nice to have
 
-- **P1-1 Syntax help.** A small *Search syntax* link in the search panel lists the fields, operators
-  and the three motivating queries as examples.
+- **P1-1 Syntax help.** Now a must-have: P0-12.
 - **P1-2 Editable OR groups in chips.** Add a value to an existing OR group, or turn a chip into an
   OR with a new value, without going to text.
 - **P1-3 Recent queries.** Field queries go into search history like plain searches, shown as the
@@ -237,8 +275,9 @@ playlist re-runs it; *Edit filter* edits it on the playlist page ([F89](smart-pl
   for a tool outside Holodex to produce, and every query a tool sends gets the same validation,
   visitor rules and limits as a typed one.
 - **P2-2 Role-aware person conditions** (`starring:`), once billing order is stored (HOLODEX-180).
-- **P2-3 More F46 conditions**: age in media, nationality, and other typed fields as F46 phases
-  add them, with no change to the logic layer.
+- **P2-3 More F46 conditions**: age in media (a person's age when the video was released) and other
+  person-and-video fields as F46 phases add them, with no change to the logic layer. A person's own
+  fields are already covered by P0-11.
 
 ## Success Metrics
 
@@ -249,13 +288,15 @@ A personal library has no analytics, so success is checked, not measured:
   can reach an owner-only condition or hidden value (P0-8).
 - **Lagging (a month on):** the owner has saved at least one smart playlist that uses OR or NOT, and
   reaches for the typed query instead of clicking through browse filters for multi-condition finds.
-  If the owner still clicks through filters, the syntax or suggestions are too hard. Revisit P1-1 and
-  P1-2.
+  If the owner still clicks through filters, the syntax or suggestions are too hard. Revisit P0-12
+  and P1-2.
 
 ## Open Questions
 
 None open. The P0-9 limits were confirmed and a rate limit rejected in the security review
 (2026-11-01, [security-perimeter.md](../architecture/security-perimeter.md#query-expressions-are-untrusted-input-bounded-before-any-lookup)).
+`person:( … )` (P0-11) adds a new condition the security review hasn't seen
+([HOLODEX-638](https://whoiskevinrich.atlassian.net/browse/HOLODEX-638)).
 
 ## Decisions
 
@@ -266,6 +307,19 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
   person or studio (least predictable).
 - **RD2 Toolbar facets stay and write chips** (2026-10-31). *Why*: smallest change to F73, and
   visitors keep the controls they can see. *Rejected*: folding facets into the chip row.
+- **RD3 Person fields are asked through nested brackets** (2026-12-01). *Why*: one bracket is
+  unambiguously one person, so "someone in their thirties" and "someone over 30 and someone under 40"
+  can both be written. *Rejected*: dotted fields (`person.age:<30`), which can't tell the two apart.
+- **RD4 Any credit, for now** (2026-12-01). *Why*: billing order isn't stored, and the plain
+  `person:` condition already means any credit. Role-aware conditions stay P2-2.
+- **RD5 Person conditions test the resolved value, calculated fields included** (2026-12-01).
+  *Why*: search must agree with what the person's page shows. *Rejected*: matching any provider's
+  value, which would return people whose page shows something else.
+- **RD6 The help is built from the fields the server accepts** (2026-12-01). *Why*: the hand-written
+  help fell behind the parser and named 9 of its fields. *Rejected*: restoring the hand-written list.
+- **RD7 The help shows how often each Person field is known, to everyone** (2026-12-01). *Why*: a
+  field known for few people returns few videos, and without the share that looks like a broken
+  search. *Rejected*: field names only; coverage for the owner only.
 
 ## Timeline Considerations
 
@@ -276,3 +330,8 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
   P0-9; (2) the search box, suggestions and errors (P0-4, P0-5, P0-7); (3) chips and smart-playlist
   storage (P0-6, P0-10). Ship them together: the query without its front ends can't be used, and
   the front ends need the server rules.
+- **Person conditions and generated help (P0-11, P0-12) are a later slice**
+  ([HOLODEX-638](https://whoiskevinrich.atlassian.net/browse/HOLODEX-638)) with their own gates:
+  architecture (how a person's resolved and calculated values are searched, since they aren't
+  stored), a design handoff for the help, testing strategy, and a security review of the new
+  condition.
