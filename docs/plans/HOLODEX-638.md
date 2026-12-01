@@ -29,7 +29,6 @@ often each Person field is known.
 1. [ ] [—] Architecture: how a person's resolved and calculated values are searched (or record `[~] no technology fork`).
 2. [ ] [—] `/design-handoff` for the help panel, with the SVG mockup.
 3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
-4. [ ] [—] Link HOLODEX-638 `Relates` HOLODEX-180 (role-aware conditions stay there).
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
