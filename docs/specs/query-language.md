@@ -332,6 +332,5 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
   the front ends need the server rules.
 - **Person conditions and generated help (P0-11, P0-12) are a later slice**
   ([HOLODEX-638](https://whoiskevinrich.atlassian.net/browse/HOLODEX-638)) with their own gates:
-  architecture (how a person's resolved and calculated values are searched, since they aren't
-  stored), a design handoff for the help, testing strategy, and a security review of the new
-  condition.
+  architecture ([field-resolution.md](../architecture/field-resolution.md)), a design handoff for
+  the help, testing strategy, and a security review of the new condition.

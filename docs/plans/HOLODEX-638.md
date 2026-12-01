@@ -17,7 +17,7 @@ often each Person field is known.
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**`. `query-language.md` P0-11 (person conditions), P0-12 (generated help, coverage shown to everyone), RD3–RD7. Owner decisions 2026-12-01: nested brackets, any credit, resolved value, calculated fields included, coverage shown.
-- [ ] architecture `architecture` → `docs/architecture/**`. How resolved and calculated Person values are searched when they aren't stored. Decide whether it's a real fork before writing.
+- [x] architecture `architecture` → `docs/architecture/**`. `field-resolution.md` "A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs". Owner picked both on 2026-12-01: a sibling `person_resolved_values` index on the person completeness drain (over one generalized table, or resolving in Go), and `age` compiled to SQL over stored birthdate/deathdate with the clock as a parameter (over storing age and re-draining daily).
 - [ ] design `design-handoff` → `docs/design/**`. Empty-box hint, help panel in plain and query mode, coverage line, unknown-field message. Commit the SVG mockup.
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
@@ -26,11 +26,14 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Architecture: how a person's resolved and calculated values are searched (or record `[~] no technology fork`).
-2. [ ] [—] `/design-handoff` for the help panel, with the SVG mockup.
-3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+1. [ ] [—] `/design-handoff` for the help panel, with the SVG mockup.
+2. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · architecture
+- skills: architecture
+- handoff: Person conditions read a sibling `person_resolved_values` index filled by the person completeness drain, and `age` compiles to SQL over birthdate/deathdate with an injected clock; next is the help-panel design handoff.
 
 ### 2026-12-01 · brainstorm → spec
 - skills: product-management:brainstorm, code-review
