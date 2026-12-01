@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 790" width="600" height="790" role="img" aria-labelledby="t d">
+  <title id="t">F87 search help mockup (HOLODEX-638)</title>
+  <desc id="d">Three states of the nav search panel in Cinémathèque: the focused empty box with a field hint and a "What can I search?" link under recent searches; the open help listing video fields, person fields with how often each is known, the library's mapped fields, operators and examples; and an unknown field refused with a link to the help.</desc>
+  <style>
+    .ui{font-family:'Archivo Variable',Archivo,system-ui,sans-serif}
+    .mo{font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;font-size:13px}
+    .ink{fill:#f3ece1}.mut{fill:#9b9082}.acc{fill:#e8a33d}.warn{fill:#e2603f}
+    .s12{font-size:12px}.s14{font-size:14px}
+    .hd{font-size:12px;font-weight:500;letter-spacing:.6px;fill:#9b9082}
+    .cap{font-size:12px;fill:#e8a33d}
+  </style>
+  <rect width="600" height="790" fill="#0c0a09"/>
+
+  <!-- 1 · focused empty box: recent searches + footer hint (option A, approved) -->
+  <text x="20" y="26" class="ui cap">1 · Focused, empty box: recent searches with the field hint</text>
+  <rect x="20.5" y="38.5" width="559" height="33" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="32" y="60" class="ui s14 mut">Search everything…  (Ctrl-K)</text>
+  <rect x="20.5" y="76.5" width="559" height="115" rx="2" fill="#15110e" stroke="#2a2622"/>
+  <text x="32" y="98" class="ui s14 ink">harrison</text>
+  <text x="32" y="126" class="mo ink">tag:comedy duration:&lt;2m</text>
+  <line x1="21" y1="140.5" x2="579" y2="140.5" stroke="#2a2622"/>
+  <text x="32" y="159" class="ui s12 mut">Search by field: <tspan class="mo" style="font-size:12px">tag: person: studio: year:</tspan> and more</text>
+  <text x="32" y="180" class="ui s12 mut">Clear history</text>
+  <text x="568" y="180" text-anchor="end" class="ui s12 ink" text-decoration="underline">What can I search?</text>
+
+  <!-- 2 · the help, open -->
+  <text x="20" y="222" class="ui cap">2 · The help, open (one click away in plain and query mode)</text>
+  <rect x="20.5" y="234.5" width="559" height="33" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="32" y="256" class="mo ink">person:(age:&lt;30)</text>
+  <rect x="514.5" y="243.5" width="40" height="17" rx="2" fill="none" stroke="#e8a33d"/>
+  <text x="534.5" y="256" text-anchor="middle" class="ui s12 acc">query</text>
+  <rect x="20.5" y="272.5" width="559" height="322" rx="2" fill="#15110e" stroke="#2a2622"/>
+  <text x="32" y="294" class="ui hd">VIDEO FIELDS</text>
+  <text x="568" y="294" text-anchor="end" class="ui s12 mut">muted: owner only</text>
+  <text x="32" y="316" class="mo ink">tag:  person:  studio:  category:  year:  duration:  resolution:</text>
+  <text x="32" y="336" class="mo ink">added:  released:  updated:  playlist:  <tspan class="mut">matched: watched: plays: played:</tspan></text>
+  <text x="32" y="364" class="ui hd">INSIDE PERSON:( … ) · ONE PERSON</text>
+  <text x="32" y="386" class="mo ink">age:</text>
+  <text x="568" y="386" text-anchor="end" class="ui s12 mut">known for 64% of people</text>
+  <text x="32" y="408" class="mo ink">birthdate:</text>
+  <text x="568" y="408" text-anchor="end" class="ui s12 mut">known for 64% of people</text>
+  <text x="32" y="430" class="mo mut">‹each mapped Person field›</text>
+  <text x="568" y="430" text-anchor="end" class="ui s12 mut">known for N% of people</text>
+  <text x="32" y="458" class="ui hd">YOUR LIBRARY'S FIELDS</text>
+  <text x="32" y="480" class="mo ink">title:  director:</text>
+  <line x1="21" y1="494.5" x2="579" y2="494.5" stroke="#2a2622"/>
+  <text x="32" y="513" class="ui s12 mut">Next to each other = all must match · <tspan class="mo" style="font-size:12px">OR</tspan> · <tspan class="mo" style="font-size:12px">-</tspan> or <tspan class="mo" style="font-size:12px">NOT</tspan> excludes · ( ) groups · quote names with spaces</text>
+  <text x="32" y="535" class="mo ink">person:(age:&gt;30 age:&lt;40) -tag:comedy</text>
+  <text x="32" y="555" class="mo ink">tag:comedy duration:&lt;2m</text>
+  <line x1="21" y1="566.5" x2="579" y2="566.5" stroke="#2a2622"/>
+  <text x="32" y="585" class="ui s12 mut">Enter searches videos · Tab inserts suggestion</text>
+  <text x="568" y="585" text-anchor="end" class="ui s12 ink" text-decoration="underline">Hide help</text>
+
+  <!-- 3 · unknown field -->
+  <text x="20" y="636" class="ui cap">3 · A field that can't be searched: refused, with the way to the help</text>
+  <rect x="20.5" y="648.5" width="559" height="33" rx="2" fill="#15110e" stroke="#e2603f"/>
+  <text x="32" y="670" class="mo ink">tag:comedy genre:drama</text>
+  <rect x="20.5" y="686.5" width="559" height="94" rx="2" fill="#15110e" stroke="#2a2622"/>
+  <text x="32" y="708" class="mo ink">tag:comedy genre:drama</text>
+  <path d="M116.5 713 l3 -2 l3 2 l3 -2 l3 2 l3 -2 l3 2 l3 -2 l3 2 l3 -2 l3 2 l3 -2 l3 2 l3 -2 l3 2" fill="none" stroke="#e2603f"/>
+  <text x="32" y="733" class="ui s14 warn">"genre" isn't something you can search by. <tspan text-decoration="underline">See what you can search</tspan></text>
+  <line x1="21" y1="752.5" x2="579" y2="752.5" stroke="#2a2622"/>
+  <text x="32" y="771" class="ui s12 mut">Enter searches videos · Tab inserts suggestion</text>
+  <text x="568" y="771" text-anchor="end" class="ui s12 ink" text-decoration="underline">Syntax</text>
+</svg>

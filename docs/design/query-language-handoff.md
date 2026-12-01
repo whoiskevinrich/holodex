@@ -6,7 +6,9 @@
 **Builds on**: [nav-search-live-filter-handoff.md](nav-search-live-filter-handoff.md) (the panel),
 [list-toolbar-handoff.md](list-toolbar-handoff.md) (the chips row), [media-tag-input-handoff.md](media-tag-input-handoff.md)
 (the text-input autocomplete pattern), [theming.md](theming.md).
-**Story**: [HOLODEX-611](https://whoiskevinrich.atlassian.net/browse/HOLODEX-611).
+**Story**: [HOLODEX-611](https://whoiskevinrich.atlassian.net/browse/HOLODEX-611); the search
+help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net/browse/HOLODEX-638)
+(spec P0-11, P0-12).
 
 ## Decided with owner (2026-10-31)
 
@@ -18,11 +20,20 @@
 - Chips draw **one OR level** (whose members may be AND sets). Anything deeper is the Advanced query
   row; the chips never draw a simplified or wrong version of a query.
 
+## Decided with owner (2026-12-01): the search help
+
+- **The hint at rest is a footer on the recent-searches list** (option A): one line naming a few
+  fields and a `What can I search?` link that opens the help. The placeholder stays as it is.
+  *Rejected*: a hint in the placeholder, which goes as soon as you type and clips at 375px.
+- **The help panel and the unknown-field refusal** approved as drawn (mockup panels 2 and 3).
+
 ## Mockup
 
 ![F87 query language mockup: query mode, error, browse chips, advanced row, empty state, 375px](query-language-mockup.svg)
 
-Drawn with Cinémathèque tokens at component sizes, Archivo text widths measured in the browser.
+![F87 search help mockup: field hint under recent searches, the open help with person fields and how often each is known, an unknown field refused](query-language-help-mockup.svg)
+
+Drawn with Cinémathèque tokens at component sizes, text widths measured in the browser.
 
 ## Overview
 
@@ -45,6 +56,23 @@ does not run (panel 2).
   tracking-wide text-muted`, as today), suggestion rows (`px-3 py-1.5 text-sm`, sub on the right in
   `text-xs text-muted`), then a footer row (`border-t border-rule px-3 py-1.5 text-xs text-muted`)
   with the key hint on the left and a `Syntax` link on the right.
+- **Recent-searches footer** (empty box, focused): under the history rows, a `border-t border-rule px-3
+  py-1.5 text-xs text-muted` block. Line 1: `Search by field:` then four field names in
+  `font-mono text-xs` and `and more`. Line 2: `Clear history` on the left (as today) and
+  `What can I search?` on the right (`text-ink underline`). With no history the footer shows alone.
+- **Help** (`Syntax` / `What can I search?` opens it; it sits below any suggestion rows, above the
+  footer):
+  three groups, each with the panel's group header style, then the operators line and examples.
+  - `Video fields`: field names in `font-mono text-[13px] text-ink`, wrapping, two spaces apart.
+    Owner-only fields come last in `text-muted`; the header row says `muted: owner only` on the right
+    in `text-xs text-muted`. A visitor's list has none, and no note.
+  - `Inside person:( … ) · one person`: one row per Person field the viewer may use (`px-3 py-1.5`),
+    name in mono on the left, `known for N% of people` on the right in `text-xs text-muted` (the
+    suggestion row's sub). Calculated fields (`age`) are listed like stored ones.
+  - `Your library's fields`: the owner's mapped video fields, as the first group.
+  - Then a `border-t border-rule` block: the operators sentence (today's wording) in `text-xs
+    text-muted`, and two examples in mono `text-ink`, one of them a `person:( … )` query.
+  - The footer link reads `Hide help` while it's open.
 - **Browse chips row**: F73's `data-list-chips` row, unchanged: wraps from `sm` up, one line with
   sideways scroll below `sm`. Query chips come after scope chips and before toolbar-facet chips. After
   the chips: `Clear` (F73, at 2+ chips) then `Edit as text` (`btn-quiet text-xs`, underlined).
@@ -73,6 +101,7 @@ does not run (panel 2).
 | `AdvancedQueryRow` (new) | — | `text`, `onedit` | Same inset box as the group: `Advanced query` in `text-ink text-xs`, then the canonical query in `font-mono text-[13px] text-muted`, truncated with an ellipsis; `Edit as text` link (`text-accent text-xs underline`) after the box |
 | Nav search input | query mode | — | Adds the `query` tag and mono text; `role="combobox"`, `aria-activedescendant` (the `TagAddInput` rule: focus stays in the input) |
 | Suggestion row | — | `label`, `sub` | Same row as the panel's result rows; a Tag row's sub shows a matched alias and the video count |
+| Search help | — | the field list from the server (name, group, owner-only, share known) | The help block of `QuerySuggestPanel`, now fed from the server's field list instead of a hand-written string; rendered by the history dropdown too. Not a new component |
 
 ## States and interactions
 
@@ -86,6 +115,11 @@ does not run (panel 2).
 | Nav input | Enter, invalid | Nothing runs; the error stays shown |
 | Nav input | error | Border `border-warn`; panel top shows the mono echo with the bad part wavy-underlined in warn, then one sentence in `text-sm text-warn`, then `Did you mean` rows (Tab or click replaces the bad part). Ambiguous name: the rows list each match with a distinguishing sub |
 | Nav input | error echo markup | The echo is three text nodes (before, bad part, after) sliced at the parse response's offsets; never `{@html}` |
+| Nav input | focused, empty | Recent searches (as today) plus the field-hint footer; with no history, the footer alone |
+| `What can I search?` / `Syntax` | click | Opens the help in the same panel, focus stays in the input; the link becomes `Hide help` |
+| Help | typing | In query mode the help stays open until hidden (suggestions show above it). Typing plain words closes it and the live results return |
+| Help | field list loading | The groups render once the list arrives; the operators and examples show at once |
+| Nav input | unknown field | The error state below with the unknown-field copy, followed by `See what you can search` (`underline`) that opens the help |
 | Nav input | parse pending | Previous suggestions stay; no spinner under 300ms, then the panel's existing pulse rows |
 | Chip `×` (plain or NOT) | click | Removes that condition; focus moves to the next chip, else `Edit as text` |
 | Member chip `×` in a group | click | Removes that member. A group left with one member becomes a plain chip; an AND set left with one chip loses its parentheses |
@@ -99,7 +133,10 @@ does not run (panel 2).
 **Copy** (sentence case, no "Error:" prefix):
 - Unknown name: `No Tag called "sciencefiction".` (and `No person called …`, `No studio called …`)
 - Ambiguous: `More than one person is called "Sam Lee". Pick one.`
-- Unknown field: `"genre" isn't something you can search by.`
+- Unknown field: `"genre" isn't something you can search by.` then the link `See what you can search`
+- A video field inside `person:( … )`: `"tag" isn't a person field. Use it outside the brackets.`
+- Field hint: `Search by field: tag: person: studio: year: and more` · link `What can I search?`
+- Coverage: `known for 64% of people` (whole percent; `known for under 1% of people` below 1%)
 - Brackets: `This query has an unclosed bracket.`
 - Range: `Use a range like duration:20m..1h.`
 - Owner-only (visitor): `Part of this query is only available to the owner.`
@@ -141,6 +178,10 @@ None new. Chips appear and disappear without transitions, as F73 chips do.
     `×`: `aria-label="Remove group: science-fiction and fantasy, or action"`.
   - NOT chip `×`: `aria-label="Remove filter: not comedy"`.
   - Advanced row: the full query text in `aria-label`; `Edit as text` is a button.
+  - `What can I search?`, `Syntax` and `Hide help` are buttons with `aria-expanded` and
+    `aria-controls` the help block. The help's groups are headed lists (`<h3>`-level text in the
+    panel's header style, then a `<ul>`), so a screen reader can jump between groups.
+  - Owner-only is said in words (`muted: owner only`), not by colour alone.
 - **Not colour alone**: NOT reads `not …`; errors carry a sentence as well as the underline and border.
 - **Target size**: chip `×` keeps F73's current size (HOLODEX-593 tracks the 24px fix for all chips).
 
@@ -154,3 +195,8 @@ None new. Chips appear and disappear without transitions, as F73 chips do.
 6. `[agent]` A three-level query shows the Advanced query row only; `Edit as text` fills the nav box.
 7. `[agent]` 375px: the chips row scrolls sideways on one line with no page overflow; the `query` tag stays visible in a long query.
 8. `[human]` Read query 1's chips aloud with a screen reader; the group label states the logic.
+9. `[agent]` Focusing the empty box shows recent searches and the field-hint footer; `What can I search?` opens the help without moving focus.
+10. `[agent]` The help lists every field the server accepts (compare with the parser's field list), and a Person field shows `known for N% of people`.
+11. `[agent]` As a visitor, the help has no owner-only field and no `muted: owner only` note.
+12. `[agent]` `genre:drama` shows the unknown-field sentence and `See what you can search`, which opens the help; Enter does nothing.
+13. `[agent]` 375px: the help fits the full-width sheet with no sideways scroll; coverage text doesn't collide with long field names.

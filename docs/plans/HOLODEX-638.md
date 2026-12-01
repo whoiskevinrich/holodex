@@ -18,7 +18,7 @@ often each Person field is known.
 
 - [x] spec `write-spec` → `docs/specs/**`. `query-language.md` P0-11 (person conditions), P0-12 (generated help, coverage shown to everyone), RD3–RD7. Owner decisions 2026-12-01: nested brackets, any credit, resolved value, calculated fields included, coverage shown.
 - [x] architecture `architecture` → `docs/architecture/**`. `field-resolution.md` "A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs". Owner picked both on 2026-12-01: a sibling `person_resolved_values` index on the person completeness drain (over one generalized table, or resolving in Go), and `age` compiled to SQL over stored birthdate/deathdate with the clock as a parameter (over storing age and re-draining daily).
-- [ ] design `design-handoff` → `docs/design/**`. Empty-box hint, help panel in plain and query mode, coverage line, unknown-field message. Commit the SVG mockup.
+- [x] design `design-handoff` → `docs/design/**`. `query-language-handoff.md` "the search help" + `query-language-help-mockup.svg`: field hint footer under recent searches with `What can I search?` (owner picked A over a placeholder hint), the help panel with Video / Person (with coverage) / library fields, and the unknown-field refusal linking to it. Owner approved all three states on 2026-12-01; `/implement` pins the sign-off.
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -26,10 +26,15 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] `/design-handoff` for the help panel, with the SVG mockup.
-2. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+1. [ ] [—] `/testing-strategy` for P0-11 and P0-12 (the SQL age and `wholeYearsBetween` parity table is the must-have row).
+2. [ ] [—] `/implement HOLODEX-638` to cross into build: pins the design sign-off and opens the Draft PR.
+3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · design
+- skills: none (handoff edited in place against the existing F87 handoff's format)
+- handoff: The search help design is approved and committed (hint under recent searches, help panel with person-field coverage, unknown-field link to the help); next is the testing strategy, then `/implement`.
 
 ### 2026-12-01 · architecture
 - skills: architecture
