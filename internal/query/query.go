@@ -43,6 +43,14 @@ const (
 // ReleaseDateKey is the mapped field `released:` reads.
 const ReleaseDateKey = "release_date"
 
+// PersonFieldPrefix keys a Person field in Fields: the field `age` inside `person:( … )`
+// is Fields["person.age"]. A typed field name never holds a dot, so the two never meet.
+const PersonFieldPrefix = "person."
+
+// FieldAge is the computed Person field `age` (P0-11), compiled to SQL over the person's
+// birthdate and deathdate rather than read from the index.
+const FieldAge = "age"
+
 // A mapped field's kind (F89 P0-6), which decides how its value parses and compares.
 const (
 	KindText   = "text"   // contains the words, ignoring case
@@ -101,7 +109,7 @@ var dateFields = map[string]bool{FieldAdded: true, FieldUpdated: true, FieldRele
 // IsEntityField reports whether field names an entity bound by id.
 func IsEntityField(field string) bool { return entityFields[field] }
 
-// Node is one node of a parsed query: *Or, *And, *Not, *Cond or *Word.
+// Node is one node of a parsed query: *Or, *And, *Not, *Cond, *Word or *Person.
 type Node interface{ node() }
 
 // Or matches when any item matches. It always has at least two items.
@@ -141,11 +149,20 @@ type Word struct {
 	Pos, End int
 }
 
-func (*Or) node()   {}
-func (*And) node()  {}
-func (*Not) node()  {}
-func (*Cond) node() {}
-func (*Word) node() {}
+// Person is `person:( … )` (P0-11): at least one person credited on the video, in any
+// role, meets X. X holds only Person-field conditions, never another Person. Pos and End
+// span the whole bracket.
+type Person struct {
+	X        Node
+	Pos, End int
+}
+
+func (*Or) node()     {}
+func (*And) node()    {}
+func (*Not) node()    {}
+func (*Cond) node()   {}
+func (*Word) node()   {}
+func (*Person) node() {}
 
 // Query is a parsed expression with the source it came from, which errors slice by.
 type Query struct {
@@ -166,6 +183,8 @@ func Walk(n Node, fn func(Node)) {
 			Walk(it, fn)
 		}
 	case *Not:
+		Walk(t.X, fn)
+	case *Person:
 		Walk(t.X, fn)
 	}
 }

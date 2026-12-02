@@ -25,6 +25,8 @@ func sexp(n Node) string {
 			return fmt.Sprintf("%s#%d", t.Field, t.ID)
 		}
 		return t.Field + ":" + condValue(t)
+	case *Person:
+		return "(person " + sexp(t.X) + ")"
 	}
 	return "?"
 }

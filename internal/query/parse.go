@@ -127,6 +127,8 @@ type parser struct {
 	conds  int
 	fields Fields
 	stored bool
+	// inPerson: inside `person:( … )`, where a term names a Person field.
+	inPerson bool
 }
 
 func (p *parser) peek() token { return p.toks[p.i] }
@@ -227,6 +229,9 @@ func (p *parser) parseUnary(depth int) (Node, error) {
 		p.next()
 		return n, nil
 	case tokTerm:
+		if open := p.toks[p.i+1]; open.kind == tokLParen && open.pos == t.end && strings.EqualFold(t.text, FieldPerson+":") {
+			return p.personBracket(t, open, depth)
+		}
 		p.next()
 		p.conds++
 		if p.conds > MaxConditions {
@@ -237,6 +242,33 @@ func (p *parser) parseUnary(depth int) (Node, error) {
 	return nil, p.missingOperand(t)
 }
 
+// personBracket parses `person:( … )` (P0-11), whose `person:` term t is glued to the
+// open bracket. The bracket counts one level of nesting; its conditions count toward the
+// condition cap, and it is not a condition itself.
+func (p *parser) personBracket(t, open token, depth int) (Node, error) {
+	if p.inPerson {
+		return nil, newError(p.src, CodeSyntax, "A person:( … ) can't go inside another.", t.pos, open.end)
+	}
+	if depth+1 > MaxDepth {
+		return nil, p.tooDeep(t)
+	}
+	p.i += 2
+	if c := p.peek(); c.kind == tokRParen {
+		return nil, newError(p.src, CodeSyntax, "person:( … ) needs a condition inside, like person:(age:<30).", t.pos, c.end)
+	}
+	p.inPerson = true
+	x, err := p.parseOr(depth + 1)
+	p.inPerson = false
+	if err != nil {
+		return nil, err
+	}
+	if p.peek().kind != tokRParen {
+		return nil, newError(p.src, CodeSyntax, "This query has an unclosed bracket.", open.pos, open.end)
+	}
+	end := p.next().end
+	return &Person{X: x, Pos: t.pos, End: end}, nil
+}
+
 func (p *parser) tooDeep(t token) error {
 	return newError(p.src, CodeTooDeep, fmt.Sprintf("This query is too long to run (nested over %d levels). Try splitting it.", MaxDepth), t.pos, t.end)
 }
@@ -244,6 +276,9 @@ func (p *parser) tooDeep(t token) error {
 // term turns one term token into a *Word or a *Cond.
 func (p *parser) term(t token) (Node, error) {
 	field, value, isCond := splitField(t.text)
+	if !isCond && p.inPerson {
+		return nil, newError(p.src, CodeSyntax, "Inside person:( … ), name a person's field, like age:<30.", t.pos, t.end)
+	}
 	if !isCond {
 		text := t.text
 		if len(text) >= 2 && text[0] == '"' && text[len(text)-1] == '"' {
@@ -256,14 +291,25 @@ func (p *parser) term(t token) (Node, error) {
 		return &Word{Text: text, Pos: t.pos, End: t.end}, nil
 	}
 	spec, mapped := p.fields[field]
-	if !knownFields[field] && !mapped && !p.stored {
-		e := newError(p.src, CodeUnknownField, fmt.Sprintf("%q isn't something you can search by.", field), t.pos, t.pos+len(field))
+	if p.inPerson {
+		spec, mapped = p.fields[PersonFieldPrefix+field]
+	}
+	if !mapped && !p.stored && (p.inPerson || !knownFields[field]) {
+		msg := fmt.Sprintf("%q isn't something you can search by.", field)
+		if p.inPerson {
+			msg = fmt.Sprintf("%q isn't one of a person's fields, so it can't go inside person:( … ).", field)
+		}
+		e := newError(p.src, CodeUnknownField, msg, t.pos, t.pos+len(field))
 		e.Field = field
 		return nil, e
 	}
 	valPos := t.pos + len(field) + 1
 	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end}
 	switch {
+	case p.inPerson && mapped:
+		c.Kind, c.FieldLabel, c.Owner = spec.Kind, spec.Label, spec.OwnerOnly
+	case p.inPerson:
+		c.Kind = KindGone
 	case field == FieldReleased:
 		c.Owner = spec.OwnerOnly
 	case knownFields[field]:

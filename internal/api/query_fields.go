@@ -22,6 +22,7 @@ func (h *Handlers) queryFields() query.Fields {
 		Kind:      query.KindDate,
 		OwnerOnly: registry.HiddenFromVisitors(query.ReleaseDateKey),
 	}}
+	addPersonQueryFields(out)
 	if h.mappings == nil {
 		return out
 	}
@@ -31,6 +32,22 @@ func (h *Handlers) queryFields() query.Fields {
 		}
 	}
 	return out
+}
+
+// addPersonQueryFields adds the Person fields `person:( … )` may name (P0-11), keyed
+// under query.PersonFieldPrefix: those the person index stores, by the same exclusions,
+// plus `age`, the one computed field with a SQL rewrite. A computed field without one
+// stays out, so it is an unknown field (field-resolution.md, "Computed fields").
+func addPersonQueryFields(out query.Fields) {
+	for _, f := range personFields(nil) {
+		if spec, ok := queryFieldSpec(f); ok {
+			out[query.PersonFieldPrefix+f.Canonical] = spec
+		}
+	}
+	age := registry.Lookup(query.FieldAge)
+	out[query.PersonFieldPrefix+query.FieldAge] = query.FieldSpec{
+		Kind: query.KindNumber, Label: age.Label, OwnerOnly: registry.HiddenFromVisitors(query.FieldAge),
+	}
 }
 
 func queryFieldSpec(f mapping.Field) (query.FieldSpec, bool) {
@@ -110,7 +127,8 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 	isOwner := h.auth.authorized(r)
 	out := []row{}
 	for field, spec := range h.queryFields() {
-		if query.IsBuiltin(field) || (spec.OwnerOnly && !isOwner) {
+		// Person fields get their own section with the generated help (P0-12).
+		if query.IsBuiltin(field) || strings.HasPrefix(field, query.PersonFieldPrefix) || (spec.OwnerOnly && !isOwner) {
 			continue
 		}
 		out = append(out, row{field, spec.Label, spec.Kind, spec.OwnerOnly})
@@ -124,7 +142,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 func (h *Handlers) queryFieldValues(w http.ResponseWriter, r *http.Request) {
 	field := r.URL.Query().Get("field")
 	spec, ok := h.queryFields()[field]
-	listable := ok && !query.IsBuiltin(field) && (spec.Kind == query.KindText || spec.Kind == query.KindList) &&
+	listable := ok && !query.IsBuiltin(field) && !strings.HasPrefix(field, query.PersonFieldPrefix) && (spec.Kind == query.KindText || spec.Kind == query.KindList) &&
 		registry.Lookup(field).Display != "long_text"
 	if !listable || (spec.OwnerOnly && !h.auth.authorized(r)) {
 		writeJSON(w, http.StatusOK, map[string]any{"values": []string{}})

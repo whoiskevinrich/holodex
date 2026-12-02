@@ -30,13 +30,17 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Parse and compile `person:( … )`: one `EXISTS` over `video_people` + `person_resolved_values`, `age` via `ageExpr` over the raw `value` of joined birthdate/deathdate rows; drain first (§42 Q1–Q5, R4–R7) — `internal/query`, `internal/repo`
-2. [ ] [testing] With the compile, add R2's query-level half (no explicit drain) plus the alias-add and credit-added steps — `internal/api/person_resolved_values_test.go`
+1. [ ] [backend] `/query/fields` Person section with "known for N% of people" coverage from `person_resolved_values` (P0-12; the `person.` keys are filtered out of the list today) — `internal/api/query_fields.go`
+2. [ ] [frontend] Draw `person:( … )` as a chip (display kind `person`, today the advanced row) and build the help panel from `/query/fields` — `web/src/lib/query.ts`
 3. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
 4. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 5. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: person brackets
+- skills: code-review
+- handoff: `person:( … )` parses (Person fields keyed `person.<field>` in the catalogue), compiles to one `EXISTS` per bracket with `age` via `ageExpr` at the handler's clock, and runs end to end on the §42 fixture (Q1–Q6, R2 query half, R4–R7, G3–G4); next is the P0-12 field list with coverage.
 
 ### 2026-12-01 · build: person index
 - skills: code-review

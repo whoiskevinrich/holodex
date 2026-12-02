@@ -2,11 +2,36 @@ package api
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"holodex/internal/mapping"
+	"holodex/internal/query"
 	"holodex/internal/resolver"
 )
+
+// G4: the Person catalogue holds age, the one computed field with a SQL rewrite, and
+// never age_at_death; every field it names is one the person index stores or age reads.
+func TestPersonQueryFields(t *testing.T) {
+	fields := query.Fields{}
+	addPersonQueryFields(fields)
+	if spec, ok := fields[query.PersonFieldPrefix+query.FieldAge]; !ok || spec.Kind != query.KindNumber {
+		t.Errorf("age = %+v, %v; want a number field", spec, ok)
+	}
+	if _, ok := fields[query.PersonFieldPrefix+"age_at_death"]; ok {
+		t.Error("age_at_death is queryable without a SQL rewrite")
+	}
+	for _, want := range []string{"name", "birthdate", "deathdate", "nationality"} {
+		if _, ok := fields[query.PersonFieldPrefix+want]; !ok {
+			t.Errorf("%s missing from the Person catalogue", want)
+		}
+	}
+	for key := range fields {
+		if !strings.HasPrefix(key, query.PersonFieldPrefix) {
+			t.Errorf("%s isn't keyed as a Person field", key)
+		}
+	}
+}
 
 // The person index keeps age's inputs even when the field list wouldn't index them, and
 // never a computed field (field-resolution.md, "Which fields").
