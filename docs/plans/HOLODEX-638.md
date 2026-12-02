@@ -30,13 +30,17 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] `/query/fields` Person section with "known for N% of people" coverage from `person_resolved_values` (P0-12; the `person.` keys are filtered out of the list today) — `internal/api/query_fields.go`
-2. [ ] [frontend] Draw `person:( … )` as a chip (display kind `person`, today the advanced row) and build the help panel from `/query/fields` — `web/src/lib/query.ts`
+1. [ ] [frontend] Build the help from `/query/fields` (groups `video` / `person` / `library`, "known for N% of people" from `known`/`of`), the hint footer, and a `person:( … )` chip (display kind `person`, today the advanced row) — `web/src/lib/query.ts`, `QuerySuggestPanel.svelte`
+2. [ ] [security] `/security-review` the new bracket condition and the field list (P0-9 limits, visitor-hidden Person fields, visitor coverage without a drain)
 3. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
 4. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 5. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: person field list
+- skills: code-review
+- handoff: `/query/fields` now lists every field the parser takes in `video` / `person` / `library` groups, with `known`/`of` coverage on Person fields (age counted by `ageExpr`); suggestions read only `library` entries. Backend is feature-complete; next is the frontend help and chip, then the security review.
 
 ### 2026-12-01 · build: person brackets
 - skills: code-review

@@ -8,6 +8,7 @@ import {
 	groupLabel,
 	insertAt,
 	isQueryMode,
+	libraryFields,
 	printTree,
 	toChips,
 	type QueryNode
@@ -170,5 +171,16 @@ describe('the watch conditions', () => {
 			expect(fieldsFor(true)).toContain(f);
 			expect(fieldsFor(false)).not.toContain(f);
 		}
+	});
+});
+
+describe('libraryFields', () => {
+	it('keeps only the mapped video fields from the server list', () => {
+		const got = libraryFields([
+			{ field: 'tag', group: 'video' },
+			{ field: 'age', group: 'person', kind: 'number', known: 5, of: 8 },
+			{ field: 'director', group: 'library', kind: 'text', label: 'Director' }
+		]);
+		expect(got.map((f) => f.field)).toEqual(['director']);
 	});
 });

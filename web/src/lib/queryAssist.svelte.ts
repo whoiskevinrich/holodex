@@ -4,7 +4,7 @@
 // (sort/QueryField, the playlist editor) makes its own, so it never touches the nav box's.
 import { api } from './api';
 import { toMessage } from './format';
-import { caretContext, fieldsFor, insertAt, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
+import { caretContext, fieldsFor, insertAt, libraryFields, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
 import { matchedAlias } from './tagInput';
 
 /** One suggestion row: `label` is shown, `insert` replaces [start, end). */
@@ -118,7 +118,7 @@ export class QueryAssist {
 			ctx.kind === 'none' ? { label, insert, start: 0, end: 0 } : { label, sub, insert, start: ctx.start, end: ctx.end };
 		try {
 			if (ctx.kind === 'field') {
-				this.mapped ??= (await api.queryFields()).fields;
+				this.mapped ??= libraryFields((await api.queryFields()).fields);
 				rows = fieldsFor(isOwner, this.mapped.map((f) => f.field))
 					.filter((f) => f.startsWith(ctx.prefix))
 					.map((f) => ({ ...at(`${f}:`, `${f}:`), field: true }));
@@ -174,7 +174,7 @@ export class QueryAssist {
 						}
 						break;
 					default: {
-						this.mapped ??= (await api.queryFields()).fields;
+						this.mapped ??= libraryFields((await api.queryFields()).fields);
 						const info = this.mapped.find((f) => f.field === ctx.field);
 						heading = info?.label ?? '';
 						if (info?.kind === 'date') rows = DATE_HINTS.filter((d) => d.startsWith(p)).map((d) => at(d));

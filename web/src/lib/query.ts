@@ -23,12 +23,22 @@ export interface QueryNode {
 	owner_only?: boolean;
 }
 
-/** A mapped field this reader may name (GET /query/fields). */
+/** A field this reader may name (GET /query/fields, built from the parser's catalogue). */
 export interface QueryFieldInfo {
 	field: string;
-	label: string;
-	kind: 'text' | 'list' | 'date' | 'number';
+	label?: string;
+	kind?: 'text' | 'list' | 'date' | 'number';
+	/** video: a built-in; person: inside person:( … ); library: the owner's mapped field. */
+	group: 'video' | 'person' | 'library';
 	owner_only?: boolean;
+	/** A Person field's coverage: known for `known` of `of` people. */
+	known?: number;
+	of?: number;
+}
+
+/** The owner's mapped video fields, which suggestions add to the built-ins. */
+export function libraryFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
+	return fields.filter((f) => f.group === 'library');
 }
 
 /** A refused query (internal/query Error). start/end are UTF-16 offsets into the text. */

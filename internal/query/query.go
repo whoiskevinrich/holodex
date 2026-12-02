@@ -8,6 +8,8 @@
 // clause fragments the flat browse keys use.
 package query
 
+import "slices"
+
 // Caps, enforced in Parse before any name lookup or SQL (security-perimeter.md).
 const (
 	MaxBytes      = 1000
@@ -102,6 +104,21 @@ var knownFields = map[string]bool{
 // IsBuiltin reports whether a name belongs to the grammar, so a mapped field of that name
 // can't be queried by it (RD7).
 func IsBuiltin(field string) bool { return knownFields[field] }
+
+// Builtins lists every field the grammar accepts, for the generated help (P0-12), so a
+// new built-in reaches the help the day the parser takes it.
+func Builtins() []string {
+	out := make([]string, 0, len(knownFields))
+	for f := range knownFields {
+		out = append(out, f)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// BuiltinOwnerOnly reports whether a built-in field is always the owner's alone. The
+// release date's visibility comes from its FieldSpec instead.
+func BuiltinOwnerOnly(field string) bool { return (&Cond{Field: field}).ownerOnly() }
 
 // dateFields compare by the date syntax without being mapped-field conditions.
 var dateFields = map[string]bool{FieldAdded: true, FieldUpdated: true, FieldReleased: true, FieldPlayed: true}
