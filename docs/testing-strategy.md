@@ -6770,3 +6770,170 @@ run; 2, 5, 6, 9, 10 and 11 are still to do.
 **Tried before writing this plan (2026-11-06, ffmpeg, no audio):** the barcode read correctly through
 an x264 re-encode at 24000/1001. Midpoint cuts landed exactly on 17 of 17 cuts across a constant-rate
 MP4, a variable-rate MKV and MP4, and an MP4 with a real edit list.
+
+## 42. Person conditions and the generated search help (F87 P0-11, P0-12, HOLODEX-638)
+
+[Spec P0-11, P0-12, RD3–RD7](specs/query-language.md) ·
+[handoff, "the search help"](design/query-language-handoff.md) ·
+[person index and computed fields in SQL](architecture/field-resolution.md#a-persons-winning-values-get-a-sibling-index-computed-fields-are-rewritten-to-sql-over-their-inputs).
+This extends §38 (F87) and §40 (the video `resolved_values` index). Two new things reach a query:
+a `person:( … )` bracket that tests one credited person's winning values through a new
+`person_resolved_values` index, and `age`, which is compiled to SQL rather than read from storage.
+The help in the search panel is built from `GET /query/fields`, so it has a source of truth to drift
+from.
+
+The invariant behind every test below: **a person condition answers exactly what the person's page
+shows (the same winning value, the same age, the same visitor-hidden fields), and the help lists
+exactly what the parser accepts for this reader.**
+
+### 42.1 Risks, ranked by how quietly they would fail
+
+1. **SQL `age` disagrees with the person's page.** It's off by one around a birthday, a Feb 29
+   birthdate, an invalid date that SQLite's date math accepts and Go's `parseDate` refuses, or a
+   person who has died. The query returns a plausible but wrong set (P0-11, RD5).
+2. **The person index goes stale.** A write path changes a person's winning value and no trigger
+   marks the person dirty, so a bracket on that field keeps matching the old winner. Nothing errors.
+3. **One bracket matches across two people.** `person:(age:>30 age:<40)` compiles to two `EXISTS`
+   instead of one, so a video with a 25-year-old and a 45-year-old matches (P0-11).
+4. **A visitor reads a hidden Person field through a query,** or through its coverage line in the help
+   (P0-8, P0-12).
+5. **`-person:( … )` drops unknowns.** NOT over a NULL comparison removes videos whose people have no
+   value, when the spec keeps them (P0-11).
+6. **The help drifts from the parser.** The frontend's hard-coded `QUERY_FIELDS` list stays, and a new
+   built-in is accepted but never listed. That is the bug P0-12 exists to end (RD6).
+7. **The clock leaks.** SQLite's `'now'` or `time.Now()` inside the compiler makes `age` tests pass
+   today and fail on a birthday.
+
+### 42.2 Fixtures
+
+Synthesized in each test over the seeded-SQLite helpers; nothing committed.
+
+- **Clock.** The handler's clock seam is set in every case that compiles `age`, as in §40.2.
+- **People.** P1 born 1990-06-15, living. P2 born 2000-02-29, living. P3 born 1950-01-10, died
+  2010-01-09 (age at death 59). P4 with no birthdate. P5 with birthdate `1970` (year only). P6 with
+  `1970-05`. P7 whose birthdate comes only from `provider-1`, and a second provider value the
+  owner's source decision rejects. P8 with a birthdate in the future.
+- **A Person field in the test mapping** that every library can have, with a file-tag or curation
+  source and a `provider-1` source, standing in for the owner's eye colour. A second Person field the
+  test mapping hides from visitors.
+- **Videos.** V1 credits P1 and P3 (ages 36 and 59 at the fixture clock 2026-12-01), V2 credits
+  P1 alone, V3 credits P4 alone, V4 credits P1 as director and P3 as actor (any credit counts, RD4),
+  and V5 credits nobody.
+
+### 42.3 Go unit: the age rewrite (`internal/repo`, must-have)
+
+| # | Case | Proves |
+|---|---|---|
+| G1 | **Parity table.** For each (birthdate, deathdate, today) row, run the compiled `age` SQL over a one-row table and compare with Go: `deriveAge` for a living person, `deriveAgeAtDeath` for one who has died. NULL in SQL must match "no row" in Go. Rows: the day before, on and after a birthday; Feb 29 birthdate on Feb 28, Feb 29 and Mar 1, in leap and non-leap years; Dec 31 / Jan 1 across a year boundary; died the day before and on the birthday; `1970`, `1970-05`, `1970-5-1`, `2001-02-30`, `1970-13-01`, ` 1970-05-01 ` (spaces, which `parseDate` trims), an empty string; a future birthdate; a death before birth. | P0-11, RD5 (risk 1) |
+| G2 | The parity table's Go side is the live `resolver` functions, never a copy of the formula. A change to `wholeYearsBetween` must fail G1 until the SQL follows. | risk 1 |
+| G3 | Clock: the same compiled `person:(age:<30)` bound at two clocks a day apart, either side of P1's birthday, gives two different results. The SQL text has no `'now'`, `date(`, or `CURRENT_`. | risk 7 |
+| G4 | A computed Person field with no SQL rewrite (`age_at_death` unless the build gives it one) is an unknown field in the parser and absent from `/query/fields`. | arch "Computed fields" |
+
+### 42.4 Go unit: the parser (`internal/query`, `make test`)
+
+| # | Case | Proves |
+|---|---|---|
+| Q1 | `person:(age:<30)`, `person:(age:>30 age:<40)`, `person:(‹stand-in field›:x OR age:<30)`, `-person:(age:<30)` and `person:(-age:<30)` parse, print canonically and round-trip (§38 Q2). `person:Name` and `person:"Name"` keep their F87 meaning. | P0-11, RD3 |
+| Q2 | Refusals, each with the offset of the bad token: a video field inside (`person:(tag:comedy)`), a nested `person:(person:(…))`, an empty `person:()`, an unknown field inside. | P0-11, P0-7 |
+| Q3 | Caps: the bracket counts one depth level and its inner conditions count toward the 64 condition limit; seven levels of parentheses plus a bracket parse, eight plus a bracket are refused (§38 Q4). | P0-11, P0-9 |
+| Q4 | `OwnerOnly` covers a visitor-hidden Person field inside a bracket, under NOT, and inside an OR group in the bracket. A visible Person field passes for a visitor. | P0-11, P0-8 (risk 4) |
+| Q5 | Recording builder: a bracket compiles to exactly one `EXISTS` with its inner AND, OR and NOT parenthesised inside it. The field key comes only from the allowlist lookup, and every value is a bound argument. | P0-11, risk 3, perimeter |
+| Q6 | `FuzzParse` (§38 Q3) gains bracket seeds; never panics, round-trips. | P0-9 |
+
+### 42.5 Repo and integration (`make test`, real SQLite)
+
+| # | File | Case | Proves |
+|---|---|---|---|
+| R1 | `person_resolved_values_test.go` | **The index equals the resolver.** After a drain, every fixture person's rows equal the live resolver's winning values. P7 has the decided value, never the rejected `provider-1` one. No row has a `_` key or a computed field. `birthdate` and `deathdate` are present even if the test mapping doesn't make them queryable. | P0-11, RD5 (risk 2) |
+| R2 | same | **Stale read after each write path.** One row per path: curation on a Person field, set or clear a source decision, upsert and delete an enrichment row, merge two people, alias add, a credit added to a video. Each writes, then queries `person:( … )` with no explicit drain, and sees the new result. | risk 2 |
+| R3 | same | **Mark-all events** (mapping reload, trust order, a moved boot fingerprint) leave every person dirty, and the next person query reflects the change. Mirrors §40 R3. | risk 2 |
+| R4 | same | **Drain on read.** A visitor query holding a bracket drains the person dirty set first; one without a bracket leaves it untouched. While the boot drain flag is up, the query reads the index as is. | arch "Invalidation and drain" |
+| R5 | `query_person_test.go` | The spec's examples on the fixture: `person:(age:<30) person:(age:>60)` needs two people and returns nothing on V1 (36 and 59); `person:(age:>30 age:<40)` returns V1, V2 and V4; a video with a 25 and a 45 is not returned. | P0-11 (risk 3) |
+| R6 | same | Unknowns: `person:(age:<30)` never returns V3 (P4 has no birthdate); `-person:(age:<30)` returns V3 and V5. People with `1970` or `1970-05` behave as unknown. | P0-11 (risk 5) |
+| R7 | same | Any credit: V4 matches through its director and its actor. | RD4 |
+| R8 | same | Composition with video conditions: `person:(age:>30) -tag:noir`, `(person:(age:<30) OR studio:X)`. Count, sort and offset paging over a bracket agree with the id list. | P0-11 |
+| R9 | `person_coverage_test.go` | Coverage is the share of people with a value per Person field, against the person count, and `age`'s share is the share whose compiled `age` is non-NULL at the clock. The fixture's numbers are pinned. | P0-12 |
+| R10 | `smart_playlists_test.go` | A smart playlist holding `person:(age:<30)` saves canonically and re-evaluates with the clock (no frozen ages). Existing playlists are unchanged (§38 A9, §40 R13 golden tests still pass). A merge of a person referenced as `person:Name` still rewrites, and a bracket holds no ids to rewrite. | P0-10 |
+
+### 42.6 API (`internal/api`, `httptest` over the real repo)
+
+| # | Case | Proves |
+|---|---|---|
+| A1 | `GET /media?expr=person:(…)` as a visitor with a hidden Person field is a `401` with the owner-only body shape (§38 A6); with a visible field it returns results. | P0-11, P0-8 (risk 4) |
+| A2 | **Visitor parity.** For each Person field in the test mapping, a visitor may query it exactly when the visitor's person-page payload includes it. The test walks both lists, so a field hidden on one surface and not the other fails. | risk 4 |
+| A3 | `GET /query/fields` returns every built-in the parser accepts (the Go list, compared by name), the owner's mapped video fields, and the Person fields usable in a bracket, each with its group and owner-only flag. A visitor's response has no owner-only entry and no hidden Person field. | P0-12, RD6 (risk 6) |
+| A4 | Coverage rides on the Person entries for owner and visitor alike. A hidden Person field's coverage never reaches a visitor. | P0-12 (risk 4) |
+| A5 | `GET /query/parse` with an unknown field returns the unknown-field error with its offset (the panel turns it into "See what you can search"). A video field inside a bracket gets its own message. | P0-12, P0-7 |
+| A6 | `search_videos` (MCP) refuses a bracket, as it refuses mapped fields today (§40.11, no drain), or drains and accepts it. Pin whichever the build picks. | perimeter |
+
+### 42.7 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Proves |
+|---|---|---|---|
+| W1 | `query.test.ts` | No hard-coded field list. The help's groups come from a `/query/fields` response fixture. A response with an extra built-in lists it, and an owner-only one is muted for the owner and absent for a visitor. | P0-12, RD6 (risk 6) |
+| W2 | `query.test.ts` | Lexer and caret: `person:(` switches to query mode, and the field under the caret inside a bracket is a Person field, so suggestions offer only Person fields. A video field typed there is flagged. | P0-11, P0-5 |
+| W3 | `entity/QuerySuggestPanel.svelte.test.ts` | The focused, empty box shows the field hint and `What can I search?` under recent searches. Clicking it opens the help in plain mode as well as query mode. `Hide help` closes it, and typing plain words closes it while query mode keeps it open (handoff States). | P0-12 |
+| W4 | same | Coverage reads "known for 64% of people", and "under 1%" for a share that rounds to zero. While the field list loads there is a loading state, never an empty list. | P0-12 |
+| W5 | same | An unknown-field error renders `See what you can search`, and it opens the help. The error echo still uses text nodes only (§38 W3). | P0-12, P0-7 |
+| W6 | same | Accessibility per the handoff: the help is reachable by keyboard, its link has a name, and opening it doesn't take focus from the combobox. | handoff Accessibility |
+
+### 42.8 QA checklist (`[smoke]` / `[agent]` / `[human]`)
+
+On the stress fixture (`backend-stress-9300` + `web-9300`, or the `-open-9600` pair for the harness),
+Cinémathèque. Run the handoff's
+[Cinémathèque QA checklist](design/query-language-handoff.md#cinémathèque-qa-checklist), items 9 to
+13; they aren't restated here.
+
+1. `[smoke]` `person:(age:<30)` returns videos, and opening one shows a credited person whose page
+   says an age under 30.
+2. `[agent]` Take three people whose pages show an age, one of them dead (age at death). For each,
+   `person:(age:N)` with the page's exact age includes their videos, and `N±1` doesn't. Birthday
+   edges are G1's job; nothing here moves a clock.
+3. `[agent]` Change a Person field's source decision on a person's page, then rerun a bracket on that
+   field: the result follows with no restart.
+4. `[agent]` Sign out. The help lists no owner-only field and still shows coverage. A bracket on a
+   hidden Person field is refused as owner-only.
+5. `[agent]` `-person:(age:<30)` keeps a video whose only person has no birthdate.
+
+### 42.9 Requirement map
+
+| Item | Tests |
+|---|---|
+| P0-11 brackets, logic, refusals | Q1–Q3, Q5, R5, R8, W2, QA 1 |
+| P0-11 resolved value | R1–R4, QA 3 |
+| P0-11 calculated `age` | G1–G4, R5, R6, R9, R10, QA 2 |
+| P0-11 unknowns never match | G1, R6, QA 5 |
+| P0-11 visitors | Q4, A1, A2, QA 4 |
+| P0-11 caps | Q3, Q6 |
+| P0-12 hint and help | W3, A3, W1, handoff QA 9–13 |
+| P0-12 coverage | R9, A4, W4 |
+| P0-12 visitor help | A3, A4, W1, QA 4 |
+| P0-12 unknown field offers help | A5, W5 |
+| RD4 any credit | R7 |
+| RD6 built from the server's list | A3, W1 |
+| Existing playlists unchanged | R10 |
+
+### 42.10 Mutation checks (run once the code exists)
+
+- Replace the `age` SQL's month-day comparison with a day count / 365.25 → G1's Feb 29 and
+  birthday-eve rows fail.
+- Use `substr` on the birthdate without a validity check → G1's `2001-02-30` and `1970-05` rows fail.
+- Compute `age` from today for a dead person → G1's death rows and R5 fail.
+- Bind `'now'` in SQL instead of the clock → G3 fails.
+- Compile a bracket's AND as two `EXISTS` → Q5 and R5's 25-and-45 case fail.
+- Compile `-person:(…)` as `EXISTS (… NOT …)` → R6 fails.
+- Skip the person drain on a visitor bracket → R4 fails. Drop the person `cd_*` trigger for one
+  write path → its R2 row fails.
+- Put the hard-coded `QUERY_FIELDS` back in the help → W1 fails.
+- Leave hidden Person fields in a visitor's `/query/fields` → A3 and A4 fail.
+
+### 42.11 Standing gaps
+
+- **No per-field visitor gating for Person fields exists yet** (`HiddenFromVisitors` covers file
+  facts). A2 pins parity with whatever the person page hides; if both hide nothing, the visitor rows
+  pass trivially. The security review decides whether that is acceptable.
+- **Eye colour isn't mapped** in any worktree's config. Tests use a stand-in Person field (42.2), and
+  the owner's own query is checked once the live mapping has it (worklog Up next 3).
+- **Performance.** No case times a bracket on the `-big` fixture. The `(field_key, norm_value)` index
+  bounds the join, but `age` isn't indexed and scans people with a birthdate. Add a timing case if it
+  is reported slow.

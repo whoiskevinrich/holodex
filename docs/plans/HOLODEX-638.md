@@ -21,16 +21,20 @@ often each Person field is known.
 - [x] design `design-handoff` → `docs/design/**`. `query-language-handoff.md` "the search help" + `query-language-help-mockup.svg`: field hint footer under recent searches with `What can I search?` (owner picked A over a placeholder hint), the help panel with Video / Person (with coverage) / library fields, and the unknown-field refusal linking to it. Owner approved all three states on 2026-12-01; `/implement` pins the sign-off.
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §42. The must-have is G1: the compiled `age` SQL against `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, and the date forms `parseDate` refuses. Plus one-`EXISTS`-per-bracket, the person index against the resolver, visitor parity with the person page, and the help built from `/query/fields`. The tests themselves land in build.
 - [ ] security `security-review`. A new condition inside the security-reviewed query input (P0-9 limits, visitor-hidden Person fields).
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] `/testing-strategy` for P0-11 and P0-12 (the SQL age and `wholeYearsBetween` parity table is the must-have row).
-2. [ ] [—] `/implement HOLODEX-638` to cross into build: pins the design sign-off and opens the Draft PR.
+1. [ ] [—] `/implement HOLODEX-638` to cross into build: pins the design sign-off and opens the Draft PR. Write §42's G1 parity table first.
+2. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · testing strategy
+- skills: testing-strategy, code-review
+- handoff: §42 plans the tests for person brackets and the generated help, with the SQL-vs-Go age parity table as the must-have; every design-phase gate is settled, so next is `/implement HOLODEX-638`.
 
 ### 2026-12-01 · design
 - skills: none (handoff edited in place against the existing F87 handoff's format)
