@@ -38,6 +38,8 @@
 		{:else}
 			<QueryChipGroup
 				members={item.members}
+				lead={item.kind === 'person' ? (item.negated ? 'no one:' : 'one person:') : undefined}
+				negated={item.kind === 'person' && item.negated}
 				{problem}
 				onremove={onremove ? () => onremove(item.path) : undefined}
 				onremovemember={onremove}

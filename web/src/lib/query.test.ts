@@ -176,6 +176,63 @@ describe('the watch conditions', () => {
 	});
 });
 
+// P0-11, owner's pick A: a person:( … ) bracket is an inset box of its conditions.
+describe('person brackets in the chips', () => {
+	const age = (op: string, n: number): QueryNode => ({
+		kind: 'cond',
+		field: 'age',
+		field_label: 'Age',
+		op,
+		lo: n,
+		label: `${op}${n}`,
+		expr: `age:${op}${n}`
+	});
+	const nat: QueryNode = { kind: 'cond', field: 'nationality', field_label: 'Nationality', label: 'iceland', expr: 'nationality:iceland' };
+	const person = (x: QueryNode): QueryNode => ({ kind: 'person', expr: `person:(${printTree(x)})`, items: [x] });
+	const and = (...items: QueryNode[]): QueryNode => ({ kind: 'and', expr: '', items });
+	const or = (...items: QueryNode[]): QueryNode => ({ kind: 'or', expr: '', items });
+	const not = (x: QueryNode): QueryNode => ({ kind: 'not', expr: '', items: [x] });
+	const tag: QueryNode = { kind: 'cond', field: 'tag', id: 5, label: 'comedy', expr: 'tag:5' };
+
+	it('draws a bracket of one AND as one box beside the other chips', () => {
+		const tree = and(tag, person(and(age('>', 30), age('<', 40))));
+		const m = toChips(tree);
+		expect(m.kind).toBe('chips');
+		if (m.kind !== 'chips') return;
+		const box = m.items[1];
+		expect(box).toMatchObject({ kind: 'person', negated: false, path: [1] });
+		if (box.kind !== 'person') return;
+		expect(box.members.map((s) => s.map((c) => c.label))).toEqual([['Age: >30', 'Age: <40']]);
+		expect(box.members[0].map((c) => c.path)).toEqual([
+			[1, 0, 0],
+			[1, 0, 1]
+		]);
+	});
+
+	it('draws a negated bracket and an OR inside one', () => {
+		const neg = toChips(not(person(age('<', 30))));
+		expect(neg).toMatchObject({ kind: 'chips', items: [{ kind: 'person', negated: true, path: [] }] });
+		if (neg.kind === 'chips' && neg.items[0].kind === 'person') expect(neg.items[0].members[0][0].path).toEqual([0, 0]);
+		const either = toChips(person(or(age('<', 30), nat)));
+		if (either.kind !== 'chips' || either.items[0].kind !== 'person') throw new Error('not a box');
+		expect(either.items[0].members.map((s) => s.map((c) => c.label))).toEqual([['Age: <30'], ['Nationality: iceland']]);
+	});
+
+	it('falls back to the Advanced row for a bracket deeper than one OR level', () => {
+		const deep = person(or(and(age('>', 1), or(nat, age('<', 9))), nat));
+		expect(toChips(deep).kind).toBe('advanced');
+	});
+
+	it('removes one condition, the last one taking the bracket with it, and reprints', () => {
+		const tree = and(tag, person(and(age('>', 30), age('<', 40))));
+		expect(exprWithout(tree, [1, 0, 0])).toBe('tag:5 person:(age:<40)');
+		expect(exprWithout(tree, [1])).toBe('tag:5');
+		const lone = and(tag, not(person(age('<', 30))));
+		expect(exprWithout(lone, [1, 0, 0])).toBe('tag:5');
+		expect(printTree(lone)).toBe('tag:5 -person:(age:<30)');
+	});
+});
+
 // §42.7 W1, W4: the help's groups and coverage come from the server's list alone.
 describe('the search help', () => {
 	it('groups the list, owner-only names last', () => {

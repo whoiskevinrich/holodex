@@ -27,6 +27,20 @@ help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net
   *Rejected*: a hint in the placeholder, which goes as soon as you type and clips at 375px.
 - **The help panel and the unknown-field refusal** approved as drawn (mockup panels 2 and 3).
 
+## Decided with owner (2026-12-01): the `person:( … )` chip
+
+- **A bracket is `QueryChipGroup`'s inset box led by `one person:`** (option A): a `FilterChip` per
+  condition (`Age: >30`), joined by `+` for AND and `or` for OR, each with its own `×`; the box's `×`
+  removes the bracket, and removing its last condition removes it too. A lone AND set drops the
+  muted `( )`. `-person:( … )` is the same box with a `border-accent` outline, led by `no one:` in
+  `text-accent`. Spoken: `role="group"` named `one person: Age: >30 and Age: <40`; the box `×` is
+  `Remove one person: …`. A bracket deeper than one OR level is the Advanced query row.
+  *Rejected*: one summary chip (option B), which truncates a long bracket to its first conditions
+  and can't remove one; the box with read-only members (option C), which sends a one-condition
+  change through Edit as text.
+
+![F87 person bracket chip: one person box with an Age chip per condition, and the accent-outlined no one box](query-language-person-chip-mockup.svg)
+
 ## Mockup
 
 ![F87 query language mockup: query mode, error, browse chips, advanced row, empty state, 375px](query-language-mockup.svg)
@@ -97,7 +111,7 @@ does not run (panel 2).
 |---|---|---|---|
 | `FilterChip` | `filter` (existing) | `label`, `onremove` | Plain query conditions, unchanged |
 | `FilterChip` | **`negated`** (new) | `label` (starts with `not `), `onremove` | Transparent fill, 1px `border-accent`, `text-accent`; same 22px height and `×` |
-| `QueryChipGroup` (new) | — | `members: (Condition \| Condition[])[]`, `onremove`, `onremovemember` | Inset box `border border-rule bg-surface-2 rounded-theme p-1 gap-1`, 30px tall; members are `FilterChip`s; an AND set is wrapped in muted `(` `)` with muted `+` between; `or` between members; trailing group `×` in `text-ink` |
+| `QueryChipGroup` (new) | — | `members: (Condition \| Condition[])[]`, `onremove`, `onremovemember`, `lead?`, `negated?` | Inset box `border border-rule bg-surface-2 rounded-theme p-1 gap-1`, 30px tall; members are `FilterChip`s; an AND set is wrapped in muted `(` `)` with muted `+` between; `or` between members; trailing group `×` in `text-ink`. A `person:( … )` bracket sets `lead` (`one person:` in `text-muted`, before the members; a lone AND set drops its `( )`); `negated` makes it `border-accent` with `no one:` in `text-accent` |
 | `AdvancedQueryRow` (new) | — | `text`, `onedit` | Same inset box as the group: `Advanced query` in `text-ink text-xs`, then the canonical query in `font-mono text-[13px] text-muted`, truncated with an ellipsis; `Edit as text` link (`text-accent text-xs underline`) after the box |
 | Nav search input | query mode | — | Adds the `query` tag and mono text; `role="combobox"`, `aria-activedescendant` (the `TagAddInput` rule: focus stays in the input) |
 | Suggestion row | — | `label`, `sub` | Same row as the panel's result rows; a Tag row's sub shows a matched alias and the video count |
@@ -200,3 +214,4 @@ None new. Chips appear and disappear without transitions, as F73 chips do.
 11. `[agent]` As a visitor, the help has no owner-only field and no `muted: owner only` note.
 12. `[agent]` `genre:drama` shows the unknown-field sentence and `See what you can search`, which opens the help; Enter does nothing.
 13. `[agent]` 375px: the help fits the full-width sheet with no sideways scroll; coverage text doesn't collide with long field names.
+14. `[agent]` Browse for `tag:comedy person:(age:>30 age:<40) -person:(age:<30)` draws the `one person:` box (30px, two Age chips joined by `+`, no `( )`) and the accent-outlined `no one:` box; removing `Age: <40` leaves `person:(age:>30)`, and the box `×` removes the bracket.

@@ -6,7 +6,7 @@
 
 /** One node of /query/parse's display tree (internal/query DisplayNode). */
 export interface QueryNode {
-	kind: 'or' | 'and' | 'not' | 'cond' | 'word';
+	kind: 'or' | 'and' | 'not' | 'cond' | 'word' | 'person';
 	expr: string;
 	items?: QueryNode[];
 	field?: string;
@@ -213,7 +213,12 @@ export interface ChipCond {
 
 /** One entry in the chips row. A group is one OR level whose members are a chip or an
  * AND set of chips (the approved `( a + b ) or c` box). */
-export type ChipItem = { kind: 'chip'; chip: ChipCond } | { kind: 'group'; members: ChipCond[][]; path: number[] };
+export type ChipItem =
+	| { kind: 'chip'; chip: ChipCond }
+	| { kind: 'group'; members: ChipCond[][]; path: number[] }
+	/** A `person:( … )` bracket (P0-11, owner's pick A): its conditions as an OR of AND sets,
+	 * `negated` for `-person:( … )`. path is the bracket (or its NOT), which × removes whole. */
+	| { kind: 'person'; negated: boolean; members: ChipCond[][]; path: number[] };
 
 export type ChipModel = { kind: 'chips'; items: ChipItem[] } | { kind: 'advanced'; text: string };
 
@@ -302,8 +307,29 @@ function groupOf(n: QueryNode, path: number[]): ChipItem | null {
 	return { kind: 'group', members, path };
 }
 
-/** The chips row for a query (P0-6): plain and NOT chips, OR groups one level deep, or —
- * for anything deeper — the Advanced query row alone, never a partial chip set. */
+/** A `person:( … )` bracket, or a NOT over one, whose inside the chips can draw: one
+ * condition, an AND of them, or an OR group as `groupOf` draws it. Else null. */
+function personOf(n: QueryNode, path: number[]): ChipItem | null {
+	const negated = n.kind === 'not';
+	const p = negated ? n.items?.[0] : n;
+	if (p?.kind !== 'person' || !p.items?.length) return null;
+	const at = negated ? [...path, 0, 0] : [...path, 0];
+	const x = p.items[0];
+	const single = chipOf(x, at);
+	let members: ChipCond[][] | null = single ? [[single]] : null;
+	if (!members && x.kind === 'and') {
+		const set = (x.items ?? []).map((y, j) => chipOf(y, [...at, j]));
+		members = set.every((c) => c) ? [set as ChipCond[]] : null;
+	} else if (!members && x.kind === 'or') {
+		const g = groupOf(x, at);
+		members = g?.kind === 'group' ? g.members : null;
+	}
+	return members ? { kind: 'person', negated, members, path } : null;
+}
+
+/** The chips row for a query (P0-6): plain and NOT chips, OR groups one level deep,
+ * `person:( … )` brackets over those, or — for anything deeper — the Advanced query row
+ * alone, never a partial chip set. */
 export function toChips(tree: QueryNode): ChipModel {
 	const top = tree.kind === 'and' ? (tree.items ?? []).map((n, i) => [n, [i]] as const) : [[tree, []] as const];
 	const items: ChipItem[] = [];
@@ -313,7 +339,7 @@ export function toChips(tree: QueryNode): ChipModel {
 			items.push({ kind: 'chip', chip });
 			continue;
 		}
-		const group = n.kind === 'or' ? groupOf(n, [...path]) : null;
+		const group = n.kind === 'or' ? groupOf(n, [...path]) : personOf(n, [...path]);
 		if (!group) return { kind: 'advanced', text: tree.expr };
 		items.push(group);
 	}
@@ -336,6 +362,8 @@ export function printTree(n: QueryNode, group = false): string {
 			const x = n.items![0];
 			return '-' + printTree(x, x.kind === 'and' || x.kind === 'or');
 		}
+		case 'person': // printed from its inside, which a chip removal may have changed
+			return `person:(${printTree(n.items![0])})`;
 		default:
 			return n.expr;
 	}
@@ -378,7 +406,7 @@ export function removeAt(tree: QueryNode, path: number[]): QueryNode | null {
 	const kept = removeAt(items[i], rest);
 	if (kept) items[i] = kept;
 	else items.splice(i, 1);
-	if (tree.kind === 'not') return kept ? { ...tree, items: [kept] } : null;
+	if (tree.kind === 'not' || tree.kind === 'person') return kept ? { ...tree, items: [kept] } : null;
 	if (items.length === 0) return null;
 	if (items.length === 1) return items[0];
 	return { ...tree, items };
