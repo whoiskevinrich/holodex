@@ -30,11 +30,15 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [testing] Write §42's G1 parity table first: compiled `age` SQL vs `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, unparseable dates — `docs/testing-strategy.md` §42
+1. [ ] [backend] Build the `person_resolved_values` index on the person completeness drain (§42 R1–R4), then compile `person:( … )` with `ageExpr` over joined birthdate/deathdate columns — `internal/repo`
 2. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: G1 age parity
+- skills: code-review
+- handoff: `ageExpr` (internal/repo/query_age.go) compiles `age` to clock-free SQL and G1 holds it to `resolver.Derive` over 40 rows (mutation-checked); next is the person index and the bracket compile that calls it.
 
 ### 2026-12-01 · testing strategy
 - skills: testing-strategy, code-review, implement
