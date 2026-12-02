@@ -296,8 +296,8 @@ func (p *parser) term(t token) (Node, error) {
 	}
 	if !mapped && !p.stored && (p.inPerson || !knownFields[field]) {
 		msg := fmt.Sprintf("%q isn't something you can search by.", field)
-		if p.inPerson {
-			msg = fmt.Sprintf("%q isn't one of a person's fields, so it can't go inside person:( … ).", field)
+		if _, videoField := p.fields[field]; p.inPerson && (knownFields[field] || videoField) {
+			msg = fmt.Sprintf("%q isn't a person field. Use it outside the brackets.", field)
 		}
 		e := newError(p.src, CodeUnknownField, msg, t.pos, t.pos+len(field))
 		e.Field = field

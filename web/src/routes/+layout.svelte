@@ -10,6 +10,7 @@
 	import ActivityIndicator from '#lib/components/activity/ActivityIndicator.svelte';
 	import SearchResultsPanel from '#lib/components/entity/SearchResultsPanel.svelte';
 	import QuerySuggestPanel from '#lib/components/entity/QuerySuggestPanel.svelte';
+	import QueryHelp from '#lib/components/entity/QueryHelp.svelte';
 	import { isQueryMode } from '#lib/query.ts';
 	import { queryAssist } from '#lib/queryAssist.svelte.ts';
 	import HotkeySheet from '#lib/components/shared/HotkeySheet.svelte';
@@ -33,7 +34,11 @@
 	let boxOpen = $state(false);
 	let activeIdx = $state(-1); // keyboard-highlighted history row, -1 = none
 	const hasQuery = $derived(navSearch.query.trim() !== '');
-	const showHistory = $derived(boxOpen && !hasQuery && searchHistory.items.length > 0);
+	// A focused, empty box shows recent searches and the field hint, or the hint alone (P0-12).
+	const showHistory = $derived(boxOpen && !hasQuery);
+	// The search help, shared by the recent-searches dropdown and the query panel so it stays
+	// open from one to the other. Typing plain words closes it (handoff States).
+	let helpOpen = $state(false);
 	const showPanel = $derived(boxOpen && hasQuery);
 	// F87 query mode (query-language-handoff.md): a field condition, an operator or a
 	// parenthesis in the box makes it a video query — suggestions in place of the tabs,
@@ -44,6 +49,9 @@
 	$effect(() => {
 		queryAnnounce = queryMode ? 'Query mode' : '';
 		if (!queryMode) queryAssist.reset();
+	});
+	$effect(() => {
+		if (hasQuery && !queryMode) helpOpen = false;
 	});
 	function assistUpdate() {
 		if (queryMode && searchInput) {
@@ -158,6 +166,7 @@
 	function closeBox() {
 		boxOpen = false;
 		activeIdx = -1;
+		helpOpen = false; // the help belongs to one focus session
 	}
 
 	// Run a search: record it in history, then navigate. Shared by form submit and
@@ -338,58 +347,81 @@
 		     instant the user types, when the live results panel takes over below.
 		     Roving tabindex (NS5): the highlighted row is the lone tab stop. -->
 		{#if showHistory}
-			<ul
-				id="search-history"
-				role="listbox"
-				aria-label="Recent searches"
-				class="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-theme border border-rule bg-surface shadow-lg"
+			<!-- A dropdown; the full-width sheet below sm only while the help makes it tall. -->
+			<div
+				class="absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] overflow-y-auto rounded-theme border border-rule bg-surface shadow-lg {helpOpen
+					? 'max-sm:fixed max-sm:bottom-0 max-sm:top-[var(--header-height,3.5rem)] max-sm:mt-0 max-sm:max-h-none max-sm:rounded-none max-sm:border-x-0'
+					: ''}"
 			>
-				{#each searchHistory.items as q, i (q)}
-					<li role="presentation">
-						<div
-							class="flex items-center gap-2 {i === activeIdx ? 'bg-surface-2 text-ink' : 'text-ink hover:bg-surface-2'}"
-						>
+				{#if searchHistory.items.length}
+					<ul id="search-history" role="listbox" aria-label="Recent searches">
+						{#each searchHistory.items as q, i (q)}
+							<li role="presentation">
+								<div
+									class="flex items-center gap-2 {i === activeIdx ? 'bg-surface-2 text-ink' : 'text-ink hover:bg-surface-2'}"
+								>
+									<button
+										data-history-index={i}
+										type="button"
+										role="option"
+										aria-selected={i === activeIdx}
+										tabindex={i === activeIdx ? 0 : -1}
+										onclick={() => pickHistory(q)}
+										onfocus={() => (activeIdx = i)}
+										onmouseenter={() => (activeIdx = i)}
+										onkeydown={(e) => onHistoryRowKey(e, i)}
+										class="flex-1 truncate px-3 py-1.5 text-left text-sm"
+									>
+										{q}
+									</button>
+									<button
+										type="button"
+										aria-label={`Remove "${q}" from history`}
+										class="shrink-0 px-2 text-muted hover:text-ink"
+										onclick={() => {
+											searchHistory.remove(q);
+											activeIdx = -1; // list shifted — drop the (now stale) highlight
+										}}
+									>
+										×
+									</button>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if helpOpen}
+					<QueryHelp id="search-help" isOwner={activity.effectiveOwner} />
+				{/if}
+				<!-- The field hint (P0-12): four built-ins and the way into the full help. -->
+				<div class="border-t border-rule px-3 py-1.5 text-xs text-muted">
+					<p>Search by field: <span class="font-mono">tag: person: studio: year:</span> and more</p>
+					<div class="mt-1 flex items-center justify-between gap-3">
+						{#if searchHistory.items.length}
 							<button
-								data-history-index={i}
 								type="button"
-								role="option"
-								aria-selected={i === activeIdx}
-								tabindex={i === activeIdx ? 0 : -1}
-								onclick={() => pickHistory(q)}
-								onfocus={() => (activeIdx = i)}
-								onmouseenter={() => (activeIdx = i)}
-								onkeydown={(e) => onHistoryRowKey(e, i)}
-								class="flex-1 truncate px-3 py-1.5 text-left text-sm"
-							>
-								{q}
-							</button>
-							<button
-								type="button"
-								aria-label={`Remove "${q}" from history`}
-								class="shrink-0 px-2 text-muted hover:text-ink"
+								class="hover:text-ink"
 								onclick={() => {
-									searchHistory.remove(q);
-									activeIdx = -1; // list shifted — drop the (now stale) highlight
+									searchHistory.clear();
+									activeIdx = -1;
 								}}
 							>
-								×
+								Clear history
 							</button>
-						</div>
-					</li>
-				{/each}
-				<li>
-					<button
-						type="button"
-						class="block w-full border-t border-rule px-3 py-1.5 text-left text-xs text-muted hover:text-ink"
-						onclick={() => {
-							searchHistory.clear();
-							activeIdx = -1;
-						}}
-					>
-						Clear history
-					</button>
-				</li>
-			</ul>
+						{:else}
+							<span></span>
+						{/if}
+						<button
+							type="button"
+							class="text-ink underline"
+							aria-expanded={helpOpen}
+							aria-controls="search-help"
+							onmousedown={(e) => e.preventDefault()}
+							onclick={() => (helpOpen = !helpOpen)}>{helpOpen ? 'Hide help' : 'What can I search?'}</button
+						>
+					</div>
+				</div>
+			</div>
 		{:else if showPanel && queryMode}
 			<QuerySuggestPanel
 				text={navSearch.query}
@@ -400,6 +432,7 @@
 				listId="query-suggestions"
 				errorId="query-error"
 				isOwner={activity.effectiveOwner}
+				bind:helpOpen
 				onpick={(i) => {
 					applySuggestion(i);
 					searchInput?.focus();

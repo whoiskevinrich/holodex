@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
 	caretContext,
 	condLabel,
+	coverageText,
 	echoParts,
 	exprWithout,
 	fieldsFor,
 	groupLabel,
+	helpGroups,
 	insertAt,
 	isQueryMode,
 	libraryFields,
@@ -171,6 +173,30 @@ describe('the watch conditions', () => {
 			expect(fieldsFor(true)).toContain(f);
 			expect(fieldsFor(false)).not.toContain(f);
 		}
+	});
+});
+
+// §42.7 W1, W4: the help's groups and coverage come from the server's list alone.
+describe('the search help', () => {
+	it('groups the list, owner-only names last', () => {
+		const g = helpGroups([
+			{ field: 'matched', group: 'video', owner_only: true },
+			{ field: 'tag', group: 'video' },
+			{ field: 'age', group: 'person', known: 1, of: 2 },
+			{ field: 'container', group: 'library', owner_only: true },
+			{ field: 'director', group: 'library' }
+		]);
+		expect(g.video).toEqual({ open: ['tag'], ownerOnly: ['matched'] });
+		expect(g.person.map((f) => f.field)).toEqual(['age']);
+		expect(g.library).toEqual({ open: ['director'], ownerOnly: ['container'] });
+	});
+	it('words coverage in whole percent, under 1% for a share that rounds to nothing', () => {
+		expect(coverageText({ known: 64, of: 100 })).toBe('known for 64% of people');
+		expect(coverageText({ known: 2, of: 3 })).toBe('known for 67% of people');
+		expect(coverageText({ known: 1, of: 300 })).toBe('known for under 1% of people');
+		expect(coverageText({ known: 0, of: 300 })).toBe('known for 0% of people');
+		expect(coverageText({ known: 0, of: 0 })).toBe('');
+		expect(coverageText({})).toBe('');
 	});
 });
 

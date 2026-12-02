@@ -141,6 +141,21 @@ func TestPersonBracketOwnerOnly(t *testing.T) {
 	}
 }
 
+// A5's copy (handoff "Copy"): a video field inside a bracket says to move it out; a field
+// nobody has gets the plain unknown-field sentence, which the panel follows with its help link.
+func TestPersonBracketMessages(t *testing.T) {
+	for src, want := range map[string]string{
+		`person:(tag:comedy)`: `"tag" isn't a person field. Use it outside the brackets.`,
+		`person:(director:x)`: `"director" isn't a person field. Use it outside the brackets.`,
+		`person:(eye:grey)`:   `"eye" isn't something you can search by.`,
+	} {
+		_, err := ParseWith(src, personTestFields)
+		if e := asErr(t, err); e.Message != want || e.Code != CodeUnknownField {
+			t.Errorf("%s: %s %q, want %q", src, e.Code, e.Message, want)
+		}
+	}
+}
+
 // A stored bracket naming a Person field since removed keeps it as gone, not refused.
 func TestPersonBracketStored(t *testing.T) {
 	q, err := ParseStored(`person:(eye:grey)`, personTestFields)

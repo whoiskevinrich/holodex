@@ -30,13 +30,17 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Build the help from `/query/fields` (groups `video` / `person` / `library`, "known for N% of people" from `known`/`of`), the hint footer, and a `person:( … )` chip (display kind `person`, today the advanced row) — `web/src/lib/query.ts`, `QuerySuggestPanel.svelte`
+1. [ ] [frontend] Draw `person:( … )` as a chip (display kind `person`, today the advanced row), and offer only Person fields after `person:(` with a video field flagged there (§42 W2); field suggestions still read the hard-coded `QUERY_FIELDS` — `web/src/lib/query.ts`, `queryAssist.svelte.ts`
 2. [ ] [security] `/security-review` the new bracket condition and the field list (P0-9 limits, visitor-hidden Person fields, visitor coverage without a drain)
 3. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
 4. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 5. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: search help
+- skills: code-review
+- handoff: The search help (`entity/QueryHelp.svelte`) is built from `/query/fields` and opens from the recent-searches footer, `Syntax`, and an unknown field's `See what you can search`; QA 9–13 pass at desktop and 375px. Next is the `person:( … )` chip and Person-field suggestions inside a bracket.
 
 ### 2026-12-01 · build: person field list
 - skills: code-review

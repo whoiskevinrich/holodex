@@ -42,6 +42,40 @@ const HEADINGS: Record<string, string> = {
 	played: 'Played'
 };
 
+/** GET /query/fields for this reader, loaded once per owner status and shared by every
+ * search box: the help lists it, and suggestions read its mapped fields. */
+class QueryFieldList {
+	/** The list for `owner`, or null until it arrives. */
+	list = $state<QueryFieldInfo[] | null>(null);
+	failed = $state(false);
+	private owner: boolean | null = null;
+	private pending: Promise<QueryFieldInfo[]> | null = null;
+
+	load(isOwner: boolean): Promise<QueryFieldInfo[]> {
+		if (this.owner === isOwner && (this.pending || this.list)) return this.pending ?? Promise.resolve(this.list ?? []);
+		this.owner = isOwner;
+		this.list = null;
+		this.failed = false;
+		const p = api
+			.queryFields()
+			.then((r) => {
+				if (this.pending === p) this.list = r.fields;
+				return r.fields;
+			})
+			.catch(() => {
+				if (this.pending === p) this.failed = true;
+				return [] as QueryFieldInfo[];
+			})
+			.finally(() => {
+				if (this.pending === p) this.pending = null;
+			});
+		this.pending = p;
+		return p;
+	}
+}
+
+export const queryFieldList = new QueryFieldList();
+
 export class QueryAssist {
 	parse = $state<QueryParseResult | null>(null);
 	/** The text `parse` answered for: its offsets slice this text, not a newer one. */
@@ -59,7 +93,6 @@ export class QueryAssist {
 	private suggestSeq = 0;
 	private providers: string[] | null = null;
 	private playlists: string[] | null = null;
-	private mapped: QueryFieldInfo[] | null = null;
 
 	/** The parse error for text, or null while text's own parse hasn't answered. */
 	errorFor(text: string): QueryError | null {
@@ -118,8 +151,8 @@ export class QueryAssist {
 			ctx.kind === 'none' ? { label, insert, start: 0, end: 0 } : { label, sub, insert, start: ctx.start, end: ctx.end };
 		try {
 			if (ctx.kind === 'field') {
-				this.mapped ??= libraryFields((await api.queryFields()).fields);
-				rows = fieldsFor(isOwner, this.mapped.map((f) => f.field))
+				const mapped = libraryFields(await queryFieldList.load(isOwner));
+				rows = fieldsFor(isOwner, mapped.map((f) => f.field))
 					.filter((f) => f.startsWith(ctx.prefix))
 					.map((f) => ({ ...at(`${f}:`, `${f}:`), field: true }));
 			} else if (ctx.kind === 'value') {
@@ -174,8 +207,7 @@ export class QueryAssist {
 						}
 						break;
 					default: {
-						this.mapped ??= libraryFields((await api.queryFields()).fields);
-						const info = this.mapped.find((f) => f.field === ctx.field);
+						const info = libraryFields(await queryFieldList.load(isOwner)).find((f) => f.field === ctx.field);
 						heading = info?.label ?? '';
 						if (info?.kind === 'date') rows = DATE_HINTS.filter((d) => d.startsWith(p)).map((d) => at(d));
 						else if (info && info.kind !== 'number') rows = (await api.queryValues(info.field, p)).values.map((x) => at(x));
@@ -214,7 +246,6 @@ export class QueryAssist {
 		this.parseSeq++;
 		this.suggestSeq++;
 		this.playlists = null;
-		this.mapped = null;
 		this.parse = null;
 		this.parsedText = '';
 		this.suggestions = [];

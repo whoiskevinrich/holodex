@@ -41,6 +41,30 @@ export function libraryFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
 	return fields.filter((f) => f.group === 'library');
 }
 
+/** A help group's field names: the reader's usable ones, then the owner-only ones (muted). */
+export interface HelpNames {
+	open: string[];
+	ownerOnly: string[];
+}
+
+/** The search help's three groups (P0-12, handoff "the search help"), built from the server's
+ * field list alone, so a field the parser takes is listed the day it can be searched. */
+export function helpGroups(fields: QueryFieldInfo[]): { video: HelpNames; person: QueryFieldInfo[]; library: HelpNames } {
+	const names = (group: QueryFieldInfo['group']): HelpNames => {
+		const of = fields.filter((f) => f.group === group);
+		return { open: of.filter((f) => !f.owner_only).map((f) => f.field), ownerOnly: of.filter((f) => f.owner_only).map((f) => f.field) };
+	};
+	return { video: names('video'), person: fields.filter((f) => f.group === 'person'), library: names('library') };
+}
+
+/** A Person field's coverage in the help's words: `known for 64% of people`, `under 1%` for a
+ * share that rounds to nothing, and '' when there are no people to count or no coverage sent. */
+export function coverageText(f: Pick<QueryFieldInfo, 'known' | 'of'>): string {
+	if (f.known === undefined || !f.of) return '';
+	const pct = Math.round((f.known * 100) / f.of);
+	return `known for ${pct === 0 && f.known > 0 ? 'under 1' : pct}% of people`;
+}
+
 /** A refused query (internal/query Error). start/end are UTF-16 offsets into the text. */
 export interface QueryError {
 	code: string;
