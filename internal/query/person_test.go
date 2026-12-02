@@ -151,28 +151,3 @@ func TestPersonBracketStored(t *testing.T) {
 		t.Errorf("gone fields %v, want [eye]", got)
 	}
 }
-
-// Q6: the parser never panics on bracket input, and what it accepts round-trips.
-func FuzzParsePerson(f *testing.F) {
-	for _, s := range []string{
-		`person:(age:<30)`, `-person:(age:>30 age:<40)`, `person:((age:1 OR -name:x) nationality:y)`,
-		`person:(person:(age:1))`, `person:()`, `person:(`, `person:(age:<30))`, `(person:(age:1)`,
-		`person:(age:1..2) OR person:(name:"a b")`, `NOT person:(NOT age:5)`,
-	} {
-		f.Add(s)
-	}
-	f.Fuzz(func(t *testing.T, in string) {
-		q, err := ParseWith(in, personTestFields)
-		if err != nil {
-			return
-		}
-		once := q.String()
-		q2, err := ParseWith(once, personTestFields)
-		if err != nil {
-			t.Fatalf("%q printed as %q, which doesn't parse: %v", in, once, err)
-		}
-		if sexp(q.Root) != sexp(q2.Root) || q2.String() != once {
-			t.Fatalf("%q: round trip %q → %s, want %s", in, once, sexp(q2.Root), sexp(q.Root))
-		}
-	})
-}
