@@ -23,10 +23,10 @@ often each Person field is known.
 - [x] spec `write-spec` → `docs/specs/**`. `query-language.md` P0-11 (person conditions), P0-12 (generated help, coverage shown to everyone), RD3–RD7. Owner decisions 2026-12-01: nested brackets, any credit, resolved value, calculated fields included, coverage shown.
 - [x] architecture `architecture` → `docs/architecture/**`. `field-resolution.md` "A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs". Owner picked both on 2026-12-01: a sibling `person_resolved_values` index on the person completeness drain (over one generalized table, or resolving in Go), and `age` compiled to SQL over stored birthdate/deathdate with the clock as a parameter (over storing age and re-draining daily).
 - [x] design `design-handoff` → `docs/design/**`. `query-language-handoff.md` "the search help" + `query-language-help-mockup.svg`: field hint footer under recent searches with `What can I search?` (owner picked A over a placeholder hint), the help panel with Video / Person (with coverage) / library fields, and the unknown-field refusal linking to it. Owner approved all three states on 2026-12-01; the sign-off is pinned at f3c4be50.
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
+- [x] backend → `{cmd,internal,providers}/**`. Migration 0075 `person_resolved_values` on the person drain, `ageExpr` (G1 parity over 40 rows), `person:( … )` parse and one-`EXISTS` compile, `/query/fields` groups with Person coverage; §42 G/R/Q/A tests pass.
+- [x] frontend → `web/src/**`. `QueryHelp` from `/query/fields`, the field hint footer, `See what you can search`, the `person:( … )` chip (owner's option A), Person-field suggestions inside a bracket; §42 W tests pass, design QA 9–14 pass.
 - [x] testing `testing-strategy` → `docs/testing-strategy.md` §42. The must-have is G1: the compiled `age` SQL against `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, and the date forms `parseDate` refuses. Plus one-`EXISTS`-per-bracket, the person index against the resolver, visitor parity with the person page, and the help built from `/query/fields`. The tests themselves land in build.
-- [/] security `security-review`. A new condition inside the security-reviewed query input (P0-9 limits, visitor-hidden Person fields).
+- [x] security `security-review`. A new condition inside the security-reviewed query input (P0-9 limits, visitor-hidden Person fields). Reviewed 2026-12-02: nothing exploitable; values and field keys bound, owner-only Person fields refused to visitors, `/query/fields` drops owner-only entries before counting.
 
 ## Up next — ordered (position = priority)
 
@@ -38,8 +38,8 @@ often each Person field is known.
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-02 · security review
-- skills: security-review
-- handoff: Security review found nothing exploitable: every bracket value and field key is bound, owner-only Person fields are refused to visitors through `Walk`, `/query/fields` drops owner-only entries before counting, and the frontend adds no raw HTML; `/handoff` can now judge the backend, frontend and security gates.
+- skills: security-review, handoff
+- handoff: Every gate is settled (security review found nothing exploitable; owner confirmed the build matches the approved help and chip mockups on 2026-12-02) and PR #601 is ready for review; at merge, renumber migration 0075 if HOLODEX-626 lands first.
 
 ### 2026-12-01 · build: bracket suggestions
 - skills: code-review
@@ -68,19 +68,3 @@ often each Person field is known.
 ### 2026-12-01 · build: G1 age parity
 - skills: code-review
 - handoff: `ageExpr` (internal/repo/query_age.go) compiles `age` to clock-free SQL and G1 holds it to `resolver.Derive` over 40 rows (mutation-checked); next is the person index and the bracket compile that calls it.
-
-### 2026-12-01 · testing strategy
-- skills: testing-strategy, code-review, implement
-- handoff: Crossed into build — design signed off at f3c4be50; draft PR #601 open. Start at §42's G1 parity table (compiled `age` SQL vs `deriveAge`), then the backend.
-
-### 2026-12-01 · design
-- skills: none (handoff edited in place against the existing F87 handoff's format)
-- handoff: The search help design is approved and committed (hint under recent searches, help panel with person-field coverage, unknown-field link to the help); next is the testing strategy, then `/implement`.
-
-### 2026-12-01 · architecture
-- skills: architecture
-- handoff: Person conditions read a sibling `person_resolved_values` index filled by the person completeness drain, and `age` compiles to SQL over birthdate/deathdate with an injected clock; next is the help-panel design handoff.
-
-### 2026-12-01 · brainstorm → spec
-- skills: product-management:brainstorm, code-review
-- handoff: The spec is written; the syntax help was never removed, only hidden in query mode and 6 fields out of date. Next is the architecture call on searching resolved Person values, then the help-panel design.
