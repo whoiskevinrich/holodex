@@ -22,7 +22,7 @@ often each Person field is known.
 
 - [x] spec `write-spec` → `docs/specs/**`. `query-language.md` P0-11 (person conditions), P0-12 (generated help, coverage shown to everyone), RD3–RD7. Owner decisions 2026-12-01: nested brackets, any credit, resolved value, calculated fields included, coverage shown.
 - [x] architecture `architecture` → `docs/architecture/**`. `field-resolution.md` "A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs". Owner picked both on 2026-12-01: a sibling `person_resolved_values` index on the person completeness drain (over one generalized table, or resolving in Go), and `age` compiled to SQL over stored birthdate/deathdate with the clock as a parameter (over storing age and re-draining daily).
-- [x] design `design-handoff` → `docs/design/**`. `query-language-handoff.md` "the search help" + `query-language-help-mockup.svg`: field hint footer under recent searches with `What can I search?` (owner picked A over a placeholder hint), the help panel with Video / Person (with coverage) / library fields, and the unknown-field refusal linking to it. Owner approved all three states on 2026-12-01; `/implement` pins the sign-off.
+- [x] design `design-handoff` → `docs/design/**`. `query-language-handoff.md` "the search help" + `query-language-help-mockup.svg`: field hint footer under recent searches with `What can I search?` (owner picked A over a placeholder hint), the help panel with Video / Person (with coverage) / library fields, and the unknown-field refusal linking to it. Owner approved all three states on 2026-12-01; the sign-off is pinned at f3c4be50.
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [x] testing `testing-strategy` → `docs/testing-strategy.md` §42. The must-have is G1: the compiled `age` SQL against `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, and the date forms `parseDate` refuses. Plus one-`EXISTS`-per-bracket, the person index against the resolver, visitor parity with the person page, and the help built from `/query/fields`. The tests themselves land in build.
@@ -30,7 +30,7 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] `/implement HOLODEX-638` to cross into build: pins the design sign-off and opens the Draft PR. Write §42's G1 parity table first.
+1. [ ] [testing] Write §42's G1 parity table first: compiled `age` SQL vs `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, unparseable dates — `docs/testing-strategy.md` §42
 2. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
 3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
