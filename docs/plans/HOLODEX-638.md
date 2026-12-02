@@ -26,16 +26,20 @@ often each Person field is known.
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [x] testing `testing-strategy` → `docs/testing-strategy.md` §42. The must-have is G1: the compiled `age` SQL against `deriveAge` / `deriveAgeAtDeath` over birthday edges, Feb 29, and the date forms `parseDate` refuses. Plus one-`EXISTS`-per-bracket, the person index against the resolver, visitor parity with the person page, and the help built from `/query/fields`. The tests themselves land in build.
-- [ ] security `security-review`. A new condition inside the security-reviewed query input (P0-9 limits, visitor-hidden Person fields).
+- [/] security `security-review`. A new condition inside the security-reviewed query input (P0-9 limits, visitor-hidden Person fields).
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [security] `/security-review` the new bracket condition and the field list (P0-9 limits, visitor-hidden Person fields, visitor coverage without a drain)
-2. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
-3. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
-4. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+1. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
+2. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
+3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+4. [ ] [—] If a Person field is ever made visitor-hidden, hide `age` with birthdate (it reads birthdate from the index) and check `queryFieldSpec` carries `OwnerOnly` for Person fields.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-02 · security review
+- skills: security-review
+- handoff: Security review found nothing exploitable: every bracket value and field key is bound, owner-only Person fields are refused to visitors through `Walk`, `/query/fields` drops owner-only entries before counting, and the frontend adds no raw HTML; `/handoff` can now judge the backend, frontend and security gates.
 
 ### 2026-12-01 · build: bracket suggestions
 - skills: code-review
