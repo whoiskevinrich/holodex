@@ -72,6 +72,24 @@ func resolvedValueRows(fields query.Fields, resolved []resolver.ResolvedField) [
 	return out
 }
 
+// personResolvedValueRows is what one person's resolve puts in the person index: its
+// queryable Person fields, by the same exclusions as the video index, plus the inputs of
+// the compiled `age` (field-resolution.md, "A person's winning values get a sibling index").
+func personResolvedValueRows(fields []mapping.Field, resolved []resolver.ResolvedField) []repo.ResolvedValue {
+	specs := query.Fields{}
+	for _, f := range fields {
+		if spec, ok := queryFieldSpec(f); ok {
+			specs[f.Canonical] = spec
+		}
+	}
+	for _, input := range repo.AgeInputs {
+		if _, ok := specs[input]; !ok {
+			specs[input] = query.FieldSpec{Kind: query.KindDate}
+		}
+	}
+	return resolvedValueRows(specs, resolved)
+}
+
 // drainForFilter brings the index and the change stamp up to date before a read that
 // depends on them, a visitor's included: the one exception to "visitors never drain".
 func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string) {

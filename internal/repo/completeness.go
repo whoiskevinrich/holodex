@@ -168,6 +168,11 @@ func (r *Repo) writeCompleteness(ctx context.Context, entityType string, ids []i
 			return err
 		}
 	}
+	if clearDirty && entityType == model.EnrichEntityPerson {
+		if err := writePersonResolvedValues(ctx, tx, ids, rows); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 

@@ -6,6 +6,10 @@ import (
 	"time"
 )
 
+// AgeInputs are the Person fields ageExpr reads, which the person index stores even when
+// they aren't otherwise queryable.
+var AgeInputs = []string{"birthdate", "deathdate"}
+
 // ageExpr compiles the computed Person field `age` to SQL over its stored inputs
 // (field-resolution.md, "computed fields are rewritten to SQL over their inputs"). birth
 // and death are SQL expressions yielding the person's winning birthdate and deathdate

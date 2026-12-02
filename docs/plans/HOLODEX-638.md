@@ -30,11 +30,17 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Build the `person_resolved_values` index on the person completeness drain (§42 R1–R4), then compile `person:( … )` with `ageExpr` over joined birthdate/deathdate columns — `internal/repo`
-2. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
-3. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+1. [ ] [backend] Parse and compile `person:( … )`: one `EXISTS` over `video_people` + `person_resolved_values`, `age` via `ageExpr` over the raw `value` of joined birthdate/deathdate rows; drain first (§42 Q1–Q5, R4–R7) — `internal/query`, `internal/repo`
+2. [ ] [testing] With the compile, add R2's query-level half (no explicit drain) plus the alias-add and credit-added steps — `internal/api/person_resolved_values_test.go`
+3. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
+4. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
+5. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: person index
+- skills: code-review
+- handoff: `person_resolved_values` (migration 0075) is filled by the person drain from the same resolve the page uses, keeps birthdate/deathdate raw for `ageExpr`, and re-drains a person when their video is restored (R1–R3 tested); next is parsing and compiling `person:( … )`.
 
 ### 2026-12-01 · build: G1 age parity
 - skills: code-review
