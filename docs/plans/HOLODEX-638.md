@@ -38,7 +38,7 @@ often each Person field is known.
 
 ### 2026-12-01 · testing strategy
 - skills: testing-strategy, code-review, implement
-- handoff: §42 plans the tests for person brackets and the generated help, with the SQL-vs-Go age parity table as the must-have; every design-phase gate is settled, so next is `/implement HOLODEX-638`.
+- handoff: Crossed into build — design signed off at f3c4be50; draft PR #601 open. Start at §42's G1 parity table (compiled `age` SQL vs `deriveAge`), then the backend.
 
 ### 2026-12-01 · design
 - skills: none (handoff edited in place against the existing F87 handoff's format)
