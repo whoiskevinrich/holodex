@@ -30,13 +30,16 @@ often each Person field is known.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Offer only Person fields after `person:(` and flag a video field typed there (§42 W2); field suggestions still read the hard-coded `QUERY_FIELDS` — `web/src/lib/query.ts`, `queryAssist.svelte.ts`
-2. [ ] [security] `/security-review` the new bracket condition and the field list (P0-9 limits, visitor-hidden Person fields, visitor coverage without a drain)
-3. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
-4. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
-5. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
+1. [ ] [security] `/security-review` the new bracket condition and the field list (P0-9 limits, visitor-hidden Person fields, visitor coverage without a drain)
+2. [ ] [—] Migration 0075 skips 0073/0074, which HOLODEX-626 holds in flight; renumber at merge, whichever lands second.
+3. [ ] [—] Decide at build whether `age_at_death` gets its own SQL rewrite or stays unqueryable (`age` already covers the dead, §42 G4).
+4. [ ] [—] Map eye colour as a Person field in the live config, so the owner's motivating query `person:(eye_color:grey)` can run.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-01 · build: bracket suggestions
+- skills: code-review
+- handoff: Inside `person:( … )` the suggestions are the Person fields with their coverage (§42 W2), and a video field there shows the parse's "isn't a person field"; the backend and frontend work in §42 is now all built, so `/handoff` can judge those two gates, then the security review is next.
 
 ### 2026-12-01 · build: person bracket chip
 - skills: code-review

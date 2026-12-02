@@ -176,6 +176,29 @@ describe('the watch conditions', () => {
 	});
 });
 
+// §42.7 W2: the caret inside a person:( … ) bracket is on a Person field.
+describe('the caret inside a person bracket', () => {
+	it('switches to query mode as the bracket opens', () => {
+		expect(isQueryMode('person:(')).toBe(true);
+	});
+	it('marks a field or value inside the bracket, nested parentheses included', () => {
+		const at = (text: string) => caretContext(text, text.length);
+		expect(at('person:(ag')).toEqual({ kind: 'field', prefix: 'ag', start: 8, end: 10, inPerson: true });
+		expect(at('tag:x -person:(age:<30 nat')).toMatchObject({ kind: 'field', prefix: 'nat', inPerson: true });
+		expect(at('person:((age:<30 OR nat')).toMatchObject({ kind: 'field', inPerson: true });
+		expect(at('person:(age:<')).toMatchObject({ kind: 'value', field: 'age', prefix: '<', inPerson: true });
+		expect(at('PERSON:(ag')).toMatchObject({ inPerson: true });
+	});
+	it('leaves a term outside any bracket, or after one closes, unmarked', () => {
+		const at = (text: string) => caretContext(text, text.length);
+		expect(at('person:(age:<30) ta')).toEqual({ kind: 'field', prefix: 'ta', start: 17, end: 19 });
+		expect(at('(tag:a OR ta')).not.toHaveProperty('inPerson');
+		// A space between person: and ( is the name condition, not a bracket.
+		expect(at('person: (ta')).not.toHaveProperty('inPerson');
+		expect(at('studio:(ta')).not.toHaveProperty('inPerson');
+	});
+});
+
 // P0-11, owner's pick A: a person:( … ) bracket is an inset box of its conditions.
 describe('person brackets in the chips', () => {
 	const age = (op: string, n: number): QueryNode => ({

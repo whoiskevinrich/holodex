@@ -4,7 +4,7 @@
 // (sort/QueryField, the playlist editor) makes its own, so it never touches the nav box's.
 import { api } from './api';
 import { toMessage } from './format';
-import { caretContext, fieldsFor, insertAt, libraryFields, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
+import { caretContext, coverageText, fieldsFor, insertAt, libraryFields, personFields, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
 import { matchedAlias } from './tagInput';
 
 /** One suggestion row: `label` is shown, `insert` replaces [start, end). */
@@ -150,7 +150,20 @@ export class QueryAssist {
 		const at = (label: string, insert = quoteValue(label), sub?: string): QuerySuggestion =>
 			ctx.kind === 'none' ? { label, insert, start: 0, end: 0 } : { label, sub, insert, start: ctx.start, end: ctx.end };
 		try {
-			if (ctx.kind === 'field') {
+			if (ctx.kind !== 'none' && ctx.inPerson) {
+				// Inside person:( … ) the fields are a person's, each with how often it is known
+				// (§42 W2). A video field typed here gets the parse's own "isn't a person field".
+				// The owner previewing the visitor view holds the owner's list: drop owner-only ones, as the help does.
+				const people = personFields(await queryFieldList.load(isOwner)).filter((f) => isOwner || !f.owner_only);
+				if (ctx.kind === 'field') {
+					heading = 'Person fields';
+					rows = people
+						.filter((f) => f.field.startsWith(ctx.prefix))
+						.map((f) => ({ ...at(`${f.field}:`, `${f.field}:`, coverageText(f) || undefined), field: true }));
+				} else {
+					heading = people.find((f) => f.field === ctx.field)?.label ?? '';
+				}
+			} else if (ctx.kind === 'field') {
 				const mapped = libraryFields(await queryFieldList.load(isOwner));
 				rows = fieldsFor(isOwner, mapped.map((f) => f.field))
 					.filter((f) => f.startsWith(ctx.prefix))

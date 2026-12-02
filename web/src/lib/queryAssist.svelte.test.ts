@@ -1,0 +1,63 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { QueryFieldInfo } from './query';
+
+// §42.7 W2: inside person:( … ) the field suggestions are the Person fields, with coverage.
+const fields: QueryFieldInfo[] = [
+	{ field: 'tag', group: 'video' },
+	{ field: 'age', group: 'person', kind: 'number', label: 'Age', known: 64, of: 100 },
+	{ field: 'name', group: 'person', kind: 'text', label: 'Name', known: 0, of: 0 },
+	{ field: 'notes', group: 'person', kind: 'text', label: 'Notes', owner_only: true },
+	{ field: 'actors', group: 'library', kind: 'list', label: 'Actors' }
+];
+vi.mock('./api', () => ({
+	api: {
+		queryFields: vi.fn(async () => ({ fields })),
+		parseQuery: vi.fn(async () => ({ ok: true, canonical: '' }))
+	}
+}));
+
+const { QueryAssist } = await import('./queryAssist.svelte');
+
+describe('QueryAssist inside a person bracket', () => {
+	it('offers the Person fields, each with how often it is known', async () => {
+		const a = new QueryAssist();
+		const text = 'tag:x person:(a';
+		a.update(text, text.length, true);
+		await expect.poll(() => a.suggestions.map((s) => s.label)).toEqual(['age:']);
+		expect(a.heading).toBe('Person fields');
+		expect(a.suggestions[0]).toMatchObject({ sub: 'known for 64% of people', insert: 'age:', start: 14, end: 15 });
+	});
+
+	it('lists every Person field on an empty prefix, and nothing of the video ones', async () => {
+		const a = new QueryAssist();
+		const text = 'person:(age:<30 n';
+		a.update(text, text.length, false);
+		await expect.poll(() => a.suggestions.map((s) => s.label)).toEqual(['name:']);
+		expect(a.suggestions[0].sub).toBeUndefined(); // no people to count
+	});
+
+	it('offers an owner-only Person field to the owner alone', async () => {
+		const owner = new QueryAssist();
+		owner.update('person:(no', 10, true);
+		await expect.poll(() => owner.suggestions.map((s) => s.label)).toEqual(['notes:']);
+		const visitor = new QueryAssist();
+		visitor.update('person:(n', 9, false);
+		await expect.poll(() => visitor.suggestions.map((s) => s.label)).toEqual(['name:']);
+	});
+
+	it('offers the video fields again after the bracket closes', async () => {
+		const a = new QueryAssist();
+		const text = 'person:(age:<30) ac';
+		a.update(text, text.length, true);
+		await expect.poll(() => a.suggestions.map((s) => s.label)).toEqual(['actors:']);
+		expect(a.heading).toBe('Fields');
+	});
+
+	it('titles a Person field value with its label and lists no values', async () => {
+		const a = new QueryAssist();
+		const text = 'person:(age:';
+		a.update(text, text.length, true);
+		await expect.poll(() => a.heading).toBe('Age');
+		expect(a.suggestions).toEqual([]);
+	});
+});

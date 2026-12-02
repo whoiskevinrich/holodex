@@ -41,6 +41,11 @@ export function libraryFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
 	return fields.filter((f) => f.group === 'library');
 }
 
+/** The Person fields `person:( … )` may name, as the server lists them for this reader. */
+export function personFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
+	return fields.filter((f) => f.group === 'person');
+}
+
 /** A help group's field names: the reader's usable ones, then the owner-only ones (muted). */
 export interface HelpNames {
 	open: string[];
@@ -54,7 +59,7 @@ export function helpGroups(fields: QueryFieldInfo[]): { video: HelpNames; person
 		const of = fields.filter((f) => f.group === group);
 		return { open: of.filter((f) => !f.owner_only).map((f) => f.field), ownerOnly: of.filter((f) => f.owner_only).map((f) => f.field) };
 	};
-	return { video: names('video'), person: fields.filter((f) => f.group === 'person'), library: names('library') };
+	return { video: names('video'), person: personFields(fields), library: names('library') };
 }
 
 /** A Person field's coverage in the help's words: `known for 64% of people`, `under 1%` for a
@@ -149,22 +154,40 @@ export function isQueryMode(text: string): boolean {
 
 /** What the caret is in, for suggestions: a field name being typed, a value after
  * `field:` (quotes stripped from the partial value), or nothing. start/end span the
- * part a suggestion replaces. */
+ * part a suggestion replaces. `inPerson` (present only when true) says the term sits inside
+ * a `person:( … )` bracket, where the fields are a person's (P0-11, §42 W2). */
 export type CaretContext =
-	| { kind: 'field'; prefix: string; start: number; end: number }
-	| { kind: 'value'; field: string; prefix: string; start: number; end: number }
+	| { kind: 'field'; prefix: string; start: number; end: number; inPerson?: true }
+	| { kind: 'value'; field: string; prefix: string; start: number; end: number; inPerson?: true }
 	| { kind: 'none' };
 
+/** Whether the term at index i sits inside a `person:( … )` bracket: an open bracket glued
+ * to a `person:` term, as the server's parser reads one, not yet closed before it. */
+function inPersonBracket(ts: Term[], i: number): boolean {
+	const open: boolean[] = [];
+	for (let j = 0; j < i; j++) {
+		const t = ts[j];
+		if (t.text === '(') {
+			const prev = ts[j - 1];
+			open.push(!!prev && prev.end === t.start && /^-?person:$/i.test(prev.text));
+		} else if (t.text === ')') open.pop();
+	}
+	return open.includes(true);
+}
+
 export function caretContext(text: string, caret: number): CaretContext {
-	const t = terms(text).find((x) => x.start < caret && caret <= x.end);
+	const ts = terms(text);
+	const i = ts.findIndex((x) => x.start < caret && caret <= x.end);
+	const t = ts[i];
 	if (!t || t.text === '(' || t.text === ')') return { kind: 'none' };
+	const person = inPersonBracket(ts, i) ? ({ inPerson: true } as const) : {};
 	const neg = t.text.startsWith('-') ? 1 : 0;
 	const body = t.text.slice(neg, caret - t.start);
 	const colon = body.indexOf(':');
 	if (colon < 0) {
 		// A bare word or a closed quoted phrase: offer field names only for a plain word.
 		if (body.includes('"') || !/^\p{L}[\p{L}_]*$/u.test(body)) return { kind: 'none' };
-		return { kind: 'field', prefix: body.toLowerCase(), start: t.start + neg, end: t.end };
+		return { kind: 'field', prefix: body.toLowerCase(), start: t.start + neg, end: t.end, ...person };
 	}
 	const field = body.slice(0, colon).toLowerCase();
 	if (!/^\p{L}[\p{L}_]*$/u.test(field)) return { kind: 'none' };
@@ -173,7 +196,7 @@ export function caretContext(text: string, caret: number): CaretContext {
 		if (value.length > 1 && value.endsWith('"')) return { kind: 'none' }; // after a closing quote
 		value = value.slice(1);
 	}
-	return { kind: 'value', field, prefix: value, start: t.start + neg + colon + 1, end: t.end };
+	return { kind: 'value', field, prefix: value, start: t.start + neg + colon + 1, end: t.end, ...person };
 }
 
 /** Quotes a value that would not stay one term. */
