@@ -6937,3 +6937,23 @@ Cinémathèque. Run the handoff's
 - **Performance.** No case times a bracket on the `-big` fixture. The `(field_key, norm_value)` index
   bounds the join, but `age` isn't indexed and scans people with a birthdate. Add a timing case if it
   is reported slow.
+
+### 42.12 Promoted fields (P0-13, RD8, HOLODEX-639)
+
+The risk is quiet: a provider key that is sent but never promoted would match values no page shows,
+and a promoted one missing from the catalogue would be refused although the page shows it. Both cases
+run over HTTP in `internal/api/query_promoted_test.go`, against the real repo, its triggers and the drain.
+
+| # | Case | Proves |
+|---|---|---|
+| P1 | A video key a provider sends is refused 400, naming the field, and is absent from `/query/fields` until it is promoted. Promoted, `key:word` matches as text (contains, any case) and `-key:` keeps the rest. The help lists it under the library group with the promotion's label and kind `text`. | P0-13 |
+| P2 | With two providers sending different values, the owner's source decision decides which one matches. The other never does. | P0-13 resolved value, SEC-8 |
+| P3 | Clearing the promotion makes the same query a 400 again and drops it from the help. | P0-13 un-promote |
+| P4 | A Person key promoted with render `chips` is a list inside `person:( … )`: one whole value matches, a word fragment doesn't, and OR works. Used outside a bracket it is refused, and un-promoted it is refused inside one too. | P0-13 on people |
+
+Mutation check: drop the `addPromotedQueryFields` call from `queryFields` → P1 and P4 fail (checked
+2026-12-02).
+
+A smart playlist naming an un-promoted field reads as out of date through the existing gone-field path:
+`ParseStored` marks a field missing from the catalogue as gone. No new case covers it, because the
+catalogue is the only change.

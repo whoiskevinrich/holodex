@@ -90,12 +90,14 @@ needs a well-defined query to translate into, and today there isn't one.
   - **person**: anyone credited on the video is this person (any credit).
   - **person:( … )**: anyone credited on the video (any credit) matches every condition inside the
     brackets, e.g. `person:(age:<30)`. The conditions inside are about the person, not the video:
-    any Person field the owner has mapped, plus the fields Holodex calculates for a person, such as
-    age. One pair of brackets is one person. Two `person:( … )` conditions may be met by two
+    any Person field the owner has mapped or promoted, plus the fields Holodex calculates for a
+    person, such as age. One pair of brackets is one person. Two `person:( … )` conditions may be met by two
     different people.
   - **studio**: one of the video's studios is this studio.
   - **category**, **resolution**, **year**, **duration**: today's browse facets. *year* and
     *duration* take a comparison or a range.
+  - **Mapped and promoted fields**: any video field the owner has mapped, or promoted from a
+    provider, is searched by its name (`field:value`), as P0-13 describes.
   - **matched**: the video is matched to a provider (`matched:any`, or a specific provider by its
     name). Owner-only.
   - **Bare words** (no `field:`): a video matches when its title contains the word **or** it has
@@ -260,6 +262,26 @@ searched.
 - [ ] A term with an unknown field (`foo:bar`) says the field can't be searched and offers the help
       (P0-7), never an empty result.
 
+**P0-13 Promoted fields can be searched.** A provider may start or stop sending a field at any time,
+including values it calculates itself. Once the owner promotes one, it can be searched by its name,
+on videos and inside `person:( … )`, with no change to Holodex. The list of searchable fields is
+read from the promotions as they stand.
+- [ ] Promoting a video field makes `field:value` match the videos whose page shows that value; a
+      promoted Person field works the same way inside `person:( … )`.
+- [ ] A condition tests the **resolved** value the page shows, never a single provider's raw value
+      (as P0-11).
+- [ ] A promoted field is matched as text, as a mapped text field is: the value contains every word
+      of the condition, ignoring case. A field shown as chips matches when one of its values is
+      exactly the condition.
+      Comparisons (`<`, `>`, ranges) aren't offered for promoted fields.
+- [ ] A promoted field appears in the help (P0-12) as soon as it is promoted, with the label the
+      owner gave it.
+- [ ] Un-promoting a field, or a provider no longer sending it, makes a query that names it report
+      an unknown field (P0-7); a smart playlist that names it reads as out of date and never runs
+      with the condition silently dropped.
+- [ ] A field the owner has not promoted can't be searched, even if a provider sends it.
+- [ ] A promoted field follows the same visitor rule as the page that shows it (P0-8).
+
 ### P1: nice to have
 
 - **P1-1 Syntax help.** Now a must-have: P0-12.
@@ -320,6 +342,14 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
 - **RD7 The help shows how often each Person field is known, to everyone** (2026-12-01). *Why*: a
   field known for few people returns few videos, and without the share that looks like a broken
   search. *Rejected*: field names only; coverage for the owner only.
+- **RD8 A provider's own fields become searchable by promotion, and match as text** (2026-12-02).
+  *Why*: providers add and drop fields over time, so the searchable list has to follow the owner's
+  promotions rather than a fixed list; promoting is already how the owner says a field matters. A
+  promotion doesn't say what kind of value a field holds, so text is the one safe match.
+  *Rejected*: searching every field any provider sends (unreviewed, and would match values the page
+  doesn't show); Holodex calculating new fields to order (each needs its own formula, so it can't
+  follow a provider). Number and date comparisons wait for the owner to be able to say a promoted
+  field's kind.
 
 ## Timeline Considerations
 
