@@ -379,7 +379,7 @@ func (h *Handlers) drainCompletenessStrict(ctx context.Context) error {
 			if err != nil {
 				return nil, err
 			}
-			fields := h.queryFields()
+			fields := h.queryFields(ctx)
 			for _, vc := range scored {
 				row := completenessRow(entityType, vc.Video.ID, vc.Completeness)
 				row.Values = resolvedValueRows(fields, vc.Resolved)

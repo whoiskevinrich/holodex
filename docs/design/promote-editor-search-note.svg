@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="402" viewBox="0 0 720 402" font-family="Archivo, system-ui, sans-serif" font-size="12">
+  <title>Promote editor: render-aware search note (HOLODEX-639, approved option B)</title>
+  <rect width="720" height="402" fill="#0c0a09"/>
+
+  <!-- Editor, Text render (default) -->
+  <rect x="16" y="16" width="688" height="208" rx="2" fill="#181310" stroke="#e8a33d"/>
+  <text x="28" y="38" fill="#9b9082">Promote “credited_as” — shared across all people</text>
+  <text x="28" y="60" fill="#9b9082">Label</text>
+  <rect x="28" y="66" width="664" height="20" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+  <text x="36" y="80" fill="#9b9082">Credited_as</text>
+  <text x="28" y="104" fill="#9b9082">Render mode</text>
+  <rect x="28" y="110" width="326" height="20" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+  <text x="36" y="124" fill="#f3ece1">Text ▾</text>
+  <text x="366" y="104" fill="#9b9082">Group</text>
+  <rect x="366" y="110" width="326" height="20" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+  <text x="374" y="124" fill="#f3ece1">Extended ▾</text>
+  <text x="28" y="148" fill="#9b9082">Order</text>
+  <rect x="28" y="154" width="50" height="20" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+  <text x="36" y="168" fill="#f3ece1">0</text>
+  <rect x="24" y="181" width="480" height="18" fill="none" stroke="#e8a33d" stroke-dasharray="3 3"/>
+  <text x="28" y="194" fill="#9b9082">Search with <tspan fill="#f3ece1" font-family="ui-monospace, Consolas, monospace">person:(credited_as:word)</tspan>. It matches when the value contains every word.</text>
+  <text x="596" y="214" fill="#9b9082">Cancel</text>
+  <rect x="638" y="200" width="58" height="20" rx="2" fill="#e8a33d"/>
+  <text x="646" y="214" fill="#1a1206">Promote</text>
+
+  <!-- Chips -->
+  <text x="16" y="250" fill="#9b9082">Render mode = Chips</text>
+  <rect x="16" y="258" width="688" height="32" rx="2" fill="#181310" stroke="#e8a33d"/>
+  <text x="28" y="278" fill="#9b9082">Search with <tspan fill="#f3ece1" font-family="ui-monospace, Consolas, monospace">person:(credited_as:value)</tspan>. It matches one whole value.</text>
+
+  <!-- Image -->
+  <text x="16" y="314" fill="#9b9082">Render mode = Image</text>
+  <rect x="16" y="322" width="688" height="32" rx="2" fill="#181310" stroke="#e8a33d"/>
+  <text x="28" y="342" fill="#9b9082">Images can't be searched.</text>
+
+  <text x="16" y="384" fill="#9b9082">On a video the term is <tspan fill="#f3ece1" font-family="ui-monospace, Consolas, monospace">credited_as:word</tspan>. A studio editor shows no line: studio fields can't be searched.</text>
+</svg>

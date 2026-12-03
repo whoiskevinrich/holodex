@@ -3,11 +3,13 @@ package api
 import (
 	"cmp"
 	"context"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
 
 	"holodex/internal/mapping"
+	"holodex/internal/model"
 	"holodex/internal/query"
 	"holodex/internal/registry"
 	"holodex/internal/repo"
@@ -16,23 +18,71 @@ import (
 
 // Mapped fields in queries (F89 P0-6, SEC-8; field-resolution.md, "Which fields").
 
-// queryFields is the catalogue of queryable fields: the owner's mapping, less anything
-// that isn't a value to compare. Nothing outside it is indexed or compiled.
-func (h *Handlers) queryFields() query.Fields {
+// queryFields is the catalogue of queryable fields: the owner's mapping and promotions,
+// less anything that isn't a value to compare. Nothing outside it is indexed or compiled.
+func (h *Handlers) queryFields(ctx context.Context) query.Fields {
 	out := query.Fields{query.FieldReleased: {
 		Kind:      query.KindDate,
 		OwnerOnly: registry.HiddenFromVisitors(query.ReleaseDateKey),
 	}}
 	addPersonQueryFields(out)
-	if h.mappings == nil {
-		return out
-	}
-	for _, f := range h.mappings.Current().Fields() {
-		if spec, ok := queryFieldSpec(f); ok {
-			out[f.Canonical] = spec
+	if h.mappings != nil {
+		for _, f := range h.mappings.Current().Fields() {
+			if spec, ok := queryFieldSpec(f); ok {
+				out[f.Canonical] = spec
+			}
 		}
 	}
+	// After the mapping: a promotion replaces a mapped field of the same key at resolve
+	// time (mergePromotions), so it does here too.
+	h.addPromotedQueryFields(ctx, out)
 	return out
+}
+
+// addPromotedQueryFields adds the owner's video and Person promotions (P0-13), read as
+// they stand, so a key a provider starts sending is searchable once promoted and one
+// that is un-promoted is an unknown field again. Each becomes the field mergePromotions
+// resolves it as, with the same label and render fold from the provider hints, and goes
+// through queryFieldSpec's exclusions like a mapped field.
+func (h *Handlers) addPromotedQueryFields(ctx context.Context, out query.Fields) {
+	var hints map[string]map[string]repo.ProviderFieldHint
+	if h.enrich != nil {
+		hints = h.enrich.FieldHints(ctx)
+	}
+	providers := slices.Sorted(maps.Keys(hints))
+	for _, et := range []struct{ entity, prefix string }{
+		{model.EnrichEntityVideo, ""},
+		{model.EnrichEntityPerson, query.PersonFieldPrefix},
+	} {
+		promos, err := h.repo.PromotionsForEntityType(ctx, et.entity)
+		if err != nil {
+			h.log.Warn("promotions for query fields", "entity_type", et.entity, "err", err)
+			continue
+		}
+		for _, p := range promos {
+			key := strings.ToLower(strings.TrimSpace(p.FieldKey))
+			if key == "" || strings.HasPrefix(key, model.InternalFieldPrefix) || registry.IsKnown(key) {
+				continue
+			}
+			label, render := p.Label, p.Render
+			for _, ns := range providers {
+				if label != "" && render != "" {
+					break
+				}
+				if hint, ok := lookupHint(hints, ns, key); ok {
+					label, render = cmp.Or(label, hint.Label), cmp.Or(render, hint.Render)
+				}
+			}
+			render = registry.NormalizeDisplay(render)
+			f := mapping.Field{Canonical: key, Label: label, Display: render, Multi: render == registry.DisplayChips}
+			// An excluded promotion still replaces a mapped field of its key at resolve.
+			if spec, ok := queryFieldSpec(f); ok {
+				out[et.prefix+key] = spec
+			} else {
+				delete(out, et.prefix+key)
+			}
+		}
+	}
 }
 
 // addPersonQueryFields adds the Person fields `person:( … )` may name (P0-11), keyed
@@ -139,7 +189,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 		Of    *int `json:"of,omitempty"`
 	}
 	isOwner := h.auth.authorized(r)
-	fields := h.queryFields()
+	fields := h.queryFields(r.Context())
 	// The person index is a cache the drain keeps. The owner's read drains it first; a
 	// visitor reads it as it stands, since a share barely moves and visitors don't drain
 	// outside a query that needs the index.
@@ -184,7 +234,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 // field this reader can't name, or whose values aren't worth listing, offers none.
 func (h *Handlers) queryFieldValues(w http.ResponseWriter, r *http.Request) {
 	field := r.URL.Query().Get("field")
-	spec, ok := h.queryFields()[field]
+	spec, ok := h.queryFields(r.Context())[field]
 	listable := ok && !query.IsBuiltin(field) && !strings.HasPrefix(field, query.PersonFieldPrefix) && (spec.Kind == query.KindText || spec.Kind == query.KindList) &&
 		registry.Lookup(field).Display != "long_text"
 	if !listable || (spec.OwnerOnly && !h.auth.authorized(r)) {

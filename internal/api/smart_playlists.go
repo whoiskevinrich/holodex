@@ -62,7 +62,7 @@ func (h *Handlers) canonicalPlaylistQuery(ctx context.Context, q url.Values) (st
 			if strings.TrimSpace(v) == "" {
 				continue
 			}
-			parsed, err := ParseExpr(ctx, h.repo, v, h.queryFields(), true)
+			parsed, err := ParseExpr(ctx, h.repo, v, h.queryFields(ctx), true)
 			if err != nil {
 				return "", fmt.Errorf("expr: %w", err)
 			}
@@ -166,7 +166,7 @@ func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner
 		case key == "expr":
 			// Stored canonical, so it is parsed, never re-canonicalised: an id that no
 			// longer exists must be a stale ref, not re-read as a name of those digits.
-			if expr, err = query.ParseStored(q.Get(key), h.queryFields()); err != nil {
+			if expr, err = query.ParseStored(q.Get(key), h.queryFields(ctx)); err != nil {
 				return repo.VideoFilter{}, []staleRef{{Kind: staleInvalid, Key: key}}, nil
 			}
 			for _, field := range query.GoneFields(expr.Root) {
@@ -235,13 +235,13 @@ func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner
 
 // usesOwnerOnlyInputs reports whether a playlist with this sort and stored query would
 // need owner-only inputs to evaluate (ADR-121 D4), so it can't be public.
-func (h *Handlers) usesOwnerOnlyInputs(sort string, stored *string) bool {
+func (h *Handlers) usesOwnerOnlyInputs(ctx context.Context, sort string, stored *string) bool {
 	var facets []string
 	if stored != nil {
 		if q, err := url.ParseQuery(*stored); err == nil {
 			facets = q["missing_facet"]
 			if src := q.Get("expr"); src != "" {
-				if expr, err := query.ParseStored(src, h.queryFields()); err == nil && query.OwnerOnly(expr.Root) {
+				if expr, err := query.ParseStored(src, h.queryFields(ctx)); err == nil && query.OwnerOnly(expr.Root) {
 					return true
 				}
 			}
