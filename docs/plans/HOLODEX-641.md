@@ -26,11 +26,15 @@ separate clean-up action, or a clearer refusal, on 2026-12-03.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] By-hand: trim a copy of one of the library's affected films (local ids 207, 209, 210) on edge and confirm the covers survive.
+1. [ ] [—] By-hand, after merge on the testbed's `edge` (owner's choice, 2026-12-03): trim a copy of one of the library's affected films (local ids 207, 209, 210) and confirm the covers survive.
 2. [ ] [—] After the squash merge, pin a HOLODEX-641 "Decided in" line for the still-track bullet in `file-maintenance.md` (the trim section's pin names HOLODEX-613's commit).
 3. [ ] [—] At merge, move HOLODEX-641 to Done by hand if jira-sync doesn't.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-03 · merge for testbed QA
+- skills: —
+- handoff: `edge` is built only from main, so the owner chose to merge #604 and run the by-hand trim of an affected film on the testbed afterwards, as HOLODEX-613 did.
 
 ### 2026-12-03 · diagnose and build
 - skills: code-review
