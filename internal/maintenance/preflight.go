@@ -50,7 +50,7 @@ func CheckFlip(ctx context.Context, t Tools, encoders map[string]bool, path stri
 
 // checkOp is the shared preflight. kept scales the free space to the share of the file an operation
 // writes. trim adds what a cut can't do: a second video track can only be cut on a keyframe, so its
-// range would disagree with the main one's.
+// range would disagree with the main one's. Cover art, a still track included, isn't cut at all.
 func checkOp(ctx context.Context, t Tools, encoders map[string]bool, path string, kept float64, trim bool) (Preflight, error) {
 	fi, err := os.Stat(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -96,7 +96,9 @@ func checkOp(ctx context.Context, t Tools, encoders map[string]bool, path string
 	if trim {
 		tracks := 0
 		for _, s := range p.Streams {
-			if s.CodecType == "video" && s.Disposition["attached_pic"] == 0 {
+			// Only Matroska's cut carries a still track whole (and only it tags one with a MIME type).
+			cover := s.Disposition["attached_pic"] != 0 || family == FamilyMKV && isStillTrack(s)
+			if s.CodecType == "video" && !cover {
 				tracks++
 			}
 		}

@@ -6548,6 +6548,7 @@ with the cut check. All fixtures are 320×240 and about 6 s, so the matrix fits 
 | K7 | MKV | H.264 | AC3 and AAC audio |
 | K8 | MKV | H.264, video only | The cut pass is skipped, and tags still carry |
 | K9 | MKV | H.264 | 24-bit FLAC (HOLODEX-624), named and with a language, through mkvmerge. Two shapes: beside an AC3 track and a subtitle, and with no other track, so nothing is left to cut. The FLAC is pink noise, never periodic, so its samples can be found in the original by content |
+| K10 | MKV, written by ffmpeg (never mkvmerge) | H.264 | HOLODEX-641: the cover as an ordinary one-frame mjpeg **still track** tagged `FILENAME`/`MIMETYPE`, between AAC and a subtitle, plus the same picture as a real attachment, the shape found in the library. `TestTrim_RealFiles_StillTrack` asserts preflight passes and the still track's stream hash and the attachment list are unchanged for a cut at both ends and at each end alone. Mutation: with `stillTracks` returning nothing, all three cuts fail |
 
 **Frame content**, one short clip per case with no barcode, because a barcode would make the frames
 distinct:
@@ -6582,6 +6583,7 @@ a part number, a `manual` edition decision and a filename carrying an edition ma
 | U10 | Recovery at boot, `stage='landed'`: target present with no clone runs the clone once; target present with a clone changes nothing; target absent restarts from the original | 4 |
 | U11 | Captures go when a job succeeds or a failed one is dismissed, stay for Retry after a failure, and a boot sweep removes any folder no queue row names | 6 |
 | U12 | A capture resembling no reference (another scene) fails the screen check instead of matching the least-bad neighbour | 1 |
+| U13 | Still tracks (HOLODEX-641): `isCoverArt` takes `attached_pic` and an mjpeg/png/bmp/webp track with an image MIME tag, and refuses Motion-JPEG footage with no tag and an H.264 track with one; a still track before the film is never `MainVideo`. The Matroska cut leaves still tracks out (`-d !0,2,4`), the rebuild takes them whole from the original as a third input in their own place, an image attachment shifts no track id, and a file with no still track reads the original no third time. The gate copies a still track whole: a changed or dropped one fails | — |
 
 ### 41.4 Per-container file proof (`-tags integration`, `make test-image`)
 
