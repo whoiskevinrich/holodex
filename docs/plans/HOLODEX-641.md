@@ -26,11 +26,15 @@ separate clean-up action, or a clearer refusal, on 2026-12-03.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] By-hand, after merge on the testbed's `edge` (owner's choice, 2026-12-03): trim a copy of one of the library's affected films (local ids 207, 209, 210) and confirm the covers survive.
-2. [ ] [—] After the squash merge, pin a HOLODEX-641 "Decided in" line for the still-track bullet in `file-maintenance.md` (the trim section's pin names HOLODEX-613's commit).
-3. [ ] [—] At merge, move HOLODEX-641 to Done by hand if jira-sync doesn't.
+1. [x] [—] By-hand, after merge on the testbed's `edge` (owner's choice, 2026-12-03): trim a copy of one of the library's affected films (local ids 207, 209, 210) and confirm the covers survive. Passed on the testbed, 2026-12-03 (HOLODEX-642).
+2. [x] [—] After the squash merge, pin a HOLODEX-641 "Decided in" line for the still-track bullet in `file-maintenance.md` (the trim section's pin names HOLODEX-613's commit). Pinned to `3cb3174d`.
+3. [x] [—] At merge, move HOLODEX-641 to Done by hand if jira-sync doesn't. jira-sync moved it.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-03 · testbed QA and pin
+- skills: —
+- handoff: The owner trimmed an affected film on the testbed's `edge` and it worked as expected, so HOLODEX-642 is Done; the still-track decision is pinned to `3cb3174d`, and nothing is left on this epic.
 
 ### 2026-12-03 · merge for testbed QA
 - skills: —

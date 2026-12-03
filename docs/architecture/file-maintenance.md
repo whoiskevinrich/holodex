@@ -390,7 +390,8 @@ couldn't prove a join plays. It stays a P2 behind the same contract. **Rejected:
 for sample-exact cuts. Every trim would lose audio quality, each codec would need its own encoder, and
 ffmpeg can't re-encode TrueHD or DTS-HD MA at all.
 
-Decided in [`59d55a75`](https://github.com/whoiskevinrich/holodex/commit/59d55a75) (HOLODEX-613).
+Decided in [`59d55a75`](https://github.com/whoiskevinrich/holodex/commit/59d55a75) (HOLODEX-613);
+still tracks in [`3cb3174d`](https://github.com/whoiskevinrich/holodex/commit/3cb3174d) (HOLODEX-641).
 
 ## Frame checks: exact against Holodex's own decode, shape-only against the screen
 
