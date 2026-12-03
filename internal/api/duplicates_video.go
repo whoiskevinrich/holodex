@@ -51,7 +51,7 @@ type videoPairRow struct {
 func (h *Handlers) listVideoDuplicates(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p := pageFromQuery(r.URL.Query())
-	all, err := h.repo.ListVideoPairs(ctx)
+	all, err := h.videoPairs(ctx)
 	if err != nil {
 		h.fail(w, "list video duplicates", err)
 		return
@@ -86,6 +86,92 @@ func (h *Handlers) listVideoDuplicates(w http.ResponseWriter, r *http.Request) {
 		out = append(out, row)
 	}
 	writeJSON(w, http.StatusOK, p.envelope(out, len(all), extra))
+}
+
+// videoPairs is repo.ListVideoPairs minus the pairs whose two files already say they
+// differ (spec RD6): both resolve to a part and the parts differ, or both to an edition
+// and the editions differ. The labels come from the resolver, which SQL can't reach, so
+// this filter sits here and every surface that asks "is this a pair" goes through it —
+// the list, the lane counts, the compare panel and the verbs. Nothing is recorded, so
+// clearing a label brings the pair back.
+func (h *Handlers) videoPairs(ctx context.Context) ([]repo.VideoPair, error) {
+	all, err := h.repo.ListVideoPairs(ctx)
+	if err != nil || len(all) == 0 {
+		return all, err
+	}
+	apart, err := h.labeledApart(ctx, pairIDs(all))
+	if err != nil {
+		return nil, err
+	}
+	out := all[:0:0]
+	for _, p := range all {
+		if !apart(p.A, p.B) {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+// videoPairListed is repo.VideoPairLive under the same RD6 filter as videoPairs.
+func (h *Handlers) videoPairListed(ctx context.Context, a, b int64) (bool, error) {
+	live, err := h.repo.VideoPairLive(ctx, a, b)
+	if err != nil || !live {
+		return false, err
+	}
+	apart, err := h.labeledApart(ctx, []int64{a, b})
+	if err != nil {
+		return false, err
+	}
+	return !apart(a, b), nil
+}
+
+// labeledApart resolves part and edition for ids and reports, per pair, whether the
+// two files carry different values of either.
+func (h *Handlers) labeledApart(ctx context.Context, ids []int64) (func(a, b int64) bool, error) {
+	parts, err := h.fileFactFor(ctx, "part", ids)
+	if err != nil {
+		return nil, err
+	}
+	editions, err := h.fileFactFor(ctx, "edition", ids)
+	if err != nil {
+		return nil, err
+	}
+	return func(a, b int64) bool {
+		return labelsDiffer(parts[a], parts[b]) || labelsDiffer(editions[a], editions[b])
+	}, nil
+}
+
+// pairStillUnlabeled guards a verb against a page loaded before the two files were
+// labeled apart: such a pair is no longer listed (RD6), so it answers 409 like any other
+// pair that changed under the owner, and the verb never trashes Part 2 as a copy of
+// Part 1. The repo's own liveness check still runs inside the verb's transaction.
+func (h *Handlers) pairStillUnlabeled(ctx context.Context, w http.ResponseWriter, a, b int64) bool {
+	apart, err := h.labeledApart(ctx, []int64{a, b})
+	if err != nil {
+		h.fail(w, "video pair labels", err)
+		return false
+	}
+	if apart(a, b) {
+		writeError(w, http.StatusConflict, "this pair has changed; reload")
+		return false
+	}
+	return true
+}
+
+// labelsDiffer is true only when both files carry a label and the labels name different
+// things: "01" and "1" are one part, "Director's Cut" and "director's cut" one edition.
+// A missing label never makes two files different.
+func labelsDiffer(a, b string) bool {
+	a, b = strings.TrimSpace(a), strings.TrimSpace(b)
+	if a == "" || b == "" {
+		return false
+	}
+	na, errA := strconv.Atoi(a)
+	nb, errB := strconv.Atoi(b)
+	if errA == nil && errB == nil {
+		return na != nb
+	}
+	return !strings.EqualFold(a, b)
 }
 
 func pairIDs(pairs []repo.VideoPair) []int64 {
@@ -144,7 +230,7 @@ func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	ctx := r.Context()
-	live, err := h.repo.VideoPairLive(ctx, a, b)
+	live, err := h.videoPairListed(ctx, a, b)
 	if err != nil {
 		h.fail(w, "compare video duplicate", err)
 		return
@@ -233,6 +319,9 @@ func (h *Handlers) keepOneVideo(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "keep_id and trash_id must be two distinct ids")
 		return
 	}
+	if !h.pairStillUnlabeled(r.Context(), w, body.KeepID, body.TrashID) {
+		return
+	}
 	carried, err := h.repo.KeepOneVideo(r.Context(), body.KeepID, body.TrashID)
 	if errors.Is(err, repo.ErrVideoPairNotLive) {
 		writeError(w, http.StatusConflict, "this pair has changed; reload")
@@ -294,6 +383,9 @@ func (h *Handlers) labelVideoPair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
+	if !h.pairStillUnlabeled(ctx, w, body.Labels[0].ID, body.Labels[1].ID) {
+		return
+	}
 	var labels [2]repo.VideoLabel
 	for i, l := range body.Labels {
 		labels[i] = repo.VideoLabel{ID: l.ID, Value: enrich.SanitizeValue(l.Value)}

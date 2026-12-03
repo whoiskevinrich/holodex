@@ -63,7 +63,7 @@ Locked in the 2026-10-03 – 10-08 system-design session.
 | RD3 | **Keeping one moves the other to Trash**, never to permanent delete. | Trash is reversible and lossless. The owner can restore within the grace period. |
 | RD4 | **The owner's work on the trashed copy moves to the kept copy, additively, and never overwrites.** The kept copy gains what it lacks and keeps its own choices wherever both have one. | Owner decision, 2026-10-08. A copy is usually bare, but when it isn't, the work must not vanish at purge. Additive-only means carrying over can't make the kept copy worse. |
 | RD5 | **Part and edition never carry over.** | They describe the trashed *file*, not the scene. Carrying them would mislabel the kept copy. |
-| RD6 | **Labeling as editions or parts resolves the pair as keep-both.** | Two editions or two parts legitimately share a match. Once labeled, the pair is answered and must not come back. |
+| RD6 | **Two files that already say they differ are not a pair.** When both files have a part and the parts differ, or both have an edition and the editions differ, the pair is not listed, wherever the labels came from (the file's own tags, its file name, or the owner's edit). Labeling the pair from the queue also resolves it as keep-both. | Two editions or two parts legitimately share a match. A label already answers the question, so the queue must not ask it again. Nothing is recorded for a pair left out this way, so clearing a label brings the pair back. Owner decision, 2026-12-03 (HOLODEX-644). |
 | RD7 | **Keep both is durable for that pair of files.** It survives re-matching, rescans and restarts. | The same contract as keep-separate everywhere else on the Duplicates page. |
 | RD8 | **v1 evidence is poster plus technical facts plus a way to open each file. Frame strips are P1.** | Owner decision, 2026-10-08. It avoids a new frame-extraction capability in v1. |
 | RD9 | **Emptying a prefilled edition removes it, and edition becomes a field the owner can clear.** | Owner decision, 2026-10-08. Otherwise an edition from the file tag or file name would come straight back. Removing it from the file was checked on real files: the MP4 edition tag and the Matroska edition tag. The [studio clear spec](studio-clear.md) covers how a cleared field behaves. |
@@ -90,8 +90,9 @@ Locked in the 2026-10-03 – 10-08 system-design session.
 ### Must-Have (P0)
 
 **P0-1 · Detection.** A pair exists while both files are in the library (not in Trash and still
-present on disk), both are matched to the same item from the same provider, and the owner has not
-resolved that pair.
+present on disk), both are matched to the same item from the same provider, the owner has not
+resolved that pair, and the two files don't already carry different parts or different editions
+(RD6).
 
 - [ ] Given two live files matched to the same provider item, when the owner opens Duplicates, then the pair is listed
 - [ ] Given two files matched to the same item ID but from different providers, then no pair is listed
@@ -100,6 +101,11 @@ resolved that pair.
 - [ ] Given a pair left the queue because one file was trashed, when that file is restored and the pair is still unresolved, then the pair returns
 - [ ] Given three or more files share one match, then every two-file combination is listed as its own pair
 - [ ] Given a file is newly matched to an item another live file already carries, then the pair appears without a restart
+- [ ] Given two files sharing a match show Part 1 and Part 2, from any source, then no pair is listed and the Videos count leaves them out
+- [ ] Given two files sharing a match show two different editions, from any source, then no pair is listed
+- [ ] Given both files show the same part, or the same edition, then the pair is listed
+- [ ] Given only one of the two files shows a part or an edition, then the pair is listed
+- [ ] Given a pair left out because of its labels, when the owner clears one of those labels, then the pair returns
 
 **P0-2 · A Videos lane on the Duplicates page.** Video pairs appear on the existing owner
 Duplicates page as their own group, with a count, and can be filtered to on their own like every
