@@ -66,12 +66,11 @@ lack a field's value, and how much providers contributed, with the Completeness 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [backend] Confirm every writer of a video's file poster slot moves `thumbnail_state` or `video_poster_sources`, so the poster trigger fires — `internal/api/video_poster.go`
-2. [ ] [security] Re-run /security-review on the built code against SEC-12 to SEC-15, including the MCP HTTP tool's new drain path, then settle the gate — `docs/architecture/security-perimeter.md`
-3. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
-4. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
-5. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
-6. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
+1. [ ] [security] Re-run /security-review on the built code against SEC-12 to SEC-15, including the MCP HTTP tool's new drain path, then settle the gate — `docs/architecture/security-perimeter.md`
+2. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
+3. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
+4. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
+5. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,6 +81,11 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-03 · poster-slot writers audited
+- skills: code-review
+- audited every writer of the file poster slot: ExtractEmbedded (scanner, re-extract route, poster removal, writeback), BackfillSlots (runs before the boot drain) and the trim/maintenance resets all set `thumbnail_state` or `video_poster_sources`. Gap found: the `thumbnail_state` trigger fired only on a change, so a re-extract into an already-`embedded` video never dirtied it. 0076 (unshipped) edited in place to fire on every set; new trigger test (mutation-checked); field-resolution.md and §43 R3 updated. Local data dirs that already ran 0076 keep the old trigger until reseeded. Go green
+- handoff: Every file-poster writer now dirties the cache; next is the security review against SEC-12 to SEC-15, and the design sign-off still needs re-confirming at /handoff.
 
 ### 2026-12-03 · drain's cover cost
 - skills: code-review
