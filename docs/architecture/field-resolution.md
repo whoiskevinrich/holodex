@@ -304,7 +304,7 @@ Go per query, for the reasons the video index gives. **Rejected:** storing compu
 re-draining daily. It's stale between runs, adds a scheduled job, and goes against "nothing computed
 is stored" above.
 
-Decided in: pending squash (HOLODEX-638).
+Decided in [`7297c24e`](https://github.com/whoiskevinrich/holodex/commit/7297c24e).
 
 ## Boot re-scores completeness only when an input fingerprint moves, in the background
 
