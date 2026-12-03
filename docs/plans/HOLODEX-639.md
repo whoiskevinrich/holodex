@@ -22,7 +22,7 @@ listed in the search help. A fast follow to HOLODEX-638.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Typed promotions: let the owner say a promoted field is a number or a date, so `<`, `>` and ranges work (RD8 defers this). File as its own story when wanted.
+1. [ ] [—] Typed promotions: let the owner say a promoted field is a number or a date, so `<`, `>` and ranges work (RD8 defers this). Filed as HOLODEX-640 (F46, Relates to this one).
 2. [ ] [—] At merge, move HOLODEX-639 to Done by hand if jira-sync doesn't (it's a Story on a keyed branch, so it should).
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
