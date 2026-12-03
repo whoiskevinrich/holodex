@@ -95,7 +95,7 @@ func (h *Handlers) duplicateCounts(ctx context.Context) (map[string]int, error) 
 	if err != nil {
 		return nil, err
 	}
-	videos, err := h.repo.ListVideoPairs(ctx)
+	videos, err := h.videoPairs(ctx)
 	if err != nil {
 		return nil, err
 	}

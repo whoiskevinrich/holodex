@@ -19,10 +19,18 @@ import (
 // with no resolved part are absent from the map. A mapping that declares no `part`
 // yields nil, nil.
 func (h *Handlers) partsFor(ctx context.Context, ids []int64) (map[int64]string, error) {
+	return h.fileFactFor(ctx, "part", ids)
+}
+
+// fileFactFor is partsFor for any file-fact field whose sources are file tags, the
+// filename namespace and decisions only — part and edition (both "a file fact, never a
+// film property" in the mapping). A field that reads a video column would need the full
+// baseline this skips.
+func (h *Handlers) fileFactFor(ctx context.Context, canonical string, ids []int64) (map[int64]string, error) {
 	if h.mappings == nil || len(ids) == 0 {
 		return nil, nil
 	}
-	field, ok := h.mappings.Current().ByCanonical("part")
+	field, ok := h.mappings.Current().ByCanonical(canonical)
 	if !ok {
 		return nil, nil
 	}
@@ -33,7 +41,7 @@ func (h *Handlers) partsFor(ctx context.Context, ids []int64) (map[int64]string,
 	if len(ids) > chunk {
 		out := make(map[int64]string, len(ids))
 		for start := 0; start < len(ids); start += chunk {
-			part, err := h.partsFor(ctx, ids[start:min(start+chunk, len(ids))])
+			part, err := h.fileFactFor(ctx, canonical, ids[start:min(start+chunk, len(ids))])
 			if err != nil {
 				return nil, err
 			}
@@ -68,8 +76,8 @@ func (h *Handlers) partsFor(ctx context.Context, ids []int64) (map[int64]string,
 	fields := []mapping.Field{field}
 	out := make(map[int64]string, len(ids))
 	for _, id := range ids {
-		// part's sources never read a video column (they are file tags, the filename
-		// namespace and a decision), so an id-only baseline is a complete one.
+		// part's and edition's sources never read a video column (they are file tags,
+		// the filename namespace and a decision), so an id-only baseline is a complete one.
 		v := model.Video{ID: id}
 		resolved := resolver.Resolve(&v, extra[id], enrichmentFromRows(enrich[id]),
 			curationFromRows(curation[id]), fields, h.resolveOptions(decisionsFromRows(decisions[id])))

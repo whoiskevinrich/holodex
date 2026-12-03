@@ -4317,6 +4317,9 @@ step that writes to six tables for the owner in one go.
    Guard: liveness re-checked inside the write transaction (409).
 5. **A clear that comes back.** An emptied edition reappears from the file tag or filename, or the
    file tag survives writeback. Guard: the cleared decision, and the per-container delete proof.
+6. **Two parts treated as copies (HOLODEX-644).** Files already labeled Part 1 and Part 2, or two
+   editions, are listed, and Keep this one trashes a real part. Guard: one RD6 filter shared by the
+   list, the lane counts, compare and the verbs (409 on a stale page).
 
 ### 24.2 Go unit (`internal/repo/video_pairs_test.go`)
 
@@ -4348,6 +4351,10 @@ step that writes to six tables for the owner in one go.
   and zero all 400; valid parts 204.
 - Clear: emptying a side that shows an edition stores it as cleared (RD9); an unmapped edition 409s;
   the media decision API now accepts a clear on edition and still refuses one on title.
+- Labeled apart (RD6, HOLODEX-644): different parts or editions, from a file tag or an owner edit,
+  leave the list and the Videos count, and compare 404s; the same part ("2" and "02"), the same
+  edition (any case) and a label on one side stay listed. Keep one and label 409 on a labeled-apart
+  pair, and clearing one part brings the pair back.
 
 ### 24.4 Per-container file proof (`-tags integration`, `make test-image`)
 
@@ -4388,6 +4395,8 @@ folder and a whole-page failure when the video read fails. Item 6 is the owner's
 - `edition` dropped from `clearableFields` → `TestVideoDuplicates_EditionClearableEverywhere`.
 - Keep-one liveness check skipped → `TestVideoPairs_KeepOneNotLive`.
 - Playlist carry ignoring the kept copy's membership → `TestVideoPairs_KeepOneCarriesWork`.
+- `labeledApart` always false (run 2026-12-03) → the four labeled cases of
+  `TestVideoDuplicates_LabeledApartNotListed` and `TestVideoDuplicates_LabeledApartGuardsVerbsAndReturns`.
 
 ### 24.8 Standing gaps
 
