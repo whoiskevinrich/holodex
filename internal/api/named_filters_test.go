@@ -9,7 +9,7 @@ import (
 	"holodex/internal/model"
 )
 
-// F90 P0-3, P0-4, P0-8 (testing-strategy §42.5 A4, A5; §42.4 R5): the People and Studios
+// F90 P0-3, P0-4, P0-8 (testing-strategy §43.5 A4, A5; §43.4 R5): the People and Studios
 // filters and the enriched sorts, over the drain's field-state cache.
 
 type namedEnv struct {
@@ -189,7 +189,7 @@ func TestListItemsCarryEnrichedCountForOwnerOnly(t *testing.T) {
 	}
 }
 
-// P0-3 (§42.5 A9): a field the owner promoted on People (F44) joins People's filter
+// P0-3 (§43.5 A9): a field the owner promoted on People (F44) joins People's filter
 // allowlist and Fields control once promoted, and only People's.
 func TestPromotedFieldJoinsEntityFilters(t *testing.T) {
 	e := newNamedEnv(t)

@@ -155,6 +155,7 @@ func (h *Handlers) applyExpr(ctx context.Context, f *repo.VideoFilter, q url.Val
 		return &query.Error{Code: query.CodeBadValue, Message: msg, Field: query.FieldPlaylist}
 	}
 	f.Expr, f.Refs = parsed.Root, x.refs
+	f.Now = h.clock() // `age` and relative dates count from the handler's clock (§42 G3)
 	h.drainForFilter(ctx, f.Expr, "")
 	return nil
 }

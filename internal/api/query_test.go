@@ -241,7 +241,7 @@ func TestQueryNegationAndEmpty(t *testing.T) {
 
 // F90 P0-1: filename parsing writes shadow-store rows under its own provider name, but a
 // video whose only data came from its filename is not linked to a provider.
-// It failed against the code before the fix (testing-strategy §42.5 A1).
+// It failed against the code before the fix (testing-strategy §43.5 A1).
 func TestQueryMatchedAnyIgnoresFilename(t *testing.T) {
 	fx := newQueryFixture(t)
 	id := fx.v["Other Unmatched"]

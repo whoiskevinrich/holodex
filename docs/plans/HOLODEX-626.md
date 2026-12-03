@@ -31,7 +31,7 @@ approved:
 Done means the owner can ask which videos, people and studios are linked to a provider, which have or
 lack a field's value, and how much providers contributed, with the Completeness score and ring gone.
 
-**Design package:** [spec F90](../specs/provider-and-field-filters.md) · architecture: [field-resolution.md](../architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) · handoff: [provider-and-field-filters-handoff.md](../design/provider-and-field-filters-handoff.md) · testing-strategy: [§42](../testing-strategy.md#42-provider-link-and-field-filters-the-enriched-count-the-score-retired-f90-holodex-626)
+**Design package:** [spec F90](../specs/provider-and-field-filters.md) · architecture: [field-resolution.md](../architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) · handoff: [provider-and-field-filters-handoff.md](../design/provider-and-field-filters-handoff.md) · testing-strategy: [§42](../testing-strategy.md#43-provider-link-and-field-filters-the-enriched-count-the-score-retired-f90-holodex-626)
 
 ## Gates — definition of done
 
@@ -46,9 +46,9 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - [x] spec `write-spec` → `docs/specs/**` — F90 written; F55, F73 and F87 point to it
 - [x] architecture `architecture` → `docs/architecture/**` — `entity_field_state` cache and declared-provider `matched` in field-resolution.md
 - [x] design `design-handoff` → `docs/design/**` — provider-and-field-filters-handoff.md + two SVGs; owner picked option A and a Studios Table view, sign-off pending at /implement
-- [/] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0073) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0074 drops `entity_completeness`, completeness sorts read as the default)
+- [/] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0076) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0077 drops `entity_completeness`, completeness sorts read as the default)
 - [/] frontend → `web/src/**` — Filters panel (Provider link, add-a-field Has/Missing) on Media, People and Studios; Linked and "Label: has|missing" chips; Most/Least enriched sorts; Enriched column and a Studios Table view; the ring removed. `CompletenessPanel` is the field list behind Show fields / Hide fields. Browser-checked on the stress fixture
-- [/] testing `testing-strategy` — §42 strategy written; A1, Q1, Q2, Q3, A3, A4, A8, A9, A10, A11, R3, R4, R5, R6, W1–W5 and parts of R1 and A5 pass and are mutation-checked; the rest is written with the build
+- [/] testing `testing-strategy` — §43 strategy written; A1, Q1, Q2, Q3, A3, A4, A8, A9, A10, A11, R3, R4, R5, R6, W1–W5 and parts of R1 and A5 pass and are mutation-checked; the rest is written with the build
 - [/] security `security-review` — design-stage rules SEC-12 to SEC-15 in security-perimeter.md; the code review waits for the build
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
@@ -72,7 +72,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
 4. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
 5. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
 6. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
-7. [ ] [backend] F90 has 0073 and 0074; the next is 0075. Re-check against origin/main before adding one — `internal/db/migrations/`
+7. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 

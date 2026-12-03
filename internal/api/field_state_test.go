@@ -16,7 +16,7 @@ import (
 	"holodex/internal/thumbnail"
 )
 
-// F90 slice 1 (testing-strategy §42): has: over the drain's entity_field_state cache.
+// F90 slice 1 (testing-strategy §43): has: over the drain's entity_field_state cache.
 
 // fsMappings adds the poster, and maps director from a provider that is never declared.
 var fsMappings = strings.Replace(rvMappings, "[fake:director, file:Director]", "[fake:director, gone:director, file:Director]", 1) +
@@ -61,7 +61,7 @@ func (e *rvEnv) holdSlot(t *testing.T, id int64, kind string) {
 	}
 }
 
-// §42 A3, P0-2: has: is what the page shows, from any source, and composes with the rest.
+// §43 A3, P0-2: has: is what the page shows, from any source, and composes with the rest.
 func TestHasMatchesWhatThePageShows(t *testing.T) {
 	e := newFSEnv(t)
 	ctx := context.Background()
@@ -145,7 +145,7 @@ func TestHasRefusesFieldsItCannotCheck(t *testing.T) {
 	}
 }
 
-// §42 R1/R5 (the drain's half): what the cache holds for each entity type. enriched is a
+// §43 R1/R5 (the drain's half): what the cache holds for each entity type. enriched is a
 // declared provider's stored data whether or not it won; filename, `_` keys and unmapped
 // keys add nothing, and images are never enriched.
 func TestDrainWritesFieldStateForEveryEntityType(t *testing.T) {
@@ -214,7 +214,7 @@ func TestDrainWritesFieldStateForEveryEntityType(t *testing.T) {
 	}
 }
 
-// §42.5 A10, P0-2/P0-3: a field the owner promoted on videos joins has: and Media's Fields
+// §43.5 A10, P0-2/P0-3: a field the owner promoted on videos joins has: and Media's Fields
 // control under the promotion's label, has: only: its values are never indexed or compared.
 func TestPromotedFieldJoinsHas(t *testing.T) {
 	e := newFSEnv(t)
@@ -294,9 +294,10 @@ func TestHasStudioWhileStudioStaysBuiltin(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("query fields: %d", code)
 	}
+	// The list names `studio:` once, as the built-in condition, never as a library value field.
 	for _, f := range body["fields"].([]any) {
-		if f.(map[string]any)["field"] == "studio" {
-			t.Error("studio is offered as a value field")
+		if m := f.(map[string]any); m["field"] == "studio" && m["group"] != "video" {
+			t.Errorf("studio is offered as a %v field", m["group"])
 		}
 	}
 }

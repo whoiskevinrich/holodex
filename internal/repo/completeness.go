@@ -10,14 +10,14 @@ import (
 
 // Materialized completeness store (F65, ADR-099 D3/D4). entity_completeness_missing caches
 // resolver.Complete's missing facets per entity so the list surfaces can filter and count
-// in SQL (the score table was dropped in 0074, F90 P0-6); completeness_dirty is the
+// in SQL (the score table was dropped in 0077, F90 P0-6); completeness_dirty is the
 // trigger-fed set of entities whose inputs changed since they were last scored
 // (migration 0049 owns the trigger list). The API layer drains the dirty set on
 // owner reads through DrainCompleteness, supplying the resolve + Complete pass.
 
 // CompletenessRow is the scored facets one entity is missing — what the drain writes and
 // the detail self-heal compares against — plus the drain's derived rows. The score itself
-// was retired (F90 P0-6, migration 0074).
+// was retired (F90 P0-6, migration 0077).
 type CompletenessRow struct {
 	EntityType string
 	EntityID   int64
@@ -157,6 +157,11 @@ func (r *Repo) writeCompleteness(ctx context.Context, entityType string, ids []i
 	}
 	if clearDirty && entityType == model.EnrichEntityVideo {
 		if err := writeResolvedValues(ctx, tx, ids, rows, now); err != nil {
+			return err
+		}
+	}
+	if clearDirty && entityType == model.EnrichEntityPerson {
+		if err := writePersonResolvedValues(ctx, tx, ids, rows); err != nil {
 			return err
 		}
 	}

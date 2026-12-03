@@ -56,6 +56,25 @@ func writeResolvedValues(ctx context.Context, tx *sql.Tx, ids []int64, rows []Co
 	return nil
 }
 
+// writePersonResolvedValues replaces the person index rows for ids with the rows' values
+// (field-resolution.md, "A person's winning values get a sibling index"). A person has no
+// change stamp, so this is the whole write.
+func writePersonResolvedValues(ctx context.Context, tx *sql.Tx, ids []int64, rows []CompletenessRow) error {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM person_resolved_values WHERE person_id IN (`+placeholders(len(ids))+`)`, toAnySlice(ids)...); err != nil {
+		return fmt.Errorf("write person resolved values: clear: %w", err)
+	}
+	for _, row := range rows {
+		for _, v := range row.Values {
+			if _, err := tx.ExecContext(ctx, `
+				INSERT OR IGNORE INTO person_resolved_values (person_id, field_key, norm_value, value)
+				VALUES (?, ?, ?, ?)`, row.EntityID, v.FieldKey, v.Norm, v.Value); err != nil {
+				return fmt.Errorf("write person resolved values: insert %d/%s: %w", row.EntityID, v.FieldKey, err)
+			}
+		}
+	}
+	return nil
+}
+
 // videoChangeSigs fingerprints what the owner counts as a change made in Holodex (RD2): a
 // video's links, enrichment, curation and decisions. Inputs rather than resolved rows, so
 // a Tag or a losing provider value counts, while a mapping edit moves nothing. Timestamps

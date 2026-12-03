@@ -73,7 +73,7 @@ func (f *fakeIndex) DrainForQuery(ctx context.Context, _ query.Node) {
 	_, _ = f.db.ExecContext(ctx, `INSERT OR IGNORE INTO entity_field_state (entity_type, entity_id, field_key, shown) VALUES ('video', ?, 'director', 1)`, f.videoID)
 }
 
-// §42 A11, P0-9: over HTTP the tool parses with the server's catalogue and drains before an
+// §43 A11, P0-9: over HTTP the tool parses with the server's catalogue and drains before an
 // index-reading read, so has: answers as /media does; over stdio it refuses, naming /mcp.
 func TestSearchHasDrainsOverHTTP(t *testing.T) {
 	database, err := db.Open(filepath.Join(t.TempDir(), "mcp.db"))

@@ -1,4 +1,4 @@
-// F90 Filters panel conditions (testing-strategy §42; provider-and-field-filters-handoff.md,
+// F90 Filters panel conditions (testing-strategy §43; provider-and-field-filters-handoff.md,
 // "States and interactions"): what Media's panel reads from a parsed query, how it writes
 // back, and People and Studios' URL params.
 import { describe, expect, it, vi } from 'vitest';

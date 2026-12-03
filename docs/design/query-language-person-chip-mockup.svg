@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" width="600" height="150" role="img" aria-labelledby="t d">
+  <title id="t">F87 person bracket chip mockup (HOLODEX-638, owner's pick A)</title>
+  <desc id="d">The browse chips row in Cinémathèque: a comedy Tag chip, then person:(age:&gt;30 age:&lt;40) as an inset box led by "one person:" with an Age chip for each condition joined by +, each with its own ×, and a box ×; then -person:(age:&lt;30) as the same box with an accent outline led by "no one:".</desc>
+  <style>
+    .ui{font-family:'Archivo Variable',Archivo,system-ui,sans-serif;font-size:12px}
+    .ink{fill:#f3ece1}.mut{fill:#9b9082}.acc{fill:#e8a33d}.aink{fill:#1a1206}
+    .cap{font-size:12px;fill:#e8a33d}
+  </style>
+  <rect width="600" height="150" fill="#0c0a09"/>
+  <text x="20" y="26" class="ui cap">tag:comedy person:(age:&gt;30 age:&lt;40) -person:(age:&lt;30)</text>
+
+  <!-- Tag chip, 22px -->
+  <rect x="20" y="49" width="66" height="22" rx="2" fill="#e8a33d"/>
+  <text x="26" y="64" class="ui aink">comedy</text>
+  <text x="74" y="64" class="ui aink">×</text>
+
+  <!-- person bracket box, 30px: one person: [Age: >30 ×] + [Age: <40 ×] × -->
+  <rect x="94.5" y="45.5" width="252" height="29" rx="2" fill="#181310" stroke="#2a2622"/>
+  <text x="101" y="64" class="ui mut">one person:</text>
+  <rect x="168" y="49" width="70" height="22" rx="2" fill="#e8a33d"/>
+  <text x="174" y="64" class="ui aink">Age: &gt;30</text>
+  <text x="226" y="64" class="ui aink">×</text>
+  <text x="243" y="64" class="ui mut">+</text>
+  <rect x="254" y="49" width="70" height="22" rx="2" fill="#e8a33d"/>
+  <text x="260" y="64" class="ui aink">Age: &lt;40</text>
+  <text x="312" y="64" class="ui aink">×</text>
+  <text x="331" y="64" class="ui ink">×</text>
+
+  <!-- negated bracket: accent outline, "no one:" in accent -->
+  <rect x="354.5" y="45.5" width="140" height="29" rx="2" fill="#181310" stroke="#e8a33d"/>
+  <text x="361" y="64" class="ui acc">no one:</text>
+  <rect x="404" y="49" width="70" height="22" rx="2" fill="#e8a33d"/>
+  <text x="410" y="64" class="ui aink">Age: &lt;30</text>
+  <text x="462" y="64" class="ui aink">×</text>
+  <text x="479" y="64" class="ui ink">×</text>
+
+  <text x="20" y="104" class="ui mut">Each condition's × removes it (the last one takes the bracket); the box × removes the bracket.</text>
+  <text x="20" y="124" class="ui mut">An OR inside reads "one person: Age: &lt;30 or Nationality: iceland". Deeper: Advanced row.</text>
+</svg>

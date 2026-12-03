@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
 	caretContext,
 	condLabel,
+	coverageText,
 	echoParts,
 	exprWithout,
 	fieldsFor,
 	groupLabel,
+	helpGroups,
 	insertAt,
 	isQueryMode,
+	libraryFields,
 	printTree,
 	toChips,
 	type QueryNode
@@ -170,5 +173,120 @@ describe('the watch conditions', () => {
 			expect(fieldsFor(true)).toContain(f);
 			expect(fieldsFor(false)).not.toContain(f);
 		}
+	});
+});
+
+// §42.7 W2: the caret inside a person:( … ) bracket is on a Person field.
+describe('the caret inside a person bracket', () => {
+	it('switches to query mode as the bracket opens', () => {
+		expect(isQueryMode('person:(')).toBe(true);
+	});
+	it('marks a field or value inside the bracket, nested parentheses included', () => {
+		const at = (text: string) => caretContext(text, text.length);
+		expect(at('person:(ag')).toEqual({ kind: 'field', prefix: 'ag', start: 8, end: 10, inPerson: true });
+		expect(at('tag:x -person:(age:<30 nat')).toMatchObject({ kind: 'field', prefix: 'nat', inPerson: true });
+		expect(at('person:((age:<30 OR nat')).toMatchObject({ kind: 'field', inPerson: true });
+		expect(at('person:(age:<')).toMatchObject({ kind: 'value', field: 'age', prefix: '<', inPerson: true });
+		expect(at('PERSON:(ag')).toMatchObject({ inPerson: true });
+	});
+	it('leaves a term outside any bracket, or after one closes, unmarked', () => {
+		const at = (text: string) => caretContext(text, text.length);
+		expect(at('person:(age:<30) ta')).toEqual({ kind: 'field', prefix: 'ta', start: 17, end: 19 });
+		expect(at('(tag:a OR ta')).not.toHaveProperty('inPerson');
+		// A space between person: and ( is the name condition, not a bracket.
+		expect(at('person: (ta')).not.toHaveProperty('inPerson');
+		expect(at('studio:(ta')).not.toHaveProperty('inPerson');
+	});
+});
+
+// P0-11, owner's pick A: a person:( … ) bracket is an inset box of its conditions.
+describe('person brackets in the chips', () => {
+	const age = (op: string, n: number): QueryNode => ({
+		kind: 'cond',
+		field: 'age',
+		field_label: 'Age',
+		op,
+		lo: n,
+		label: `${op}${n}`,
+		expr: `age:${op}${n}`
+	});
+	const nat: QueryNode = { kind: 'cond', field: 'nationality', field_label: 'Nationality', label: 'iceland', expr: 'nationality:iceland' };
+	const person = (x: QueryNode): QueryNode => ({ kind: 'person', expr: `person:(${printTree(x)})`, items: [x] });
+	const and = (...items: QueryNode[]): QueryNode => ({ kind: 'and', expr: '', items });
+	const or = (...items: QueryNode[]): QueryNode => ({ kind: 'or', expr: '', items });
+	const not = (x: QueryNode): QueryNode => ({ kind: 'not', expr: '', items: [x] });
+	const tag: QueryNode = { kind: 'cond', field: 'tag', id: 5, label: 'comedy', expr: 'tag:5' };
+
+	it('draws a bracket of one AND as one box beside the other chips', () => {
+		const tree = and(tag, person(and(age('>', 30), age('<', 40))));
+		const m = toChips(tree);
+		expect(m.kind).toBe('chips');
+		if (m.kind !== 'chips') return;
+		const box = m.items[1];
+		expect(box).toMatchObject({ kind: 'person', negated: false, path: [1] });
+		if (box.kind !== 'person') return;
+		expect(box.members.map((s) => s.map((c) => c.label))).toEqual([['Age: >30', 'Age: <40']]);
+		expect(box.members[0].map((c) => c.path)).toEqual([
+			[1, 0, 0],
+			[1, 0, 1]
+		]);
+	});
+
+	it('draws a negated bracket and an OR inside one', () => {
+		const neg = toChips(not(person(age('<', 30))));
+		expect(neg).toMatchObject({ kind: 'chips', items: [{ kind: 'person', negated: true, path: [] }] });
+		if (neg.kind === 'chips' && neg.items[0].kind === 'person') expect(neg.items[0].members[0][0].path).toEqual([0, 0]);
+		const either = toChips(person(or(age('<', 30), nat)));
+		if (either.kind !== 'chips' || either.items[0].kind !== 'person') throw new Error('not a box');
+		expect(either.items[0].members.map((s) => s.map((c) => c.label))).toEqual([['Age: <30'], ['Nationality: iceland']]);
+	});
+
+	it('falls back to the Advanced row for a bracket deeper than one OR level', () => {
+		const deep = person(or(and(age('>', 1), or(nat, age('<', 9))), nat));
+		expect(toChips(deep).kind).toBe('advanced');
+	});
+
+	it('removes one condition, the last one taking the bracket with it, and reprints', () => {
+		const tree = and(tag, person(and(age('>', 30), age('<', 40))));
+		expect(exprWithout(tree, [1, 0, 0])).toBe('tag:5 person:(age:<40)');
+		expect(exprWithout(tree, [1])).toBe('tag:5');
+		const lone = and(tag, not(person(age('<', 30))));
+		expect(exprWithout(lone, [1, 0, 0])).toBe('tag:5');
+		expect(printTree(lone)).toBe('tag:5 -person:(age:<30)');
+	});
+});
+
+// §42.7 W1, W4: the help's groups and coverage come from the server's list alone.
+describe('the search help', () => {
+	it('groups the list, owner-only names last', () => {
+		const g = helpGroups([
+			{ field: 'matched', group: 'video', owner_only: true },
+			{ field: 'tag', group: 'video' },
+			{ field: 'age', group: 'person', known: 1, of: 2 },
+			{ field: 'container', group: 'library', owner_only: true },
+			{ field: 'director', group: 'library' }
+		]);
+		expect(g.video).toEqual({ open: ['tag'], ownerOnly: ['matched'] });
+		expect(g.person.map((f) => f.field)).toEqual(['age']);
+		expect(g.library).toEqual({ open: ['director'], ownerOnly: ['container'] });
+	});
+	it('words coverage in whole percent, under 1% for a share that rounds to nothing', () => {
+		expect(coverageText({ known: 64, of: 100 })).toBe('known for 64% of people');
+		expect(coverageText({ known: 2, of: 3 })).toBe('known for 67% of people');
+		expect(coverageText({ known: 1, of: 300 })).toBe('known for under 1% of people');
+		expect(coverageText({ known: 0, of: 300 })).toBe('known for 0% of people');
+		expect(coverageText({ known: 0, of: 0 })).toBe('');
+		expect(coverageText({})).toBe('');
+	});
+});
+
+describe('libraryFields', () => {
+	it('keeps only the mapped video fields from the server list', () => {
+		const got = libraryFields([
+			{ field: 'tag', group: 'video' },
+			{ field: 'age', group: 'person', kind: 'number', known: 5, of: 8 },
+			{ field: 'director', group: 'library', kind: 'text', label: 'Director' }
+		]);
+		expect(got.map((f) => f.field)).toEqual(['director']);
 	});
 });

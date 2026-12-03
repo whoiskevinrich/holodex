@@ -60,6 +60,10 @@ func printNode(b *strings.Builder, n Node, group bool) {
 		b.WriteString(condValue(t))
 	case *Word:
 		b.WriteString(quoteIfNeeded(t.Text, false))
+	case *Person:
+		b.WriteString(FieldPerson + ":(")
+		printNode(b, t.X, false)
+		b.WriteByte(')')
 	}
 }
 

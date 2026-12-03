@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// testing-strategy §42.3: has: (F90 P0-2).
+// testing-strategy §43.3: has: (F90 P0-2).
 
 var hasFields = Fields{
 	FieldReleased: {Kind: KindDate},

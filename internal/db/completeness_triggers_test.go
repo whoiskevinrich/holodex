@@ -45,7 +45,7 @@ var completenessInputs = []struct {
 	{"field_promotions", `INSERT INTO field_promotions (entity_type, field_key, created_at, updated_at) VALUES ('person', 'height', '2026-09-18T00:00:00Z', '2026-09-18T00:00:00Z')`, "person", 1},
 	{"field_claims", `INSERT INTO field_claims (entity_type, provider, field_key, canonical, created_at, updated_at) VALUES ('studio', 'tmdb', 'hq', 'country', '2026-09-18T00:00:00Z', '2026-09-18T00:00:00Z')`, "studio", 1},
 	{"provider_field_hints", `INSERT INTO provider_field_hints (provider, field_key, updated_at) VALUES ('tmdb', 'height', '2026-09-18T00:00:00Z')`, "video", 1},
-	// F90 (0073): the poster is a cached field, so the held slots and the file slot's
+	// F90 (0076): the poster is a cached field, so the held slots and the file slot's
 	// lifecycle are inputs too.
 	{"video_poster_sources", `INSERT INTO video_poster_sources (video_id, kind, hash, updated_at) VALUES (1, 'frame', 'h', '2026-09-18T00:00:00Z')`, "video", 1},
 	{"videos", `UPDATE videos SET thumbnail_state = 'ready' WHERE id = 1`, "video", 1},
@@ -82,9 +82,9 @@ func TestMigration0049_EveryCompletenessInputDirtiesItsEntity(t *testing.T) {
 	}
 }
 
-// Migration 0073: entity_field_state has no foreign key, so deleting an entity must take
+// Migration 0076: entity_field_state has no foreign key, so deleting an entity must take
 // its rows, and only its own type's.
-func TestMigration0073_DeletingAnEntityClearsItsFieldState(t *testing.T) {
+func TestMigration0076_DeletingAnEntityClearsItsFieldState(t *testing.T) {
 	db, m := openAt(t)
 	if err := m.Up(); err != nil {
 		t.Fatalf("migrate up: %v", err)
@@ -104,10 +104,10 @@ func TestMigration0073_DeletingAnEntityClearsItsFieldState(t *testing.T) {
 	}
 }
 
-// F90 P0-6 (testing-strategy §42.4 R6): 0074 drops the score table and keeps the queue's
+// F90 P0-6 (testing-strategy §43.4 R6): 0077 drops the score table and keeps the queue's
 // rows and the dirty set; deleting a video still clears both, the cascade's re-dirty
 // included; down restores the table and marks everything for the drain to refill.
-func TestMigration0074_RetiresTheScoreTable(t *testing.T) {
+func TestMigration0077_RetiresTheScoreTable(t *testing.T) {
 	db, m := openAt(t)
 	if err := m.Up(); err != nil {
 		t.Fatalf("migrate up: %v", err)
@@ -116,7 +116,7 @@ func TestMigration0074_RetiresTheScoreTable(t *testing.T) {
 		return count(t, db, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '`+name+`'`)
 	}
 	if table("entity_completeness") != 0 || table("entity_completeness_missing") != 1 || table("completeness_dirty") != 1 {
-		t.Fatal("0074 up: want entity_completeness gone, the missing and dirty tables kept")
+		t.Fatal("0077 up: want entity_completeness gone, the missing and dirty tables kept")
 	}
 	seedCompletenessFixture(t, db)
 	mustExec(t, db, `INSERT INTO entity_completeness_missing (entity_type, entity_id, canonical, band) VALUES ('video', 1, 'title', 'critical')`)
@@ -128,13 +128,13 @@ func TestMigration0074_RetiresTheScoreTable(t *testing.T) {
 		}
 	}
 	if err := m.Steps(-1); err != nil {
-		t.Fatalf("0074 down: %v", err)
+		t.Fatalf("0077 down: %v", err)
 	}
 	if table("entity_completeness") != 1 {
-		t.Error("0074 down did not restore entity_completeness")
+		t.Error("0077 down did not restore entity_completeness")
 	}
 	if n := count(t, db, `SELECT COUNT(*) FROM completeness_dirty WHERE entity_type = 'person'`); n != count(t, db, `SELECT COUNT(*) FROM people`) || n == 0 {
-		t.Errorf("0074 down left %d people dirty, want all of them", n)
+		t.Errorf("0077 down left %d people dirty, want all of them", n)
 	}
 }
 

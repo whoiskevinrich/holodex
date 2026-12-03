@@ -122,7 +122,7 @@ func RewriteID(n Node, field string, from, to int64) bool {
 // Expr is the node's own canonical text, so a client removing a chip rebuilds the query
 // by joining its siblings' Expr without parsing.
 type DisplayNode struct {
-	Kind  string        `json:"kind"` // or | and | not | cond | word
+	Kind  string        `json:"kind"` // or | and | not | cond | word | person
 	Expr  string        `json:"expr"`
 	Items []DisplayNode `json:"items,omitempty"`
 	Field string        `json:"field,omitempty"`
@@ -177,6 +177,8 @@ func display(ctx context.Context, r Resolver, n Node) (DisplayNode, error) {
 		d.Kind, kids = "not", []Node{t.X}
 	case *Word:
 		d.Kind, d.Label = "word", t.Text
+	case *Person:
+		d.Kind, kids = "person", []Node{t.X}
 	case *Cond:
 		d.Kind, d.Field, d.Op, d.Value, d.ID, d.Lo, d.Hi = "cond", t.Field, t.Op, condValue(t), t.ID, t.Lo, t.Hi
 		d.FieldLabel, d.OwnerOnly, d.Missing = t.FieldLabel, t.ownerOnly(), t.Kind == KindGone
