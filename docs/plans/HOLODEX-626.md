@@ -17,8 +17,8 @@ release_note: Owners can now filter and sort videos, people and studios by provi
                              # gates [x] but this empty.
 approved:
   design:
-    on: 2026-11-14
-    at: 3d486061
+    on: 2026-12-03
+    at: f7837696
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -45,11 +45,11 @@ lack a field's value, and how much providers contributed, with the Completeness 
 
 - [x] spec `write-spec` → `docs/specs/**` — F90 written; F55, F73 and F87 point to it
 - [x] architecture `architecture` → `docs/architecture/**` — `entity_field_state` cache and declared-provider `matched` in field-resolution.md
-- [x] design `design-handoff` → `docs/design/**` — provider-and-field-filters-handoff.md + two SVGs; owner picked option A and a Studios Table view, sign-off pending at /implement
-- [/] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0076) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0077 drops `entity_completeness`, completeness sorts read as the default)
-- [/] frontend → `web/src/**` — Filters panel (Provider link, add-a-field Has/Missing) on Media, People and Studios; Linked and "Label: has|missing" chips; Most/Least enriched sorts; Enriched column and a Studios Table view; the ring removed. `CompletenessPanel` is the field list behind Show fields / Hide fields. Browser-checked on the stress fixture
-- [/] testing `testing-strategy` — §43 strategy written; A1, Q1, Q2, Q3, A3, A4, A8, A9, A10, A11, R3, R4, R5, R6, W1–W5 and parts of R1 and A5 pass and are mutation-checked; the rest is written with the build
-- [/] security `security-review` — design-stage rules SEC-12 to SEC-15 in security-perimeter.md; the built-code review (2026-12-03, through d46e71e4) found no vulnerability, MCP HTTP drain path included; ready to settle at /handoff
+- [x] design `design-handoff` → `docs/design/**` — provider-and-field-filters-handoff.md + two SVGs; owner picked option A and a Studios Table view; signed off, re-confirmed 2026-12-03 at f7837696
+- [x] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0076) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0077 drops `entity_completeness`, completeness sorts read as the default)
+- [x] frontend → `web/src/**` — Filters panel (Provider link, add-a-field Has/Missing) on Media, People and Studios; Linked and "Label: has|missing" chips; Most/Least enriched sorts; Enriched column and a Studios Table view; the ring removed. `CompletenessPanel` is the field list behind Show fields / Hide fields. Browser-checked on the stress fixture
+- [/] testing `testing-strategy` — §43 strategy written; A1, Q1, Q2, Q3, A3, A4, A8, A9, A10, A11, R3, R4, R5, R6, W1–W5 and parts of R1 and A5 pass and are mutation-checked; the rest is written with the build. Audit 2026-12-03: missing R8, A6, R2 and the `people-filter-back` nav scenario; partial R1, R5, R6, R7, A2, A4, A5, A7
+- [x] security `security-review` — rules SEC-12 to SEC-15 in security-perimeter.md; the built-code review (2026-12-03, through d46e71e4) found no vulnerability, MCP HTTP drain path included
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -66,11 +66,14 @@ lack a field's value, and how much providers contributed, with the Completeness 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [security] Settle the security gate at /handoff (built-code review clean, 2026-12-03); re-review only if owner-gated code changes before merge — `docs/architecture/security-perimeter.md`
-2. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
-3. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
-4. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
-5. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
+1. [ ] [testing] Write §43 A6 (making a playlist public refused with has: or an enriched sort) and R8 (reloading declared providers changes matched:) — `internal/api/smart_playlists_test.go`, `internal/api/query_test.go`
+2. [ ] [testing] Write §43 R2: a table of write paths (headshot, studio image, poster slot, rescan cover, regenerated thumbnail, clearing a provider), each followed at once by a has:/linked/enriched read — `internal/api/field_state_test.go`
+3. [ ] [testing] Finish the partial §43 rows: R1 detail oracle, R5 two providers on one field, R6 boot fill, R7 reads during the drain, A2 Film link and cleared provider, A4 URL round-trip, A5 visitor has: on parse/playlist/MCP, A7 golden saved query — `docs/testing-strategy.md` §43
+4. [ ] [testing] Add the `people-filter-back` nav harness scenario (§43) — `web/geometry/nav.mjs`
+5. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
+6. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
+7. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
+8. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -83,9 +86,10 @@ lack a field's value, and how much providers contributed, with the Completeness 
 -->
 
 ### 2026-12-03 · security review of the built code
-- skills: security-review
+- skills: security-review, handoff
+- handoff pass: owner re-confirmed the design sign-off (delta was only HOLODEX-638/639 design files from main); backend, frontend and security ticked; a §43 coverage audit kept testing open and filled Up next 1–4, handoff
 - reviewed the branch's code against SEC-12 to SEC-15: owner gates on Media (`mediaFilterFor`, `CheckOwner`), People and Studios (`gateNamedList` before SQL), playlists (public smart playlists with `has:` read as stale, can't be made public), `/filter-fields`, MCP HTTP (owner from auth, drain only after the owner check); every new SQL piece binds field and provider names; visitor JSON carries no `enriched` or link state; no `{@html}`. No findings. Minor, unreported: a visitor's `has:<unknown>` gets 400 while `has:<known>` gets 401, which reveals field names (not values)
-- handoff: The built-code security review is clean; settle the security gate and re-confirm the design sign-off at /handoff.
+- handoff: Backend, frontend and security are settled and the owner re-confirmed the design sign-off at f7837696; only testing is open, so the PR stays Draft — start at Up next 1, the missing §43 A6 and R8 tests.
 
 ### 2026-12-03 · poster-slot writers audited
 - skills: code-review
