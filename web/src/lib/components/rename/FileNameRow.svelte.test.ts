@@ -20,6 +20,7 @@ let mode: RenameMode = 'manual';
 let row: Row;
 let status: RenameStatus = { queued: false, failed: false };
 let history: RenameHistoryEntry[] = [];
+let planGate: Promise<void> | null = null;
 const renameUndo = vi.fn(async () => ({ queued: 1 }));
 const renameApply = vi.fn(async () => ({ batch_id: 'b', queued: 1, not_renamed: {} }));
 
@@ -27,7 +28,13 @@ vi.mock('#lib/api.ts', () => ({
 	ApiError,
 	api: {
 		adminSettings: async () => ({ 'rename.mode': mode }),
-		renamePlan: async () => ({ mode, templates: ['[{studio}] {title}'], rows: [row] }),
+		renamePlan: async () => {
+			// Captured at call time, so a gated call answers with the row it was asked for.
+			const r = row;
+			const g = planGate;
+			if (g) await g;
+			return { mode, templates: ['[{studio}] {title}'], rows: [r] };
+		},
 		renameStatus: async () => status,
 		renameHistory: async () => history,
 		renameUndo: () => renameUndo(),
@@ -53,6 +60,7 @@ afterEach(() => {
 	mode = 'manual';
 	status = { queued: false, failed: false };
 	history = [];
+	planGate = null;
 	renameUndo.mockReset().mockImplementation(async () => ({ queued: 1 }));
 	renameApply.mockClear();
 });
@@ -64,6 +72,34 @@ describe('FileNameRow', () => {
 		const screen = await render(FileNameRow, { videoId: 3 });
 		await new Promise((r) => setTimeout(r, 50));
 		expect(screen.container.textContent?.trim()).toBe('');
+	});
+
+	it('reloads the plan when the page bumps refresh after an edit', async () => {
+		row = base({ reason: 'will-rename', name: '[Acme] Old Title.mkv' });
+		const screen = await render(FileNameRow, { videoId: 3, refresh: 1 });
+		await expect.element(screen.getByText('[Acme] Old Title.mkv')).toBeInTheDocument();
+		row = base({ reason: 'will-rename', name: '[Acme] New Title.mkv' });
+		await screen.rerender({ videoId: 3, refresh: 2 });
+		await expect.element(screen.getByText('[Acme] New Title.mkv')).toBeInTheDocument();
+	});
+
+	it('keeps the latest plan when an older load lands last', async () => {
+		row = base({ reason: 'will-rename', name: '[Acme] First.mkv' });
+		const screen = await render(FileNameRow, { videoId: 3, refresh: 1 });
+		await expect.element(screen.getByText('[Acme] First.mkv')).toBeInTheDocument();
+		let release!: () => void;
+		planGate = new Promise<void>((r) => (release = r));
+		row = base({ reason: 'will-rename', name: '[Acme] Stale.mkv' });
+		await screen.rerender({ videoId: 3, refresh: 2 });
+		await new Promise((r) => setTimeout(r, 20)); // let the slow load reach its plan call
+		planGate = null;
+		row = base({ reason: 'will-rename', name: '[Acme] Latest.mkv' });
+		await screen.rerender({ videoId: 3, refresh: 3 });
+		await expect.element(screen.getByText('[Acme] Latest.mkv')).toBeInTheDocument();
+		release();
+		await new Promise((r) => setTimeout(r, 50));
+		expect(screen.container.textContent).toContain('[Acme] Latest.mkv');
+		expect(screen.container.textContent).not.toContain('[Acme] Stale.mkv');
 	});
 
 	it('up to date: matches its template, with Lock name', async () => {

@@ -98,6 +98,9 @@
 	} from '#lib/maintenance.ts';
 
 	let video = $state<Video | null>(null);
+	// Bumped on every applied detail, so a child that derives from the video server-side (the
+	// File name row's rename plan) reloads after each edit.
+	let detailVersion = $state(0);
 	let extra = $state<ExtraMetadata[]>([]);
 	let fields = $state<MappedField[]>([]);
 	let resolved = $state<ResolvedField[]>([]);
@@ -672,6 +675,7 @@
 	// Apply a freshly-fetched media detail to the page state (shared by the initial
 	// load, post-enrich, and post-refresh refetches).
 	function applyMediaDetail(res: MediaDetailResponse) {
+		detailVersion++;
 		video = res.video;
 		extra = res.metadata ?? [];
 		fields = res.fields ?? [];
@@ -2864,7 +2868,7 @@
 						{/if}
 						<!-- F86: re-keyed on the held original, which blocks a rename while it lasts. -->
 						{#key maintenance.held?.expires_at}
-							<FileNameRow videoId={video.id} heldUntil={maintenance.held?.expires_at} />
+							<FileNameRow videoId={video.id} heldUntil={maintenance.held?.expires_at} refresh={detailVersion} />
 						{/key}
 					</section>
 				{/if}

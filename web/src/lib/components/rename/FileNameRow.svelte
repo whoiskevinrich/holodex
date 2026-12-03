@@ -2,7 +2,7 @@
 	// The video page's File name row in Maintenance (handoff "Video page File name row"): the
 	// current name, its plan state, the single-video Rename, the name lock, undo and History.
 	// Hidden while renaming is Off. The rename and undo don't confirm: one file, undone here.
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { api, ApiError } from '#lib/api.ts';
 	import { toMessage } from '#lib/format.ts';
 	import { clockTime, shortDate } from '#lib/maintenance.ts';
@@ -24,7 +24,9 @@
 	import NameLockButton from './NameLockButton.svelte';
 	import Padlock from './Padlock.svelte';
 
-	let { videoId, heldUntil }: { videoId: number; heldUntil?: string } = $props();
+	// refresh: any value the page changes when the video's metadata changes (a decision, a curated
+	// value, a studio or person edit). Each change reloads the plan, so "Would be" follows the edit.
+	let { videoId, heldUntil, refresh }: { videoId: number; heldUntil?: string; refresh?: unknown } = $props();
 
 	const POLL_MS = 1500;
 
@@ -40,17 +42,24 @@
 	let busy = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let destroyed = false;
+	// Only the latest load applies: back-to-back edits start overlapping loads, and an older
+	// plan landing last would show a stale name.
+	let loadSeq = 0;
 
 	async function load() {
+		const seq = ++loadSeq;
 		try {
 			// The plan resolves the whole library, so Off (the default) skips it.
-			mode = parseMode((await api.adminSettings())['rename.mode']);
+			const m = parseMode((await api.adminSettings())['rename.mode']);
+			if (seq !== loadSeq) return;
+			mode = m;
 			if (mode === 'off') return;
 			const [plan, st, hist] = await Promise.all([
 				api.renamePlan({ videoId, reason: 'all', limit: 1 }),
 				api.renameStatus(videoId),
 				api.renameHistory(videoId)
 			]);
+			if (seq !== loadSeq) return;
 			mode = plan.mode;
 			templates = plan.templates;
 			row = plan.rows[0] ?? null;
@@ -59,7 +68,7 @@
 			if (st.queued) poll();
 			else startedAt = '';
 		} catch (e) {
-			message = toMessage(e);
+			if (seq === loadSeq) message = toMessage(e);
 		}
 	}
 
@@ -77,7 +86,10 @@
 		}, POLL_MS);
 	}
 
-	onMount(load);
+	$effect(() => {
+		void refresh;
+		untrack(() => void load());
+	});
 	onDestroy(() => {
 		destroyed = true;
 		clearTimeout(timer);
@@ -87,6 +99,9 @@
 		if (busy) return;
 		busy = true;
 		message = '';
+		// A load already in flight fetched its status before this action: drop it, or it would
+		// put the row back to how it was before the click.
+		loadSeq++;
 		try {
 			await fn();
 		} catch (e) {
