@@ -529,7 +529,7 @@ func (w *Worker) comparePacketStreams(ctx context.Context, family, path, dst str
 		end = r.Stop
 	}
 	for i, s := range ostreams {
-		if s.Index == v.Index || s.CodecType == "attachment" || s.Disposition["attached_pic"] != 0 {
+		if s.Index == v.Index || s.CodecType == "attachment" || isCoverArt(s) {
 			continue
 		}
 		if family == FamilyMKV && isFLAC(s) {

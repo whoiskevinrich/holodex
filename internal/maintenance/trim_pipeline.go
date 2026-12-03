@@ -127,24 +127,49 @@ func TrimMKVEncodeArgs(p Probe, available map[string]bool, src, intermediate str
 		"-fflags", "+bitexact", "-f", "matroska", toolArg(intermediate)), nil
 }
 
-// otherTracks counts the Matroska tracks left for step 2 to cut: neither the main video nor FLAC.
+// otherTracks counts the Matroska tracks left for step 2 to cut: not the main video, FLAC or a
+// still track.
 func otherTracks(p Probe) int {
 	v, _ := p.MainVideo()
 	n := 0
 	for _, s := range p.Streams {
-		if s.CodecType != "attachment" && s.Index != v.Index && !isFLAC(s) {
+		if isMKVTrack(s) && s.Index != v.Index && !isFLAC(s) && !isStillTrack(s) {
 			n++
 		}
 	}
 	return n
 }
 
+// isMKVTrack reports whether a Matroska stream is a track. ffprobe lists each attachment as a
+// stream too: a font as an attachment stream, an image as an attached_pic video stream. Matroska
+// has no other cover art, so in this container attached_pic always means an attachment.
+func isMKVTrack(s Stream) bool {
+	return s.CodecType != "attachment" && s.Disposition["attached_pic"] == 0
+}
+
+// stillTracks lists the file's still tracks (isStillTrack). A cut would drop their one picture, at
+// time zero, so step 3 takes them whole from the original.
+func stillTracks(p Probe) []Stream {
+	var out []Stream
+	for _, s := range p.Streams {
+		if isStillTrack(s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 // TrimMKVCutArgs builds step 2: every track step 1 didn't encode, cut on packets. With no video
 // track left mkvmerge can split at any packet rather than at a keyframe. This must be its own
 // pass: --split applies to a whole output, and the re-encoded tracks are already the kept range.
-// Attachments and global tags stay on this file; step 3 carries them.
+// Attachments and global tags stay on this file; step 3 carries them. Still tracks are left out
+// too, for step 3 to take from the original.
 func TrimMKVCutArgs(p Probe, src, cut string, r trimRange) []string {
 	v, _ := p.MainVideo()
+	video := []string{strconv.Itoa(mkvTrackID(p, v))}
+	for _, s := range stillTracks(p) {
+		video = append(video, strconv.Itoa(mkvTrackID(p, s)))
+	}
 	var from, to string
 	if r.HasSeek {
 		from = hmsTime(r.Seek)
@@ -157,7 +182,7 @@ func TrimMKVCutArgs(p Probe, src, cut string, r trimRange) []string {
 		args = append(args, "--disable-track-statistics-tags")
 	}
 	args = append(args, "--split", "parts:"+from+"-"+to, "--no-chapters",
-		"-d", "!"+strconv.Itoa(mkvTrackID(p, v)))
+		"-d", "!"+strings.Join(video, ","))
 	var flac []string
 	for _, s := range trimEncoded(p)[1:] {
 		flac = append(flac, strconv.Itoa(mkvTrackID(p, s)))
@@ -173,21 +198,28 @@ func TrimMKVCutArgs(p Probe, src, cut string, r trimRange) []string {
 // trimEncoded; "" for a track with none). base is step 2's file, or the original with every track
 // dropped when nothing was left to cut, whose tags and attachments still carry. A cut file
 // renumbers its tracks without the re-encoded ones, so the order is rebuilt rather than reused.
-// chaptersFile is "" when no chapter survives the cut.
-func TrimMKVMergeArgs(p Probe, base string, baseHasTracks bool, intermediate string, trackTags []string, chaptersFile, dst string) []string {
+// Still tracks come whole from src, a third input, with their own tags. chaptersFile is "" when no
+// chapter survives the cut.
+func TrimMKVMergeArgs(p Probe, src, base string, baseHasTracks bool, intermediate string, trackTags []string, chaptersFile, dst string) []string {
 	encoded := trimEncoded(p)
 	at := make(map[int]int, len(encoded)) // stream index → intermediate track id
 	for i, s := range encoded {
 		at[s.Index] = i
 	}
-	var order []string
+	var order, stills []string
 	next := 0
 	for _, s := range p.Streams {
-		if s.CodecType == "attachment" {
+		if !isMKVTrack(s) {
 			continue
 		}
 		if i, ok := at[s.Index]; ok {
 			order = append(order, "1:"+strconv.Itoa(i))
+			continue
+		}
+		if isStillTrack(s) {
+			id := strconv.Itoa(mkvTrackID(p, s))
+			order = append(order, "2:"+id)
+			stills = append(stills, id)
 			continue
 		}
 		order = append(order, "0:"+strconv.Itoa(next))
@@ -208,7 +240,12 @@ func TrimMKVMergeArgs(p Probe, base string, baseHasTracks bool, intermediate str
 	for i, s := range encoded {
 		args = append(args, newTrackArgs(i, s, trackTags[i])...)
 	}
-	return append(args, toolArg(intermediate), "--track-order", strings.Join(order, ","))
+	args = append(args, toolArg(intermediate))
+	if len(stills) > 0 {
+		args = append(args, "-d", strings.Join(stills, ","), "-A", "-S", "-B", "-M",
+			"--no-global-tags", "--no-chapters", toolArg(src))
+	}
+	return append(args, "--track-order", strings.Join(order, ","))
 }
 
 // RebuildTrim writes dst: src cut to r, with chapters as computed, and edition written into the
@@ -286,7 +323,7 @@ func RebuildTrim(ctx context.Context, t Tools, family string, available map[stri
 			}
 			defer os.Remove(chaptersFile)
 		}
-		if err := runMkvmerge(ctx, t.Mkvmerge, TrimMKVMergeArgs(p, base, baseHasTracks, intermediate, tags, chaptersFile, dst)); err != nil {
+		if err := runMkvmerge(ctx, t.Mkvmerge, TrimMKVMergeArgs(p, src, base, baseHasTracks, intermediate, tags, chaptersFile, dst)); err != nil {
 			return fmt.Errorf("rebuild: %w", err)
 		}
 		if err := restoreMKVDate(ctx, p, dst); err != nil {

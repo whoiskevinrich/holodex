@@ -78,7 +78,7 @@ func VerifyTrim(orig, cand Snapshot, want TrimExpect) error {
 		switch {
 		case os.CodecType == "attachment":
 			// compared through Extra below
-		case os.Disposition["attached_pic"] != 0:
+		case isCoverArt(os):
 			// Cover art isn't part of the timeline: it is copied whole.
 			if w := orig.StreamHashes[os.Index]; w == "" || w != cand.StreamHashes[cs.Index] {
 				return fail(RuleCopied, "stream %d (cover art) changed", os.Index)
