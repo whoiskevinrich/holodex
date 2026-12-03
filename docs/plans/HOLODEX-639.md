@@ -3,6 +3,10 @@ key: HOLODEX-639
 status: in-progress          # DERIVED from the Gates below; only `done` and `released` are read from here.
 profile: feature             # behaviour change plus one UI line: the Promote editor's search note (2026-12-03)
 depends-on: []
+approved:
+  design:
+    on: 2026-12-03     # owner chose "B, render-aware line" from the inline mockup
+    at: b0293740
 release_note: Fields you promote from a provider can now be searched by name, on videos and inside person:( … ), and show up in the search help. The Promote editor tells you how the field will be searched.
 ---
 
