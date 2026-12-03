@@ -61,11 +61,11 @@ unordered, invisible-on-entities extra rows.
 ## Non-Goals
 
 - **Editing non-canonical fields.** Auto-registered fields are read-only. An owner who wants source
-  decisions / curation on a non-canonical field **promotes** it with a `metadata-mappings.yaml` entry, which
-  makes it a first-class mapped field (the existing F36/F30 controls apply). *(Why: keeps auto-registration out
-  of `field_source_decisions`/`metadata_curation`/writeback — a render change, not an editing model.)*
-- **A promotion UI.** Surfacing "promote this field to a mapping" as an in-app affordance is a follow-up;
-  promotion is a YAML edit today.
+  decisions / curation on a non-canonical field **promotes** it, either with the in-app **Promote** control
+  ([F44](promote-override-fields.md)) or with a `metadata-mappings.yaml` entry. Either way it becomes a
+  first-class field (the existing F36/F30 controls apply) that can also be searched by its key
+  ([F87](query-language.md) P0-13). *(Why: keeps auto-registration out of
+  `field_source_decisions`/`metadata_curation`/writeback — a render change, not an editing model.)*
 - **Auto-surfacing unmapped *canonical* provider fields.** If an operator declined to map `overview` on video,
   it stays hidden. Auto-registration is strictly for keys the code registry does **not** know. *(Why: respects
   operator intent; keeps the predicate precisely "non-canonical".)*
@@ -210,7 +210,7 @@ tokens, and the Cinémathèque QA.
 7. An `image_url` hint whose value host is **not** allowlisted → renders as text, **not** an `<img>`; an
    allowlisted host renders the image.
 8. Auto-registered fields expose **no** owner editing controls (no source chips, no curation, no writeback);
-   promoting via a mapping restores full controls.
+   promoting it (in-app or via a mapping) restores full controls.
 9. Presence gate: an advertised non-canonical key with **no** stored value for the entity → **no** row.
 10. Cinémathèque renders every mode (text/long_text/chips/url/image_url)
     with tokens only, in loading/empty/populated states.

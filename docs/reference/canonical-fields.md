@@ -16,6 +16,9 @@ accurate labels and correct render behaviour.
 > title-case fallback** — so a provider hint applies only to keys this registry does not define, and an
 > operator mapping (or a canonical entry here) always wins. Auto-registered fields carry no source-decision or
 > curation controls; an operator promotes one to a first-class curatable field by adding a mapping entry.
+> They aren't searchable either. A mapped field, or one the owner promotes in-app, can be searched by its key
+> (`key:value` on a video, `person:(key:value)` on a person; [query-language.md](../specs/query-language.md)
+> P0-13).
 >
 > **A key listed in a field's `sources:` no longer auto-registers** (F49,
 > [ADR-074](../architecture/archive/ADR-074-claimed-provider-keys.md)). It is already a candidate of that field, so
@@ -74,8 +77,8 @@ has always meant. What changed in F49 is that the auto-registration pass now hon
 | The key is… | Do this | Result |
 |---|---|---|
 | the same thing as a field you already have | **claim** it — add it to that field's `sources:` | one row; the key becomes a candidate of that field |
-| its own thing, deserving a row and curation | **promote** it — give it a `canonical:` entry of its own | a new first-class, curatable field |
-| its own thing, fine as read-only | nothing | it auto-registers display-only (F39) |
+| its own thing, deserving a row and curation | **promote** it — give it a `canonical:` entry of its own | a new first-class, curatable field you can search by its key |
+| its own thing, fine as read-only | nothing | it auto-registers display-only (F39) and can't be searched |
 | noise you never want to see | *not supported* — there is no suppress-without-a-home | — |
 
 A key may be claimed **or** promoted, never both.

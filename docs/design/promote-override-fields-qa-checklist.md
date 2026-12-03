@@ -65,6 +65,10 @@ Conventions: every item is numbered `section.item` and tagged by verifier —
 - **2.14** `[smoke]` Frontend (Vitest): `AutoFieldRows` renders the **Promote** control only when
   `isOwner`; the editor emits the correct `PUT` body (`label?/render?/group?/order?`) and `DELETE` on Remove;
   the render `<select>` offers exactly `text|long_text|chips|url|image_url`.
+- **2.15** `[smoke]` Search note (HOLODEX-639, `PromoteFieldEditor.svelte.test.ts`): a video editor reads
+  `Search with key:word. It matches when the value contains every word.`; a person editor wraps the term in
+  `person:( … )`; switching render to Chips says one whole value, and to Image says it can't be searched; a
+  studio editor shows no line.
 
 ## §3 Agent live QA (preview tools against §1 stack)
 
@@ -95,6 +99,9 @@ Conventions: every item is numbered `section.item` and tagged by verifier —
 - **3.12** `[agent]` Error path: force a `PUT` failure (e.g. offline) → the editor stays open with a
   `text-warn` message; nothing moves; a retry succeeds and reloads.
 - **3.13** `[agent]` Golden no-op: the entity with no promotions (1.2) is visually identical to pre-F44.
+- **3.14** `[agent]` Search note live: open Promote on a person's auto row; the line under the fields reads
+  `person:(key:word)` in ink on the muted line, and changes as the render select moves through every mode.
+  Passed 2026-12-03 on the stress fixture.
 
 ## §4 Human eyes — Cinémathèque QA
 

@@ -225,10 +225,9 @@ New owner-gated routes in the `requireOwner` group (mirror `internal/api/person_
   promotion does not bypass the image perimeter.
 - Promotion cannot target a canonical or `_`-prefixed key (FR4) — it cannot shadow the schema contract or reach
   a reserved sidecar key.
-- A promotion changes render + navigation/facet surface (a promoted `filterable`-style field could influence
-  browse); the security review must confirm a promoted field cannot smuggle an unvalidated value into the browse
-  facet / query-param path. *(If promotion is kept render+curation only — no `filterable` — this is moot; see
-  Open Items.)*
+- A promotion adds no browse facet or filter control (see Open Items). It does make the field searchable in the
+  query language ([F87](query-language.md) P0-13): the search matches only the resolved value the page shows,
+  under the same visitor rule as the page, so no unvalidated provider value reaches the query path.
 
 ---
 
@@ -285,7 +284,9 @@ the source these were built from.*
 
 *Two prior architecture items are resolved in [ADR-062](../architecture/archive/ADR-062-in-app-field-promotion.md):*
 `filterable` on a promotion — **deferred** (`Filterable` stays false in v1; browse-facet is a follow-up,
-ADR-062 D-filterable); and candidate-source derivation — **per-entity from shadow provenance** (one
+ADR-062 D-filterable). Searching a promoted field by its key landed separately, in the query language
+([F87](query-language.md) P0-13, HOLODEX-639); comparing one as a number or date waits on typed promotions
+(HOLODEX-640); and candidate-source derivation — **per-entity from shadow provenance** (one
 `provider:<ns>` per supplying namespace, union across providers, `manual` always available; no stored source
 list), with `Multi = render=="chips"` (ADR-062 D-candidate).
 

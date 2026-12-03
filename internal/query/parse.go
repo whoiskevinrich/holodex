@@ -294,7 +294,6 @@ func (p *parser) term(t token) (Node, error) {
 	if p.inPerson {
 		spec, mapped = p.fields[PersonFieldPrefix+field]
 	}
-	mapped = mapped && !spec.HasOnly
 	if !mapped && !p.stored && (p.inPerson || !knownFields[field]) {
 		msg := fmt.Sprintf("%q isn't something you can search by.", field)
 		if _, videoField := p.fields[field]; p.inPerson && (knownFields[field] || videoField) {
@@ -393,8 +392,8 @@ func (p *parser) term(t token) (Node, error) {
 	return c, nil
 }
 
-// hasField binds `has:` to the field it names (F90 P0-2): a queryable mapped field, a
-// has-only one (a promoted field), `released` or `poster`. Images other than the poster,
+// hasField binds `has:` to the field it names (F90 P0-2): a queryable mapped or
+// promoted field, `released` or `poster`. Images other than the poster,
 // computed fields and `_` keys are never in the catalogue, so they are refused. A stored
 // definition keeps a field later removed from the mapping, or a promotion later removed, as
 // KindGone, so its playlist reads as stale.

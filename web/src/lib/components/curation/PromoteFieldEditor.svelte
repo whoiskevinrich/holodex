@@ -118,6 +118,18 @@
 	}
 
 	const scopeVerb = $derived(mode === 'promote' ? 'Promote' : 'Editing');
+
+	// F87 P0-13: a promoted video or Person field is searchable by its key, and the render
+	// mode decides how it matches (chips → one whole value; image → not searchable). A
+	// studio field isn't searchable, so it gets no note.
+	const searchTerm = (word: string) =>
+		entityType === 'person' ? `person:(${fieldKey}:${word})` : `${fieldKey}:${word}`;
+	const searchNote = $derived.by(() => {
+		if (entityType === 'studio') return null;
+		if (renderDraft === 'image_url') return { term: '', rest: "Images can't be searched." };
+		if (renderDraft === 'chips') return { term: searchTerm('value'), rest: 'It matches one whole value.' };
+		return { term: searchTerm('word'), rest: 'It matches when the value contains every word.' };
+	});
 	const inputClass =
 		'rounded-theme border border-rule bg-bg px-2 py-0.5 text-xs text-ink placeholder-muted focus:outline-none focus:ring-1 focus:ring-accent';
 </script>
@@ -171,6 +183,13 @@
 			<input type="number" bind:value={orderDraft} class={`w-16 ${inputClass}`} />
 		</label>
 	</div>
+
+	{#if searchNote}
+		<p class="mt-2 text-xs text-muted" data-search-note>
+			{#if searchNote.term}Search with <code class="font-mono text-ink">{searchNote.term}</code>.{/if}
+			{searchNote.rest}
+		</p>
+	{/if}
 
 	<div class="mt-2 flex items-center gap-2">
 		{#if mode === 'edit'}

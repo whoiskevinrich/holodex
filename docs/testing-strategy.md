@@ -6937,6 +6937,27 @@ Cinémathèque. Run the handoff's
   bounds the join, but `age` isn't indexed and scans people with a birthdate. Add a timing case if it
   is reported slow.
 
+### 42.12 Promoted fields (P0-13, RD8, HOLODEX-639)
+
+The risk is quiet: a provider key that is sent but never promoted would match values no page shows,
+and a promoted one missing from the catalogue would be refused although the page shows it. Both cases
+run over HTTP in `internal/api/query_promoted_test.go`, against the real repo, its triggers and the drain.
+
+| # | Case | Proves |
+|---|---|---|
+| P1 | A video key a provider sends is refused 400, naming the field, and is absent from `/query/fields` until it is promoted. Promoted, `key:word` matches as text (contains, any case), `-key:` keeps the rest, and a visitor's query matches the same. The help lists it under the library group with the promotion's label and kind `text`. | P0-13 |
+| P2 | With two providers sending different values, the owner's source decision decides which one matches. The other never does. An enrich that then omits the key leaves the last value matching. | P0-13 resolved value, provider drops a key, SEC-8 |
+| P3 | Clearing the promotion makes the same query a 400 again and drops it from the help. | P0-13 un-promote |
+| P4 | A Person key promoted with render `chips` is a list inside `person:( … )`: one whole value matches, a word fragment doesn't, and OR works. Used outside a bracket it is refused, and un-promoted it is refused inside one too. | P0-13 on people |
+| P5 | The Promote editor's search note (`PromoteFieldEditor.svelte.test.ts`, browser Vitest): the video term, the `person:( … )` term, the line changing with the render select (chips → one whole value, image → can't be searched), and no line for a studio. | P0-13 promote-time note |
+
+Mutation check: drop the `addPromotedQueryFields` call from `queryFields` → P1 and P4 fail (checked
+2026-12-02).
+
+A smart playlist naming an un-promoted field reads as out of date through the existing gone-field path:
+`ParseStored` marks a field missing from the catalogue as gone. No new case covers it, because the
+catalogue is the only change.
+
 ## 43. Provider link and field filters, the enriched count, the score retired (F90, HOLODEX-626)
 
 [Spec](specs/provider-and-field-filters.md) · [handoff](design/provider-and-field-filters-handoff.md) ·
@@ -7034,7 +7055,7 @@ data.
 | A7 | **Saved queries.** §40's R13 golden test, extended: every stored fixture query returns identical ids, except `matched:any` dropping filename-only videos. A playlist stored with the Completeness sort opens with the default sort. `has:` works in a smart playlist and in `search_videos`. | P0-6, P0-9 (risk 4) |
 | A8 | Detail responses carry no score; the queue keeps its groups and its split between ready to apply and needs research. **Green** for the detail response (`TestCompletenessScoreIsRetired`); the queue tests (`completeness_queue_test.go`) pass unchanged. | P0-6, P0-7 |
 | A9 | **Promoted fields filter.** A field the owner promoted on People is refused by `has=` and absent from the Fields control before promotion; after it, the control offers it under the promotion's label, `has=` and `missing=` narrow by it, and Studios still refuses it. **Green** (`TestPromotedFieldJoinsEntityFilters`, mutation-checked). | P0-3, SEC-14 |
-| A10 | **Promoted video fields in `has:`.** A field the owner promoted on videos is refused by `has:` and absent from Media's Fields control before promotion; after it, the control offers it under the promotion's label and `has:`/`-has:` narrow by it, while a value condition on it is refused, the value index holds none of its rows and the value-field suggestions don't list it. **Green** (`TestPromotedFieldJoinsHas`, mutation-checked on the catalogue and on the value refusal). | P0-2, P0-3, SEC-14 |
+| A10 | **Promoted video fields in `has:` and the Fields control.** A field the owner promoted on videos is refused by `has:` and absent from Media's Fields control before promotion; after it, the control offers it under the promotion's label and `has:`/`-has:` narrow by it, beside the value search §42.12 covers. **Green** (`TestPromotedFieldJoinsHas`). | P0-2, P0-3, SEC-14 |
 | A11 | **`has:` in the search tool.** Over HTTP, `search_videos` parses with the server's catalogue and drains before an index-reading read, so `has:`/`-has:` split the library as `/media` does, and a query that reads no index doesn't drain. Over stdio the same condition is refused with a message naming `/mcp`. **Green** (`TestSearchHasDrainsOverHTTP` with a stand-in drain, mutation-checked by removing the drain call; the real `*api.Handlers` wiring is compile-checked in `cmd/holodex`). | P0-9 |
 
 ### 43.6 Frontend (`cd web && npm run test`)

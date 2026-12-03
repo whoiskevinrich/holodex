@@ -140,8 +140,8 @@ on videos, plus `released` and `poster`. It composes with every F87 condition un
       only.
 - [ ] A mapped field that shares a name with a condition is accepted: `has:studio` matches a video showing
       a studio, while `studio:` keeps naming a studio.
-- [ ] A field the owner promoted on videos is accepted by `has:` only: searching for one of its values
-      is refused, as for any field outside the mapping.
+- [ ] A field the owner promoted on videos is accepted by `has:`, as its values are by F87's search
+      (query-language P0-13).
 - [ ] An unknown field is refused with F87's message for an unknown field, and a field later removed
       from the mapping makes a saved playlist stale, as F89 P0-6 does.
 - [ ] A `has` condition shows as a chip; `-has` as F87's NOT chip. Both read in words ("No poster").

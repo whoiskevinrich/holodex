@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -271,12 +272,12 @@ func (h *Handlers) canonicalBodyQuery(w http.ResponseWriter, r *http.Request, b 
 // (ADR-121 D4). Called with the state a create or PATCH would leave behind.
 //
 // visibilityOnly words the refusal for the visibility control (F89 handoff).
-func (h *Handlers) checkSmartPlaylistState(w http.ResponseWriter, sort, visibility string, query *string, visibilityOnly bool) bool {
+func (h *Handlers) checkSmartPlaylistState(ctx context.Context, w http.ResponseWriter, sort, visibility string, query *string, visibilityOnly bool) bool {
 	if query != nil && sort == model.PlaylistSortManual {
 		writeError(w, http.StatusBadRequest, "a smart playlist can't use the manual sort")
 		return false
 	}
-	if visibility == model.PlaylistPublic && h.usesOwnerOnlyInputs(sort, query) {
+	if visibility == model.PlaylistPublic && h.usesOwnerOnlyInputs(ctx, sort, query) {
 		sentence, fix := ownerOnlyRefusal(visibilityOnly)
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": sentence, "fix": fix, "owner_only": true})
 		return false
@@ -401,7 +402,7 @@ func (h *Handlers) createPlaylist(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "only a smart playlist has a cap")
 		return
 	}
-	if !h.checkSmartPlaylistState(w, sort, visibility, b.Query, false) {
+	if !h.checkSmartPlaylistState(r.Context(), w, sort, visibility, b.Query, false) {
 		return
 	}
 	if !h.checkPlaylistDefinition(r.Context(), w, &model.Playlist{Sort: sort, Visibility: visibility, Query: b.Query, Cap: b.Cap.Value}, false) {
@@ -479,7 +480,7 @@ func (h *Handlers) patchPlaylist(w http.ResponseWriter, r *http.Request) {
 	dryRun := r.URL.Query().Get("check") != ""
 	// The editor shows every problem at once: an owner-only refusal stops a real save
 	// below, but a dry run also reports what the reference rules would refuse.
-	if dryRun && touchesState && sort != model.PlaylistSortManual && visibility == model.PlaylistPublic && h.usesOwnerOnlyInputs(sort, query) {
+	if dryRun && touchesState && sort != model.PlaylistSortManual && visibility == model.PlaylistPublic && h.usesOwnerOnlyInputs(r.Context(), sort, query) {
 		problems, stale, err := h.definitionRefusal(r.Context(), &model.Playlist{ID: id, Sort: sort, Visibility: visibility, Query: query, Cap: capped}, visibilityOnly)
 		if err != nil {
 			h.fail(w, "check playlist", err)
@@ -491,7 +492,7 @@ func (h *Handlers) patchPlaylist(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if touchesState && !h.checkSmartPlaylistState(w, sort, visibility, query, visibilityOnly) {
+	if touchesState && !h.checkSmartPlaylistState(r.Context(), w, sort, visibility, query, visibilityOnly) {
 		return
 	}
 	// Every save that changes what the playlist evaluates re-runs the whole check, its

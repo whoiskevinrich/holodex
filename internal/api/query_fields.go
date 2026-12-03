@@ -3,6 +3,7 @@ package api
 import (
 	"cmp"
 	"context"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -17,16 +18,21 @@ import (
 
 // Mapped fields in queries (F89 P0-6, SEC-8; field-resolution.md, "Which fields").
 
-// queryFields is the catalogue of queryable fields: the owner's mapping, less anything
-// that isn't a value to compare. Nothing outside it is indexed or compiled. A field named
-// like a built-in condition (studio) is listed for has: only (F90 P0-2): `studio:` stays
-// the built-in condition, so its values are never indexed or offered.
-func (h *Handlers) queryFields() query.Fields {
-	return MappedQueryFields(h.mappings)
+// queryFields is the catalogue of queryable fields: the owner's mapping and promotions,
+// less anything that isn't a value to compare. Nothing outside it is indexed or compiled.
+// A field named like a built-in condition (studio) is listed for has: only (F90 P0-2):
+// `studio:` stays the built-in condition, so its values are never indexed or offered.
+func (h *Handlers) queryFields(ctx context.Context) query.Fields {
+	out := MappedQueryFields(h.mappings)
+	// After the mapping: a promotion replaces a mapped field of the same key at resolve
+	// time (mergePromotions), so it does here too.
+	h.addPromotedQueryFields(ctx, out)
+	return out
 }
 
-// MappedQueryFields is queryFields for a caller with only the mapping, such as the stdio
-// search tool, which parses with it so it can refuse what needs the index by name.
+// MappedQueryFields is the catalogue without promotions, for a caller with only the
+// mapping, such as the stdio search tool, which parses with it so it can refuse what needs
+// the index by name.
 func MappedQueryFields(m *mapping.Store) query.Fields {
 	out := query.Fields{query.FieldReleased: {
 		Kind:      query.KindDate,
@@ -47,25 +53,14 @@ func MappedQueryFields(m *mapping.Store) query.Fields {
 // QueryFields and DrainForQuery are what the in-process HTTP search tool uses to parse
 // and answer index-reading conditions as /media does (F90 P0-9): the full catalogue,
 // promotions included, and the drain before the read.
-func (h *Handlers) QueryFields(ctx context.Context) query.Fields { return h.parseFields(ctx) }
+func (h *Handlers) QueryFields(ctx context.Context) query.Fields { return h.queryFields(ctx) }
 
 func (h *Handlers) DrainForQuery(ctx context.Context, expr query.Node) {
 	h.drainForFilter(ctx, expr, "")
 }
 
-// parseFields is queryFields plus every field the owner promoted on videos (F44) that holds a
-// value, as has-only entries (F90 P0-2): has: may name them, their values are never indexed
-// or compared, and a promotion's own label wins. The drain already caches their presence.
-func (h *Handlers) parseFields(ctx context.Context) query.Fields {
-	out := h.queryFields()
-	for _, f := range h.promotedVideoFields(ctx, out) {
-		out[f.Key] = query.FieldSpec{Kind: query.KindText, Label: f.Label, HasOnly: true}
-	}
-	return out
-}
-
 // promotedVideoFields is the owner's promoted video fields that hold a value and aren't
-// already in mapped, in promotion order.
+// already in mapped, in promotion order, for Media's Fields control (F90 P0-3).
 func (h *Handlers) promotedVideoFields(ctx context.Context, mapped query.Fields) []filterField {
 	var out []filterField
 	merged, promoted := h.mergePromotions(ctx, model.EnrichEntityVideo, nil, nil)
@@ -80,6 +75,52 @@ func (h *Handlers) promotedVideoFields(ctx context.Context, mapped query.Fields)
 		out = append(out, filterField{f.Canonical, l})
 	}
 	return out
+}
+
+// addPromotedQueryFields adds the owner's video and Person promotions (P0-13), read as
+// they stand, so a key a provider starts sending is searchable once promoted and one
+// that is un-promoted is an unknown field again. Each becomes the field mergePromotions
+// resolves it as, with the same label and render fold from the provider hints, and goes
+// through queryFieldSpec's exclusions like a mapped field.
+func (h *Handlers) addPromotedQueryFields(ctx context.Context, out query.Fields) {
+	var hints map[string]map[string]repo.ProviderFieldHint
+	if h.enrich != nil {
+		hints = h.enrich.FieldHints(ctx)
+	}
+	providers := slices.Sorted(maps.Keys(hints))
+	for _, et := range []struct{ entity, prefix string }{
+		{model.EnrichEntityVideo, ""},
+		{model.EnrichEntityPerson, query.PersonFieldPrefix},
+	} {
+		promos, err := h.repo.PromotionsForEntityType(ctx, et.entity)
+		if err != nil {
+			h.log.Warn("promotions for query fields", "entity_type", et.entity, "err", err)
+			continue
+		}
+		for _, p := range promos {
+			key := strings.ToLower(strings.TrimSpace(p.FieldKey))
+			if key == "" || strings.HasPrefix(key, model.InternalFieldPrefix) || registry.IsKnown(key) {
+				continue
+			}
+			label, render := p.Label, p.Render
+			for _, ns := range providers {
+				if label != "" && render != "" {
+					break
+				}
+				if hint, ok := lookupHint(hints, ns, key); ok {
+					label, render = cmp.Or(label, hint.Label), cmp.Or(render, hint.Render)
+				}
+			}
+			render = registry.NormalizeDisplay(render)
+			f := mapping.Field{Canonical: key, Label: label, Display: render, Multi: render == registry.DisplayChips}
+			// An excluded promotion still replaces a mapped field of its key at resolve.
+			if spec, ok := queryFieldSpec(f); ok {
+				out[et.prefix+key] = spec
+			} else {
+				delete(out, et.prefix+key)
+			}
+		}
+	}
 }
 
 // addPersonQueryFields adds the Person fields `person:( … )` may name (P0-11), keyed
@@ -193,7 +234,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 		Of    *int `json:"of,omitempty"`
 	}
 	isOwner := h.auth.authorized(r)
-	fields := h.queryFields()
+	fields := h.queryFields(r.Context())
 	// The person index is a cache the drain keeps. The owner's read drains it first; a
 	// visitor reads it as it stands, since a share barely moves and visitors don't drain
 	// outside a query that needs the index.
@@ -238,7 +279,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 // field this reader can't name, or whose values aren't worth listing, offers none.
 func (h *Handlers) queryFieldValues(w http.ResponseWriter, r *http.Request) {
 	field := r.URL.Query().Get("field")
-	spec, ok := h.queryFields()[field]
+	spec, ok := h.queryFields(r.Context())[field]
 	listable := ok && !query.IsBuiltin(field) && !strings.HasPrefix(field, query.PersonFieldPrefix) && (spec.Kind == query.KindText || spec.Kind == query.KindList) &&
 		registry.Lookup(field).Display != "long_text"
 	if !listable || (spec.OwnerOnly && !h.auth.authorized(r)) {

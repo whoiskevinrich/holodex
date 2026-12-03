@@ -243,8 +243,12 @@ composes with F87's other conditions under AND, OR and NOT, and count, sort, off
 `/media/ids` stay SQL. Like the completeness store it is a cache, never a source of truth: the
 media detail page still resolves live.
 
-- **Which fields.** Mapped fields only, less `_`-prefixed keys (SEC-8), computed fields, images and
-  names the query language keeps for itself. Dates are stored as `YYYY-MM-DD`, so a range compares
+- **Which fields.** Mapped fields and video promotions, less `_`-prefixed keys (SEC-8), computed
+  fields, images and names the query language keeps for itself. The catalogue reads the promotions
+  each time it is built, so a promotion needs no code or schema change to be queried, and it is
+  folded in the way `mergePromotions` folds it: a promotion replaces a mapped field of its key, and
+  takes its label and render from the provider hints where it sets none. The promotion triggers
+  already mark everything dirty, so the index catches up on the next drain. Dates are stored as `YYYY-MM-DD`, so a range compares
   lexically; a year or year-month stands for its first day.
 - **Invalidation.** It reuses the completeness triggers and `completeness_dirty` rather than adding
   a second dirty set. A drain runs the resolver once per dirty video and rewrites both caches from
@@ -345,8 +349,8 @@ the bracket's inner expression compiles against the person row with the same typ
 (`resolvedTest`) the video index uses. One bracket is one `EXISTS`, which is what makes it one
 person. It is a cache like the video index; the person page still resolves live.
 
-- **Which fields.** The same exclusions as the video index (`_` keys, computed fields, images,
-  reserved names), plus the inputs a computed Person field depends on (`birthdate`, `deathdate`)
+- **Which fields.** The person's merged fields, Person promotions included, under the same
+  exclusions as the video index (`_` keys, computed fields, images, reserved names), plus the inputs a computed Person field depends on (`birthdate`, `deathdate`)
   even when they aren't otherwise queryable.
 - **Invalidation and drain.** The person branch of the completeness drain already resolves each
   dirty person; it writes these rows from that same pass, on the same triggers and mark-all events.
@@ -367,7 +371,7 @@ Go per query, for the reasons the video index gives. **Rejected:** storing compu
 re-draining daily. It's stale between runs, adds a scheduled job, and goes against "nothing computed
 is stored" above.
 
-Decided in: pending squash (HOLODEX-638).
+Decided in [`7297c24e`](https://github.com/whoiskevinrich/holodex/commit/7297c24e).
 
 ## Boot re-scores completeness only when an input fingerprint moves, in the background
 

@@ -215,7 +215,7 @@ func TestDrainWritesFieldStateForEveryEntityType(t *testing.T) {
 }
 
 // §43.5 A10, P0-2/P0-3: a field the owner promoted on videos joins has: and Media's Fields
-// control under the promotion's label, has: only: its values are never indexed or compared.
+// control under the promotion's label, beside the value search query-language P0-13 gives it.
 func TestPromotedFieldJoinsHas(t *testing.T) {
 	e := newFSEnv(t)
 	ctx := context.Background()
@@ -253,20 +253,7 @@ func TestPromotedFieldJoinsHas(t *testing.T) {
 	}
 	e.want(t, `has:aspect`, with)
 	e.want(t, `-has:aspect`, without)
-	refused(`aspect:2.39`)
-	var n int
-	if err := e.db.QueryRow(`SELECT COUNT(*) FROM resolved_values WHERE field_key = 'aspect'`).Scan(&n); err != nil {
-		t.Fatal(err)
-	}
-	if n != 0 {
-		t.Errorf("resolved_values holds %d aspect rows", n)
-	}
-	_, body := getJSONTok(t, e.srv.URL+"/api/v1/query/fields", "s3cret")
-	for _, f := range body["fields"].([]any) {
-		if f.(map[string]any)["field"] == "aspect" {
-			t.Error("aspect is offered as a value field")
-		}
-	}
+	e.want(t, `aspect:2.39`, with) // a promotion is a full catalogue field (query-language P0-13)
 }
 
 // P0-2 (owner, 2026-11-12): a mapped field named like a built-in condition is still a
