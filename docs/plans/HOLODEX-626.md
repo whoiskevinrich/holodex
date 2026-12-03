@@ -84,6 +84,10 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - handoff: the sentence the next session should wake up to
 -->
 
+### 2026-12-02 · main merged (HOLODEX-638)
+- merged origin/main (7297c24e) for Auto-fix: person index kept beside the field-state cache, migrations renumbered to 0076/0077 after 638's 0075, F90's testing strategy is now §43 (638 keeps §42); Go, web check and vitest green
+- handoff: Main's `person:( … )` work is merged in with F90 intact; F90's migrations are now 0076 and 0077 and its testing strategy §43; next is the drain's cover-hash cost.
+
 ### 2026-11-15 · has: in the MCP search tool
 - skills: code-review, handoff
 - handoff: `search_videos` over HTTP now parses with the server's catalogue and drains first, so `has:`, `updated:`, `released:` and mapped fields answer as /media does; stdio still refuses them and names /mcp (owner's choice; §42.5 A11, field-resolution.md "The search tool"); next is the drain's cover-hash cost.
