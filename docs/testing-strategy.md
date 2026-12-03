@@ -6950,6 +6950,7 @@ run over HTTP in `internal/api/query_promoted_test.go`, against the real repo, i
 | P2 | With two providers sending different values, the owner's source decision decides which one matches. The other never does. An enrich that then omits the key leaves the last value matching. | P0-13 resolved value, provider drops a key, SEC-8 |
 | P3 | Clearing the promotion makes the same query a 400 again and drops it from the help. | P0-13 un-promote |
 | P4 | A Person key promoted with render `chips` is a list inside `person:( … )`: one whole value matches, a word fragment doesn't, and OR works. Used outside a bracket it is refused, and un-promoted it is refused inside one too. | P0-13 on people |
+| P5 | The Promote editor's search note (`PromoteFieldEditor.svelte.test.ts`, browser Vitest): the video term, the `person:( … )` term, the line changing with the render select (chips → one whole value, image → can't be searched), and no line for a studio. | P0-13 promote-time note |
 
 Mutation check: drop the `addPromotedQueryFields` call from `queryFields` → P1 and P4 fail (checked
 2026-12-02).

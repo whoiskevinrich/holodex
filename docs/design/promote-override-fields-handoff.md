@@ -107,6 +107,24 @@ focus:ring-accent`):
   or a simple 2-column `sm:grid-cols-2` of labelled controls. Keep it compact; this is a 4-field form.
 - Each control has a visible `<label>` (or `aria-label`) — "Label", "Render mode", "Group", "Order".
 
+**Search note** (HOLODEX-639; option B, chosen by the owner on 2026-12-03). One `text-xs text-muted` line
+under the fields, above the actions, says how the field will be searched once promoted
+([query-language.md](../specs/query-language.md) P0-13). It follows the **Render mode** select live, so
+the owner sees the effect of the choice before committing it:
+
+| Render mode | Line |
+|---|---|
+| Text, Long text, Link | Search with `<term with word>`. It matches when the value contains every word. |
+| Chips | Search with `<term with value>`. It matches one whole value. |
+| Image | Images can't be searched. |
+
+- The term is `key:word` on a video and `person:(key:word)` on a person, set in `font-mono text-ink` so it
+  reads as something to type. A **studio** editor shows no line, since studio fields can't be searched.
+- Rejected: a clause on the scope caption (option A). It's shorter, but it can't say that chips match
+  one whole value or that an image isn't searchable.
+
+![Promote editor search note: Text, Chips and Image states](promote-editor-search-note.svg)
+
 **Actions row** (`flex justify-end gap-2 mt-1`):
 - **Cancel** — `text-xs text-muted` ghost button; closes the editor, no request, returns focus to the Promote
   (or Edit) control that opened it.

@@ -1,9 +1,9 @@
 ---
 key: HOLODEX-639
 status: in-progress          # DERIVED from the Gates below; only `done` and `released` are read from here.
-profile: backend             # behaviour change with no new UI: the help already lists whatever the catalogue holds
+profile: feature             # behaviour change plus one UI line: the Promote editor's search note (2026-12-03)
 depends-on: []
-release_note: Fields you promote from a provider can now be searched by name, on videos and inside person:( … ), and show up in the search help.
+release_note: Fields you promote from a provider can now be searched by name, on videos and inside person:( … ), and show up in the search help. The Promote editor tells you how the field will be searched.
 ---
 
 # HOLODEX-639 · Search by promoted fields
@@ -17,8 +17,10 @@ listed in the search help. A fast follow to HOLODEX-638.
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**`. `query-language.md` P0-13 (promoted fields searchable, as text or chips-as-list, resolved value, un-promote → unknown field) and RD8. Owner said "file and build" on 2026-12-02 after the proposal.
+- [x] design `design-handoff` → `docs/design/**`. The Promote editor's render-aware search note, added to `promote-override-fields-handoff.md` §2 with `promote-editor-search-note.svg` and QA items 2.15 and 3.14. The owner picked option B from the inline mockup on 2026-12-03.
 - [x] backend → `{cmd,internal,providers}/**`. `queryFields(ctx)` adds video and Person promotions after the mapping, with the same hint fold and `queryFieldSpec` exclusions; video indexing and `/query/fields` follow from the catalogue. No compiler or schema change.
-- [x] testing `testing-strategy` → `docs/testing-strategy.md` §42.12. P1–P4 in `internal/api/query_promoted_test.go`; mutation-checked.
+- [x] frontend → `web/src/**`. `PromoteFieldEditor.svelte` shows the search note, following the render select. QA'd live in Cinémathèque on the stress fixture.
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §42.12. P1–P4 in `internal/api/query_promoted_test.go`; mutation-checked. P5 in `PromoteFieldEditor.svelte.test.ts`.
 
 ## Up next — ordered (position = priority)
 
@@ -26,6 +28,10 @@ listed in the search help. A fast follow to HOLODEX-638.
 2. [ ] [—] At merge, move HOLODEX-639 to Done by hand if jira-sync doesn't (it's a Story on a keyed branch, so it should).
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-03 · Promote editor search note
+- skills: —
+- handoff: The Promote editor now has a line under its fields saying how the field will be searched, which changes with the render mode (option B, which the owner picked). The posture moved to feature, adding the design and frontend gates, both ticked. The handoff, SVG, QA checklist, spec P0-13 and testing P5 are all updated, and it passed live QA in Cinémathèque.
 
 ### 2026-12-03 · docs sweep
 - skills: —

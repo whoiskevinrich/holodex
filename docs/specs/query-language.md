@@ -276,6 +276,8 @@ read from the promotions as they stand.
       Comparisons (`<`, `>`, ranges) aren't offered for promoted fields.
 - [ ] A promoted field appears in the help (P0-12) as soon as it is promoted, with the label the
       owner gave it.
+- [ ] While promoting, the owner is told how the field will be searched and how it will match for
+      the render mode they pick, or that it can't be searched (an image, or a studio field).
 - [ ] Un-promoting a field makes a query that names it report an unknown field (P0-7); a smart
       playlist that names it reads as out of date and never runs with the condition silently
       dropped.
