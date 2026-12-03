@@ -29,7 +29,7 @@ listed in the search help. A fast follow to HOLODEX-638.
 
 ### 2026-12-03 · docs sweep
 - skills: —
-- handoff: Every doc that describes promotions or the query catalogue now says promoted fields are searchable: the provider contract (§4.2 key stability, a §4.7 "Search" table), field-resolution.md's index field lists, promote-override-fields.md, canonical-fields.md. P0-13 now correctly says a provider dropping a key leaves its last value searchable, with a test for it. The PR is still waiting on review.
+- handoff: Every doc that describes promotions or the query catalogue now says promoted fields are searchable: the provider contract (§4.2 key stability, a §4.7 "Search" table), field-resolution.md's index field lists, promote-override-fields.md, canonical-fields.md, and provider-render-hints.md (which still said promotion was YAML-only). P0-13 now correctly says a provider dropping a key leaves its last value searchable, with a test for it. The PR is still waiting on review.
 
 ### 2026-12-02 · spec, build, tests
 - skills: code-review, implement
