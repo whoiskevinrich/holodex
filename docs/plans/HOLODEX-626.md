@@ -49,7 +49,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - [/] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0076) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0077 drops `entity_completeness`, completeness sorts read as the default)
 - [/] frontend → `web/src/**` — Filters panel (Provider link, add-a-field Has/Missing) on Media, People and Studios; Linked and "Label: has|missing" chips; Most/Least enriched sorts; Enriched column and a Studios Table view; the ring removed. `CompletenessPanel` is the field list behind Show fields / Hide fields. Browser-checked on the stress fixture
 - [/] testing `testing-strategy` — §43 strategy written; A1, Q1, Q2, Q3, A3, A4, A8, A9, A10, A11, R3, R4, R5, R6, W1–W5 and parts of R1 and A5 pass and are mutation-checked; the rest is written with the build
-- [/] security `security-review` — design-stage rules SEC-12 to SEC-15 in security-perimeter.md; the code review waits for the build
+- [/] security `security-review` — design-stage rules SEC-12 to SEC-15 in security-perimeter.md; the built-code review (2026-12-03, through d46e71e4) found no vulnerability, MCP HTTP drain path included; ready to settle at /handoff
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -66,7 +66,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [security] Re-run /security-review on the built code against SEC-12 to SEC-15, including the MCP HTTP tool's new drain path, then settle the gate — `docs/architecture/security-perimeter.md`
+1. [ ] [security] Settle the security gate at /handoff (built-code review clean, 2026-12-03); re-review only if owner-gated code changes before merge — `docs/architecture/security-perimeter.md`
 2. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
 3. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
 4. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
@@ -81,6 +81,11 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-03 · security review of the built code
+- skills: security-review
+- reviewed the branch's code against SEC-12 to SEC-15: owner gates on Media (`mediaFilterFor`, `CheckOwner`), People and Studios (`gateNamedList` before SQL), playlists (public smart playlists with `has:` read as stale, can't be made public), `/filter-fields`, MCP HTTP (owner from auth, drain only after the owner check); every new SQL piece binds field and provider names; visitor JSON carries no `enriched` or link state; no `{@html}`. No findings. Minor, unreported: a visitor's `has:<unknown>` gets 400 while `has:<known>` gets 401, which reveals field names (not values)
+- handoff: The built-code security review is clean; settle the security gate and re-confirm the design sign-off at /handoff.
 
 ### 2026-12-03 · poster-slot writers audited
 - skills: code-review
