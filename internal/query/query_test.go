@@ -25,6 +25,8 @@ func sexp(n Node) string {
 			return fmt.Sprintf("%s#%d", t.Field, t.ID)
 		}
 		return t.Field + ":" + condValue(t)
+	case *Person:
+		return "(person " + sexp(t.X) + ")"
 	}
 	return "?"
 }
@@ -109,18 +111,26 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// Q3: never panics; anything that parses round-trips.
+// Q3: never panics; anything that parses round-trips. It parses against a catalogue with
+// Person fields, so `person:( … )` brackets are fuzzed too (§42 Q6).
 func FuzzParse(f *testing.F) {
 	for _, s := range corpus {
 		f.Add(s)
 	}
+	for _, s := range []string{
+		`person:(age:<30)`, `-person:(age:>30 age:<40)`, `person:((age:1 OR -name:x) nationality:y)`,
+		`person:(person:(age:1))`, `person:()`, `person:(`, `person:(age:<30))`, `(person:(age:1)`,
+		`person:(age:1..2) OR person:(name:"a b")`, `NOT person:(NOT age:5)`,
+	} {
+		f.Add(s)
+	}
 	f.Fuzz(func(t *testing.T, in string) {
-		q, err := Parse(in)
+		q, err := ParseWith(in, personTestFields)
 		if err != nil {
 			return
 		}
 		once := q.String()
-		q2, err := Parse(once)
+		q2, err := ParseWith(once, personTestFields)
 		if err != nil {
 			t.Fatalf("%q printed as %q, which doesn't parse: %v", in, once, err)
 		}

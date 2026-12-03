@@ -6,7 +6,7 @@
 
 /** One node of /query/parse's display tree (internal/query DisplayNode). */
 export interface QueryNode {
-	kind: 'or' | 'and' | 'not' | 'cond' | 'word';
+	kind: 'or' | 'and' | 'not' | 'cond' | 'word' | 'person';
 	expr: string;
 	items?: QueryNode[];
 	field?: string;
@@ -23,12 +23,51 @@ export interface QueryNode {
 	owner_only?: boolean;
 }
 
-/** A mapped field this reader may name (GET /query/fields). */
+/** A field this reader may name (GET /query/fields, built from the parser's catalogue). */
 export interface QueryFieldInfo {
 	field: string;
-	label: string;
-	kind: 'text' | 'list' | 'date' | 'number';
+	label?: string;
+	kind?: 'text' | 'list' | 'date' | 'number';
+	/** video: a built-in; person: inside person:( … ); library: the owner's mapped field. */
+	group: 'video' | 'person' | 'library';
 	owner_only?: boolean;
+	/** A Person field's coverage: known for `known` of `of` people. */
+	known?: number;
+	of?: number;
+}
+
+/** The owner's mapped video fields, which suggestions add to the built-ins. */
+export function libraryFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
+	return fields.filter((f) => f.group === 'library');
+}
+
+/** The Person fields `person:( … )` may name, as the server lists them for this reader. */
+export function personFields(fields: QueryFieldInfo[]): QueryFieldInfo[] {
+	return fields.filter((f) => f.group === 'person');
+}
+
+/** A help group's field names: the reader's usable ones, then the owner-only ones (muted). */
+export interface HelpNames {
+	open: string[];
+	ownerOnly: string[];
+}
+
+/** The search help's three groups (P0-12, handoff "the search help"), built from the server's
+ * field list alone, so a field the parser takes is listed the day it can be searched. */
+export function helpGroups(fields: QueryFieldInfo[]): { video: HelpNames; person: QueryFieldInfo[]; library: HelpNames } {
+	const names = (group: QueryFieldInfo['group']): HelpNames => {
+		const of = fields.filter((f) => f.group === group);
+		return { open: of.filter((f) => !f.owner_only).map((f) => f.field), ownerOnly: of.filter((f) => f.owner_only).map((f) => f.field) };
+	};
+	return { video: names('video'), person: personFields(fields), library: names('library') };
+}
+
+/** A Person field's coverage in the help's words: `known for 64% of people`, `under 1%` for a
+ * share that rounds to nothing, and '' when there are no people to count or no coverage sent. */
+export function coverageText(f: Pick<QueryFieldInfo, 'known' | 'of'>): string {
+	if (f.known === undefined || !f.of) return '';
+	const pct = Math.round((f.known * 100) / f.of);
+	return `known for ${pct === 0 && f.known > 0 ? 'under 1' : pct}% of people`;
 }
 
 /** A refused query (internal/query Error). start/end are UTF-16 offsets into the text. */
@@ -115,22 +154,40 @@ export function isQueryMode(text: string): boolean {
 
 /** What the caret is in, for suggestions: a field name being typed, a value after
  * `field:` (quotes stripped from the partial value), or nothing. start/end span the
- * part a suggestion replaces. */
+ * part a suggestion replaces. `inPerson` (present only when true) says the term sits inside
+ * a `person:( … )` bracket, where the fields are a person's (P0-11, §42 W2). */
 export type CaretContext =
-	| { kind: 'field'; prefix: string; start: number; end: number }
-	| { kind: 'value'; field: string; prefix: string; start: number; end: number }
+	| { kind: 'field'; prefix: string; start: number; end: number; inPerson?: true }
+	| { kind: 'value'; field: string; prefix: string; start: number; end: number; inPerson?: true }
 	| { kind: 'none' };
 
+/** Whether the term at index i sits inside a `person:( … )` bracket: an open bracket glued
+ * to a `person:` term, as the server's parser reads one, not yet closed before it. */
+function inPersonBracket(ts: Term[], i: number): boolean {
+	const open: boolean[] = [];
+	for (let j = 0; j < i; j++) {
+		const t = ts[j];
+		if (t.text === '(') {
+			const prev = ts[j - 1];
+			open.push(!!prev && prev.end === t.start && /^-?person:$/i.test(prev.text));
+		} else if (t.text === ')') open.pop();
+	}
+	return open.includes(true);
+}
+
 export function caretContext(text: string, caret: number): CaretContext {
-	const t = terms(text).find((x) => x.start < caret && caret <= x.end);
+	const ts = terms(text);
+	const i = ts.findIndex((x) => x.start < caret && caret <= x.end);
+	const t = ts[i];
 	if (!t || t.text === '(' || t.text === ')') return { kind: 'none' };
+	const person = inPersonBracket(ts, i) ? ({ inPerson: true } as const) : {};
 	const neg = t.text.startsWith('-') ? 1 : 0;
 	const body = t.text.slice(neg, caret - t.start);
 	const colon = body.indexOf(':');
 	if (colon < 0) {
 		// A bare word or a closed quoted phrase: offer field names only for a plain word.
 		if (body.includes('"') || !/^\p{L}[\p{L}_]*$/u.test(body)) return { kind: 'none' };
-		return { kind: 'field', prefix: body.toLowerCase(), start: t.start + neg, end: t.end };
+		return { kind: 'field', prefix: body.toLowerCase(), start: t.start + neg, end: t.end, ...person };
 	}
 	const field = body.slice(0, colon).toLowerCase();
 	if (!/^\p{L}[\p{L}_]*$/u.test(field)) return { kind: 'none' };
@@ -139,7 +196,7 @@ export function caretContext(text: string, caret: number): CaretContext {
 		if (value.length > 1 && value.endsWith('"')) return { kind: 'none' }; // after a closing quote
 		value = value.slice(1);
 	}
-	return { kind: 'value', field, prefix: value, start: t.start + neg + colon + 1, end: t.end };
+	return { kind: 'value', field, prefix: value, start: t.start + neg + colon + 1, end: t.end, ...person };
 }
 
 /** Quotes a value that would not stay one term. */
@@ -179,7 +236,12 @@ export interface ChipCond {
 
 /** One entry in the chips row. A group is one OR level whose members are a chip or an
  * AND set of chips (the approved `( a + b ) or c` box). */
-export type ChipItem = { kind: 'chip'; chip: ChipCond } | { kind: 'group'; members: ChipCond[][]; path: number[] };
+export type ChipItem =
+	| { kind: 'chip'; chip: ChipCond }
+	| { kind: 'group'; members: ChipCond[][]; path: number[] }
+	/** A `person:( … )` bracket (P0-11, owner's pick A): its conditions as an OR of AND sets,
+	 * `negated` for `-person:( … )`. path is the bracket (or its NOT), which × removes whole. */
+	| { kind: 'person'; negated: boolean; members: ChipCond[][]; path: number[] };
 
 export type ChipModel = { kind: 'chips'; items: ChipItem[] } | { kind: 'advanced'; text: string };
 
@@ -268,8 +330,29 @@ function groupOf(n: QueryNode, path: number[]): ChipItem | null {
 	return { kind: 'group', members, path };
 }
 
-/** The chips row for a query (P0-6): plain and NOT chips, OR groups one level deep, or —
- * for anything deeper — the Advanced query row alone, never a partial chip set. */
+/** A `person:( … )` bracket, or a NOT over one, whose inside the chips can draw: one
+ * condition, an AND of them, or an OR group as `groupOf` draws it. Else null. */
+function personOf(n: QueryNode, path: number[]): ChipItem | null {
+	const negated = n.kind === 'not';
+	const p = negated ? n.items?.[0] : n;
+	if (p?.kind !== 'person' || !p.items?.length) return null;
+	const at = negated ? [...path, 0, 0] : [...path, 0];
+	const x = p.items[0];
+	const single = chipOf(x, at);
+	let members: ChipCond[][] | null = single ? [[single]] : null;
+	if (!members && x.kind === 'and') {
+		const set = (x.items ?? []).map((y, j) => chipOf(y, [...at, j]));
+		members = set.every((c) => c) ? [set as ChipCond[]] : null;
+	} else if (!members && x.kind === 'or') {
+		const g = groupOf(x, at);
+		members = g?.kind === 'group' ? g.members : null;
+	}
+	return members ? { kind: 'person', negated, members, path } : null;
+}
+
+/** The chips row for a query (P0-6): plain and NOT chips, OR groups one level deep,
+ * `person:( … )` brackets over those, or — for anything deeper — the Advanced query row
+ * alone, never a partial chip set. */
 export function toChips(tree: QueryNode): ChipModel {
 	const top = tree.kind === 'and' ? (tree.items ?? []).map((n, i) => [n, [i]] as const) : [[tree, []] as const];
 	const items: ChipItem[] = [];
@@ -279,7 +362,7 @@ export function toChips(tree: QueryNode): ChipModel {
 			items.push({ kind: 'chip', chip });
 			continue;
 		}
-		const group = n.kind === 'or' ? groupOf(n, [...path]) : null;
+		const group = n.kind === 'or' ? groupOf(n, [...path]) : personOf(n, [...path]);
 		if (!group) return { kind: 'advanced', text: tree.expr };
 		items.push(group);
 	}
@@ -302,6 +385,8 @@ export function printTree(n: QueryNode, group = false): string {
 			const x = n.items![0];
 			return '-' + printTree(x, x.kind === 'and' || x.kind === 'or');
 		}
+		case 'person': // printed from its inside, which a chip removal may have changed
+			return `person:(${printTree(n.items![0])})`;
 		default:
 			return n.expr;
 	}
@@ -344,7 +429,7 @@ export function removeAt(tree: QueryNode, path: number[]): QueryNode | null {
 	const kept = removeAt(items[i], rest);
 	if (kept) items[i] = kept;
 	else items.splice(i, 1);
-	if (tree.kind === 'not') return kept ? { ...tree, items: [kept] } : null;
+	if (tree.kind === 'not' || tree.kind === 'person') return kept ? { ...tree, items: [kept] } : null;
 	if (items.length === 0) return null;
 	if (items.length === 1) return items[0];
 	return { ...tree, items };

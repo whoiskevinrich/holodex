@@ -39,6 +39,8 @@ type VideoCompleteness struct {
 type PersonCompleteness struct {
 	Person       model.Person          `json:"person"`
 	Completeness resolver.Completeness `json:"completeness"`
+	// Values are the same pass's person index rows, which the drain writes (F87 P0-11).
+	Values []repo.ResolvedValue `json:"-"`
 }
 
 // StudioCompleteness pairs one studio with its computed completeness.
@@ -236,6 +238,8 @@ func (h *Handlers) completenessForPeople(ctx context.Context, f repo.NamedListFi
 		h.markPromoted(resolved, promoted)
 		resolved = h.appendAutoRegistered(ctx, rows, fields, personizeResolved(resolved))
 		resolved = resolver.Derive(resolved, h.clock())
+		// Indexed before the synthetic facets below, which are scoring-only rows.
+		values := personResolvedValueRows(fields, resolved)
 		// photo is delivered as an asset (person_images), never a field value
 		// (personFields deliberately excludes it) — score it off HeadshotVersion,
 		// the default-avatar role the singular "Portrait image" facet maps to.
@@ -248,6 +252,7 @@ func (h *Handlers) completenessForPeople(ctx context.Context, f repo.NamedListFi
 		out[i] = PersonCompleteness{
 			Person:       p,
 			Completeness: resolver.Complete(fields, resolved, batch.notApplicable[p.ID]),
+			Values:       values,
 		}
 	}
 	return out, nil
@@ -386,7 +391,9 @@ func (h *Handlers) drainCompletenessStrict(ctx context.Context) error {
 				return nil, err
 			}
 			for _, pc := range scored {
-				rows = append(rows, completenessRow(entityType, pc.Person.ID, pc.Completeness))
+				row := completenessRow(entityType, pc.Person.ID, pc.Completeness)
+				row.Values = pc.Values
+				rows = append(rows, row)
 			}
 		case model.EnrichEntityStudio:
 			scored, err := h.completenessForStudios(ctx, repo.NamedListFilter{IDs: ids})

@@ -219,6 +219,7 @@ func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner
 		stale = append(stale, refStale...)
 		f.Expr = expr.Root
 		f.Refs = x.refs
+		f.Now = h.clock() // `age` and relative dates count from the handler's clock (§42 G3)
 		ownerOnly = ownerOnly || query.OwnerOnly(expr.Root)
 	}
 	// A public playlist reports owner_only to every reader, owner included (testing-strategy

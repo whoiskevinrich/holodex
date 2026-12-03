@@ -39,6 +39,7 @@ const rvMappings = "fields:\n" +
 
 type rvEnv struct {
 	srv   *httptest.Server
+	h     *api.Handlers
 	repo  *repo.Repo
 	db    *sql.DB
 	store *mapping.Store
@@ -69,7 +70,7 @@ func newRVEnv(t *testing.T) *rvEnv {
 	h.SetMetadataFields(store, cache.Noop{})
 	srv := httptest.NewServer(api.Router(log, api.NewHealth(), h, nil))
 	t.Cleanup(srv.Close)
-	return &rvEnv{srv: srv, repo: r, db: database, store: store, mpath: mpath}
+	return &rvEnv{srv: srv, h: h, repo: r, db: database, store: store, mpath: mpath}
 }
 
 func (e *rvEnv) video(t *testing.T, path string, extra ...model.ExtraMetadata) int64 {

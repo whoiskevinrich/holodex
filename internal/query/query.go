@@ -8,6 +8,8 @@
 // clause fragments the flat browse keys use.
 package query
 
+import "slices"
+
 // Caps, enforced in Parse before any name lookup or SQL (security-perimeter.md).
 const (
 	MaxBytes      = 1000
@@ -42,6 +44,14 @@ const (
 
 // ReleaseDateKey is the mapped field `released:` reads.
 const ReleaseDateKey = "release_date"
+
+// PersonFieldPrefix keys a Person field in Fields: the field `age` inside `person:( … )`
+// is Fields["person.age"]. A typed field name never holds a dot, so the two never meet.
+const PersonFieldPrefix = "person."
+
+// FieldAge is the computed Person field `age` (P0-11), compiled to SQL over the person's
+// birthdate and deathdate rather than read from the index.
+const FieldAge = "age"
 
 // A mapped field's kind (F89 P0-6), which decides how its value parses and compares.
 const (
@@ -95,13 +105,28 @@ var knownFields = map[string]bool{
 // can't be queried by it (RD7).
 func IsBuiltin(field string) bool { return knownFields[field] }
 
+// Builtins lists every field the grammar accepts, for the generated help (P0-12), so a
+// new built-in reaches the help the day the parser takes it.
+func Builtins() []string {
+	out := make([]string, 0, len(knownFields))
+	for f := range knownFields {
+		out = append(out, f)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// BuiltinOwnerOnly reports whether a built-in field is always the owner's alone. The
+// release date's visibility comes from its FieldSpec instead.
+func BuiltinOwnerOnly(field string) bool { return (&Cond{Field: field}).ownerOnly() }
+
 // dateFields compare by the date syntax without being mapped-field conditions.
 var dateFields = map[string]bool{FieldAdded: true, FieldUpdated: true, FieldReleased: true, FieldPlayed: true}
 
 // IsEntityField reports whether field names an entity bound by id.
 func IsEntityField(field string) bool { return entityFields[field] }
 
-// Node is one node of a parsed query: *Or, *And, *Not, *Cond or *Word.
+// Node is one node of a parsed query: *Or, *And, *Not, *Cond, *Word or *Person.
 type Node interface{ node() }
 
 // Or matches when any item matches. It always has at least two items.
@@ -141,11 +166,20 @@ type Word struct {
 	Pos, End int
 }
 
-func (*Or) node()   {}
-func (*And) node()  {}
-func (*Not) node()  {}
-func (*Cond) node() {}
-func (*Word) node() {}
+// Person is `person:( … )` (P0-11): at least one person credited on the video, in any
+// role, meets X. X holds only Person-field conditions, never another Person. Pos and End
+// span the whole bracket.
+type Person struct {
+	X        Node
+	Pos, End int
+}
+
+func (*Or) node()     {}
+func (*And) node()    {}
+func (*Not) node()    {}
+func (*Cond) node()   {}
+func (*Word) node()   {}
+func (*Person) node() {}
 
 // Query is a parsed expression with the source it came from, which errors slice by.
 type Query struct {
@@ -166,6 +200,8 @@ func Walk(n Node, fn func(Node)) {
 			Walk(it, fn)
 		}
 	case *Not:
+		Walk(t.X, fn)
+	case *Person:
 		Walk(t.X, fn)
 	}
 }

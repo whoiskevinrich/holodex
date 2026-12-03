@@ -3,9 +3,11 @@
 	// SearchResultsPanel's tabs, suggestions for the field under the caret, or — when the
 	// server refused the query — the error echo, its sentence and "Did you mean" fixes.
 	// A text combobox's list: the options aren't focusable and the keyboard stays on the
-	// input (aria-activedescendant, this folder's "Keyboard lists" rule).
+	// input (aria-activedescendant, this folder's "Keyboard lists" rule). The search help
+	// (P0-12) opens below the rows, from `Syntax` or an unknown field's link.
 	import { echoParts, type QueryError } from '#lib/query.ts';
 	import type { QuerySuggestion } from '#lib/queryAssist.svelte.ts';
+	import QueryHelp from './QueryHelp.svelte';
 
 	let {
 		text,
@@ -17,6 +19,7 @@
 		errorId,
 		isOwner,
 		enterHint = 'Enter searches videos',
+		helpOpen = $bindable(false),
 		onpick,
 		onhover
 	}: {
@@ -28,16 +31,18 @@
 		heading: string;
 		listId: string;
 		errorId: string;
-		/** The owner-only field (matched) appears in the syntax help for the owner only. */
+		/** Whose field list the help shows: a visitor's has no owner-only field. */
 		isOwner: boolean;
 		/** What Enter does, in the footer: a page-owned field applies rather than searches. */
 		enterHint?: string;
+		/** The search help is open; the caller may hold it to share it with another mount. */
+		helpOpen?: boolean;
 		onpick: (i: number) => void;
 		onhover: (i: number) => void;
 	} = $props();
 
 	const echo = $derived(error ? echoParts(text, error) : null);
-	let syntaxOpen = $state(false);
+	const helpId = $derived(listId + '-help');
 </script>
 
 <div
@@ -49,7 +54,20 @@
 			<p class="break-all font-mono text-[13px] text-ink">
 				{echo[0]}<span class="query-bad">{echo[1]}</span>{echo[2]}
 			</p>
-			<p id={errorId} class="mt-1.5 text-sm text-warn">{error.message}</p>
+			<!-- The link sits outside the described sentence, so a screen reader hears the error alone. -->
+			<p class="mt-1.5 text-sm text-warn">
+				<span id={errorId}>{error.message}</span>
+				{#if error.code === 'unknown_field' && !helpOpen}
+					<button
+						type="button"
+						class="underline"
+						aria-expanded={helpOpen}
+						aria-controls={helpId}
+						onmousedown={(e) => e.preventDefault()}
+						onclick={() => (helpOpen = true)}>See what you can search</button
+					>
+				{/if}
+			</p>
 		</div>
 	{/if}
 	{#if suggestions.length}
@@ -74,28 +92,18 @@
 			{/each}
 		</ul>
 	{/if}
-	{#if syntaxOpen}
-		<div class="border-t border-rule px-3 py-2 text-xs text-muted">
-			<p>
-				Fields: <span class="font-mono">tag: person: studio: category: duration: year: added: resolution: playlist:</span>.
-				Next to each other = all must match; <span class="font-mono">OR</span>; <span class="font-mono">-</span> or
-				<span class="font-mono">NOT</span> excludes; ( ) groups; quote names with spaces.
-			</p>
-			<ul class="mt-1 space-y-0.5 font-mono text-[13px] text-ink">
-				<li>((tag:science-fiction tag:fantasy) OR tag:action) -tag:comedy person:"Harrison Ford"</li>
-				{#if isOwner}<li>studio:Paramount -matched:any</li>{/if}
-				<li>tag:comedy duration:&lt;2m</li>
-			</ul>
-		</div>
+	{#if helpOpen}
+		<QueryHelp id={helpId} {isOwner} />
 	{/if}
 	<div class="flex items-center justify-between border-t border-rule px-3 py-1.5 text-xs text-muted">
 		<span>{enterHint} · Tab inserts suggestion</span>
 		<button
 			type="button"
 			class="underline hover:text-ink"
-			aria-expanded={syntaxOpen}
+			aria-expanded={helpOpen}
+			aria-controls={helpId}
 			onmousedown={(e) => e.preventDefault()}
-			onclick={() => (syntaxOpen = !syntaxOpen)}>Syntax</button
+			onclick={() => (helpOpen = !helpOpen)}>{helpOpen ? 'Hide help' : 'Syntax'}</button
 		>
 	</div>
 </div>

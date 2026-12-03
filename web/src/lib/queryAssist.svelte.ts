@@ -4,7 +4,7 @@
 // (sort/QueryField, the playlist editor) makes its own, so it never touches the nav box's.
 import { api } from './api';
 import { toMessage } from './format';
-import { caretContext, fieldsFor, insertAt, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
+import { caretContext, coverageText, fieldsFor, insertAt, libraryFields, personFields, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
 import { matchedAlias } from './tagInput';
 
 /** One suggestion row: `label` is shown, `insert` replaces [start, end). */
@@ -42,6 +42,40 @@ const HEADINGS: Record<string, string> = {
 	played: 'Played'
 };
 
+/** GET /query/fields for this reader, loaded once per owner status and shared by every
+ * search box: the help lists it, and suggestions read its mapped fields. */
+class QueryFieldList {
+	/** The list for `owner`, or null until it arrives. */
+	list = $state<QueryFieldInfo[] | null>(null);
+	failed = $state(false);
+	private owner: boolean | null = null;
+	private pending: Promise<QueryFieldInfo[]> | null = null;
+
+	load(isOwner: boolean): Promise<QueryFieldInfo[]> {
+		if (this.owner === isOwner && (this.pending || this.list)) return this.pending ?? Promise.resolve(this.list ?? []);
+		this.owner = isOwner;
+		this.list = null;
+		this.failed = false;
+		const p = api
+			.queryFields()
+			.then((r) => {
+				if (this.pending === p) this.list = r.fields;
+				return r.fields;
+			})
+			.catch(() => {
+				if (this.pending === p) this.failed = true;
+				return [] as QueryFieldInfo[];
+			})
+			.finally(() => {
+				if (this.pending === p) this.pending = null;
+			});
+		this.pending = p;
+		return p;
+	}
+}
+
+export const queryFieldList = new QueryFieldList();
+
 export class QueryAssist {
 	parse = $state<QueryParseResult | null>(null);
 	/** The text `parse` answered for: its offsets slice this text, not a newer one. */
@@ -59,7 +93,6 @@ export class QueryAssist {
 	private suggestSeq = 0;
 	private providers: string[] | null = null;
 	private playlists: string[] | null = null;
-	private mapped: QueryFieldInfo[] | null = null;
 
 	/** The parse error for text, or null while text's own parse hasn't answered. */
 	errorFor(text: string): QueryError | null {
@@ -117,9 +150,22 @@ export class QueryAssist {
 		const at = (label: string, insert = quoteValue(label), sub?: string): QuerySuggestion =>
 			ctx.kind === 'none' ? { label, insert, start: 0, end: 0 } : { label, sub, insert, start: ctx.start, end: ctx.end };
 		try {
-			if (ctx.kind === 'field') {
-				this.mapped ??= (await api.queryFields()).fields;
-				rows = fieldsFor(isOwner, this.mapped.map((f) => f.field))
+			if (ctx.kind !== 'none' && ctx.inPerson) {
+				// Inside person:( … ) the fields are a person's, each with how often it is known
+				// (§42 W2). A video field typed here gets the parse's own "isn't a person field".
+				// The owner previewing the visitor view holds the owner's list: drop owner-only ones, as the help does.
+				const people = personFields(await queryFieldList.load(isOwner)).filter((f) => isOwner || !f.owner_only);
+				if (ctx.kind === 'field') {
+					heading = 'Person fields';
+					rows = people
+						.filter((f) => f.field.startsWith(ctx.prefix))
+						.map((f) => ({ ...at(`${f.field}:`, `${f.field}:`, coverageText(f) || undefined), field: true }));
+				} else {
+					heading = people.find((f) => f.field === ctx.field)?.label ?? '';
+				}
+			} else if (ctx.kind === 'field') {
+				const mapped = libraryFields(await queryFieldList.load(isOwner));
+				rows = fieldsFor(isOwner, mapped.map((f) => f.field))
 					.filter((f) => f.startsWith(ctx.prefix))
 					.map((f) => ({ ...at(`${f}:`, `${f}:`), field: true }));
 			} else if (ctx.kind === 'value') {
@@ -174,8 +220,7 @@ export class QueryAssist {
 						}
 						break;
 					default: {
-						this.mapped ??= (await api.queryFields()).fields;
-						const info = this.mapped.find((f) => f.field === ctx.field);
+						const info = libraryFields(await queryFieldList.load(isOwner)).find((f) => f.field === ctx.field);
 						heading = info?.label ?? '';
 						if (info?.kind === 'date') rows = DATE_HINTS.filter((d) => d.startsWith(p)).map((d) => at(d));
 						else if (info && info.kind !== 'number') rows = (await api.queryValues(info.field, p)).values.map((x) => at(x));
@@ -214,7 +259,6 @@ export class QueryAssist {
 		this.parseSeq++;
 		this.suggestSeq++;
 		this.playlists = null;
-		this.mapped = null;
 		this.parse = null;
 		this.parsedText = '';
 		this.suggestions = [];

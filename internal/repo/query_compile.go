@@ -164,6 +164,8 @@ type PlaylistRef struct {
 type compileEnv struct {
 	now  time.Time
 	refs map[int64]*PlaylistRef
+	// inPerson: compiling a `person:( … )` bracket's inside, against the credited person vp.
+	inPerson bool
 }
 
 // compileExpr compiles a canonical F87 tree to one predicate: AND / OR / NOT nest as
@@ -185,9 +187,58 @@ func (e compileEnv) expr(n query.Node) (string, []any) {
 	case *query.Word:
 		return wordClause(t.Text)
 	case *query.Cond:
+		if e.inPerson {
+			return e.personCond(t)
+		}
 		return e.cond(t)
+	case *query.Person:
+		return e.person(t)
 	}
 	return "0", nil
+}
+
+// person is `person:( … )` (P0-11): one EXISTS over the video's credits, any role, so
+// every condition inside tests the same person. A bracket on `age` joins the person's
+// birthdate and deathdate rows once, for ageExpr to read as columns.
+func (e compileEnv) person(p *query.Person) (string, []any) {
+	in := e
+	in.inPerson = true
+	inner, innerArgs := in.expr(p.X)
+	from, args := "video_people vp", []any(nil)
+	if usesAge(p.X) {
+		from += " LEFT JOIN person_resolved_values pb ON pb.person_id = vp.person_id AND pb.field_key = ?" +
+			" LEFT JOIN person_resolved_values pd ON pd.person_id = vp.person_id AND pd.field_key = ?"
+		args = []any{AgeInputs[0], AgeInputs[1]}
+	}
+	return "EXISTS (SELECT 1 FROM " + from + " WHERE vp.video_id = v.id AND (" + inner + "))", append(args, innerArgs...)
+}
+
+func usesAge(n query.Node) bool {
+	for _, c := range query.Conds(n) {
+		if c.Field == query.FieldAge && c.Kind == query.KindNumber {
+			return true
+		}
+	}
+	return false
+}
+
+// personCond is one condition inside a bracket, on the person vp's winning values. A
+// person with no value never meets it, so its negation includes them: `age` is COALESCEd
+// to false rather than left NULL, as a missing index row is.
+func (e compileEnv) personCond(c *query.Cond) (string, []any) {
+	if c.Field == query.FieldAge && c.Kind == query.KindNumber {
+		age, args := ageExpr("pb.value", "pd.value", e.now)
+		if c.Op == query.OpRange {
+			return "COALESCE(" + age + " BETWEEN ? AND ?, 0)", append(args, c.Lo, c.Hi)
+		}
+		return "COALESCE(" + age + " " + sqlOp(c.Op) + " ?, 0)", append(args, c.Lo)
+	}
+	test, args := resolvedTest(c.Kind, c, e.now)
+	if test == "" {
+		return "0", nil
+	}
+	return "EXISTS (SELECT 1 FROM person_resolved_values rv WHERE rv.person_id = vp.person_id AND rv.field_key = ? AND " + test + ")",
+		append([]any{c.Field}, args...)
 }
 
 func (e compileEnv) list(items []query.Node, sep string) (string, []any) {

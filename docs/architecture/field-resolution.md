@@ -273,6 +273,39 @@ or a losing provider value wouldn't count, and a mapping edit would stamp the wh
 
 Decided in: pending squash (HOLODEX-619).
 
+## A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs
+
+`person:( … )` (F87 P0-11) tests a credited person's winning values, so people get the index videos
+have: `person_resolved_values(person_id, field_key, norm_value, value)`, indexed on
+`(field_key, norm_value)`. The condition compiles to `EXISTS` over `video_people` joined to it, and
+the bracket's inner expression compiles against the person row with the same type tests
+(`resolvedTest`) the video index uses. One bracket is one `EXISTS`, which is what makes it one
+person. It is a cache like the video index; the person page still resolves live.
+
+- **Which fields.** The same exclusions as the video index (`_` keys, computed fields, images,
+  reserved names), plus the inputs a computed Person field depends on (`birthdate`, `deathdate`)
+  even when they aren't otherwise queryable.
+- **Invalidation and drain.** The person branch of the completeness drain already resolves each
+  dirty person; it writes these rows from that same pass, on the same triggers and mark-all events.
+  A query holding a `person:( … )` condition drains first, visitors included, as a resolved video
+  condition does. The per-field share of people with a value (P0-12) is a `GROUP BY field_key` over
+  this table against the person count.
+- **Computed fields.** A condition on a computed field is rewritten at compile time into SQL over its
+  stored inputs, with today's date bound as a parameter from the handler's clock seam, never from
+  SQLite's `'now'`. `age` is whole years from `birthdate` to `deathdate`, or to today when there is
+  none, written as year difference less one when the end's month-day falls before the birthday's.
+  A table test runs that SQL and `wholeYearsBetween` over the same dates, including Feb 29 and
+  year-only or year-month birthdates; an input `Derive` gives no row for yields `NULL` and never
+  matches. A computed field with no SQL rewrite is not queryable.
+
+**Rejected:** one `resolved_values` table keyed by entity type and id. It needs a rebuild of the hot
+video table and its key for no query that joins the two. **Rejected:** resolving credited people in
+Go per query, for the reasons the video index gives. **Rejected:** storing computed values and
+re-draining daily. It's stale between runs, adds a scheduled job, and goes against "nothing computed
+is stored" above.
+
+Decided in: pending squash (HOLODEX-638).
+
 ## Boot re-scores completeness only when an input fingerprint moves, in the background
 
 At boot (`cmd/holodex/completeness_boot.go`) a SHA-256 over the executable's bytes plus
