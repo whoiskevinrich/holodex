@@ -2,6 +2,8 @@ package api_test
 
 import (
 	"context"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -10,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"holodex/internal/enrich"
 	"holodex/internal/extract"
 	"holodex/internal/model"
 	"holodex/internal/repo"
@@ -142,6 +145,87 @@ func TestHasPosterIgnoresTheAutomaticThumbnail(t *testing.T) {
 
 	e.want(t, `has:poster`, upload, cover)
 	e.want(t, `-has:poster`, auto, bare, empty)
+}
+
+// §43 A6, P0-8: has: keeps a smart playlist private. It's refused on a public create, on making
+// the playlist public and on a query edit of a public one, while a frozen snapshot of it publishes.
+// (The enriched sorts' half is in TestSmartPlaylistVisibility.)
+func TestHasKeepsAPlaylistPrivate(t *testing.T) {
+	e := newFSEnv(t)
+	with := e.video(t, "/m/a.mkv", tag("Director", "Ann Lee"))
+	e.video(t, "/m/b.mkv")
+	base := e.srv.URL + "/api/v1"
+	hasQuery := "expr=" + url.QueryEscape("has:director")
+	refused := func(what string, code int, resp map[string]any) {
+		t.Helper()
+		if code != http.StatusBadRequest || resp["owner_only"] != true {
+			t.Errorf("%s: %d %v, want 400 owner_only", what, code, resp)
+		}
+	}
+
+	code, resp := postTok(t, base+"/playlists", "s3cret", map[string]any{"name": "Public has", "query": hasQuery, "visibility": "public"})
+	refused("public create", code, resp)
+
+	pl := namedSmart(t, base, "Directed", "has:director", nil)
+	path := base + "/playlists/" + itoa(pl)
+	code, resp = reqTokBody(t, http.MethodPatch, path, "s3cret", map[string]any{"visibility": "public"})
+	refused("make public", code, resp)
+
+	plain := namedSmart(t, base, "Plain", "title:a", map[string]any{"visibility": "public"})
+	code, resp = reqTokBody(t, http.MethodPatch, base+"/playlists/"+itoa(plain), "s3cret", map[string]any{"query": hasQuery})
+	refused("query edit on public", code, resp)
+
+	if code, resp := postTok(t, path+"/freeze", "s3cret", nil); code != http.StatusOK {
+		t.Fatalf("freeze: %d %v", code, resp)
+	}
+	if code, resp := reqTokBody(t, http.MethodPatch, path, "s3cret", map[string]any{"visibility": "public"}); code != http.StatusOK {
+		t.Fatalf("frozen public: %d %v", code, resp)
+	}
+	code, body := getJSONTok(t, path, "")
+	if got := numIDs(body["ids"]); code != http.StatusOK || len(got) != 1 || got[0] != with {
+		t.Errorf("visitor read of frozen snapshot: %d ids %v, want [%d]", code, got, with)
+	}
+}
+
+// §43 R8, P0-1: a sources reload. Removing provider-2 from the declared list makes a video
+// linked only through it read as not linked, with no data change.
+func TestSourcesReloadChangesLinked(t *testing.T) {
+	e := newFSEnv(t)
+	ctx := context.Background()
+	const both = "sources:\n" +
+		"  - name: provider-1\n    base_url: http://provider-1:9100\n    entity_types: [video]\n    enabled: true\n" +
+		"  - name: provider-2\n    base_url: http://provider-2:9100\n    entity_types: [video]\n    enabled: true\n"
+	sp := filepath.Join(filepath.Dir(e.mpath), "metadata-sources.yaml")
+	if err := os.WriteFile(sp, []byte(both), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	store, err := enrich.NewStore(sp, log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.h.SetEnrichment(enrich.NewServiceWithClient(store, e.repo, log, func(enrich.Source) enrich.ProviderClient { return enrich.NewFake("fake") }))
+	e.repo.SetDeclaredProviders(store.Current().Names())
+
+	one := e.video(t, "/m/one.mkv")
+	two := e.video(t, "/m/two.mkv")
+	bare := e.video(t, "/m/bare.mkv")
+	for id, provider := range map[int64]string{one: "provider-1", two: "provider-2"} {
+		if err := e.repo.UpsertEnrichment(ctx, "video", id, provider, "x", map[string][]string{"director": {"Ann Lee"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e.want(t, `matched:any`, one, two)
+
+	first := strings.SplitAfter(both, "enabled: true\n")[0] // provider-1 alone
+	if err := os.WriteFile(sp, []byte(first), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, resp := postTok(t, e.srv.URL+"/api/v1/admin/reload-config", "s3cret", nil); code != http.StatusOK && code != http.StatusNoContent {
+		t.Fatalf("reload: %d %v", code, resp)
+	}
+	e.want(t, `matched:any`, one)
+	e.want(t, `-matched:any`, two, bare)
 }
 
 // P0-2: only queryable fields, released and poster may be named; anything else is F87's
