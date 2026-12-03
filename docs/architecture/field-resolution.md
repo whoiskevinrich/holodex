@@ -301,7 +301,9 @@ whether or not that data won.
   - A video's poster: whatever the page would present, other than the automatic slot. So the drain
     resolves the poster with the same local-slot and file-cover options the detail page uses.
   - Triggers on `video_poster_sources` and on `videos.thumbnail_state` mark the video dirty. Every
-    writer of the file slot must go through one of those two.
+    writer of the file slot must go through one of those two. The `thumbnail_state` trigger fires
+    on every set, not only a change, because a cover-art re-extract into a video already marked
+    `embedded` rewrites the file slot without moving the state.
 - **Linked** stays a live `EXISTS` over `entity_enrichment` for the entity's type. The query
   carries the provider names that `metadata-sources.yaml` declares as bound parameters. So `matched:any` and the People and Studios
   equivalent count only declared providers, and `filename` (`internal/extract`) never counts,

@@ -27,8 +27,9 @@ CREATE TRIGGER cd_video_poster_sources_ad AFTER DELETE ON video_poster_sources B
         SELECT 'video', old.video_id WHERE EXISTS (SELECT 1 FROM videos WHERE id = old.video_id)
             AND NOT EXISTS (SELECT 1 FROM completeness_dirty WHERE entity_type = 'video' AND entity_id = old.video_id);
 END;
-CREATE TRIGGER cd_videos_thumbnail_au AFTER UPDATE OF thumbnail_state ON videos
-    WHEN old.thumbnail_state IS NOT new.thumbnail_state BEGIN
+-- Every set, not only a change: a cover-art extract into a video already marked embedded
+-- rewrites the file slot without moving the state, and only the per-video pipeline sets it.
+CREATE TRIGGER cd_videos_thumbnail_au AFTER UPDATE OF thumbnail_state ON videos BEGIN
     INSERT INTO completeness_dirty (entity_type, entity_id)
         SELECT 'video', new.id WHERE NOT EXISTS (SELECT 1 FROM completeness_dirty WHERE entity_type = 'video' AND entity_id = new.id);
 END;

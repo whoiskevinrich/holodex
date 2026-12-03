@@ -82,6 +82,22 @@ func TestMigration0049_EveryCompletenessInputDirtiesItsEntity(t *testing.T) {
 	}
 }
 
+// Migration 0076: a cover-art re-extract rewrites the file slot and sets the thumbnail state the
+// video already had, so the trigger must fire on a set that changes nothing.
+func TestMigration0076_ThumbnailStateSetDirtiesEvenUnchanged(t *testing.T) {
+	db, m := openAt(t)
+	if err := m.Up(); err != nil {
+		t.Fatalf("migrate up: %v", err)
+	}
+	seedCompletenessFixture(t, db)
+	mustExec(t, db, `UPDATE videos SET thumbnail_state = 'embedded' WHERE id = 1`)
+	mustExec(t, db, `DELETE FROM completeness_dirty`)
+	mustExec(t, db, `UPDATE videos SET thumbnail_state = 'embedded' WHERE id = 1`)
+	if n := count(t, db, `SELECT COUNT(*) FROM completeness_dirty WHERE entity_type = 'video' AND entity_id = 1`); n != 1 {
+		t.Errorf("unchanged thumbnail_state set left %d dirty rows, want 1", n)
+	}
+}
+
 // Migration 0076: entity_field_state has no foreign key, so deleting an entity must take
 // its rows, and only its own type's.
 func TestMigration0076_DeletingAnEntityClearsItsFieldState(t *testing.T) {
