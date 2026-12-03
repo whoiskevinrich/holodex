@@ -84,6 +84,10 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - handoff: the sentence the next session should wake up to
 -->
 
+### 2026-12-03 · main merged (HOLODEX-639)
+- merged origin/main (9e9b84c8) for Auto-fix: main's promotion-aware query catalogue (query-language P0-13) supersedes F90's has-only promoted fields, so the has-only flag is gone and A10 now expects the value search; stdio MCP keeps the mapping-only catalogue; Go, web check and vitest green
+- handoff: Main's promoted-field search is merged in and F90's `has:` and Fields control read the same catalogue; the design sign-off shows stale only because the merge brought main's design files, so re-confirm it at /handoff; next is the drain's cover-hash cost.
+
 ### 2026-12-02 · main merged (HOLODEX-638)
 - merged origin/main (7297c24e) for Auto-fix: person index kept beside the field-state cache, migrations renumbered to 0076/0077 after 638's 0075, F90's testing strategy is now §43 (638 keeps §42); Go, web check and vitest green
 - handoff: Main's `person:( … )` work is merged in with F90 intact; F90's migrations are now 0076 and 0077 and its testing strategy §43; next is the drain's cover-hash cost.
