@@ -125,9 +125,23 @@ func TestHasPosterIgnoresTheAutomaticThumbnail(t *testing.T) {
 	upload := e.video(t, "/m/up.mkv")
 	e.holdSlot(t, upload, "upload")
 	bare := e.video(t, "/m/bare.mkv")
+	// The file's own cover art is a poster; an empty file slot is not. The drain stats the
+	// slot rather than hashing it, so both cases pin that check.
+	cover := e.video(t, "/m/cover.mkv")
+	empty := e.video(t, "/m/empty.mkv")
+	thumbs := filepath.Join(filepath.Dir(e.mpath), "thumbnails")
+	for id, data := range map[int64]string{cover: "jpeg-file", empty: ""} {
+		path := thumbnail.SlotPath(thumbs, id, thumbnail.SlotFile)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 
-	e.want(t, `has:poster`, upload)
-	e.want(t, `-has:poster`, auto, bare)
+	e.want(t, `has:poster`, upload, cover)
+	e.want(t, `-has:poster`, auto, bare, empty)
 }
 
 // P0-2: only queryable fields, released and poster may be named; anything else is F87's

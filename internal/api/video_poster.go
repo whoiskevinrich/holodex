@@ -93,16 +93,37 @@ func (h *Handlers) fileCoverHash(id int64) string {
 	return thumbnail.ContentHash(data)
 }
 
-// localPosters loads the video's held local slots for resolver.Options (F85). A
-// row whose image is missing from storage (a partial restore, say) is left out, so
-// its tile disappears and a decision naming it falls back exactly as Present does.
-// A load failure degrades to no local tiles.
+// fileCoverHeld stands in for fileCoverHash where only presence matters: the field-state
+// drain (F90), which runs under writeMu. A stat, not a read and hash of the image. The
+// poster's value is an image, so it is never indexed for search and the marker is never stored.
+const fileCoverHeld = "held"
+
+// fileCoverMarker is fileCoverHeld when the video's file slot holds cover art, "" when not.
+func (h *Handlers) fileCoverMarker(id int64) string {
+	if h.thumbDir == "" {
+		return ""
+	}
+	if info, err := os.Stat(thumbnail.SlotPath(h.thumbDir, id, thumbnail.SlotFile)); err != nil || info.Size() == 0 {
+		return ""
+	}
+	return fileCoverHeld
+}
+
+// localPosters loads the video's held local slots for resolver.Options (F85). A load
+// failure degrades to no local tiles.
 func (h *Handlers) localPosters(ctx context.Context, id int64) map[string]resolver.LocalPoster {
 	rows, err := h.repo.PosterSources(ctx, id)
 	if err != nil {
 		h.log.Warn("poster sources for detail", "id", id, "err", err)
 		return nil
 	}
+	return h.heldLocalPosters(id, rows)
+}
+
+// heldLocalPosters keeps the slot rows whose image is on disk. A row whose image is missing
+// from storage (a partial restore, say) is left out, so its tile disappears and a decision
+// naming it falls back exactly as Present does.
+func (h *Handlers) heldLocalPosters(id int64, rows map[string]repo.PosterSource) map[string]resolver.LocalPoster {
 	out := make(map[string]resolver.LocalPoster, len(rows))
 	for kind, ps := range rows {
 		if slot, ok := thumbnail.SlotForKind(kind); ok && h.posterSlotHeld(id, slot) {
@@ -117,9 +138,15 @@ func (h *Handlers) localPosters(ctx context.Context, id int64) map[string]resolv
 // poster image at all. The detail page and the field-state drain (F90) both use it, so
 // has:poster answers what the page shows.
 func (h *Handlers) withPosterOptions(ctx context.Context, id int64, opts resolver.Options) resolver.Options {
+	return posterOptions(opts, h.localPosters(ctx, id), h.fileCoverHash(id))
+}
+
+// posterOptions is withPosterOptions over inputs already loaded: the drain batches the
+// slot rows and passes fileCoverMarker for the cover.
+func posterOptions(opts resolver.Options, locals map[string]resolver.LocalPoster, fileCover string) resolver.Options {
 	opts.Offer = registry.OffersWhenEmpty
-	opts.LocalPosters = h.localPosters(ctx, id)
-	opts.FileCover = h.fileCoverHash(id)
+	opts.LocalPosters = locals
+	opts.FileCover = fileCover
 	if len(opts.LocalPosters) > 0 || opts.FileCover != "" {
 		opts.Offer = func(canonical string) bool {
 			return resolver.NormKey(canonical) == fieldsource.LocalField || registry.OffersWhenEmpty(canonical)

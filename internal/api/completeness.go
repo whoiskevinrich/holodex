@@ -88,8 +88,9 @@ func injectSyntheticFacet(fields []mapping.Field, resolved []resolver.ResolvedFi
 // f carries the caller's existing browse filters (tags/person/studio/query/
 // duration/year/mapped); f.Limit/Offset are ignored (ListAllVideos).
 //
-// forDrain also resolves each poster as the owner's detail page does, which reads the
-// video's poster slots, and fills Fields (F90). The queue's whole-library scan leaves it off.
+// forDrain also resolves each poster as the owner's detail page does, from the video's poster
+// slots (one batched query) and whether its file has cover art (a stat, not the page's hash),
+// and fills Fields (F90). The queue's whole-library scan leaves it off.
 func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter, forDrain bool) ([]VideoCompleteness, error) {
 	if h.mappings == nil {
 		return nil, nil
@@ -134,6 +135,12 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 			return nil, fmt.Errorf("films for videos: %w", err)
 		}
 	}
+	var postersByVideo map[int64]map[string]repo.PosterSource
+	if forDrain {
+		if postersByVideo, err = h.repo.PosterSourcesForVideos(ctx, ids); err != nil {
+			return nil, fmt.Errorf("poster sources for videos: %w", err)
+		}
+	}
 
 	m := h.mappings.Current()
 	baseFields := m.Fields()
@@ -148,7 +155,7 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 		fields = h.mergeClaims(ctx, model.EnrichEntityVideo, fields)
 		opts := h.resolveOptions(dec)
 		if forDrain {
-			opts = h.withPosterOptions(ctx, v.ID, opts)
+			opts = posterOptions(opts, h.heldLocalPosters(v.ID, postersByVideo[v.ID]), h.fileCoverMarker(v.ID))
 		}
 		resolved := resolver.Resolve(&v, extraByVideo[v.ID], injectFilmSources(enrichmentFromRows(rows), filmsByVideo[v.ID]), cur, fields, opts)
 		h.markPromoted(resolved, promoted)
