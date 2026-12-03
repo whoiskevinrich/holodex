@@ -27,6 +27,10 @@ listed in the search help. A fast follow to HOLODEX-638.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
+### 2026-12-03 · docs sweep
+- skills: —
+- handoff: Every doc that describes promotions or the query catalogue now says promoted fields are searchable: the provider contract (§4.2 key stability, a §4.7 "Search" table), field-resolution.md's index field lists, promote-override-fields.md, canonical-fields.md. P0-13 now correctly says a provider dropping a key leaves its last value searchable, with a test for it. The PR is still waiting on review.
+
 ### 2026-12-02 · spec, build, tests
 - skills: code-review, implement
 - handoff: Promoted video and Person fields are in the query catalogue and searchable end to end. Spec P0-13/RD8 and testing §42.12 are written, and all three gates are ticked. The PR is open for review.

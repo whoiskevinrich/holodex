@@ -84,6 +84,12 @@ func TestPromotedVideoFieldIsSearchable(t *testing.T) {
 		e.want(t, `shift_note:night`, c.want...)
 	}
 
+	// A provider that stops sending the key leaves its last value searchable.
+	if err := e.repo.UpsertEnrichment(ctx, "video", v1, "fake", "x", map[string][]string{"other_note": {"x"}}); err != nil {
+		t.Fatal(err)
+	}
+	e.want(t, `shift_note:night`, v1)
+
 	// Un-promoted, it is an unknown field again.
 	if _, err := e.repo.ClearPromotion(ctx, "video", "shift_note"); err != nil {
 		t.Fatal(err)

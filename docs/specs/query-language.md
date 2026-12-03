@@ -276,9 +276,12 @@ read from the promotions as they stand.
       Comparisons (`<`, `>`, ranges) aren't offered for promoted fields.
 - [ ] A promoted field appears in the help (P0-12) as soon as it is promoted, with the label the
       owner gave it.
-- [ ] Un-promoting a field, or a provider no longer sending it, makes a query that names it report
-      an unknown field (P0-7); a smart playlist that names it reads as out of date and never runs
-      with the condition silently dropped.
+- [ ] Un-promoting a field makes a query that names it report an unknown field (P0-7); a smart
+      playlist that names it reads as out of date and never runs with the condition silently
+      dropped.
+- [ ] A provider that stops sending a promoted field doesn't change what can be searched: the field
+      stays searchable, and the value the provider last sent still matches until the owner removes
+      that provider from the entity.
 - [ ] A field the owner has not promoted can't be searched, even if a provider sends it.
 - [ ] A promoted field follows the same visitor rule as the page that shows it (P0-8).
 

@@ -428,6 +428,12 @@ Rules:
   Propose new canonical keys to the Holodex maintainers (e.g. a `deathdate`) rather than
   inventing display-only keys that won't be configured. Mark any such key **TBD / confirm
   with Holodex maintainers** in your provider's own docs.
+- **Keep a key's name stable once you ship it.** An owner can promote a non-canonical key and then
+  search by it, and save that search as a smart playlist ([§4.7](#47-field-render-hints-describefield_hints),
+  "Search"). Holodex searches by the key's name, so renaming a key strands those searches: the old name
+  matches only the values already stored, and the new name isn't searchable until the owner promotes it
+  too. This applies just as much to a value you **calculate** yourself (a score, a count, a derived
+  label) as to one you copy from upstream. Add a new key next to the old one rather than renaming it.
 - **Reserved `_`-prefixed keys are internal sidecars — do not invent your own.** A `fields`
   key beginning with an underscore (`_`) is a **defined provider→core plumbing channel**, not a
   displayable field: Holodex persists it in the shadow store like any other field but **never
@@ -841,6 +847,21 @@ field reports no sync state at all. See
 [canonical-fields.md § Writeback round-trip](../reference/canonical-fields.md#writeback-round-trip)
 ([ADR-093](../architecture/archive/ADR-093-writeback-readback-and-tristate-in-sync.md)). This is a Holodex-side
 mapping concern only — it places no requirement on your wire contract.
+
+**Search ([F87](query-language.md) P0-13, RD8).** Sending a non-canonical key never makes it searchable by
+itself, and neither does a hint. It becomes searchable once the **owner promotes** it in Holodex: on a
+video as `key:value`, and on a person inside `person:(key:value)`. It stays searchable for as long as the
+promotion stands, with no change on your side or Holodex's. Studio and film keys aren't searchable. What
+that means for you:
+
+| Topic | Rule |
+|---|---|
+| Name | The owner searches by your **key**, not by your `label`. Holodex promotes and searches keys in lower case, so send keys in lower case, short and stable ([§4.2](#42-canonical-fields), "Keep a key's name stable") |
+| How it matches | As **text**: the value contains every word of the search, ignoring case. A field whose render is `chips` is a **list**: one of its values must equal the search exactly. If the owner sets no render on the promotion, your `render` hint decides which. Send list data as separate array elements, never one joined string, or a `chips` field can't match a single value |
+| Not searchable | A field rendered `image_url` is never searchable. Numbers and dates match only as text, so `<`, `>` and ranges don't work on them yet (HOLODEX-640). Until then, send numbers as plain digits and dates as `YYYY-MM-DD`, so a later typed promotion can read them |
+| What matches | The value the entity's page shows after the owner's source choices. If another source wins for that entity, your value isn't searched there |
+| Calculated values | Holodex stores what you send and never recalculates it. A value that changes with time (an age, a count, a rank) is only as current as your last `/enrich` for that entity |
+| Dropping a key | An `/enrich` that omits a key **leaves its stored value in place**. That value stays on the page and stays searchable until the owner removes your provider from the entity. Stop sending a key only when an old value is still acceptable to show |
 
 ---
 
@@ -1430,7 +1451,8 @@ truth if a clarification is needed:
   should become part of the shared **canonical** vocabulary (registered label + render, cross-provider
   ordering) still needs a maintainer to add a registry entry; propose it. For a **provider-specific** extra
   attribute you just want rendered well, prefer `field_hints` ([§4.7](#47-field-render-hints-describefield_hints),
-  ADR-056) — it needs no maintainer or operator config.
+  ADR-056) — it needs no maintainer or operator config. It becomes searchable once the owner promotes it
+  ([§4.7](#47-field-render-hints-describefield_hints), "Search").
 - **`/healthz` upstream signal** ([§2.1](#21-get-healthz--liveness--readiness)) — whether it
   should reflect upstream reachability or stay a pure container-liveness check.
 - **Bind-address env var name** ([§7](#7-configuration)) — pick a convention (`HOST` vs
