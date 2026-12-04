@@ -7,6 +7,8 @@ import (
 	"slices"
 	"testing"
 
+	"holodex/internal/model"
+	"holodex/internal/query"
 	"holodex/internal/repo"
 )
 
@@ -175,6 +177,43 @@ func TestPlaylistReadShowsCurrentDecisions(t *testing.T) {
 	}
 	if n := left(); n != 0 {
 		t.Errorf("after the decision: left = %d, want 0", n)
+	}
+}
+
+// TestVisitorDecisionsRefusedAtEveryEntryPoint (F91 P0-7, §45 A5/A6): `decisions:` and Most to
+// decide are refused for a visitor wherever F90's has: is: /media, /query/parse, and a smart
+// playlist, which can't be made public while it uses either, and which reads as owner_only if
+// it was forced public anyway.
+func TestVisitorDecisionsRefusedAtEveryEntryPoint(t *testing.T) {
+	e := newFSEnv(t)
+	base := e.srv.URL + "/api/v1"
+	expr := url.QueryEscape("decisions:>0")
+	if code, _ := getJSONTok(t, base+"/media?expr="+expr, ""); code != http.StatusUnauthorized {
+		t.Errorf("visitor /media decisions: = %d, want 401", code)
+	}
+	code, body := getJSONTok(t, base+"/query/parse?expr="+expr, "")
+	if qe, _ := body["query_error"].(map[string]any); code != http.StatusUnauthorized || qe["code"] != query.CodeOwnerOnly {
+		t.Errorf("visitor /query/parse decisions: = %d %v, want 401 %s", code, body, query.CodeOwnerOnly)
+	}
+	if code, body := getJSONTok(t, base+"/query/parse?expr="+expr, "s3cret"); code != http.StatusOK {
+		t.Errorf("owner /query/parse decisions: = %d %v", code, body)
+	}
+
+	byCond := namedSmart(t, base, "To decide", "decisions:>0", nil)
+	bySort := namedSmart(t, base, "Sorted", "title:a", map[string]any{"sort": repo.SortDecisionsDesc})
+	for _, id := range []int64{byCond, bySort} {
+		setVisibility(t, base, id, "public", http.StatusBadRequest)
+	}
+
+	public := model.PlaylistPublic
+	for _, id := range []int64{byCond, bySort} {
+		if err := e.repo.UpdatePlaylist(context.Background(), id, repo.PlaylistPatch{Visibility: &public}); err != nil {
+			t.Fatal(err)
+		}
+		code, body := getJSONTok(t, base+"/playlists/"+itoa(id), "")
+		if kinds := staleKinds(body); code != http.StatusOK || len(kinds) != 1 || kinds[0] != "owner_only" || len(body["items"].([]any)) != 0 {
+			t.Errorf("visitor on forced-public playlist %d: %d stale %v items %v", id, code, body["stale_refs"], body["items"])
+		}
 	}
 }
 

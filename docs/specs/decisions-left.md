@@ -23,7 +23,7 @@ Completeness score and ring. This spec builds on both and lands after F90 merges
 
 **Architecture**: [field-resolution.md](../architecture/field-resolution.md), "Field presence and
 provider contribution are cached", its undecided-conflicts part.
-**Design handoff**: [decisions-left-handoff.md](../design/decisions-left-handoff.md). **Test plan**: to be written.
+**Design handoff**: [decisions-left-handoff.md](../design/decisions-left-handoff.md). **Test plan**: [testing-strategy §45](../testing-strategy.md#45-decisions-left-on-a-video-f91-holodex-646).
 
 ---
 

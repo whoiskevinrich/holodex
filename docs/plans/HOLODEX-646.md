@@ -12,7 +12,7 @@ profile: full                # the gate posture (see flightplan.yaml `postures:`
                              # epic HAS — a judgment, so no hook sets it. SessionStart prompts every
                              # session until it does, and the Gates rows below are matched to it.
 depends-on: []               # [KEY-…] cross-epic deps that must land first
-release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
+release_note: "Owner view shows how many field decisions are left on each video: a chip on every card, a To decide column, a Most to decide sort and a decisions: search condition."  # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
@@ -32,7 +32,7 @@ Done means the owner can sort and filter Media by how many field decisions are s
 and every video card and list row shows the video's provider link state and that count. It's a
 follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
-**Design package:** [spec](../specs/decisions-left.md) · [architecture](../architecture/field-resolution.md) (undecided conflicts, in the `entity_field_state` section) · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
+**Design package:** [spec](../specs/decisions-left.md) · [architecture](../architecture/field-resolution.md) (undecided conflicts, in the `entity_field_state` section) · [handoff](../design/decisions-left-handoff.md) · [testing-strategy §45](../testing-strategy.md#45-decisions-left-on-a-video-f91-holodex-646)
 
 ## Gates — definition of done
 
@@ -49,8 +49,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 - [x] design `design-handoff` → `docs/design/**`
 - [x] backend → `{cmd,internal,providers}/**` — 0078 + the drain's `undecided` flag (RD10: a removed file value settles it); `decisions_desc` sort, owner-only `decisions:` condition, `decisions {left, link}` on owner tiles, drained on playlist reads too
 - [x] frontend → `web/src/**` — `curation/DecisionsMark` on every owner card (grid, Film page, related shelves) and in Media's To decide column; Most to decide sort; `decisions` chip words + syntax help; QA'd live on the stress fixture in Cinémathèque
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] testing `testing-strategy` — §45: query, drain, migration, link-state, API (incl. visitor refusal at every entry point) and card tests, each mutation-checked; Film page by QA
+- [x] security `security-review` — 2026-12-04, no findings: the sort, condition and card field are refused or absent for visitors at every entry point, SQL binds every value, the new drain runs on owner paths only; SEC-12 and SEC-15 extended
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -67,9 +67,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [security] `/security-review`: new owner-only sort, `decisions:` condition and tile field (visitor refusal tested) — `internal/`
-2. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
-3. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
+1. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
+2. [ ] [—] On merge, move HOLODEX-646 to Done if CI doesn't — Jira
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,8 +81,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 -->
 
 ### 2026-12-04 · F90 merged; architecture + cross-spec edits
-- skills: handoff, implement, code-review
-- handoff: Backend and frontend are built on draft PR #616 and QA'd live; the owner confirmed on 2026-12-04 that the build matches the signed-off mockup. Next, /security-review, then the F91 testing-strategy section.
+- skills: handoff, implement, code-review, security-review
+- handoff: Every gate is settled (security review: no findings; testing §45 written, mutation-checked) and PR #616 is marked ready for review. Next, review and squash-merge, then pin the `undecided` "Decided in" line.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff
