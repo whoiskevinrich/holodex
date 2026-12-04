@@ -415,6 +415,30 @@ func TestQueryExistingPlaylistsUnchanged(t *testing.T) {
 			t.Errorf("%s: playlist %v, /media %v", q, got, want)
 		}
 	}
+
+	// F90 (§43.5 A7): stored expr queries, one per F87 family plus OR and NOT, return the ids
+	// they always did. The one change is matched:, where filename parsing's rows stopped
+	// linking a video: Other Unmatched has only those, so it leaves matched:any.
+	if err := fx.r.UpsertEnrichment(context.Background(), model.EnrichEntityVideo, fx.v["Other Unmatched"], extract.Provider, "", map[string][]string{"title": {"Other Unmatched"}}); err != nil {
+		t.Fatal(err)
+	}
+	for e, want := range map[string][]int64{
+		`tag:sci-fi OR tag:comedy`:           fx.want("Blade Ward", "Cold Space", "Wizard Moon", "Funny Action", "Long Comedy"),
+		`person:"harrison ford" -tag:action`: fx.want("Blade Ward", "Cold Space", "Neither"),
+		`-(tag:action OR tag:comedy)`:        fx.all("Rush Hour", "Funny Action", "Other Hero", "Long Comedy"),
+		`studio:paramount -matched:any`:      fx.want("Para Unmatched"),
+		`matched:provider-1`:                 fx.want("Para Matched"),
+		`matched:any`:                        fx.want("Para Matched"),
+		`-matched:any`:                       fx.all("Para Matched"),
+	} {
+		plURL, stored := fx.smart(t, "expr="+url.QueryEscape(e), nil)
+		_, body := getJSONTok(t, plURL, filmTok)
+		got := numIDs(body["ids"])
+		slices.Sort(got)
+		if !slices.Equal(got, want) || !slices.Equal(got, fx.ids(t, stored, filmTok)) {
+			t.Errorf("%s (stored %s): playlist %v, want %v", e, stored, got, want)
+		}
+	}
 }
 
 // A10: a merge rewrites an id inside a stored expr; a deleted Tag in one is a stale ref.
