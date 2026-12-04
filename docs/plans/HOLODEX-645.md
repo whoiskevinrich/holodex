@@ -3,6 +3,10 @@ key: HOLODEX-645
 status: in-progress          # DERIVED from the Gates below; only `done` and `released` are read from here.
 profile: feature             # a new detection signal plus its reason in the Videos lane UI (2026-12-03)
 depends-on: []
+approved:
+  design:
+    on: 2026-12-03
+    at: da2a1083
 release_note: The Videos duplicates queue now also finds copies of the same encode with different titles or tags, and each pair says why it was listed.
 ---
 
@@ -30,15 +34,14 @@ on the live library (13 real, all exact-duration and within 0.25%) on 2026-12-03
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner signs off the design handoff (calls 8–9 and the mockup), then `/implement`.
-2. [ ] [backend] File-facts pair query beside `videoSharedMatchSQL`, unioned with it, carrying the reason; `VideoPairLive` and the RD6 filter apply to both signals.
-3. [ ] [frontend] Row reason, intro copy, Matched to row and the disagreement line.
-4. [ ] [—] Update `entity-identity.md`'s duplicate-videos section and testing-strategy §24.
-5. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
-6. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
+1. [ ] [backend] File-facts pair query beside `videoSharedMatchSQL`, unioned with it, carrying the reason; `VideoPairLive` and the RD6 filter apply to both signals.
+2. [ ] [frontend] Row reason, intro copy, Matched to row and the disagreement line.
+3. [ ] [—] Update `entity-identity.md`'s duplicate-videos section and testing-strategy §24.
+4. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
+5. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-03 · design
-- skills: design-handoff (by hand, mockup via show_widget)
-- handoff: Spec and design for the file-facts signal are written and pushed from a hand-checked probe of the live library (13 of 42 near pairs real, tolerance 0.25% with exact duration); the owner chose 2A for the panel, and the design sign-off before /implement is next.
+- skills: design-handoff (by hand, mockup via show_widget), implement
+- handoff: Crossed into build — design signed off at da2a1083; draft PR open. Start at the backend file-facts pair query.
