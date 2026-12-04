@@ -18,7 +18,7 @@ release_note: "A video whose title is all lowercase or ALL CAPS now offers its T
 approved:
   design:
     on: 2026-12-03
-    at: 1d7f2e83
+    at: 9018ef8c   # re-pinned with the owner's yes after the main merge brought in #608's design files; this epic's own design files unchanged
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
