@@ -204,9 +204,10 @@ func personResolvedValueRows(fields []mapping.Field, resolved []resolver.Resolve
 }
 
 // drainForFilter brings the index and the change stamp up to date before a read that
-// depends on them, a visitor's included: the one exception to "visitors never drain".
+// depends on them, a visitor's included: the one exception to "visitors never drain". An
+// enriched sort reads the field-state cache (F90 P0-4), so it drains too; it is owner-only.
 func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string) {
-	if sort == "updated_desc" || sort == "updated_asc" || (expr != nil && query.NeedsIndex(expr)) {
+	if sort == "updated_desc" || sort == "updated_asc" || wantsCompleteness(sort, nil) || (expr != nil && query.NeedsIndex(expr)) {
 		h.drainCompleteness(ctx)
 	}
 }

@@ -321,7 +321,8 @@ whether or not that data won.
   background pass, so the cache can be behind by any amount of time.
 - **Reads.** `has:x` is an `EXISTS` over `shown = 1`, and `-has:x` its `NOT EXISTS`. An entity not
   yet drained therefore reads as missing everything, never as having it. The enriched sort is a
-  correlated `COUNT` of `enriched = 1` rows, with the list's default order as tiebreak.
+  correlated `COUNT` of `enriched = 1` rows, with the list's default order as tiebreak. Every read
+  that uses either drains first: the lists, `/media/ids` and a smart playlist's read alike.
 - **What outlived the score.** Retiring the score dropped `entity_completeness` (0077). The dirty
   set and the drain stay, now owned by this cache and `resolved_values`. `entity_completeness_missing`
   stays too, because the owner's queue reads it, with its criticality bands and its not-applicable
