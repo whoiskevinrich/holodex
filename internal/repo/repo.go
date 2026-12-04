@@ -114,9 +114,10 @@ type VideoStat struct {
 	// scanner short-circuits a soft-deleted row before the change-detection
 	// fast-path so a delete is never undone by a re-scan of a still-present file.
 	Deleted bool
-	// FileTagsKnown is false while videos.file_tags is NULL — the row predates
-	// migration 0054 and its file has never been re-read. The fast-path treats
-	// that as changed so the next scan fills it once (HOLODEX-468, ADR-111 D1).
+	// FileTagsKnown is false while videos.file_tags or videos.file_cast is NULL —
+	// the row predates migration 0054 or 0078 and its file has never been re-read.
+	// The fast-path treats that as changed so the next scan fills both once
+	// (HOLODEX-468, ADR-111 D1, F72 P0-6).
 	FileTagsKnown bool
 	// FingerprintKnown is false while videos.content_fp is NULL. The scanner
 	// fingerprints such a row's unchanged file without re-extracting it (F79).
@@ -132,8 +133,8 @@ func (r *Repo) StatByPath(ctx context.Context, path string) (VideoStat, bool, er
 		mtimeStr string
 	)
 	err := r.db.QueryRowContext(ctx,
-		`SELECT id, file_size, file_mtime, active, deleted_at IS NOT NULL, file_tags IS NOT NULL,
-		        content_fp IS NOT NULL
+		`SELECT id, file_size, file_mtime, active, deleted_at IS NOT NULL,
+		        file_tags IS NOT NULL AND file_cast IS NOT NULL, content_fp IS NOT NULL
 		   FROM videos WHERE file_path = ?`, path,
 	).Scan(&st.ID, &st.Size, &mtimeStr, &st.Active, &st.Deleted, &st.FileTagsKnown, &st.FingerprintKnown)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -204,6 +205,9 @@ func (r *Repo) UpsertVideo(ctx context.Context, v *model.Video, extra []model.Ex
 		return 0, err
 	}
 	if err := recordFileTags(ctx, tx, id, v.Tags); err != nil {
+		return 0, err
+	}
+	if err := recordFileCast(ctx, tx, id, extra); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(); err != nil {

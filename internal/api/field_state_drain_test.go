@@ -259,11 +259,14 @@ func TestBootDrainFillsFieldStateAfterUpgrade(t *testing.T) {
 		t.Fatalf("migrate to 0075: %v", err)
 	}
 	// The library as it stood: a video with a file director, its person and studio, and the
-	// dirty set already drained, so only the upgrade can mark them for the cache.
-	videoID, err := repo.New(old).UpsertVideo(context.Background(), &model.Video{
-		FilePath: "/m/old.mkv", FileSize: 1, Title: "Old", Duration: 60, FileMtime: time.Unix(1_700_000_000, 0).UTC(),
-	}, []model.ExtraMetadata{tag("Director", "Ann Lee")})
-	if err != nil {
+	// dirty set already drained, so only the upgrade can mark them for the cache. Seeded in
+	// SQL, not through UpsertVideo: today's repo writes columns a 0075 schema doesn't have.
+	var videoID int64
+	if err := old.QueryRow(`INSERT INTO videos (file_path, file_size, title, duration_sec, file_mtime, indexed_at, active)
+		VALUES ('/m/old.mkv', 1, 'Old', 60, '2023-11-14T22:13:20Z', '2023-11-14T22:13:20Z', 1) RETURNING id`).Scan(&videoID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec(`INSERT INTO video_metadata (video_id, source_key, value) VALUES (?, 'Director', 'Ann Lee')`, videoID); err != nil {
 		t.Fatal(err)
 	}
 	var person, studio int64

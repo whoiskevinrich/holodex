@@ -49,7 +49,8 @@ describe('tag set row writes', () => {
 	it('counts in the header only when known out of sync — unknown is not "differs"', () => {
 		expect(needsWriteback(tags())).toBe(true);
 		expect(needsWriteback(tags({ in_sync: undefined }))).toBe(false);
-		expect(outOfSyncCount([tags(), tags({ canonical: 'actors' })])).toBe(1);
+		// director is a merge field with no set row (F72 non-goals): never counted.
+		expect(outOfSyncCount([tags(), tags({ canonical: 'director' })])).toBe(1);
 	});
 	it('writes and counts an emptied set — the last tag removed while the file still has it', () => {
 		const emptied = tags({ values: [], items: [], file_only: ['drama'] });

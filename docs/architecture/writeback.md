@@ -277,9 +277,11 @@ whatever `file:` keys the owner's mapping gives `actors`, so a write is always w
 wrote. `UpsertVideo` writes it beside `file_tags` with the same `NULL`/`[]` semantics and the same
 one-time fill through the scanner's fast path.
 
-On the media read the `actors` row diffs Wc (the resolved cast, after `collapsePersonAliases`) against
-Fc with a person identity key: the person id through the canonical-name and alias lookup, else the name
-key. That is the person analogue of `TagIdentityKeys`, so an alias on the file is the same person. It
+On the owner's media read (never a visitor's: `file_only` is the people the owner removed) the `actors`
+row diffs Wc (the resolved cast, after `collapsePersonAliases`) against
+Fc with a person identity key (`PersonIdentityKeys`): the person id through the canonical-name and alias
+lookup, else the name key. That is the person analogue of `TagIdentityKeys`, so an alias on the file is
+the same person. It
 stamps per-item `on_file`, `file_only` and `in_sync` exactly as the genres row does, absent when Fc is
 unknown, and keeps the row when Wc is empty but Fc is not. `writebackMedia` recomputes Wc at write time
 and ignores the client's values, as it does for genres; an empty Wc deletes the cast tag.

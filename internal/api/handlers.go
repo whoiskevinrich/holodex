@@ -992,6 +992,12 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			if perr := h.collapsePersonAliases(r.Context(), v.ID, resolved); perr != nil {
 				h.log.Warn("collapse person aliases for detail", "id", id, "err", perr)
 			}
+			// HOLODEX-650 (F72 P0-7): the cast against the file's recorded cast, after the
+			// collapse above so the row's values are the canonical names. Owner-only: file_only
+			// is the people the owner removed, and removed values are never a visitor's (F30.3g).
+			if field, ok := m.ByCanonical("actors"); ok && authorized {
+				resolved = h.stampCastSetSync(r.Context(), resolved, field, v)
+			}
 			// HOLODEX-216: last mutation of `resolved` before the response is built, so
 			// every row present in the final slice — including a "genres" row appended by
 			// applyGenreWriteback above — gets a WriteTarget stamp. Stamping before either

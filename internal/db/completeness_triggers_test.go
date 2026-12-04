@@ -125,8 +125,9 @@ func TestMigration0076_DeletingAnEntityClearsItsFieldState(t *testing.T) {
 // included; down restores the table and marks everything for the drain to refill.
 func TestMigration0077_RetiresTheScoreTable(t *testing.T) {
 	db, m := openAt(t)
-	if err := m.Up(); err != nil {
-		t.Fatalf("migrate up: %v", err)
+	// Pinned to 0077, not Up: Steps(-1) below must undo 0077, whatever ships after it.
+	if err := m.Migrate(77); err != nil {
+		t.Fatalf("migrate to 0077: %v", err)
 	}
 	table := func(name string) int {
 		return count(t, db, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '`+name+`'`)

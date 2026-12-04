@@ -86,6 +86,13 @@ func TagForField(canonical, container string) (string, bool) {
 	return tag, ok
 }
 
+// IsSetField reports whether a canonical field is written as one whole set (F72): the
+// server recomputes its values at write time, and an empty set deletes the tag rather
+// than being skipped — genres (the tag set row) and actors (the cast set row).
+func IsSetField(canonical string) bool {
+	return canonical == "genres" || canonical == "actors"
+}
+
 // formatMap is the canonical-field → exiftool-tag-name table, keyed by the
 // normalised container string. Only containers that exiftool can write are
 // included; unsupported containers return false from TagForField.
