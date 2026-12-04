@@ -56,7 +56,7 @@ func MappedQueryFields(m *mapping.Store) query.Fields {
 func (h *Handlers) QueryFields(ctx context.Context) query.Fields { return h.queryFields(ctx) }
 
 func (h *Handlers) DrainForQuery(ctx context.Context, expr query.Node) {
-	h.drainForFilter(ctx, expr, "")
+	h.drainForFilter(ctx, expr, "", nil)
 }
 
 // promotedVideoFields is the owner's promoted video fields that hold a value and aren't
@@ -205,9 +205,10 @@ func personResolvedValueRows(fields []mapping.Field, resolved []resolver.Resolve
 
 // drainForFilter brings the index and the change stamp up to date before a read that
 // depends on them, a visitor's included: the one exception to "visitors never drain". An
-// enriched sort reads the field-state cache (F90 P0-4), so it drains too; it is owner-only.
-func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string) {
-	if sort == "updated_desc" || sort == "updated_asc" || wantsCompleteness(sort, nil) || (expr != nil && query.NeedsIndex(expr)) {
+// enriched sort reads the field-state cache (F90 P0-4) and missing_facet the missing-facet
+// store, so both drain too; both are owner-only.
+func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string, missingFacets []string) {
+	if sort == "updated_desc" || sort == "updated_asc" || wantsCompleteness(sort, missingFacets) || (expr != nil && query.NeedsIndex(expr)) {
 		h.drainCompleteness(ctx)
 	}
 }

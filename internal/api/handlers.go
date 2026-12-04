@@ -615,7 +615,7 @@ func (h *Handlers) mediaFilterFor(w http.ResponseWriter, r *http.Request, q url.
 		h.writeQueryError(w, "media filter", err)
 		return f, false
 	}
-	h.drainForFilter(r.Context(), nil, f.Sort)
+	h.drainForFilter(r.Context(), nil, f.Sort, f.MissingFacets)
 	return f, true
 }
 

@@ -156,7 +156,7 @@ func (h *Handlers) applyExpr(ctx context.Context, f *repo.VideoFilter, q url.Val
 	}
 	f.Expr, f.Refs = parsed.Root, x.refs
 	f.Now = h.clock() // `age` and relative dates count from the handler's clock (§42 G3)
-	h.drainForFilter(ctx, f.Expr, "")
+	h.drainForFilter(ctx, f.Expr, "", nil)
 	return nil
 }
 

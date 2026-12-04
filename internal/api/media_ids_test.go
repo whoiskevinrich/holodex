@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+
+	"holodex/internal/model"
 )
 
 // TestMediaIDs_OwnerGated: GET /media/ids is built and gated by the same mediaFilterFor
@@ -91,6 +93,55 @@ func TestMediaIDs_MatchesMedia(t *testing.T) {
 	if plain := mediaIDs(t, fmt.Sprintf("%s/api/v1/media/ids?tag=%d", srv.URL, tagID)); plain.Seed != nil {
 		t.Errorf("non-random sort echoed a seed %d", *plain.Seed)
 	}
+}
+
+// TestMissingFacetReadsDrainFirst (HOLODEX-649): Play all over a Missing-field grid and a
+// smart playlist under missing_facet drain the dirty set before they read, so a gap the
+// owner just filled is gone from both without any other read in between.
+func TestMissingFacetReadsDrainFirst(t *testing.T) {
+	srv, r, _ := completenessBrowseFixture(t, "s3cret")
+	base := srv.URL + "/api/v1"
+	ctx := context.Background()
+	missing := func(label string, got any, want int) []int64 {
+		t.Helper()
+		var ids []int64
+		if got != nil {
+			ids = numIDs(got)
+		}
+		if len(ids) != want {
+			t.Fatalf("%s: %d ids %v, want %d", label, len(ids), ids, want)
+		}
+		return ids
+	}
+	poster := func(id int64) {
+		t.Helper()
+		if err := r.UpsertEnrichment(ctx, model.EnrichEntityVideo, id, "tmdb", fmt.Sprintf("ext-%d", id),
+			map[string][]string{"poster_url": {"https://cdn.example/p.jpg"}}); err != nil {
+			t.Fatalf("fill poster: %v", err)
+		}
+	}
+
+	_, body := getJSONTok(t, base+"/media/ids?missing_facet=poster_url", "s3cret")
+	gaps := missing("before", body["ids"], 2) // Half, Bare
+	_, playlistID := smartAs(t, base, "s3cret", "missing_facet=poster_url", nil)
+
+	// The playlist list's live count reads through the smart-playlist filter alone; the
+	// playlist's own GET drains for the owner anyway.
+	poster(gaps[0])
+	_, body = getJSONTok(t, base+"/playlists", "s3cret")
+	var count any
+	for _, it := range body["items"].([]any) {
+		if p := it.(map[string]any); int64(p["id"].(float64)) == playlistID {
+			count = p["item_count"]
+		}
+	}
+	if count != float64(1) {
+		t.Errorf("smart playlist count after a fill = %v, want 1", count)
+	}
+
+	poster(gaps[1])
+	_, body = getJSONTok(t, base+"/media/ids?missing_facet=poster_url", "s3cret")
+	missing("/media/ids after a fill", body["ids"], 0)
 }
 
 type mediaIDsBody struct {

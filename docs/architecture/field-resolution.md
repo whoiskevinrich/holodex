@@ -226,7 +226,8 @@ never a source of truth: the detail page computes live and rewrites a differing 
   input cannot ship without a trigger.
 - **Mark-all** on promotion, claim and hint writes (in SQL), on mapping reload, and at boot when the
   fingerprint below moves.
-- **Drain** on owner-gated reads, under `writeMu`, best-effort. Visitors never drain.
+- **Drain** on owner-gated reads, under `writeMu`, best-effort. Visitors never drain. Every read
+  under the missing-field filter drains first: the list, `/media/ids` and a smart playlist's count.
 
 **Rejected:** recompute at each Go write site — ~30 sites, no choke point. **Rejected:** recompute
 in the trigger — duplicates the resolver in SQL. **Rejected:** a global generation counter.

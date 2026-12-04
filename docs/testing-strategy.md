@@ -4084,6 +4084,10 @@ noted:**
 - `missing_facet` and a completeness sort without a token give **401**, matching
   `completeness_browse_test.go:123`'s `listMedia` behaviour.
 - Owner: the ids equal `/media`'s order for every sort.
+- Drains first under `missing_facet` (HOLODEX-649, `TestMissingFacetReadsDrainFirst` in
+  `media_ids_test.go`). Fill a poster gap, then read with no other read in between. The video has
+  left `/media/ids?missing_facet=poster_url` and the smart playlist's `item_count` on `/playlists`.
+  Mutation-checked: drop the facets from either `drainForFilter` call and the test fails.
 - A full-film video `/media` hides is absent from `/media/ids` too. This proves the shared
   `mediaFilterFor` builder (ADR-121 D3) rather than a bare `videoFilterFromQuery` call.
 - Uncapped: on the 600-video tag fixture below it returns 600 ids.
