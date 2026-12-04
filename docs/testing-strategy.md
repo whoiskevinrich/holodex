@@ -7002,7 +7002,8 @@ suggestion never shows to a visitor or after the owner has saved a title by hand
 ### 43.3 QA checklist
 
 The handoff's QA list (1–9) is the checklist for this feature: run the `[agent]` items in
-Cinémathèque against the stress fixture, and leave `[human]` 9 to the owner.
+Cinémathèque against the stress fixture before merge, and leave `[human]` 9 to the owner after the
+merge to main.
 
 ### 43.4 Requirement map
 

@@ -65,9 +65,10 @@ title. Nothing saves until Save.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [testing] Human QA 9: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
-2. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
-3. [ ] [—] Library pass for one-case titles → HOLODEX-648
+1. [ ] [—] Squash-merge #609 once CI is green — `docs/plans/HOLODEX-647.md`
+2. [ ] [testing] After the merge, human QA 9 on main: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
+3. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
+4. [ ] [—] Library pass for one-case titles → HOLODEX-648
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -81,7 +82,7 @@ title. Nothing saves until Save.
 
 ### 2026-12-03 · session
 - skills: design-handoff, implement, code-review
-- handoff: Built, QA'd in Cinémathèque (agent QA 1–8 pass), owner confirmed the build matches the mockup and re-signed the design at 1d7f2e83; every gate is settled and #609 is marked ready for review — next is human QA 9 and the merge.
+- handoff: Built, QA'd in Cinémathèque (agent QA 1–8 pass), owner confirmed the build matches the mockup and re-signed the design at 1d7f2e83; every gate is settled and #609 is marked ready for review — next is the merge, then human QA 9 against main.
 
 ## Dropped — newest first (the reason is the point)
 
