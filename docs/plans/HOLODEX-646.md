@@ -67,7 +67,6 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [—] On merge, move HOLODEX-646 to Done if CI doesn't — Jira
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -81,7 +80,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
 ### 2026-12-04 · merged as 4d0d780e
 - skills: —
-- handoff: F91 is merged to main as 4d0d780e (PR #616) and its architecture "Decided in" line is pinned; nothing is left but confirming Jira reads Done.
+- handoff: F91 is merged to main as 4d0d780e (PR #616) and its architecture "Decided in" line is pinned; Jira reads Done; nothing is left.
 
 ### 2026-12-04 · F90 merged; architecture + cross-spec edits
 - skills: handoff, implement, code-review, security-review
