@@ -63,19 +63,21 @@ its field list.
 
 ## Concepts
 
-- **Linked**: as F90 defines it. A video where every provider has been dismissed reads as not linked
-  in F90's filter, but here it counts as **settled** (RD2).
+- **Linked**: as F90 defines it. Link state is shown beside the count but never changes the count or
+  the sort. To narrow by it, the owner adds F90's provider link condition (RD6).
 - **Decision left**: a field on the video where both of these hold:
-  - a provider linked to the video offers a value that differs from the file's value, and
+  - a value offered by a provider linked to the video, or by the video's Film, differs from the
+    file's value (RD7), and
   - the owner has made no standing source decision for that field.
 
-  A field where every provider agrees with the file isn't a decision. Neither is a field where the
-  file is empty and a provider fills it, because the page already shows the provider's value and
+  A field where every offered value agrees with the file isn't a decision. Neither is a field where
+  the file is empty and a provider fills it, because the page already shows the provider's value and
   nothing conflicts (RD1).
-- **To decide**: a video's count of decisions left. An unlinked video has no count rather than zero,
-  because nothing has been offered yet.
-- **Settled**: a linked video with nothing to decide, or a video whose every provider the owner has
-  dismissed.
+- **Differs** means the two values read differently on the video's page, side by side: compared
+  after the field's own casing rule, and otherwise exactly (RD8).
+- **To decide**: a video's count of decisions left. Every video has one; a video with nothing
+  offered has 0.
+- **Settled**: a video whose count is 0.
 
 ```
 decisions:>0
@@ -106,37 +108,44 @@ and filter.
 - [ ] A field where the file is empty and a provider has a value doesn't count.
 - [ ] Two providers that both differ from the file on the same field count once.
 - [ ] Tags, actors and studio never count.
-- [ ] An unlinked video has no count, and a video whose every provider is dismissed reads as settled.
+- [ ] A Film value that differs from the file counts, on a video with no provider link of its own.
+- [ ] A provider title that differs from the file's only in case counts when the title field has no
+      casing rule, and doesn't count when its casing rule makes the two read the same.
+- [ ] An unlinked video with no Film value differing from the file counts 0.
 
 **P0-2 Answers are current.** After the owner decides a field, links or clears a provider, or a
 provider refresh brings a new value, the next read of any list shows the new count.
 - [ ] A refresh that brings a provider value differing from the file raises the count on the next read.
 
 **P0-3 To decide sort.** Media offers a **To decide** sort to the owner, most decisions first. Ties
-keep the list's default order.
+keep the list's default order. Link state plays no part in the order (RD6).
 - [ ] Sorting puts every video with decisions left before every settled video.
+- [ ] Two videos with the same count, one linked and one not, keep the list's default order.
+- [ ] `-matched:any` under this sort lists only unlinked videos, still most decisions first.
 - [ ] A visitor can't use the sort; the server refuses it as it refuses F90's owner-only sorts.
 - [ ] Back to a sorted list restores its scroll position.
 
 **P0-4 The `decisions` condition.** `decisions:<n>` with F87's number comparisons (`decisions:>0`,
 `decisions:0`) on Media, owner-only. It composes with every F87 condition under AND, OR and NOT.
 - [ ] `decisions:>0` lists exactly the videos whose count is above zero.
-- [ ] `decisions:0` lists linked, settled videos and no unlinked ones.
+- [ ] `decisions:0` lists every settled video, linked or not; `decisions:0 matched:any` narrows it to
+      linked ones.
 - [ ] The condition shows as a chip that reads in words ("Decisions left").
 - [ ] A visitor's query using it is refused like other owner-only conditions.
 
 **P0-5 To decide column.** The Media list view gains an owner-only **To decide** column showing the
-count, a dash for unlinked videos, and the video's provider link state.
+count for every video, and the video's provider link state beside it.
 
 **P0-6 Card chip.** Every video card the owner sees carries a chip in its bottom-left corner. The chip
-shows:
-- linked with decisions left: a link mark and the count
-- linked and settled: a link mark and a check
-- unlinked: an unlinked mark
-- every provider dismissed: a dismissed mark
+shows a link-state mark, then the count when it's above 0:
+- linked: a link mark, then the count, or a check when settled
+- unlinked: an unlinked mark, then the count when above 0 (never a check, so an unlinked video
+  never reads as done)
+- every provider dismissed: a dismissed mark, then the count when above 0
 
 The chip is a fact, not a control: pressing it does nothing beyond what pressing the card does.
-- [ ] Each of the four states renders as described on a card, in Cinémathèque.
+- [ ] Each state renders as described on a card, in Cinémathèque, including an unlinked video with
+      a count from its Film.
 - [ ] The chip carries a text label for assistive technology ("Linked, 3 decisions left").
 - [ ] Visitors, and the owner previewing as a visitor, see no chip.
 
@@ -159,17 +168,15 @@ The chip is a fact, not a control: pressing it does nothing beyond what pressing
 
 ## Open Questions
 
-1. **Where unlinked videos sort** under To decide: after settled videos (they have nothing to decide)
-   or before them (they need a match first)? Drafted as after.
-2. **What "differs" means** for text: exact, or ignoring case and surrounding whitespace? The
-   video page's per-field sync marker already makes this call, and the count should agree with it.
+None.
 
 ## Decisions
 
 - **RD1 Only conflicts count** (2026-12-03). The owner chose "differs from the file, undecided" over
   also counting file-empty fills or every undecided provider field.
-- **RD2 Dismissed is settled** (2026-12-03). A video whose every provider is dismissed sorts with done
-  videos and shows the dismissed mark, not a count.
+- **RD2 Dismissed reads as its own mark** (2026-12-03). A video whose every provider is dismissed
+  shows the dismissed mark rather than the unlinked one. Since RD6 it sorts by its count like any
+  other video.
 - **RD3 Lists only** (2026-12-03). The count replaces the old score's role in lists. The video page
   and the owner's missing-field queue are unchanged.
 - **RD4 A card chip returns, as a fact** (2026-12-03). F90 removed the Completeness ring from cards.
@@ -177,6 +184,15 @@ The chip is a fact, not a control: pressing it does nothing beyond what pressing
   score and not a button, so F90's reasons for removing the ring don't apply to it.
 - **RD5 Follow-up, not an F90 amendment** (2026-12-03). F90's design is signed off and in build;
   this lands after it.
+- **RD6 Link state never orders the list** (2026-12-03). The owner chose to have To decide sort on
+  the count alone; narrowing by link state is an explicit filter (F90's provider link condition),
+  not a built-in tier in the sort. So every video carries a count, and unlinked isn't "no count".
+- **RD7 Film values count** (2026-12-03). A Film's value that differs from the file is a decision the
+  owner can make on the video's page, so it counts, even though a Film doesn't make a video linked
+  in F90's sense.
+- **RD8 Differs as the page shows it** (2026-12-03). Compared after the field's casing rule and
+  otherwise exactly, so the count matches what the owner sees side by side, over looser matching
+  that would hide visible differences.
 
 ## Timeline Considerations
 

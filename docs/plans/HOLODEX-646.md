@@ -40,7 +40,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      documented skip (ADR-004). PostToolUse(Skill) flips a gate to [/] when its skill runs; ONLY
      /handoff writes [~] or [x]. -->
 
-- [/] spec `write-spec` → `docs/specs/**`
+- [x] spec `write-spec` → `docs/specs/**`
 - [ ] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
@@ -61,11 +61,10 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [spec] Settle the two open questions (where unlinked videos sort; what "differs" means) with the owner — `docs/specs/decisions-left.md`
-2. [ ] [design] Design handoff with a committed SVG of chip A's four states and the To decide column — `docs/design/`
-3. [ ] [architecture] Decide count-at-query-time vs a cache beside F90's field-state table; a cache is a fork, so switch posture to `full` and run `/architecture` — `docs/architecture/field-resolution.md`
-4. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
-5. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
+1. [ ] [design] Design handoff with a committed SVG of chip A's states (incl. unlinked + count) and the To decide column — `docs/design/`
+2. [ ] [architecture] Decide count-at-query-time vs a cache beside F90's field-state table; a cache is a fork, so switch posture to `full` and run `/architecture` — `docs/architecture/field-resolution.md`
+3. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
+4. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -79,7 +78,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
 ### 2026-12-03 · session
 - skills: handoff
-- handoff: F91 spec is drafted (Draft, two open questions) and the owner's four choices are recorded as RD1–RD5; next, settle the open questions, then write the design handoff with chip A's SVG.
+- handoff: F91 spec is settled (RD1–RD8, no open questions: sort is count-only, Film values count, differs = after casing); next, the design handoff with chip A's SVG.
 
 ## Dropped — newest first (the reason is the point)
 
