@@ -1,7 +1,8 @@
 # Handoff: Duplicate videos — Videos group, fact-table compare, keep one / keep both / label (F76)
 
 **Spec**: [duplicate-videos.md](../specs/duplicate-videos.md) (F76) ·
-**Jira**: [HOLODEX-521](https://whoiskevinrich.atlassian.net/browse/HOLODEX-521) ·
+**Jira**: [HOLODEX-521](https://whoiskevinrich.atlassian.net/browse/HOLODEX-521),
+file-facts signal [HOLODEX-645](https://whoiskevinrich.atlassian.net/browse/HOLODEX-645) ·
 **Date**: 2026-10-08 · **Skin**: Cinémathèque (the only look)
 
 ## Decision
@@ -38,13 +39,25 @@ against option A (F70's per-side cards) and an auto-opening queue.
    (spec P0-3).
 7. **The Videos group gets its own one-line intro** under its heading, because the page intro
    describes name pairs and doesn't fit files.
+8. **The row's reason names the signal** (spec RD11): `· same provider match`, `· same file facts`,
+   or `· same provider match and file facts`. A file-facts pair has no shared provider title, so its
+   row takes the first file's title (the fallback in call 1).
+9. **A "Matched to" fact row** shows each side's provider match as `{provider} · {item title}`, as
+   plain text. It follows the per-row presence rule: it renders when either side has a match, and a
+   side with none leaves its cell blank. When both sides have a match and the matches differ, a
+   muted line under the table reads "These files are matched to different items." It names neither
+   as wrong. The owner fixes a match on the media page through Open ↗. Owner's choice, 2026-12-03,
+   over a note above the table that names neither item.
+
+![Two panels in the Cinémathèque skin. 1: the Videos group with its new intro and three rows whose reason reads "same provider match", "same file facts" and "same provider match and file facts". 2: a file-facts pair's fact table ending in a Matched to row (provider-1 · Night swim against provider-1 · Lakeside) and the muted line "These files are matched to different items."](duplicate-videos-file-facts-mockup.svg)
 
 ## Layout
 
 **The group.** It reuses the page's group markup: `section.rounded-theme.border.border-rule.bg-surface`,
 with the heading `h2.px-3.pb-2.pt-3.text-xs.uppercase.tracking-wide.text-muted` reading
 `Videos · {n}`. The new intro `p.px-3.pb-2.text-xs.text-muted` reads "Files matched to the same
-provider item. Keep one, keep both, or label them as editions or parts." Order: tag, studio,
+provider item, or with the same length, resolution and size. Keep one, keep both, or label them as
+editions or parts." Order: tag, studio,
 person, film, **video**. `?type=video` filters to it.
 
 **The row** keeps the existing row shell: `border-t border-rule px-3 py-2.5 text-sm`, one 44 px line
@@ -54,7 +67,8 @@ on desktop. In order:
    `aria-expanded`, `aria-controls`.
 2. The title, `text-ink truncate`. It is the only element that shrinks.
 3. The facts, `text-xs text-muted shrink-0`, e.g. `4K · 34:14 ↔ FHD · 34:12`.
-4. The reason, `text-xs text-muted shrink-0`, reading `· same provider match`.
+4. The reason, `text-xs text-muted shrink-0`, reading `· same provider match`, `· same file facts`
+   or `· same provider match and file facts` (design call 8).
 5. The verdicts, pushed right: `Keep both`.
 
 **The panel** is the F70 well, `border-t border-rule bg-surface-2 px-3 py-3`, holding a single
@@ -77,6 +91,7 @@ on desktop. In order:
   - Bitrate
   - Container
   - Edition and Part, only when either side is set
+  - Matched to: `{provider} · {item title}`, only when either side has a match (design call 9)
   - Your work: `2 playlists · film link · 3 edits`, absent when the side carries none
   - The action row: `Keep this one` plus an `Open ↗` link
 - **Row and cell styling.** Each row has a `border-t border-rule` divider. Cells are padded
@@ -215,6 +230,8 @@ Check them on the expanded panel at 1280 px and 375 px. Never QA or mock up anot
 - [ ] Focus ladder after every resolution, plus Escape order (editor, then panel)
 - [ ] 375 px layout as in panel 6
 - [ ] `duplicates/CLAUDE.md` rows for both components
+- [ ] Row reason per signal, and the file-facts intro (HOLODEX-645)
+- [ ] Matched to row, plus the disagreement line when both matches exist and differ (HOLODEX-645)
 - [ ] Cinémathèque computed-style QA
 
 **P1 is not in this handoff:** frame strips, the Media-list banner, and difference emphasis

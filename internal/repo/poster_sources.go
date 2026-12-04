@@ -25,23 +25,44 @@ type PosterSource struct {
 
 // PosterSources returns a video's held local slots, keyed by kind.
 func (r *Repo) PosterSources(ctx context.Context, videoID int64) (map[string]PosterSource, error) {
-	rows, err := r.db.QueryContext(ctx,
-		`SELECT kind, hash, frame_at, updated_at FROM video_poster_sources WHERE video_id = ?`, videoID)
+	byVideo, err := r.PosterSourcesForVideos(ctx, []int64{videoID})
+	if err != nil {
+		return nil, err
+	}
+	if out := byVideo[videoID]; out != nil {
+		return out, nil
+	}
+	return map[string]PosterSource{}, nil
+}
+
+// PosterSourcesForVideos is PosterSources for many videos in one query, for the
+// field-state drain (F90); a video with no held slot has no entry.
+func (r *Repo) PosterSourcesForVideos(ctx context.Context, ids []int64) (map[int64]map[string]PosterSource, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT video_id, kind, hash, frame_at, updated_at FROM video_poster_sources
+		WHERE video_id IN (`+placeholders(len(ids))+`)`, toAnySlice(ids)...)
 	if err != nil {
 		return nil, fmt.Errorf("poster sources: %w", err)
 	}
 	defer rows.Close()
-	out := map[string]PosterSource{}
+	out := map[int64]map[string]PosterSource{}
 	for rows.Next() {
+		var id int64
 		var ps PosterSource
 		var at sql.NullFloat64
-		if err := rows.Scan(&ps.Kind, &ps.Hash, &at, &ps.UpdatedAt); err != nil {
+		if err := rows.Scan(&id, &ps.Kind, &ps.Hash, &at, &ps.UpdatedAt); err != nil {
 			return nil, fmt.Errorf("poster sources: %w", err)
 		}
 		if at.Valid {
 			ps.FrameAt = &at.Float64
 		}
-		out[ps.Kind] = ps
+		if out[id] == nil {
+			out[id] = map[string]PosterSource{}
+		}
+		out[id][ps.Kind] = ps
 	}
 	return out, rows.Err()
 }

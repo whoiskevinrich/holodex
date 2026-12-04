@@ -5,6 +5,7 @@ import {
   CLAIMS_FILENAME,
   collapseClaims,
   collisions,
+  headingChangedPaths,
   parseGrep,
   parseHeading,
   renderFile,
@@ -45,6 +46,40 @@ test("parseGrep takes the first '# ' line per file and drops non-claims", () => 
     { num: 64, id: "64", slug: "candidates-image", ref: "origin/main" },
     { num: 62, id: "62", slug: "hotkeys", ref: "origin/main" },
   ]);
+});
+
+test("headingChangedPaths: a new spec or an edited H1 is a claim; a body edit or a deletion is not", () => {
+  const diff = [
+    "diff --git a/docs/specs/new-thing.md b/docs/specs/new-thing.md",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/docs/specs/new-thing.md",
+    "@@ -0,0 +1,3 @@",
+    "+# Spec: New thing (F94)",
+    "+",
+    "+Body.",
+    "diff --git a/docs/specs/renamed-h1.md b/docs/specs/renamed-h1.md",
+    "--- a/docs/specs/renamed-h1.md",
+    "+++ b/docs/specs/renamed-h1.md",
+    "@@ -1 +1 @@",
+    "-# Spec: Old (F55)",
+    "+# Spec: Old (F93)",
+    "diff --git a/docs/specs/body-only.md b/docs/specs/body-only.md",
+    "--- a/docs/specs/body-only.md",
+    "+++ b/docs/specs/body-only.md",
+    "@@ -9 +9 @@",
+    "-## Requirements",
+    "+## Must-haves",
+    "diff --git a/docs/specs/gone.md b/docs/specs/gone.md",
+    "deleted file mode 100644",
+    "--- a/docs/specs/gone.md",
+    "+++ /dev/null",
+    "@@ -1 +0,0 @@",
+    "-# Spec: Gone (F12)",
+    "",
+  ].join("\n");
+  assert.deepEqual([...headingChangedPaths(diff)].sort(), ["docs/specs/new-thing.md", "docs/specs/renamed-h1.md"]);
+  assert.equal(headingChangedPaths("").size, 0);
 });
 
 const row = (id, slug, ref) => ({ num: Number.parseInt(id, 10), id, slug, ref });

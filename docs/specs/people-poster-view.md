@@ -1,7 +1,7 @@
-# Spec: Poster View for the People list page (F55)
+# Spec: Poster View for the People list page (F93)
 
 **Status**: Draft
-**Phase**: F55 (Jira [HOLODEX-255](https://whoiskevinrich.atlassian.net/browse/HOLODEX-255), epic [HOLODEX-13](https://whoiskevinrich.atlassian.net/browse/HOLODEX-13) — People (pages, list, images))
+**Phase**: F93 (Jira [HOLODEX-255](https://whoiskevinrich.atlassian.net/browse/HOLODEX-255), epic [HOLODEX-13](https://whoiskevinrich.atlassian.net/browse/HOLODEX-13) — People (pages, list, images))
 **Owner**: Project owner
 **Date**: 2026-08-05
 

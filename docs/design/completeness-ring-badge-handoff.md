@@ -1,5 +1,7 @@
 # Design handoff: completeness ring badge (F65)
 
+**Retired by F90** ([HOLODEX-626](https://whoiskevinrich.atlassian.net/browse/HOLODEX-626)): the ring is gone from every card, row and hover card, with nothing in its place. Lists show the owner an Enriched count instead ([provider-and-field-filters-handoff.md](provider-and-field-filters-handoff.md)). Nothing below is built any more; it stays as the record of what was removed.
+
 **Spec**: [entity-completeness-score.md](../specs/entity-completeness-score.md) (F65.4 ring badge, F65.5 owner-only
 `completeness` on list items, § Scoring model edge rules, RD5–RD7) · **ADR**:
 [ADR-099](../architecture/archive/ADR-099-completeness-score-required-band.md) D1/D5 · Jira
@@ -103,7 +105,7 @@ Card density: at the 8-column maximum (HOLODEX-331) a poster is ~130 px wide; a 
 
 ### People Poster View (`person/PersonPosterCard.svelte`)
 
-`/people` has a second layout — the F55 Poster View (HOLODEX-255) — whose card is a 2:3 portrait
+`/people` has a second layout — the F93 Poster View (HOLODEX-255) — whose card is a 2:3 portrait
 over a two-line caption (name, count). F65.4 covers every person card in a browse grid, so the ring
 rides the caption's count line under the **row rule**: `<CompletenessRing size="row" …/>` trailing,
 immediately before the count, in a `flex items-center gap-1.5` wrapper. The name line never moves

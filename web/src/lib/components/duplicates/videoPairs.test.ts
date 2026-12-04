@@ -4,6 +4,8 @@ import {
 	carryLines,
 	factRows,
 	labelError,
+	matchSummary,
+	pairReason,
 	sideSummary,
 	videoDisclosureId,
 	videoFocusLandingIds,
@@ -32,12 +34,15 @@ function side(over: Partial<VideoCompareSide> = {}): VideoCompareSide {
 		container: 'mkv',
 		work: noWork,
 		if_kept: noWork,
+		matches: [],
 		...over
 	};
 }
 
 const pair = (a: number, b: number): VideoDuplicatePair => ({
 	title: 't',
+	shared_match: true,
+	same_facts: false,
 	a: { id: a, title: 't', width: 1920, height: 1080, duration_sec: 60 },
 	b: { id: b, title: 't', width: 1920, height: 1080, duration_sec: 60 }
 });
@@ -46,6 +51,21 @@ describe('sideSummary', () => {
 	it('reads as the resolution bucket and duration', () => {
 		expect(sideSummary({ width: 3840, duration_sec: 2054 })).toBe('4K · 34:14');
 		expect(sideSummary({ width: 1920, duration_sec: 3845 })).toBe('FHD · 1:04:05');
+	});
+});
+
+describe('pairReason and matchSummary', () => {
+	it('names the signal that found the pair (RD11)', () => {
+		expect(pairReason({ shared_match: true, same_facts: false })).toBe('same provider match');
+		expect(pairReason({ shared_match: false, same_facts: true })).toBe('same file facts');
+		expect(pairReason({ shared_match: true, same_facts: true })).toBe('same provider match and file facts');
+	});
+
+	it('joins several matches and leaves an untitled one as its provider', () => {
+		expect(matchSummary([{ provider: 'provider-1', title: 'A' }, { provider: 'provider-2' }])).toBe(
+			'provider-1 · A, provider-2'
+		);
+		expect(matchSummary(undefined)).toBe('');
 	});
 });
 
@@ -61,6 +81,22 @@ describe('factRows', () => {
 		expect(keys).not.toContain('part');
 		expect(keys).not.toContain('work');
 		expect(factRows(side({ edition: 'Extended' }), side()).map((r) => r.key)).toContain('edition');
+	});
+
+	it('names each side\'s match in a Matched to row before Your work, blank when unmatched', () => {
+		const rows = factRows(
+			side({ matches: [{ provider: 'provider-1', title: 'Night swim' }], work: { ...noWork, edits: 1 } }),
+			side()
+		);
+		const keys = rows.map((r) => r.key);
+		expect(rows.find((r) => r.key === 'match')).toEqual({
+			key: 'match',
+			label: 'Matched to',
+			a: 'provider-1 · Night swim',
+			b: ''
+		});
+		expect(keys.indexOf('match')).toBe(keys.indexOf('work') - 1);
+		expect(factRows(side(), side()).map((r) => r.key)).not.toContain('match');
 	});
 
 	it('uses the media page formats', () => {
