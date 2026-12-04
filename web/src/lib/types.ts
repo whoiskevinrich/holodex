@@ -109,8 +109,11 @@ export interface VideoPairSide {
 
 export interface VideoDuplicatePair {
 	/** The shared provider item's title (both files are that item); the first file's own
-	 *  title when the provider gave none. */
+	 *  title when the provider gave none or the pair was found by its file facts alone. */
 	title: string;
+	/** Which signals found the pair (spec RD11); at least one is true. */
+	shared_match: boolean;
+	same_facts: boolean;
 	a: VideoPairSide;
 	b: VideoPairSide;
 }
@@ -151,11 +154,21 @@ export interface VideoCompareSide {
 	work: VideoWork;
 	/** What moves onto this side if the owner keeps it. */
 	if_kept: CarryPreview;
+	/** The file's current provider matches, the "Matched to" row; empty when unmatched. */
+	matches: VideoMatch[];
+}
+
+export interface VideoMatch {
+	/** The provider's display label. */
+	provider: string;
+	title?: string;
 }
 
 export interface VideoCompare {
 	can_label_editions: boolean;
 	can_label_parts: boolean;
+	/** Both files are matched by one provider to different items (spec RD11). */
+	matches_differ: boolean;
 	a: VideoCompareSide;
 	b: VideoCompareSide;
 }

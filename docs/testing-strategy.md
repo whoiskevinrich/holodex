@@ -4320,6 +4320,10 @@ step that writes to six tables for the owner in one go.
 6. **Two parts treated as copies (HOLODEX-644).** Files already labeled Part 1 and Part 2, or two
    editions, are listed, and Keep this one trashes a real part. Guard: one RD6 filter shared by the
    list, the lane counts, compare and the verbs (409 on a stale page).
+7. **A loose file-facts rule floods the queue, or a tight one misses retitled copies
+   (HOLODEX-645).** The 0.25% band was set from a hand check of the live library, so its edges are
+   pinned exactly: 0.2% and exactly 0.25% pair, 0.3% and a one-second duration difference don't.
+   Unread facts (0 or an empty codec) never pair.
 
 ### 24.2 Go unit (`internal/repo/video_pairs_test.go`)
 
@@ -4339,6 +4343,12 @@ step that writes to six tables for the owner in one go.
   decision and the trashed copy's liveness all untouched.
 - **Not live:** keep one and label both return `ErrVideoPairNotLive` on a non-pair.
 - **Labels (P0-7/8):** labeling sets the value, leaves a blank side untouched, and resolves the pair.
+- **File facts (RD10/RD11, `video_pairs_facts_test.go`):** the band's edges (0.2% and exactly 0.25%
+  pair; 0.3%, a one-second gap, another resolution or codec, and an unread codec don't); unread
+  files never pair; a facts pair lists despite different provider matches; a pair found by both
+  signals lists once with both flags and the shared title; keep both and keep one work on a
+  facts-only pair; a re-encoded side leaves the queue; `VideoMatches` returns each side's current
+  match and title.
 
 ### 24.3 API integration (`internal/api/duplicates_video_test.go`, real repo, `httptest`)
 
@@ -4355,6 +4365,10 @@ step that writes to six tables for the owner in one go.
   leave the list and the Videos count, and compare 404s; the same part ("2" and "02"), the same
   edition (any case) and a label on one side stay listed. Keep one and label 409 on a labeled-apart
   pair, and clearing one part brings the pair back.
+- File facts (HOLODEX-645, `duplicates_video_facts_test.go`): each row's `shared_match` /
+  `same_facts` follow the signal; a facts-only row falls back to the first file's resolved title;
+  the Videos count includes it; compare names each side's match and sets `matches_differ` only when
+  one provider matched the two files to different items; keep one works on a facts-only pair.
 
 ### 24.4 Per-container file proof (`-tags integration`, `make test-image`)
 
@@ -4368,7 +4382,8 @@ skipped (not installed) and needs `make test-image`.
 
 - `videoPairs.test.ts`: the `4K · 34:14` summary; fact-row presence (a row when either side has a
   value, a blank cell otherwise; Edition and Part only when set); media-page formats; work and
-  carry-over lines; the label validation copy; the focus ladder.
+  carry-over lines; the label validation copy; the focus ladder; `pairReason` for each signal;
+  `matchSummary`; the Matched to row's presence and place before Your work.
 - `verdictOwnership.test.ts`: the video panel renders the row's `verdicts` and `keepThis` snippets,
   carries no resolving call, and the row styles Keep both as the ghost and Keep this one as the pill.
 
@@ -4383,6 +4398,9 @@ skipped (not installed) and needs `make test-image`.
    nothing does); confirming trashes it and removes the pair.
 5. `[agent]` 375 px: both columns side by side, no horizontal scroll, footer actions on one line.
 6. `[human]` Compare the built page against the approved mockup (handoff §3d).
+7. `[agent]` (HOLODEX-645) Each row's reason reads per its signal, and the Videos intro names both.
+8. `[agent]` (HOLODEX-645) A facts pair with disagreeing matches shows the Matched to row and the
+   muted "These files are matched to different items." line under the table.
 
 **Live run, 2026-10-08** (`backend-stress-dup`, a copy of the stress fixture with three seeded
 pairs): items 1–5 passed; the run found and fixed a broken-image glyph, Windows backslashes in the
@@ -4397,11 +4415,14 @@ folder and a whole-page failure when the video read fails. Item 6 is the owner's
 - Playlist carry ignoring the kept copy's membership → `TestVideoPairs_KeepOneCarriesWork`.
 - `labeledApart` always false (run 2026-12-03) → the four labeled cases of
   `TestVideoDuplicates_LabeledApartNotListed` and `TestVideoDuplicates_LabeledApartGuardsVerbsAndReturns`.
+- Size tolerance tightened from ×400 to ×401 (run 2026-12-03) → `TestVideoPairs_SameFactsRule/sizes_exactly_0.25%_apart`.
+- A pair found by both signals not flagged `SameFacts` → `TestVideoPairs_SameFactsAcrossSignals`.
+- `matchesDiffer` always false → `TestVideoDuplicates_SameFactsReasonAndMatches`.
 
 ### 24.8 Standing gaps
 
-- Detection covers matched files only; unmatched copies are invisible until enriched (spec
-  non-goal, HOLODEX-520).
+- Unmatched copies are found only when they are the same encode (file facts, RD10). A re-encoded
+  copy with no shared match stays invisible until frame signatures exist (spec P2-2, HOLODEX-520).
 
 ### 24.9 Closed since merge (2026-10-09)
 

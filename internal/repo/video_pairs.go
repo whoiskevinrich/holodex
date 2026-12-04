@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -13,8 +14,8 @@ import (
 )
 
 // Duplicate videos (F76, HOLODEX-521): two live files matched to the same item from the
-// same provider. Unlike the entity duplicates queue, video pairs are computed on demand
-// rather than stored — a pair's liveness (trash, restore, re-match, a file going missing)
+// same provider, or whose file facts match (HOLODEX-645). Unlike the entity duplicates
+// queue, video pairs are computed on demand rather than stored — a pair's liveness (trash, restore, re-match, a file going missing)
 // is a property of the files, so a stored row would need a cleanup hook on every one of
 // those paths. Keep both is an entity_keep_separate('video') row; keep one moves the other
 // file to Trash and carries the owner's work to the kept copy in one transaction.
@@ -23,12 +24,10 @@ import (
 // exists: a side was trashed, re-matched or kept-both since the owner loaded it.
 var ErrVideoPairNotLive = errors.New("video pair is no longer a duplicate")
 
-// videoSharedMatchSQL lists every live pair of videos whose current match for one provider
-// is the same external id, minus kept-both pairs. A video's current match per provider is
-// its newest non-empty memo (the F71 rule): a narrower re-enrich can leave older rows
-// carrying an older id behind. Keyed on the provider column, so the same id from two
-// providers never pairs. HOLODEX-457 re-homes this memo; this is the one place to change.
-const videoSharedMatchSQL = `
+// videoWinnerCTE is each live video's current match per provider: its newest non-empty
+// memo (the F71 rule), since a narrower re-enrich can leave older rows carrying an older id
+// behind. HOLODEX-457 re-homes this memo; this is the one place to change.
+const videoWinnerCTE = `
 WITH winner AS (
     SELECT e.entity_id AS vid, e.provider,
            (SELECT f.external_id
@@ -44,7 +43,12 @@ WITH winner AS (
      WHERE e.entity_type = 'video'
        AND e.external_id <> ''
      GROUP BY e.entity_id, e.provider
-)
+)`
+
+// videoSharedMatchSQL lists every live pair of videos whose current match for one provider
+// is the same external id, minus kept-both pairs. Keyed on the provider column, so the
+// same id from two providers never pairs.
+const videoSharedMatchSQL = videoWinnerCTE + `
 SELECT a.vid, b.vid,
        -- The shared provider item's own title: the one label true of both files (F76).
        -- min(a.provider) makes SQLite take a.provider/a.ext from that same row.
@@ -61,16 +65,53 @@ SELECT a.vid, b.vid,
  GROUP BY a.vid, b.vid
  ORDER BY a.vid, b.vid`
 
+// videoSameFactsSQL lists every live pair of videos whose file facts match (spec RD10):
+// the same duration to the second, resolution and video codec, and sizes within 0.25% of
+// the larger file (×400 keeps it integer), minus kept-both pairs. It finds the same encode
+// re-tagged or retitled, which the shared match misses when a side has no match or a wrong
+// one. A fact the scanner never read (zero, or an empty codec) never matches.
+//
+// b is pinned to the duration index: without planner stats SQLite drives b by a rowid
+// range instead, an O(n²) scan (about 0.6 s on 4,000 files, against about 3 ms pinned).
+// This query runs inside the write lock on every video verb (videoPairLive).
+const videoSameFactsSQL = `
+SELECT a.id, b.id
+  FROM videos a
+  JOIN videos b INDEXED BY idx_videos_duration
+               ON a.id < b.id
+               AND b.duration_sec = a.duration_sec
+               AND b.width = a.width AND b.height = a.height
+               AND b.video_codec = a.video_codec
+               AND abs(a.file_size - b.file_size) * 400 <= max(a.file_size, b.file_size)
+ WHERE a.active = 1 AND a.deleted_at IS NULL
+   AND b.active = 1 AND b.deleted_at IS NULL
+   AND a.duration_sec > 0 AND a.width > 0 AND a.height > 0
+   AND a.file_size > 0 AND b.file_size > 0
+   AND coalesce(a.video_codec, '') <> ''
+   AND NOT EXISTS (SELECT 1 FROM entity_keep_separate ks
+                    WHERE ks.entity_type = 'video' AND ks.id_lo = a.id AND ks.id_hi = b.id)
+ ORDER BY a.id, b.id`
+
 // carryExcludedFields never carry: part and edition describe the trashed file, not the
 // scene (spec RD5).
 const carryExcludedFields = `'edition', 'part'`
 
-// VideoPair is one listed duplicate: the two video ids, low first, and the shared provider
-// item's title (” when the provider gave none).
+// VideoPair is one listed duplicate: the two video ids, low first, the shared provider
+// item's title (” when the provider gave none, or the pair shares no match), and which
+// signals found it (spec RD11). At least one signal is always set.
 type VideoPair struct {
-	A     int64
-	B     int64
-	Title string
+	A           int64
+	B           int64
+	Title       string
+	SharedMatch bool
+	SameFacts   bool
+}
+
+// VideoMatch is one video's current match for one provider, with that item's title.
+type VideoMatch struct {
+	Provider   string
+	ExternalID string
+	Title      string
 }
 
 // VideoFileFacts are the file-level facts the compare panel lines up per side.
@@ -117,12 +158,50 @@ type carryQuerier interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
-// ListVideoPairs returns every live duplicate-video pair, low id first.
+// ListVideoPairs returns every live duplicate-video pair found by either signal, once
+// each, low id first.
 func (r *Repo) ListVideoPairs(ctx context.Context) ([]VideoPair, error) {
 	return listVideoPairs(ctx, r.db)
 }
 
 func listVideoPairs(ctx context.Context, q carryQuerier) ([]VideoPair, error) {
+	out, err := sharedMatchPairs(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	at := make(map[[2]int64]int, len(out))
+	for i, p := range out {
+		at[[2]int64{p.A, p.B}] = i
+	}
+	rows, err := q.QueryContext(ctx, videoSameFactsSQL)
+	if err != nil {
+		return nil, fmt.Errorf("list video pairs by file facts: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var a, b int64
+		if err := rows.Scan(&a, &b); err != nil {
+			return nil, err
+		}
+		if i, ok := at[[2]int64{a, b}]; ok {
+			out[i].SameFacts = true
+			continue
+		}
+		out = append(out, VideoPair{A: a, B: b, SameFacts: true})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].A != out[j].A {
+			return out[i].A < out[j].A
+		}
+		return out[i].B < out[j].B
+	})
+	return out, nil
+}
+
+func sharedMatchPairs(ctx context.Context, q carryQuerier) ([]VideoPair, error) {
 	rows, err := q.QueryContext(ctx, videoSharedMatchSQL)
 	if err != nil {
 		return nil, fmt.Errorf("list video pairs: %w", err)
@@ -139,7 +218,47 @@ func listVideoPairs(ctx context.Context, q carryQuerier) ([]VideoPair, error) {
 		}
 		// A title is one value, but the column joins multi-values; keep the first.
 		p.Title, _, _ = strings.Cut(p.Title, enrichMultiSep)
+		p.SharedMatch = true
 		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+// VideoMatches returns each live video's current match per provider, with the matched
+// item's title, for the compare panel's "Matched to" row. Sorted by provider.
+func (r *Repo) VideoMatches(ctx context.Context, ids []int64) (map[int64][]VideoMatch, error) {
+	out := make(map[int64][]VideoMatch, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	rows, err := r.db.QueryContext(ctx, videoWinnerCTE+`
+SELECT w.vid, w.provider, w.ext,
+       coalesce((SELECT t.value FROM entity_enrichment t
+                  WHERE t.entity_type = 'video' AND t.entity_id = w.vid
+                    AND t.provider = w.provider AND t.external_id = w.ext
+                    AND t.field_key = 'title' AND t.value <> ''
+                  ORDER BY t.fetched_at DESC LIMIT 1), '')
+  FROM winner w
+ WHERE w.vid IN (`+placeholders(len(ids))+`)
+ ORDER BY w.vid, w.provider`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("video matches: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var (
+			id int64
+			m  VideoMatch
+		)
+		if err := rows.Scan(&id, &m.Provider, &m.ExternalID, &m.Title); err != nil {
+			return nil, err
+		}
+		m.Title, _, _ = strings.Cut(m.Title, enrichMultiSep)
+		out[id] = append(out[id], m)
 	}
 	return out, rows.Err()
 }

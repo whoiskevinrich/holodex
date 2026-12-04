@@ -28,20 +28,22 @@ on the live library (13 real, all exact-duration and within 0.25%) on 2026-12-03
 - [x] spec `write-spec` → `docs/specs/**`. `duplicate-videos.md`: RD1 becomes two signals, new RD10 (the file-facts rule and 0.25%) and RD11 (listed despite disagreeing matches, pair reason), P0-1 gains eight acceptance lines, P0-3 two, the unmatched-copies non-goal narrows to re-encodes, P2-2 rescoped.
 - [~] architecture — no technology fork (a second read-time query over `videos` columns already stored; `entity-identity.md` "Duplicate videos are computed on demand" gets its description updated at build).
 - [x] design `design-handoff` → `docs/design/**`. Handoff calls 8 (reason per signal) and 9 (Matched to row, option 2A over a note), new intro copy, `duplicate-videos-file-facts-mockup.svg`.
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy` → `docs/testing-strategy.md`
+- [x] backend → `{cmd,internal,providers}/**`. `videoSameFactsSQL` (pinned to `idx_videos_duration`) merged with the shared-match pairs in `listVideoPairs`, each `VideoPair` carrying `SharedMatch`/`SameFacts`; `VideoMatches`; the API row's `shared_match`/`same_facts`, compare's per-side `matches` and `matches_differ`.
+- [x] frontend → `web/src/**`. `pairReason` in the row, the Videos intro, the Matched to fact row and the disagreement line; live-checked on a seeded stress copy at desktop and 375 px.
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §24 (risk 7, §24.2/.3/.5/.6/.7/.8). `video_pairs_facts_test.go`, `duplicates_video_facts_test.go`, Vitest; three mutations each turned a test red.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] File-facts pair query beside `videoSharedMatchSQL`, unioned with it, carrying the reason; `VideoPairLive` and the RD6 filter apply to both signals.
-2. [ ] [frontend] Row reason, intro copy, Matched to row and the disagreement line.
-3. [ ] [—] Update `entity-identity.md`'s duplicate-videos section and testing-strategy §24.
-4. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
-5. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
+1. [ ] [—] Owner decides whether provider-sourced decisions should carry on Keep one when the two files are matched to different items (they currently carry and resolve to the kept copy's own match); then mark PR #608 ready.
+2. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
+3. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
+### 2026-12-03 · build
+- skills: code-review
+- handoff: Backend, frontend and tests for the file-facts signal are in and green; code review pinned the self-join to the duration index and kept the mismatch line off shared-match pairs, and one owner question remains (carrying provider decisions across disagreeing matches) before PR #608 goes ready.
+
 ### 2026-12-03 · design
-- skills: design-handoff (by hand, mockup via show_widget), implement
+- skills: design-handoff (by hand, mockup via show_widget), implement, code-review
 - handoff: Crossed into build — design signed off at da2a1083; draft PR open. Start at the backend file-facts pair query.

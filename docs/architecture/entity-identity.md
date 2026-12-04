@@ -172,11 +172,19 @@ Decided in [`0f534581`](https://github.com/whoiskevinrich/holodex/commit/0f53458
 
 ## Duplicate videos are computed on demand, not queued
 
-Two live files whose current match for one provider is the same external id are a duplicate-video
-pair (F76). `ListVideoPairs` computes them on every read from `videoSharedMatchSQL`: per video
-and provider, the newest non-empty `entity_enrichment.external_id` (the same memo rule as
-`shared-external-id`), joined only over `videos` that are active and not soft-deleted, minus pairs
-with an `entity_keep_separate('video', …)` row. Nothing is written to `identity_review_queue`.
+Two live files whose current match for one provider is the same external id, or whose file facts
+match (spec F76 RD10), are a duplicate-video pair. `ListVideoPairs` computes them on every read
+from two queries and merges them by pair, recording which signal found each:
+
+- `videoSharedMatchSQL`: per video and provider, the newest non-empty
+  `entity_enrichment.external_id` (the same memo rule as `shared-external-id`, held in
+  `videoWinnerCTE`), joined only over `videos` that are active and not soft-deleted.
+- `videoSameFactsSQL`: a self-join of live `videos` on equal `duration_sec`, `width`, `height` and
+  `video_codec`, with the size test kept integer (`abs(Δsize) × 400 ≤ larger size`). It reads
+  columns the scanner already stores, so it needs no new scan, column or migration.
+
+Both drop pairs with an `entity_keep_separate('video', …)` row. Nothing is written to
+`identity_review_queue`.
 
 - **Keep both** writes the keep-separate row, so it survives re-matches and rescans.
   `HardDelete` drops it with the video, since the table has no foreign key.
