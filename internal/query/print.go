@@ -77,7 +77,7 @@ func condValue(c *Cond) string {
 		return quoteIfNeeded(c.Value, false)
 	}
 	switch c.Field {
-	case FieldYear, FieldPlays:
+	case FieldYear, FieldPlays, FieldDecisions:
 		return comparison(c, "")
 	case FieldDuration:
 		return comparison(c, "s")

@@ -50,7 +50,17 @@ export const MEDIA_COLUMNS: readonly ColumnSpec<SortOrder>[] = [
 		]
 	},
 	{ id: 'size', header: 'Size', align: 'right', width: '5.5rem', keepBelow: 'lg', ownerOnly: true },
-	{ id: 'enriched', header: 'Enriched', align: 'right', width: '5rem', keepBelow: 'lg', ownerOnly: true, sorts: enriched }
+	{ id: 'enriched', header: 'Enriched', align: 'right', width: '5rem', keepBelow: 'lg', ownerOnly: true, sorts: enriched },
+	// F91: one direction only, since the owner's job is the top of the list.
+	{
+		id: 'to_decide',
+		header: 'To decide',
+		align: 'right',
+		width: '6rem',
+		keepBelow: 'lg',
+		ownerOnly: true,
+		sorts: [{ value: 'decisions_desc', dir: 'descending' }]
+	}
 ];
 
 export const PEOPLE_COLUMNS: readonly ColumnSpec<EntitySort>[] = [

@@ -333,14 +333,14 @@ func (p *parser) term(t token) (Node, error) {
 	switch {
 	case c.Kind == KindText, c.Kind == KindList, c.Kind == KindGone:
 		c.Value = value
-	case field == FieldYear, field == FieldDuration, field == FieldPlays, c.Kind == KindNumber:
+	case field == FieldYear, field == FieldDuration, field == FieldPlays, field == FieldDecisions, c.Kind == KindNumber:
 		if c.Quoted {
 			return nil, bad(CodeBadValue, field+": takes a number, not a quoted name.")
 		}
 		num := parseYear
 		if field == FieldDuration {
 			num = parseDuration
-		} else if c.Kind == KindNumber || field == FieldPlays {
+		} else if c.Kind == KindNumber || field == FieldPlays || field == FieldDecisions {
 			num = parseNumber
 		}
 		if err := parseComparison(c, value, num); err != "" {

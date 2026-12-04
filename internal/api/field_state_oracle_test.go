@@ -82,8 +82,8 @@ func (e *rvEnv) detail(t *testing.T, path string) map[string]any {
 }
 
 // checkCacheEqualsPage is the oracle: over every field either side names, the cache's shown
-// equals whether the page displays it. The cache stores a row only for a field that is shown or
-// enriched, so a missing row reads as not shown. The caller pins a few cases of what the page
+// equals whether the page displays it. The cache stores a row only for a field that is shown,
+// enriched or undecided (F91), so a missing row reads as not shown. The caller pins a few cases of what the page
 // shows, which keeps the oracle from passing vacuously.
 func (e *rvEnv) checkCacheEqualsPage(t *testing.T, entityType string, id int64, page map[string]bool) {
 	t.Helper()

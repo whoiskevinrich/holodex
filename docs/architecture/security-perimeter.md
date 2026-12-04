@@ -366,7 +366,8 @@ count shown as a sort and a column. All of it reads the
 which records what the owner sees, including what's missing, so none of it reaches a visitor. The
 spec cites these rules by number.
 
-- **SEC-12 — `has:` and the enriched sorts join the one `OwnerOnly` set** (spec P0-8).
+- **SEC-12 — `has:` and the enriched sorts join the one `OwnerOnly` set** (spec P0-8). F91's
+  `decisions:` condition and Most to decide sort (`decisions_desc`) join it the same way.
   - They join `matched:`, the watch conditions and the retired completeness sorts, so every
     entry point the [query perimeter](#query-expressions-are-untrusted-input-bounded-before-any-lookup)
     names refuses them for a visitor with the same `401`.
@@ -391,8 +392,9 @@ spec cites these rules by number.
   - Linked binds the names `metadata-sources.yaml` declares as parameters, and
     `matched:<name>` binds its name. Neither is ever spliced into SQL.
 - **SEC-15 — Visitor responses carry no link state or count** (spec P0-8).
-  - The enriched count and any link state are added to a list or detail item only when the request
-    is the owner's, at the same read gate as file-metadata redaction.
+  - The enriched count, F91's `decisions {left, link}` summary and any link state are added to a
+    list or detail item only when the request is the owner's, at the same read gate as file-metadata
+    redaction. The refresh that summary reads first runs on the owner's path only.
   - A visitor's JSON has no such key, not even an empty one.
   - The suggestions after `has:` and the field list behind the Filters panel are owner-only reads.
 

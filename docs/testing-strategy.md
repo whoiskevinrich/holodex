@@ -7226,3 +7226,118 @@ isn't restated here.
   items 2 and 5 compare against what the page shows.
 - **Performance:** nothing times `has:` or the enriched sort on the `-big` fixture with a full
   mapping. Add a case if either is reported slow.
+
+## 45. Decisions left on a video (F91, HOLODEX-646)
+
+[Spec](specs/decisions-left.md) · [handoff](design/decisions-left-handoff.md) ·
+[undecided conflicts](architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) ·
+[perimeter, SEC-12 and SEC-15](architecture/security-perimeter.md#field-and-link-filters-has-the-enriched-sort-and-the-people-and-studios-filters-are-owner-only).
+This extends §44 (F90's field-state cache) and §38 (F87's query language).
+
+F91 adds one flag to §44's cache. The invariant behind every test below: **a video's count is
+the number of fields on its page where the owner still has a choice to make, and only the owner
+can see or ask for it.**
+
+### 45.1 Risks, ranked by how quietly they would fail
+
+1. **The count disagrees with the page.** A field with a visible provider/file difference reads as
+   settled, or a decided field keeps counting (P0-1, P0-2).
+2. **The wrong things count:** a file-empty fill, an image, a merge field, a field whose file value
+   the owner removed (RD1, RD9, RD10).
+3. **Owner data leaks to a visitor** through the condition, the sort, a public playlist or a card's
+   payload (P0-7).
+4. **A card surface shows no chip or a stale one,** because its read didn't stamp or refresh the
+   summary (P0-2, P0-6).
+
+### 45.2 Fixtures
+
+Synthesized in each test over §44's helpers (`newWritePathEnv`, `newFSEnv`): the `fake`
+provider is declared, and title is the one field both a provider and the file offer, so a
+video's count is 0 or 1. A full Film (Films on) offers its name as a title (RD7).
+
+### 45.3 Go unit (`make test`)
+
+| # | Case | Proves |
+|---|---|---|
+| Q1 | `decisions:` parses its comparisons, prints them canonically, needs the drain, and refuses a non-number. **Green** (`TestDecisionsParsesAndPrints`, `internal/query`). | P0-4 |
+| Q2 | `decisions:` is owner-only alone, under NOT and inside an OR group. **Green** (`TestDecisionsIsOwnerOnly`); `decisions` is a reserved name (`fields_test.go`). | P0-7 (risk 3) |
+| U1 | One field per rule: differs with no decision counts; a standing decision, agreement, a file-empty fill, no candidates and a file-only field don't; two providers count once; a Film value counts; a removed file value doesn't, a removed provider value still does; a field the cache doesn't hold (an image) never gains a row. **Green** (`TestMarkUndecided`, `TestMarkUndecidedSkipsFieldsTheCacheDoesNotHold`, `internal/api`). | P0-1, RD1, RD7–RD10 (risk 2) |
+
+### 45.4 Repo and migration (`make test`, real SQLite)
+
+| # | Case | Proves |
+|---|---|---|
+| R1 | **Migration 0078.** Up adds the column and dirties every video; down drops flag-only rows, then the column. 0077's own test pins its version so it no longer assumes it is the newest. **Green** (`TestMigration0078_AddsUndecided`). | P0-2 |
+| R2 | **Link state.** Linked by a declared provider; dismissed only when every provider that supports videos is dismissed; a partial dismissal, an undeclared provider and no providers read unlinked. **Green** (`TestVideoLinkStates`). | P0-6 |
+
+### 45.5 API (`internal/api`, `httptest` over the real repo)
+
+| # | Case | Proves |
+|---|---|---|
+| A1 | **Through the real drain.** A differing provider title sets the flag; a decision, an agreeing provider, no provider and a removed file title leave it clear; a full Film's title sets it; choosing a source clears it on the next read. **Green** (`TestDrainWritesUndecided`). | P0-1, P0-2, RD7, RD10 (risks 1, 2) |
+| A2 | **The condition.** `decisions:>0`, `>=2`, `0`, `-decisions:>0` and a range return exactly their videos, and the first read drains. **Green** (`TestDecisionsCondition`). | P0-4 |
+| A3 | **The sort and payload.** Most to decide puts every video with decisions first, ties newest first whatever the link state; owner items carry `decisions {left, link}`; a visitor is refused the sort and never sees the field. **Green** (`TestMostToDecideSortAndPayload`). | P0-3, P0-5, P0-7 |
+| A4 | **Every card surface.** A playlist read and the related shelves stamp a current summary for the owner, none for a visitor. **Green** (`TestPlaylistReadShowsCurrentDecisions`, `TestRelatedShelvesCarryDecisions`). The Film page takes the same lookup; its routes mount only with Films on at startup, so it is QA item 3. | P0-2, P0-6 (risk 4) |
+| A5 | **Visitor refusal at every entry point.** `/media`, `/query/parse` (code `owner_only`), and a smart playlist that can't be made public with the condition or the sort, and that reads as `owner_only` with no items if forced public. MCP shares the same `OwnerOnly` check (Q2). **Green** (`TestVisitorDecisionsRefusedAtEveryEntryPoint`). | P0-7, SEC-12 (risk 3) |
+
+### 45.6 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Proves |
+|---|---|---|---|
+| W1 | `decisionsMark.test.ts` | The handoff's state and accessibility tables: count, `99+` from 100, a check only when linked and settled, and every spoken label. **Green.** | P0-6 |
+| W2 | `VideoCard.svelte.test.ts` | The chip shows the mark and count and names them on the link; it is never inside the link and takes no clicks; it comes before the part badge in one row; it is gone with Owner view off or without the fact. **Green.** | P0-6, P0-7 |
+| W3 | `listColumns.test.ts`, `query.test.ts` | To decide is owner-only, right-aligned, hidden below `lg`, sorting Most to decide only; `decisions:` chips read as the handoff words them, `-decisions:>0` and `-decisions:0` fold into plain words, and only the owner is offered the field. **Green.** | P0-3, P0-4, P0-5 |
+
+### 45.7 QA checklist (`[smoke]` / `[agent]` / `[human]`)
+
+On the stress fixture (`backend-stress` + `web` + `enrich-stub`, Cinémathèque), signed in as the
+owner. The fixture has no file/provider conflicts, so give a few attached Film scenes an `Album`
+tag that differs from the Film's name, with the backend stopped. Run the handoff's
+[QA checklist](design/decisions-left-handoff.md#cinémathèque-qa-checklist) as well.
+
+1. `[agent]` **Most to decide** lists the conflicting scenes first with 1, and a scene whose
+   `Album` matches its Film's name counts 0. Done 2026-12-04.
+2. `[agent]` **Chip states:** linked with a check, unlinked with a count, unlinked alone, dismissed
+   (all ten providers dismissed through the app); every chip 18px; chip before the part badge.
+   Done 2026-12-04.
+3. `[agent]` **Film page:** a conflicting scene's card shows the chip with its count. Done
+   2026-12-04.
+4. `[agent]` **Owner view off:** no chip, no column, no owner sort. Done 2026-12-04.
+5. `[human]` **On the real library** (`backend`, read-only): Most to decide's top videos each show a
+   provider/file difference on their page, and deciding one drops it on the next load.
+
+### 45.8 Requirement map
+
+| Item | Tests |
+|---|---|
+| P0-1 One count | U1, A1 |
+| P0-2 Answers are current | R1, A1, A4 |
+| P0-3 To decide sort | A3, W3 |
+| P0-4 The `decisions` condition | Q1, A2, W3 |
+| P0-5 To decide column | A3, W3 |
+| P0-6 Card chip | R2, A4, W1, W2, QA 2–3 |
+| P0-7 Owner-only | Q2, A3, A4, A5, W2, QA 4 |
+| SEC-12, SEC-15 | Q2, A3, A5 |
+
+### 45.9 Mutation checks (each run, each caught)
+
+| Mutation | Fails |
+|---|---|
+| Drop the `markUndecided` call from the drain | A1 |
+| Ignore a standing decision | U1, A1 |
+| Count a file-empty fill | U1 |
+| Ignore a removed file value | U1, A1 |
+| Sort ascending instead of descending | A3 |
+| Stop stamping the summary on tiles | A3 |
+| Take `decisions_desc` out of the owner-only sorts | A3 |
+| Skip the drain before a playlist read | A4 |
+| Stop stamping related shelves | A4 |
+| Skip the drain before a `decisions:` read | A2 |
+| Take `decisions` out of `OwnerOnly` | A2, A5 |
+
+### 45.10 Standing gaps
+
+- **The Film page has no automated test,** because its routes mount only with Films on at
+  startup; QA item 3 covers it.
+- **Performance:** nothing times Most to decide on the `-big` fixture. It is the same correlated
+  count as the enriched sort, which §44 leaves the same way.

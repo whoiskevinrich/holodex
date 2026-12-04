@@ -5,6 +5,8 @@
 	import { formatDuration, resolutionBucket } from '#lib/format.ts';
 	import { sceneBadgeLabel } from '#lib/components/film/sceneNumber.ts';
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
+	import DecisionsMark from '#lib/components/curation/DecisionsMark.svelte';
+	import { decisionsLabel } from '#lib/components/curation/decisionsMark.ts';
 	import { ThumbnailLoad } from './thumbnailLoad.svelte.ts';
 	import { CardMontage } from './montagePlayback.svelte.ts';
 
@@ -17,6 +19,8 @@
 	const bucket = $derived(resolutionBucket(video.width));
 	// The API sends the fact to the owner only; Owner view off hides it too, as a visitor sees.
 	const watched = $derived(video.watched && activity.effectiveOwner);
+	// F91's decisions-left chip: sent to the owner only, and hidden while Owner view is off.
+	const decisions = $derived(activity.effectiveOwner ? video.decisions : undefined);
 
 	// Thumbnails are generated in the background (ADR-009): the card attempts the image
 	// at once and retries with backoff while it's still generating (thumbnailLoad.svelte.ts).
@@ -156,16 +160,23 @@
 				{video.title}
 			</h3>
 			{#if watched}<span class="sr-only">, watched</span>{/if}
+			{#if decisions}<span class="sr-only">, {decisionsLabel(decisions)}</span>{/if}
 		</div>
 	</a>
-	{#if video.part}
-		<!-- The part badge (HOLODEX-389), in the duration badge's neutral treatment, bottom-left.
-		     A sibling of the <a>, an overlay mirroring .video-frame's box (app.css); it takes
-		     no pointer events, so a click falls through to the link (the media page row is
-		     still its only edit mount, RD8). -->
+	{#if decisions || video.part}
+		<!-- Bottom-left row: the owner's decisions-left chip (F91), then the part badge
+		     (HOLODEX-389), both in the duration badge's neutral treatment. A sibling of the <a>,
+		     an overlay mirroring .video-frame's box (app.css); nothing in it takes pointer
+		     events, so a click falls through to the link (the media page row is still the
+		     part's only edit mount, RD8). With no chip, the part badge sits where it always has. -->
 		<div class="video-frame-overlay pointer-events-none absolute inset-x-0 top-0 z-[2]">
-			<span class="part-badge absolute bottom-1.5 left-1.5 rounded-theme bg-black/70 px-1.5 py-0.5 text-xs text-ink">
-				{partBadgeLabel(video.part)}
+			<span class="absolute bottom-1.5 left-1.5 flex items-center gap-1">
+				{#if decisions}<DecisionsMark {decisions} variant="card" />{/if}
+				{#if video.part}
+					<span class="part-badge rounded-theme bg-black/70 px-1.5 py-0.5 text-xs text-ink">
+						{partBadgeLabel(video.part)}
+					</span>
+				{/if}
 			</span>
 		</div>
 	{/if}

@@ -31,6 +31,7 @@
 	import ViewToggle from '#lib/components/sort/ViewToggle.svelte';
 	import ListTable from '#lib/components/sort/ListTable.svelte';
 	import VideoThumb from '#lib/components/video/VideoThumb.svelte';
+	import DecisionsMark from '#lib/components/curation/DecisionsMark.svelte';
 	import LinkFieldFilters from '#lib/components/sort/LinkFieldFilters.svelte';
 	import { panelConds, withField, withLink, type FieldCond, type LinkState } from '#lib/fieldConditions.ts';
 	import { mediaSchema, type MediaQuery } from '#lib/listState.ts';
@@ -82,7 +83,15 @@
 	let activeView = $state(readView('media'));
 	const tableColumns = MEDIA_COLUMNS.map((c) => ({
 		...c,
-		cell: { title: titleCell, duration: durationCell, res: resCell, added: addedCell, size: sizeCell, enriched: enrichedCell }[
+		cell: {
+			title: titleCell,
+			duration: durationCell,
+			res: resCell,
+			added: addedCell,
+			size: sizeCell,
+			enriched: enrichedCell,
+			to_decide: toDecideCell
+		}[
 			c.id
 		]!
 	}));
@@ -454,3 +463,4 @@
 {#snippet addedCell(v: Video)}{shortDate(v.indexed_at)}{/snippet}
 {#snippet sizeCell(v: Video)}{v.file_size ? formatBytes(v.file_size) : ''}{/snippet}
 {#snippet enrichedCell(v: Video)}<span class="tabular-nums {v.enriched ? 'text-ink' : 'text-muted'}">{v.enriched ?? ''}</span>{/snippet}
+{#snippet toDecideCell(v: Video)}{#if v.decisions}<DecisionsMark decisions={v.decisions} variant="cell" />{/if}{/snippet}
