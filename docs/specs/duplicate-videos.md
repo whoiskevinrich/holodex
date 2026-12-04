@@ -8,7 +8,8 @@ studio, tag and film lanes; first slice of the scene model ([HOLODEX-520](https:
 **Jira**: [HOLODEX-521](https://whoiskevinrich.atlassian.net/browse/HOLODEX-521)
 **Design**: [handoff](../design/duplicate-videos-handoff.md) · [mockup](../design/duplicate-videos-mockup.svg)
 **Feature block**: **F76** — two files in the library that are matched to the **same provider
-item** are flagged as a possible duplicate. The owner compares them side by side and either
+item**, or whose **file facts match** (same duration to the second, same resolution and video
+codec, nearly the same size), are flagged as a possible duplicate. The owner compares them side by side and either
 **keeps one** (the other goes to Trash, and the owner's own work on it moves to the kept copy),
 **keeps both**, or **labels them** as different editions or parts of the same item.
 
@@ -26,13 +27,21 @@ within 5% of each other (copies), and 2 differ by more (parts, clips or editions
 live files are byte-identical**, so every copy is a different encode and the owner's judgment is
 the deciding evidence.
 
+A shared provider match misses a second kind of copy: the **same encode with different tags**,
+for example a retitled copy whose size differs by 0.1 MB in 44 MB. Measured on the live library
+2026-12-03 ([HOLODEX-645](https://whoiskevinrich.atlassian.net/browse/HOLODEX-645)): 42 pairs of
+files have the same resolution and codec, durations within a second and sizes within 1%. The owner
+checked all 42 and **13 are the same video**. All 13 have exactly the same duration, and all sit
+within 0.25% in size. None of the 13 is found by a shared provider match: 9 have a file with no
+match, and 4 are matched to *different* provider items, so one of those matches is wrong.
+
 The cost of not solving it is wasted space, a cluttered library, and copies that drift apart as
 the owner curates one and not the other.
 
 ## Goals
 
-1. **Every file pair that shares a provider match is visible in one place**, without the owner
-   having to go looking.
+1. **Every file pair that shares a provider match or has matching file facts is visible in one
+   place**, without the owner having to go looking.
 2. **Decide a pair without leaving the page.** Both files' poster and technical facts are on
    screen together.
 3. **Keeping one copy never loses the owner's work.** Playlists, film links and manual edits on the
@@ -44,7 +53,7 @@ the owner curates one and not the other.
 
 | Not doing | Why |
 |---|---|
-| Detecting copies among files with no provider match | No reliable cheap signal exists. Byte size found no copies, and duration plus resolution is mostly coincidence because durations are whole seconds and most files are 1080p. Coverage grows as matching continues. |
+| Detecting re-encoded copies among files with no shared provider match | Matching file facts (RD10) finds only copies of the same encode. A copy at another resolution or bitrate has different facts, and duration plus resolution alone is mostly coincidence because durations are whole seconds and most files are 1080p. That needs frame signatures (P2-2). |
 | Frame strips (frames at the same timestamps from both files) | **P1-1.** Needs a new frame-extraction capability. v1 relies on the poster, the technical facts and opening each file. |
 | A recommended verdict or a "best copy" marker | The panel reports facts and never adjudicates (the F70 rule). Higher resolution is not always the copy the owner wants, for example when the 4K copy carries a watermark. |
 | Permanent delete from the queue | Keeping one copy moves the other to **Trash**, which is reversible. Permanent delete stays on the media page and in Trash. |
@@ -58,7 +67,7 @@ Locked in the 2026-10-03 – 10-08 system-design session.
 
 | # | Decision | Rationale |
 |---|---|---|
-| RD1 | **The signal is a shared provider match**: two live files whose current match is the same item from the same provider. | It already finds all 21 known pairs with no hashing. No copies are byte-identical, so a file hash finds nothing. |
+| RD1 | **There are two signals: a shared provider match** (two live files whose current match is the same item from the same provider) **and matching file facts** (RD10). A pair found by either is listed once. | The shared match finds all 21 pairs known in October with no hashing. No copies are byte-identical, so a file hash finds nothing. Matching file facts finds the same encode with different tags, which the shared match misses. Owner decision for the second signal, 2026-12-03 (HOLODEX-645). |
 | RD2 | **The verbs are file verbs, not entity verbs.** The answers are *keep this one*, *keep both*, *label as editions* and *label as parts*. There is no merge. | A file is not an entity. Two copies are two files, and the answer is which file to keep, not how to fold one identity into another. |
 | RD3 | **Keeping one moves the other to Trash**, never to permanent delete. | Trash is reversible and lossless. The owner can restore within the grace period. |
 | RD4 | **The owner's work on the trashed copy moves to the kept copy, additively, and never overwrites.** The kept copy gains what it lacks and keeps its own choices wherever both have one. | Owner decision, 2026-10-08. A copy is usually bare, but when it isn't, the work must not vanish at purge. Additive-only means carrying over can't make the kept copy worse. |
@@ -67,6 +76,8 @@ Locked in the 2026-10-03 – 10-08 system-design session.
 | RD7 | **Keep both is durable for that pair of files.** It survives re-matching, rescans and restarts. | The same contract as keep-separate everywhere else on the Duplicates page. |
 | RD8 | **v1 evidence is poster plus technical facts plus a way to open each file. Frame strips are P1.** | Owner decision, 2026-10-08. It avoids a new frame-extraction capability in v1. |
 | RD9 | **Emptying a prefilled edition removes it, and edition becomes a field the owner can clear.** | Owner decision, 2026-10-08. Otherwise an edition from the file tag or file name would come straight back. Removing it from the file was checked on real files: the MP4 edition tag and the Matroska edition tag. The [studio clear spec](studio-clear.md) covers how a cleared field behaves. |
+| RD10 | **Matching file facts** means the same duration to the second, the same resolution, the same video codec, and file sizes within **0.25%** of the larger file. Title, tags and file name play no part. | Owner decision, 2026-12-03, from checking all 42 near pairs by hand. Every real copy had exactly the same duration, and allowing a second's difference only added wrong pairs. Requiring the same second and 0.25% lists 18 pairs: all 13 real copies and 5 wrong ones. 0.1% would drop two real copies at about 0.2%, the kind of retitled copy that prompted this. A wrong pair costs one Keep both, which is permanent (RD7). |
+| RD11 | **A pair whose file facts match is listed even when the two files are matched to different provider items**, and the compare view says the matches disagree. Each pair says why it was listed: a shared provider match, matching file facts, or both. | Owner decision, 2026-12-03. 4 of the 13 real copies had conflicting matches, so a disagreement is often a wrong match, not proof the files differ. Showing the reason tells the owner how strong the evidence is. |
 
 ## User Stories
 
@@ -90,13 +101,20 @@ Locked in the 2026-10-03 – 10-08 system-design session.
 ### Must-Have (P0)
 
 **P0-1 · Detection.** A pair exists while both files are in the library (not in Trash and still
-present on disk), both are matched to the same item from the same provider, the owner has not
-resolved that pair, and the two files don't already carry different parts or different editions
-(RD6).
+present on disk), both are matched to the same item from the same provider **or** their file facts
+match (RD10), the owner has not resolved that pair, and the two files don't already carry different
+parts or different editions (RD6).
 
 - [ ] Given two live files matched to the same provider item, when the owner opens Duplicates, then the pair is listed
-- [ ] Given two files matched to the same item ID but from different providers, then no pair is listed
-- [ ] Given a file with no provider match, then it never appears in a video pair
+- [ ] Given two files matched to the same item ID but from different providers, and their file facts don't match, then no pair is listed
+- [ ] Given a file with no provider match and another file whose facts match it, then the pair is listed
+- [ ] Given two files with the same resolution, codec and duration in seconds, and sizes 0.2% apart, then the pair is listed
+- [ ] Given the same two files with sizes 0.3% apart, and no shared provider match, then no pair is listed
+- [ ] Given two files whose sizes match but whose durations differ by one second, and no shared provider match, then no pair is listed
+- [ ] Given two files that differ only in resolution or video codec, and no shared provider match, then no pair is listed
+- [ ] Given two files whose facts match and that are matched to different provider items, then the pair is listed (RD11)
+- [ ] Given two files that both share a provider match and have matching file facts, then the pair is listed once
+- [ ] Given a pair found only by its file facts, when one file is re-encoded or trimmed so its facts no longer match, then the pair leaves the queue
 - [ ] Given a listed pair, when either file is moved to Trash, goes missing from disk or is re-matched to a different item, then the pair leaves the queue
 - [ ] Given a pair left the queue because one file was trashed, when that file is restored and the pair is still unresolved, then the pair returns
 - [ ] Given three or more files share one match, then every two-file combination is listed as its own pair
@@ -122,6 +140,8 @@ codec, bitrate, container, and the edition and part when set. It also shows a su
 owner's work on each file: playlists, film link, and manual edits.
 
 - [ ] Given a pair, when the compare view is shown, then both sides list the same facts in the same order
+- [ ] Given a pair, then it says why it was listed: a shared provider match, matching file facts, or both (RD11)
+- [ ] Given a pair found by its file facts whose files are matched to different provider items, then the compare view says the provider matches disagree, and names neither one as wrong
 - [ ] Given a fact is unknown for one side, then that side shows nothing for it. It never shows a dash or "unknown" (the F68 rule)
 - [ ] Given two files with different resolutions, then the panel shows both values and never marks one "better" or "recommended"
 - [ ] Given a side, when the owner chooses to open it, then that file's media page opens without losing the owner's place in the queue
@@ -193,13 +213,14 @@ focus moves to the next pair, or to the group heading when it was the last one.
 ### Future Considerations (P2)
 
 - **P2-1 · One group per item for three or more files**, instead of one row per pair. None exist today.
-- **P2-2 · Detecting copies among unmatched files**, once frame signatures exist (see the scene model).
+- **P2-2 · Detecting re-encoded copies among files with no shared match**, once frame signatures exist (see the scene model). Same-encode copies are already found by matching file facts (RD10).
 - **P2-3 · Mark as related media** (clip, trailer, promo), and a preferred copy. Both belong to the scene model ([HOLODEX-520](https://whoiskevinrich.atlassian.net/browse/HOLODEX-520)).
 - **P2-4 · Carry over a custom poster.** For now a custom poster stays with its file.
 
 ## Success Metrics
 
 - **Leading:** the 21 known pairs are worked to zero within two weeks of ship.
+- **Leading:** the 18 pairs found by matching file facts on 2026-12-03 are worked to zero, and no more than about 1 in 3 of them is resolved as Keep both. More than that means the tolerance is too loose.
 - **Leading:** no owner work is lost. A counts-only probe after the queue is worked finds no trashed copy holding a playlist place, film link or field edit that its kept copy lacks.
 - **Lagging:** as provider matching coverage grows past 984 files, new pairs keep appearing and keep being resolved. A growing open count means the queue isn't being worked.
 
