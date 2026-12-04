@@ -268,3 +268,26 @@ row is kept when W is empty but F is not. Each attached tag carries `written` an
 latter adds a join and a second rewrite per scan.
 
 Decided in [`4e86e31f`](https://github.com/whoiskevinrich/holodex/commit/4e86e31f).
+
+## The file's cast is recorded from its write tag; actors gets a set-valued `in_sync`
+
+`videos.file_cast` (nullable JSON array) holds the names the extractor read from the container's
+**actors write tag**, the `formatMap` target (`Artist`, `QuickTime:Artist` on MP4). It is recorded
+whatever `file:` keys the owner's mapping gives `actors`, so a write is always witnessed by the tag it
+wrote. `UpsertVideo` writes it beside `file_tags` with the same `NULL`/`[]` semantics and the same
+one-time fill through the scanner's fast path.
+
+On the media read the `actors` row diffs Wc (the resolved cast, after `collapsePersonAliases`) against
+Fc with a person identity key: the person id through the canonical-name and alias lookup, else the name
+key. That is the person analogue of `TagIdentityKeys`, so an alias on the file is the same person. It
+stamps per-item `on_file`, `file_only` and `in_sync` exactly as the genres row does, absent when Fc is
+unknown, and keeps the row when Wc is empty but Fc is not. `writebackMedia` recomputes Wc at write time
+and ignores the client's values, as it does for genres; an empty Wc deletes the cast tag.
+
+**Rejected:** deriving Fc from the `video_metadata` rows of the mapping's `file:` keys — with a mapping
+that reads `Cast` but writes `Artist` the write is never read back and the row reads "differs" forever,
+and those rows have no never-read state. **Rejected:** the write ledger — no answer for files Holodex
+never wrote, or for edits made outside it. **Rejected:** the extractor's people list — it folds
+`Director`, `Producer` and every other person key into one list, so it is not the cast tag.
+
+Decided in HOLODEX-650 (squash commit pinned after merge).

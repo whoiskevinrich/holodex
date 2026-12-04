@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="Inter, system-ui, sans-serif">
+  <title>Cast set writeback (HOLODEX-650) — dialog Actors row states and the media page Write button</title>
+  <!-- Cinémathèque skin tokens: bg #0c0a09 · surface #15110e · surface-2 #181310 · ink #f3ece1 ·
+       muted #9b9082 · rule #2a2622 · accent #e8a33d · accent-ink #0c0a09 · warn #e2603f.
+       Type at real sizes: chip text-sm 14px, label text-xs 12px, suffix 0.65rem ≈ 10.4px.
+       Chip shell, groups and tokens are the Tags row's (tag-set-writeback-handoff.md §1). -->
+  <rect width="760" height="660" fill="#0c0a09"/>
+
+  <!-- 1 · out of sync -->
+  <text x="24" y="32" fill="#9b9082" font-size="12">1 · Writeback dialog — Actors row, page cast differs from the file → written on open</text>
+  <rect x="16" y="44" width="728" height="132" rx="6" fill="#15110e" stroke="#2a2622"/>
+  <g stroke="#e8a33d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(32,62) scale(0.667)">
+    <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>
+  </g>
+  <text x="60" y="72" fill="#9b9082" font-size="12" font-weight="500">Actors</text>
+  <text x="104" y="72" fill="#9b9082" font-size="10.4">→ QuickTime:Artist</text>
+  <rect x="60" y="84" width="144" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+  <text x="74" y="103" fill="#f3ece1" font-size="14">Person One</text>
+  <text x="156" y="103" fill="#9b9082" font-size="10.4">on file</text>
+  <rect x="212" y="84" width="174" height="28" rx="14" fill="#181310" stroke="#e8a33d" stroke-dasharray="4 3"/>
+  <text x="226" y="103" fill="#f3ece1" font-size="14">Person Three</text>
+  <text x="322" y="103" fill="#e8a33d" font-size="10.4">+ will add</text>
+  <rect x="394" y="84" width="167" height="28" rx="14" fill="none" stroke="#e2603f" stroke-dasharray="4 3"/>
+  <text x="408" y="103" fill="#9b9082" font-size="14">Person Two</text>
+  <line x1="408" y1="98" x2="484" y2="98" stroke="#9b9082"/>
+  <text x="492" y="103" fill="#e2603f" font-size="10.4">− will drop</text>
+  <text x="60" y="136" fill="#9b9082" font-size="12">Writes the 2 people on this page. <tspan fill="#f3ece1">Person Two</tspan> is on the file but won't be written.</text>
+  <text x="60" y="160" fill="#9b9082" font-size="10.4">Order: on file · will add · will drop. No chooser, no per-chip control: people are edited in the page's People section.</text>
+
+  <!-- 2 · in sync -->
+  <text x="24" y="206" fill="#9b9082" font-size="12">2 · Actors row, after the write and re-read (in sync)</text>
+  <rect x="16" y="218" width="728" height="56" rx="6" fill="#15110e" stroke="#2a2622"/>
+  <g stroke="#9b9082" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(32,236) scale(0.667)">
+    <path d="M6 9h12M6 15h12"/>
+  </g>
+  <text x="60" y="246" fill="#9b9082" font-size="12" font-weight="500">Actors</text>
+  <text x="104" y="246" fill="#9b9082" font-size="10.4">→ QuickTime:Artist</text>
+  <text x="60" y="264" fill="#f3ece1" font-size="12">Person One, Person Three <tspan fill="#9b9082">— matches the file</tspan></text>
+
+  <!-- 3 · clears -->
+  <text x="24" y="304" fill="#9b9082" font-size="12">3 · Everyone removed on the page → the write clears the file's cast</text>
+  <rect x="16" y="316" width="728" height="96" rx="6" fill="#15110e" stroke="#2a2622"/>
+  <g stroke="#e8a33d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(32,334) scale(0.667)">
+    <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>
+  </g>
+  <text x="60" y="344" fill="#9b9082" font-size="12" font-weight="500">Actors</text>
+  <text x="104" y="344" fill="#9b9082" font-size="10.4">→ QuickTime:Artist</text>
+  <rect x="60" y="356" width="165" height="28" rx="14" fill="none" stroke="#e2603f" stroke-dasharray="4 3"/>
+  <text x="74" y="375" fill="#9b9082" font-size="14">Person One</text>
+  <line x1="74" y1="370" x2="148" y2="370" stroke="#9b9082"/>
+  <text x="156" y="375" fill="#e2603f" font-size="10.4">− will drop</text>
+  <rect x="233" y="356" width="167" height="28" rx="14" fill="none" stroke="#e2603f" stroke-dasharray="4 3"/>
+  <text x="247" y="375" fill="#9b9082" font-size="14">Person Two</text>
+  <line x1="247" y1="370" x2="323" y2="370" stroke="#9b9082"/>
+  <text x="331" y="375" fill="#e2603f" font-size="10.4">− will drop</text>
+  <text x="60" y="402" fill="#9b9082" font-size="12">Clears the file's cast.</text>
+
+  <!-- 4 · unknown -->
+  <text x="24" y="442" fill="#9b9082" font-size="12">4 · File not read since this shipped (sync unknown) → written on open, no markers</text>
+  <rect x="16" y="454" width="728" height="96" rx="6" fill="#15110e" stroke="#2a2622"/>
+  <g stroke="#e8a33d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(32,472) scale(0.667)">
+    <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>
+  </g>
+  <text x="60" y="482" fill="#9b9082" font-size="12" font-weight="500">Actors</text>
+  <text x="104" y="482" fill="#9b9082" font-size="10.4">→ QuickTime:Artist</text>
+  <rect x="60" y="494" width="102" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+  <text x="74" y="513" fill="#f3ece1" font-size="14">Person One</text>
+  <rect x="170" y="494" width="116" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+  <text x="184" y="513" fill="#f3ece1" font-size="14">Person Three</text>
+  <text x="60" y="540" fill="#9b9082" font-size="12">Not read from this file yet — writes the 2 people on this page.</text>
+
+  <!-- 5 · media page button -->
+  <text x="24" y="582" fill="#9b9082" font-size="12">5 · Media page Metadata header — a People edit now counts toward the Write button</text>
+  <rect x="16" y="594" width="728" height="48" rx="6" fill="#15110e" stroke="#2a2622"/>
+  <text x="32" y="623" fill="#9b9082" font-size="12">Before the edit:</text>
+  <text x="132" y="623" fill="#9b9082" font-size="12">Write to file</text>
+  <text x="264" y="623" fill="#9b9082" font-size="12">After adding Person Three:</text>
+  <rect x="428" y="607" width="112" height="22" rx="4" fill="#e8a33d"/>
+  <text x="440" y="623" fill="#0c0a09" font-size="12" font-weight="500">Write 1 change</text>
+</svg>
