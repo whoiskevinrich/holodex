@@ -22,8 +22,8 @@ release_note:                # the ONE user-facing sentence; authored once by /h
                              # and the sign-off is stale: re-confirmed with the diff, never revoked.
 approved:
   design:
-    on: 2026-12-03
-    at: e8c2bd79
+    on: 2026-12-04
+    at: 42e3db4e
 ---
 
 # HOLODEX-646 · Decisions left on a video (F91)
@@ -67,12 +67,11 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [—] Run `/implement`: design gates are settled and F90 is merged, so it re-shows the signed-off design and opens the Draft PR — `docs/plans/HOLODEX-646.md`
-2. [ ] [backend] Migration 0078 adds `undecided` to `entity_field_state`; set it in `fieldStates` from replace-field Candidates vs the file candidate when not Decision.Standing; skip images and `local:*` slots; write a row when only the flag is set; bump the boot fingerprint — `internal/api/field_state.go`
-3. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
-4. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
-5. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
-6. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
+1. [ ] [backend] Migration 0078 adds `undecided` to `entity_field_state`; set it in `fieldStates` from replace-field Candidates vs the file candidate when not Decision.Standing; skip images and `local:*` slots; write a row when only the flag is set; bump the boot fingerprint — `internal/api/field_state.go`
+2. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
+3. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
+4. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
+5. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -85,8 +84,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 -->
 
 ### 2026-12-04 · F90 merged; architecture + cross-spec edits
-- skills: handoff
-- handoff: F90 is on main and merged in here; the architecture section and the F90/F87 spec edits are written, so every design gate is settled. Next, run /implement to open the Draft PR, then build from migration 0078.
+- skills: handoff, implement
+- handoff: Crossed into build — design re-confirmed at 42e3db4e after the main merge; draft PR open. Start at migration 0078 and the `undecided` flag in `fieldStates`.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff
