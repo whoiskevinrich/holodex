@@ -20,6 +20,10 @@ release_note:                # the ONE user-facing sentence; authored once by /h
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
 #     at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it
                              # and the sign-off is stale: re-confirmed with the diff, never revoked.
+approved:
+  design:
+    on: 2026-12-03
+    at: e8c2bd79
 ---
 
 # HOLODEX-646 · Decisions left on a video (F91)
@@ -28,7 +32,7 @@ Done means the owner can sort and filter Media by how many field decisions are s
 and every video card and list row shows the video's provider link state and that count. It's a
 follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
-**Design package:** [spec](../specs/decisions-left.md) · architecture: to be decided · handoff: to be written · testing-strategy §: to be written
+**Design package:** [spec](../specs/decisions-left.md) · architecture: to be decided · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
 
 ## Gates — definition of done
 
@@ -41,7 +45,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      /handoff writes [~] or [x]. -->
 
 - [x] spec `write-spec` → `docs/specs/**`
-- [ ] design `design-handoff` → `docs/design/**`
+- [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -61,10 +65,9 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [design] Design handoff with a committed SVG of chip A's states (incl. unlinked + count) and the To decide column — `docs/design/`
-2. [ ] [architecture] Decide count-at-query-time vs a cache beside F90's field-state table; a cache is a fork, so switch posture to `full` and run `/architecture` — `docs/architecture/field-resolution.md`
-3. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
-4. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
+1. [ ] [architecture] Decide count-at-query-time vs a cache beside F90's field-state table; a cache is a fork, so switch posture to `full` and run `/architecture` — `docs/architecture/field-resolution.md`
+2. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
+3. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -77,8 +80,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 -->
 
 ### 2026-12-03 · session
-- skills: handoff
-- handoff: F91 spec is settled (RD1–RD8, no open questions: sort is count-only, Film values count, differs = after casing); next, the design handoff with chip A's SVG.
+- skills: handoff, design-handoff
+- handoff: F91 spec and design are settled; the owner signed off the handoff + SVG at e8c2bd79. Next, decide whether the count is computed per read or cached (the cache choice is an architecture fork), then /implement once F90 (HOLODEX-626) merges.
 
 ## Dropped — newest first (the reason is the point)
 
