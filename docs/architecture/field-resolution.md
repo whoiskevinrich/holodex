@@ -291,8 +291,8 @@ an index on `(entity_type, field_key)`. `shown` is set when the resolver display
 field, from any source. It is set even when the value fails `NormValue`, so presence never depends
 on parsability. `enriched` is set when a declared provider stored data that maps to the field,
 whether or not that data won. `undecided` (F91) is set on a video's replace field when the
-resolver's candidates include a provider or film value that differs from the file candidate, and
-the field has no standing decision.
+resolver's candidates include a provider or film value that differs from the file candidate, the
+field has no standing decision, and the owner hasn't suppressed the file value through curation.
 
 - **Fields.** For a video: its mapped fields, plus `released` and `poster`. For a person or studio:
   the synthetic field set the detail pages already use (`personFields`, `studioFields`), plus

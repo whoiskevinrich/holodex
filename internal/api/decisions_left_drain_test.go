@@ -3,6 +3,8 @@ package api_test
 import (
 	"context"
 	"testing"
+
+	"holodex/internal/repo"
 )
 
 // undecidedFields reads one video's entity_field_state rows that carry F91's undecided flag.
@@ -55,10 +57,15 @@ func TestDrainWritesUndecided(t *testing.T) {
 
 	differs := e.video(t, "/m/differs.mkv")
 	decided := e.video(t, "/m/decided.mkv")
+	removed := e.video(t, "/m/removed.mkv")
 	agrees := e.video(t, "/m/agrees.mkv")
 	unlinked := e.video(t, "/m/unlinked.mkv")
 
-	for _, v := range []int64{differs, decided} {
+	// RD10: removing the file's title is the owner's decision, though no source was chosen.
+	if err := e.repo.SetCuration(ctx, "video", removed, "title", e.fileTitle(t, removed), repo.CurationSuppress); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []int64{differs, decided, removed} {
 		if err := e.repo.UpsertEnrichment(ctx, "video", v, "fake", "x", map[string][]string{"title": {"Provider Title"}}); err != nil {
 			t.Fatal(err)
 		}
@@ -81,8 +88,8 @@ func TestDrainWritesUndecided(t *testing.T) {
 
 	e.ids(t, `has:title`, "s3cret") // drains every dirty video
 
-	want := map[int64]bool{differs: true, decided: false, agrees: false, unlinked: false, viaFilm: true}
-	names := map[int64]string{differs: "differs", decided: "decided", agrees: "agrees", unlinked: "unlinked", viaFilm: "via film"}
+	want := map[int64]bool{differs: true, decided: false, removed: false, agrees: false, unlinked: false, viaFilm: true}
+	names := map[int64]string{differs: "differs", decided: "decided", removed: "file value removed", agrees: "agrees", unlinked: "unlinked", viaFilm: "via film"}
 	for v, w := range want {
 		if got := e.undecidedFields(t, v)["title"]; got != w {
 			t.Errorf("%s: title undecided = %v, want %v", names[v], got, w)

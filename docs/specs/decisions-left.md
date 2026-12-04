@@ -75,7 +75,8 @@ its field list.
 
   A field where every offered value agrees with the file isn't a decision. Neither is a field where
   the file is empty and a provider fills it, because the page already shows the provider's value and
-  nothing conflicts (RD1).
+  nothing conflicts (RD1). Nor is a field whose file value the owner removed: removing it is their
+  decision, even though they chose no source (RD10).
 - **Differs** means the two values read differently on the video's page, side by side: compared
   after the field's own casing rule, and otherwise exactly (RD8).
 - **To decide**: a video's count of decisions left. Every video has one; a video with nothing
@@ -107,6 +108,7 @@ decisions:>0 director:"Name"
 and filter.
 - [ ] A linked video whose provider title differs from its file title, with no decision, counts 1.
 - [ ] Choosing a source for that title, whichever source, brings the count to 0.
+- [ ] Removing the file's title instead, without choosing a source, also brings the count to 0.
 - [ ] A field where the provider agrees with the file doesn't count.
 - [ ] A field where the file is empty and a provider has a value doesn't count.
 - [ ] Two providers that both differ from the file on the same field count once.
@@ -198,6 +200,10 @@ None.
   that would hide visible differences.
 - **RD9 Images never count** (2026-12-03). The owner chose to exclude the poster and other images, as
   tags, actors and studio are excluded, so the count isn't inflated by cover art that always differs.
+- **RD10 Removing the file's value is a decision** (2026-12-04). If the owner removes a field's file
+  value, the page falls back to the next source, and the field stops counting even though no source
+  was chosen. The alternative, counting it until a source is chosen, was stricter but would keep a
+  badge on a field the owner had already dealt with.
 
 ## Timeline Considerations
 

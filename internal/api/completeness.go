@@ -180,7 +180,7 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 		}
 		if forDrain {
 			states := fieldStates(fields, resolved, rows, declared)
-			markUndecided(states, resolved)
+			markUndecided(states, resolved, cur)
 			out[i].Fields = append(states, repo.FieldState{Key: posterStateKey, Shown: posterShown(resolved)})
 		}
 	}

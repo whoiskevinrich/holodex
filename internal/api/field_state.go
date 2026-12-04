@@ -68,9 +68,10 @@ func fieldStates(fields []mapping.Field, resolved []resolver.ResolvedField, rows
 // has a choice to make: a provider or film candidate differs from the file candidate, and the
 // field has no standing decision. Candidates already carry the field's casing, so this agrees
 // with the chips the page shows side by side (RD8). A file with no value isn't a conflict: the
-// page already shows the provider's (RD1). Images never reach here, because fieldStates skips
-// them (RD9), and merge fields carry no candidates.
-func markUndecided(states []repo.FieldState, resolved []resolver.ResolvedField) {
+// page already shows the provider's (RD1), and neither is one whose file value the owner
+// removed: that removal is their decision (RD10). Images never reach here, because fieldStates
+// skips them (RD9), and merge fields carry no candidates.
+func markUndecided(states []repo.FieldState, resolved []resolver.ResolvedField, cur resolver.Curation) {
 	at := make(map[string]int, len(states))
 	for i, s := range states {
 		at[s.Key] = i
@@ -80,15 +81,16 @@ func markUndecided(states []repo.FieldState, resolved []resolver.ResolvedField) 
 		if !ok || rf.Decision == nil || rf.Decision.Standing {
 			continue
 		}
-		states[i].Undecided = undecided(rf.Candidates)
+		states[i].Undecided = undecided(rf.Candidates, cur[rf.Canonical].Suppress)
 	}
 }
 
 // undecided reports whether any non-file candidate offers a value differing from a non-empty
-// file value.
-func undecided(cands []resolver.FieldCandidate) bool {
+// file value the owner hasn't removed. removed is the field's suppressions, keyed by
+// resolver.NormKey.
+func undecided(cands []resolver.FieldCandidate, removed map[string]bool) bool {
 	file := slices.IndexFunc(cands, func(c resolver.FieldCandidate) bool { return c.Source == fieldsource.File })
-	if file < 0 || cands[file].Value == "" {
+	if file < 0 || cands[file].Value == "" || removed[resolver.NormKey(cands[file].Value)] {
 		return false
 	}
 	return slices.ContainsFunc(cands, func(c resolver.FieldCandidate) bool {

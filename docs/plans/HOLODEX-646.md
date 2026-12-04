@@ -68,10 +68,9 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
 1. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`), list-item decisions summary (count + link state); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
-2. [ ] [spec] Owner's call: should a field whose file value was suppressed by curation (no decision) still count? Today it does (code review, 2026-12-04) — `docs/specs/decisions-left.md`
-3. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
-4. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
-5. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
+2. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
+3. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
+4. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
