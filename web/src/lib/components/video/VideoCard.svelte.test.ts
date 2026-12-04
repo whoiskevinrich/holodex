@@ -46,3 +46,42 @@ describe('VideoCard watched mark', () => {
 		expect(marked.container.getBoundingClientRect().height).toBe(h);
 	});
 });
+
+// F91 decisions-left chip (decisions-left-handoff.md, QA 1, 5, 9, 10).
+describe('VideoCard decisions-left chip', () => {
+	const chip = () => document.querySelector('.decisions-mark');
+	beforeEach(() => {
+		activity.effectiveOwner = true;
+	});
+
+	it('shows the link mark and the count, and names them on the link', async () => {
+		await render(VideoCard, { video: video({ decisions: { left: 3, link: 'linked' } }) });
+		expect(chip()?.getAttribute('data-link')).toBe('linked');
+		expect(chip()?.textContent?.trim()).toBe('3');
+		expect(document.querySelector('a')?.textContent).toContain(', Linked, 3 decisions left');
+	});
+
+	it('is never inside the link and takes no clicks', async () => {
+		await render(VideoCard, { video: video({ decisions: { left: 1, link: 'unlinked' } }) });
+		expect(document.querySelector('a .decisions-mark')).toBeNull();
+		expect(getComputedStyle(chip()!).pointerEvents).toBe('none');
+	});
+
+	it('comes before the part badge in one row', async () => {
+		await render(VideoCard, { video: video({ decisions: { left: 0, link: 'linked' }, part: '2' }) });
+		const part = document.querySelector('.part-badge')!;
+		expect(chip()!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(chip()!.getBoundingClientRect().right).toBeLessThanOrEqual(part.getBoundingClientRect().left);
+	});
+
+	it('draws nothing while Owner view is off, or without the fact', async () => {
+		activity.effectiveOwner = false;
+		const off = await render(VideoCard, { video: video({ decisions: { left: 3, link: 'linked' } }) });
+		expect(chip()).toBeNull();
+		expect(document.querySelector('a')?.textContent).not.toContain('decisions');
+		off.unmount();
+		activity.effectiveOwner = true;
+		await render(VideoCard, { video: video() });
+		expect(chip()).toBeNull();
+	});
+});

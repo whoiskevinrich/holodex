@@ -586,12 +586,12 @@ func (h *Handlers) hydrateTiles(ctx context.Context, items []model.Video, isOwne
 	}
 	h.applyPartsTo(ctx, items)
 	if isOwner {
-		// The counts below read the field-state cache; a playlist read hasn't drained it yet.
-		h.drainCompleteness(ctx)
-		if err := h.attachVideoEnriched(ctx, items); err != nil {
+		// Decisions first: it drains, so the enriched counts after it are current too, even
+		// on a playlist read that hasn't drained yet.
+		if err := h.attachVideoDecisions(ctx, items); err != nil {
 			return err
 		}
-		if err := h.attachVideoDecisions(ctx, items); err != nil {
+		if err := h.attachVideoEnriched(ctx, items); err != nil {
 			return err
 		}
 		if err := h.attachWatched(ctx, items); err != nil {
@@ -1129,6 +1129,10 @@ func (h *Handlers) getRelated(w http.ResponseWriter, r *http.Request) {
 			h.applyPartsTo(r.Context(), shelf.Items)
 			if isOwner {
 				if err := h.attachWatched(r.Context(), shelf.Items); err != nil {
+					h.fail(w, "related media", err)
+					return
+				}
+				if err := h.attachVideoDecisions(r.Context(), shelf.Items); err != nil {
 					h.fail(w, "related media", err)
 					return
 				}

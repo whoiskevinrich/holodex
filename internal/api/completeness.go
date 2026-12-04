@@ -518,9 +518,24 @@ func (h *Handlers) attachVideoDecisions(ctx context.Context, items []model.Video
 	for i := range items {
 		ids[i] = items[i].ID
 	}
-	left, err := h.repo.DecisionsLeft(ctx, ids)
+	sums, err := h.videoDecisions(ctx, ids)
 	if err != nil {
 		return err
+	}
+	for i := range items {
+		items[i].Decisions = sums[items[i].ID]
+	}
+	return nil
+}
+
+// videoDecisions is each of ids' decisions-left summary (F91), read from the field-state
+// cache, which it drains first, and the live link tables. Owner-only: every caller gates on
+// the owner, so every card the owner sees carries the same chip (P0-6).
+func (h *Handlers) videoDecisions(ctx context.Context, ids []int64) (map[int64]*model.VideoDecisions, error) {
+	h.drainCompleteness(ctx)
+	left, err := h.repo.DecisionsLeft(ctx, ids)
+	if err != nil {
+		return nil, err
 	}
 	var supporting []string
 	if h.enrich != nil {
@@ -532,12 +547,13 @@ func (h *Handlers) attachVideoDecisions(ctx context.Context, items []model.Video
 	}
 	links, err := h.repo.VideoLinkStates(ctx, ids, h.repo.DeclaredProviders(), supporting)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	for i := range items {
-		items[i].Decisions = &model.VideoDecisions{Left: left[items[i].ID], Link: links[items[i].ID]}
+	out := make(map[int64]*model.VideoDecisions, len(ids))
+	for _, id := range ids {
+		out[id] = &model.VideoDecisions{Left: left[id], Link: links[id]}
 	}
-	return nil
+	return out, nil
 }
 
 func (h *Handlers) attachPersonEnriched(ctx context.Context, items []model.Person) error {

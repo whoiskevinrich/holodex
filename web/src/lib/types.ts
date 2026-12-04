@@ -344,6 +344,12 @@ export interface ExtraMetadata {
 	value: string;
 }
 
+/** A video's decisions-left summary (F91): fields still waiting on the owner, and its link state. */
+export interface VideoDecisions {
+	left: number;
+	link: 'linked' | 'unlinked' | 'dismissed';
+}
+
 export interface Video {
 	/** The owner's watched mark (F89 P0-9): the API sends it only to the owner. */
 	watched?: boolean;
@@ -352,6 +358,8 @@ export interface Video {
 	file_path: string;
 	// Owner-only count of fields a declared provider contributed to (F90 P0-4); absent for a visitor.
 	enriched?: number;
+	/** Owner-only decisions-left summary (F91); absent for a visitor. */
+	decisions?: VideoDecisions;
 	file_size: number;
 	title: string;
 	duration_sec: number;
@@ -1367,7 +1375,8 @@ export type SortOrder =
 	| 'resolution_asc'
 	| 'random'
 	| 'enriched_asc'
-	| 'enriched_desc';
+	| 'enriched_desc'
+	| 'decisions_desc';
 
 // Sort options for the unpaged People/Tags indexes — the single source of truth for
 // both pages. 'name'/'count' map to the server toggle; 'random' is a client-side

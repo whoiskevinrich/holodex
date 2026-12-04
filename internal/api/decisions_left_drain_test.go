@@ -178,6 +178,47 @@ func TestPlaylistReadShowsCurrentDecisions(t *testing.T) {
 	}
 }
 
+// TestRelatedShelvesCarryDecisions (F91 P0-6, P0-7): the media page's related shelves carry
+// the summary for the owner, as the grid does, and never for a visitor. (The Film page's
+// scenes take the same lookup; its routes mount only with Films on at startup.)
+func TestRelatedShelvesCarryDecisions(t *testing.T) {
+	e := newWritePathEnv(t)
+	ctx := context.Background()
+	scene := e.video(t, "/m/scene.mkv")
+	if err := e.repo.UpsertEnrichment(ctx, "video", scene, "fake", "x", map[string][]string{"title": {"Provider Title"}}); err != nil {
+		t.Fatal(err)
+	}
+	other := e.video(t, "/m/other.mkv")
+	name := "Shared Tag"
+	for _, v := range []int64{scene, other} {
+		if _, err := e.db.Exec(`INSERT INTO tags (name) VALUES (?) ON CONFLICT DO NOTHING`, name); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.db.Exec(`INSERT INTO video_tags (video_id, tag_id, source) SELECT ?, id, 'manual' FROM tags WHERE name = ?`, v, name); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	relatedItem := func(token string) map[string]any {
+		t.Helper()
+		code, body := getJSONTok(t, e.srv.URL+"/api/v1/media/"+itoa(other)+"/related", token)
+		if code != http.StatusOK {
+			t.Fatalf("related read: %d %v", code, body)
+		}
+		items := body["tag"].(map[string]any)["items"].([]any)
+		if len(items) == 0 {
+			t.Fatal("related tag shelf is empty: the fixture doesn't exercise it")
+		}
+		return items[0].(map[string]any)
+	}
+	if d, _ := relatedItem("s3cret")["decisions"].(map[string]any); d == nil || d["left"].(float64) != 1 {
+		t.Errorf("owner related item decisions = %v, want 1 left", d)
+	}
+	if _, ok := relatedItem("")["decisions"]; ok {
+		t.Error("visitor related item carries decisions")
+	}
+}
+
 // TestMostToDecideSortAndPayload (F91 P0-3, P0-5, P0-7): Most to decide puts every video with
 // decisions left first, ties in the default newest-first order whatever the link state; each
 // owner item carries its count and link state; a visitor is refused the sort and never sees
