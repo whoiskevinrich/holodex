@@ -292,4 +292,4 @@ and those rows have no never-read state. **Rejected:** the write ledger — no a
 never wrote, or for edits made outside it. **Rejected:** the extractor's people list — it folds
 `Director`, `Producer` and every other person key into one list, so it is not the cast tag.
 
-Decided in HOLODEX-650 (squash commit pinned after merge).
+Decided in [`8545439e`](https://github.com/whoiskevinrich/holodex/commit/8545439e) (HOLODEX-650).

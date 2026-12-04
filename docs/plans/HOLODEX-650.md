@@ -33,8 +33,7 @@ the person-tile on-file glyph is deferred to HOLODEX-651 (a sibling, `Relates`).
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Squash-merge PR #617 on green CI, then pin writeback.md's "Decided in" to the squash commit — `docs/architecture/writeback.md`
-2. [ ] [testing] Two language-tagged Matroska Artist tags vs the cast set row → HOLODEX-652
+1. [ ] [testing] Two language-tagged Matroska Artist tags vs the cast set row → HOLODEX-652
 
 ## Session log — newest first (cap: last 8 sessions; older → archive/)
 
@@ -42,4 +41,4 @@ the person-tile on-file glyph is deferred to HOLODEX-651 (a sibling, `Relates`).
 - skills: question cards (3 owner answers), Explore subagent (tag set row map), implement, handoff, code-review
 - code-review high --fix: 5 findings; fixed the visitor leak of removed people (cast stamp now owner-only) and sync-path duplicate set entries; Matroska two-Artist case left as Up next 2.
 - design sign-off re-confirmed by the owner at e63f3188 after merging main (the only docs/design change was #616's decisions-left files).
-- handoff: Every gate is settled (owner confirmed the build matches the mockup) and PR #617 is marked ready; squash auto-merge is queued per the owner; after it lands, pin writeback.md's Decided-in line.
+- handoff: Merged as 8545439e (#617) and writeback.md's Decided-in line is pinned to it; the only open follow-up is HOLODEX-652 (two Matroska Artist tags), which has its own ticket.
