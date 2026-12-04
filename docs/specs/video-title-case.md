@@ -20,8 +20,8 @@ in a field that also feeds the composite-key collision check, writeback and file
 
 ## Non-Goals
 
-- **Bulk conversion.** One video at a time. A library pass over many titles is deferred
-  (see P2).
+- **Bulk conversion.** One video at a time (RD6). A library pass over many titles is out of
+  scope, not deferred.
 - **Other names.** Person, Studio, Tag and Film names are out of scope. Tags are always
   lowercase by rule, so they never get this.
 - **Automatic conversion.** Nothing changes a title's casing on scan, enrichment or writeback.
@@ -94,9 +94,6 @@ only titles in the wrong casing.
 
 ### Future (P2)
 
-- **A library pass** ([HOLODEX-648](https://whoiskevinrich.atlassian.net/browse/HOLODEX-648)). A list of the videos whose titles are all lowercase or ALL CAPS, for
-  reviewing and fixing in one place. That needs a multi-select surface the app doesn't have for
-  titles.
 - **Film titles** on the film page, through the same conversion.
 
 ## Success Metrics
