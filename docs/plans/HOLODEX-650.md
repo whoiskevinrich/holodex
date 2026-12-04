@@ -7,7 +7,7 @@ release_note: "Adding or removing a person on a video now lights the Write butto
 approved:
   design:
     on: 2026-12-04
-    at: ccce7709
+    at: e63f3188
 ---
 
 # HOLODEX-650 · Cast set row: People edits reach the file
@@ -41,4 +41,5 @@ the person-tile on-file glyph is deferred to HOLODEX-651 (a sibling, `Relates`).
 ### 2026-12-04 · diagnose the People writeback gap, design the cast set row
 - skills: question cards (3 owner answers), Explore subagent (tag set row map), implement, handoff, code-review
 - code-review high --fix: 5 findings; fixed the visitor leak of removed people (cast stamp now owner-only) and sync-path duplicate set entries; Matroska two-Artist case left as Up next 2.
-- handoff: Every gate is settled (owner confirmed the build matches the mockup) and PR #617 is marked ready; start at squash-merge on green CI, then pin writeback.md's Decided-in line.
+- design sign-off re-confirmed by the owner at e63f3188 after merging main (the only docs/design change was #616's decisions-left files).
+- handoff: Every gate is settled (owner confirmed the build matches the mockup) and PR #617 is marked ready; squash auto-merge is queued per the owner; after it lands, pin writeback.md's Decided-in line.
