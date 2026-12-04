@@ -11,7 +11,7 @@ status: in-progress                 # DERIVED from the Gates below — nothing s
 profile: full                # the gate posture (see flightplan.yaml `postures:`). Which gates this
                              # epic HAS — a judgment, so no hook sets it. SessionStart prompts every
                              # session until it does, and the Gates rows below are matched to it.
-depends-on: [HOLODEX-626]    # [KEY-…] cross-epic deps that must land first
+depends-on: []               # [KEY-…] cross-epic deps that must land first
 release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
@@ -32,7 +32,7 @@ Done means the owner can sort and filter Media by how many field decisions are s
 and every video card and list row shows the video's provider link state and that count. It's a
 follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
-**Design package:** [spec](../specs/decisions-left.md) · architecture: an "undecided conflict" flag on F90's `entity_field_state` rows (decided 2026-12-03; the doc edit waits for F90) · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
+**Design package:** [spec](../specs/decisions-left.md) · [architecture](../architecture/field-resolution.md) (undecided conflicts, in the `entity_field_state` section) · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
 
 ## Gates — definition of done
 
@@ -45,7 +45,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      /handoff writes [~] or [x]. -->
 
 - [x] spec `write-spec` → `docs/specs/**`
-- [/] architecture `architecture` → `docs/architecture/**`
+- [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
@@ -67,10 +67,12 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [architecture] After F90 merges, run `/architecture`: extend field-resolution.md's "Field presence and provider contribution are cached" section with the undecided-conflict flag (rejected: a separate count table — duplicate invalidation; per-read resolve — SQL can't sort it)  ⛔ blocked on HOLODEX-626 merging — `docs/architecture/field-resolution.md`
-2. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
-3. [ ] [backend] Build notes: set the flag in `fieldStates` (internal/api/field_state.go) from replace-field Candidates vs the file candidate when not Decision.Standing; skip image fields and `local:*` slots; write a row when the flag is set even if not shown/enriched; bump the boot fingerprint; dismissed mark = separate per-page lookup on `enrichment_dismissals` (the resolver never reads it) — `internal/`
-4. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
+1. [ ] [—] Run `/implement`: design gates are settled and F90 is merged, so it re-shows the signed-off design and opens the Draft PR — `docs/plans/HOLODEX-646.md`
+2. [ ] [backend] Migration 0078 adds `undecided` to `entity_field_state`; set it in `fieldStates` from replace-field Candidates vs the file candidate when not Decision.Standing; skip images and `local:*` slots; write a row when only the flag is set; bump the boot fingerprint — `internal/api/field_state.go`
+3. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
+4. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
+5. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
+6. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -81,6 +83,10 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-04 · F90 merged; architecture + cross-spec edits
+- skills: handoff
+- handoff: F90 is on main and merged in here; the architecture section and the F90/F87 spec edits are written, so every design gate is settled. Next, run /implement to open the Draft PR, then build from migration 0078.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff

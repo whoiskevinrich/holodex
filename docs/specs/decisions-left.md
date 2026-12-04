@@ -21,7 +21,8 @@ Completeness score and ring. This spec builds on both and lands after F90 merges
   remains on cards. This spec adds an owner-only card chip that isn't a score (RD4).
 - F87 [query-language.md](query-language.md): adds the `decisions` condition.
 
-**Architecture**: to be decided.
+**Architecture**: [field-resolution.md](../architecture/field-resolution.md), "Field presence and
+provider contribution are cached", its undecided-conflicts part.
 **Design handoff**: [decisions-left-handoff.md](../design/decisions-left-handoff.md). **Test plan**: to be written.
 
 ---

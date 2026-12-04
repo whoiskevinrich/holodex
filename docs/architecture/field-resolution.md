@@ -285,12 +285,14 @@ fields providers contributed to. `resolved_values` can't answer either. It holds
 by a video foreign key. It drops images, and drops values that fail `NormValue`. It also keeps only
 the winning value, while the enriched count reads what providers stored whether or not it won.
 
-`entity_field_state(entity_type, entity_id, field_key, shown, enriched)` holds one row per mapped
-field that is shown, enriched, or both. It is keyed on all three columns, with an index on
-`(entity_type, field_key)`. `shown` is set when the resolver displays a value for the field, from
-any source. It is set even when the value fails `NormValue`, so presence never depends on
-parsability. `enriched` is set when a declared provider stored data that maps to the field,
-whether or not that data won.
+`entity_field_state(entity_type, entity_id, field_key, shown, enriched, undecided)` holds one row
+per mapped field that is shown, enriched or undecided. It is keyed on the first three columns, with
+an index on `(entity_type, field_key)`. `shown` is set when the resolver displays a value for the
+field, from any source. It is set even when the value fails `NormValue`, so presence never depends
+on parsability. `enriched` is set when a declared provider stored data that maps to the field,
+whether or not that data won. `undecided` (F91) is set on a video's replace field when the
+resolver's candidates include a provider or film value that differs from the file candidate, and
+the field has no standing decision.
 
 - **Fields.** For a video: its mapped fields, plus `released` and `poster`. For a person or studio:
   the synthetic field set the detail pages already use (`personFields`, `studioFields`), plus
@@ -324,6 +326,20 @@ whether or not that data won.
   yet drained therefore reads as missing everything, never as having it. The enriched sort is a
   correlated `COUNT` of `enriched = 1` rows, with the list's default order as tiebreak. Every read
   that uses either drains first: the lists, `/media/ids` and a smart playlist's read alike.
+- **Undecided conflicts (F91).** The drain already holds each field's `ResolvedField`, so the flag
+  comes from the same pass with no extra resolve. On replace fields that means `Candidates` and
+  `Decision.Standing`.
+  - **Comparison.** It's on the candidate values as `replaceMarkers` builds them, after the field's
+    casing. That way the flag agrees with the chips the video page shows side by side.
+  - **Exclusions.** Images never set it, and neither do the poster's `local:*` slots. Merge and
+    entity-link fields have no candidates, so they never set it either.
+  - **What it doesn't read.** It ignores `enrichment_dismissals`, as the resolver does: a dismissed
+    provider has stored nothing to differ.
+  - **Reads.** "Decisions left" is a correlated `COUNT` of `undecided = 1` rows. The To decide sort
+    and the owner-only `decisions:` condition read it the same way the enriched sort reads its rows,
+    and drain first.
+  - **Backfill.** Adding the column bumps the boot fingerprint, so every entity is re-scored once in
+    the background.
 - **What outlived the score.** Retiring the score dropped `entity_completeness` (0077). The dirty
   set and the drain stay, now owned by this cache and `resolved_values`. `entity_completeness_missing`
   stays too, because the owner's queue reads it, with its criticality bands and its not-applicable
@@ -340,9 +356,13 @@ for videos: SQL can't count, sort or page what Go filters afterwards. **Rejected
 or SQL-only enriched count. Mapping a provider's keys to canonical fields lives in
 `metadata-mappings.yaml`, which SQL can't see. **Rejected:** excluding `filename` by name in the
 `matched` SQL. Any later internal namespace would count until someone remembered to add it; the
-declared-provider list can't drift that way.
+declared-provider list can't drift that way. **Rejected for F91:** a separate count table with its
+own triggers. It would duplicate this dirty set's invalidation, and two caches of one resolver
+pass could drift apart. **Rejected:** counting undecided fields per read. SQL can't sort or page a
+count that Go computes afterwards, the same reason as above.
 
-Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626).
+Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626);
+the `undecided` flag is pinned when HOLODEX-646 merges.
 
 ## A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs
 
