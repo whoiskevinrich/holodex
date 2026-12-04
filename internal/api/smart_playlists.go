@@ -228,7 +228,7 @@ func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner
 		stale = append(stale, staleRef{Kind: staleOwnerOnly})
 	}
 	if len(stale) == 0 {
-		h.drainForFilter(ctx, f.Expr, f.Sort)
+		h.drainForFilter(ctx, f.Expr, f.Sort, f.MissingFacets)
 	}
 	return f, stale, nil
 }
