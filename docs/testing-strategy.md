@@ -6994,3 +6994,48 @@ Mutation check: drop the `addPromotedQueryFields` call from `queryFields` → P1
 A smart playlist naming an un-promoted field reads as out of date through the existing gone-field path:
 `ParseStored` marks a field missing from the catalogue as gone. No new case covers it, because the
 catalogue is the only change.
+
+## 43. Title Case for a video title (F92, HOLODEX-647)
+
+[Spec](specs/video-title-case.md) · [handoff](design/video-title-case-handoff.md). Frontend only:
+the save is the existing title decision, already covered by §§ on the title collision check, so no
+Go test changes.
+
+The invariant: **a conversion changes letter case and nothing else, never saves on its own, and the
+suggestion never shows to a visitor or after the owner has saved a title by hand.**
+
+### 43.1 Risks, ranked by how quietly they would fail
+
+1. A conversion that changes more than case (spacing, punctuation, a dropped character). Caught by
+   the "changes letter case only" property in the unit test.
+2. Not idempotent: the button keeps changing an already-converted title. Caught by the idempotence
+   property.
+3. A word the owner already fixed (`iPhone`, `NYC`) gets flattened. Covered by the mixed-title cases.
+4. The suggestion keeps nagging after a deliberate save. Covered by QA 2 (it depends on the page's
+   decision check, which has no unit seam).
+5. The button saves by itself. Covered by the component test's "does not save until Save".
+
+### 43.2 Frontend (`cd web && npm run test`)
+
+- `src/lib/titleCase.test.ts` (node): every P0-1 example, spacing kept exactly, idempotence and
+  case-only change over a set of titles, `isOneCase` for lowercase, uppercase, mixed, digits and a
+  caseless script, and `suggestTitleCase` returning null for mixed, caseless and correct titles.
+- `src/lib/components/entity/NameEditControl.svelte.test.ts` (browser): convert → Undo → convert →
+  type drops the undo; no `onCommit` until Save; `open(start)` holds the start text with the
+  original as the undo; no button unless `titleCase` is set.
+
+### 43.3 QA checklist
+
+The handoff's QA list (1–9) is the checklist for this feature: run the `[agent]` items in
+Cinémathèque against the stress fixture before merge, and leave `[human]` 9 to the owner after the
+merge to main.
+
+### 43.4 Requirement map
+
+| Requirement | Covered by |
+|---|---|
+| P0-1 conversion | `titleCase.test.ts` |
+| P0-2 suggestion | `suggestTitleCase` unit cases; QA 1–4, 7–8 |
+| P0-3 button + undo | `NameEditControl.svelte.test.ts`; QA 5 |
+| P0-4 save unchanged | component "does not save until Save"; QA 2; existing title collision tests |
+

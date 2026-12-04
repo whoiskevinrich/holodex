@@ -15,6 +15,7 @@
 	import type { Snippet } from 'svelte';
 	import type { EntityRef } from '#lib/types.ts';
 	import { toMessage } from '#lib/format.ts';
+	import { toTitleCase } from '#lib/titleCase.ts';
 
 	let {
 		name,
@@ -31,7 +32,9 @@
 		editLabel,
 		placeholder,
 		editValue,
-		multiline = false
+		multiline = false,
+		titleCase = false,
+		editing = $bindable(false)
 	}: {
 		name: string;
 		isOwner: boolean;
@@ -81,9 +84,19 @@
 		// field fills the form, so the caller must give the control a full-width slot while
 		// editing (the media page's wrapper takes `has-[form]:basis-full`).
 		multiline?: boolean;
+		// A Title Case button in the edit form (F92, docs/design/video-title-case-handoff.md,
+		// Video Title only). It converts the field's text; pressed again before any edit, it
+		// reads "Undo Title Case" and puts the earlier text back. Nothing saves until Save.
+		titleCase?: boolean;
+		// Whether the edit form is open — bindable so the media page can hide its Title Case
+		// suggestion while the form is up (F92). Callers that don't care omit it.
+		editing?: boolean;
 	} = $props();
+	// A fresh mount is never mid-edit. Without this, a caller whose bound `editing` was still
+	// true when an earlier instance was destroyed (the media page's `{#key id}` while the
+	// form is open) would open this one with an empty field.
+	editing = false;
 
-	let editing = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	let value = $state('');
@@ -91,6 +104,22 @@
 	let input = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
 	let pencil = $state<HTMLButtonElement | null>(null);
 	let verdictRoot = $state<HTMLDivElement | null>(null);
+	// The text before the last Title Case conversion and the text it produced. Any edit to the
+	// field drops it (the field's `input` handler), so the label reads "Undo" only until then.
+	let undo = $state<{ before: string; after: string } | null>(null);
+	const canUndo = $derived(undo !== null);
+
+	function toggleTitleCase() {
+		if (undo) {
+			value = undo.before;
+			undo = null;
+			return;
+		}
+		const next = toTitleCase(value);
+		if (next === value) return;
+		undo = { before: value, after: next };
+		value = next;
+	}
 
 	function focusPencil() {
 		Promise.resolve().then(() => pencil?.focus());
@@ -101,13 +130,17 @@
 	// on its "In files as" line is the visible trigger for a rename — the docked pencil is
 	// hover-revealed and, next to a heading that is no longer the record spelling, was not
 	// found (QA 4.3 follow-up). Same form, same prefill (`editValue`), same commit path.
-	export function open() {
+	// `start` opens the form holding other text instead (F92: the media page's Title Case
+	// suggestion); the prefill becomes the undo, so "Undo Title Case" puts it back.
+	export function open(start?: string) {
 		if (!isOwner || editing || busy) return;
-		startEdit();
+		startEdit(start);
 	}
 
-	function startEdit() {
-		value = editValue ?? name;
+	function startEdit(start?: string) {
+		const initial = editValue ?? name;
+		value = start ?? initial;
+		undo = start !== undefined && start !== initial ? { before: initial, after: start } : null;
 		error = '';
 		// A prior rename's collision offer (if any) is no longer relevant to this fresh
 		// edit — leaving it set would let a stale MergeOfferCard be actioned against the
@@ -209,6 +242,7 @@
 				aria-label={pencilLabel}
 				aria-describedby={error ? 'name-edit-error' : undefined}
 				onkeydown={onFieldKeydown}
+				oninput={() => (undo = null)}
 				class="min-w-0 basis-full resize-none overflow-hidden rounded-theme border border-rule bg-surface px-3 py-1.5 focus:border-accent focus:outline-none {headingClass}"
 			></textarea>
 		{:else}
@@ -219,6 +253,7 @@
 				aria-label={pencilLabel}
 				aria-describedby={error ? 'name-edit-error' : undefined}
 				onkeydown={onFieldKeydown}
+				oninput={() => (undo = null)}
 				class="min-w-0 flex-1 rounded-theme border border-rule bg-surface px-3 py-1.5 text-lg text-ink focus:border-accent focus:outline-none"
 			/>
 		{/if}
@@ -228,6 +263,17 @@
 		<button type="button" onclick={cancelEdit} disabled={busy} class="btn-ghost px-3 py-1.5 text-sm">
 			Cancel
 		</button>
+		{#if titleCase}
+			<button
+				type="button"
+				onclick={toggleTitleCase}
+				disabled={busy}
+				aria-live="polite"
+				class="btn-quiet px-3 py-1.5 text-sm"
+			>
+				{canUndo ? 'Undo Title Case' : 'Title Case'}
+			</button>
+		{/if}
 		{#if hint}
 			<p class="w-full text-xs text-muted">{hint}</p>
 		{/if}
@@ -251,7 +297,7 @@
 				bind:this={pencil}
 				type="button"
 				aria-label={pencilLabel}
-				onclick={startEdit}
+				onclick={() => startEdit()}
 				class="name-edit-pencil {pencilAlwaysVisible
 					? 'name-edit-pencil--visible'
 					: ''} rounded-theme border border-rule p-1.5 text-muted hover:border-accent hover:text-ink"

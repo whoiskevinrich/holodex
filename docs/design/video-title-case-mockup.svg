@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760" width="760" height="760" font-family="Archivo, 'Segoe UI', sans-serif">
+  <title>Video title Title Case: the suggestion at rest, the edit form after it, the button on a mixed title, and a phone (HOLODEX-647)</title>
+  <rect width="760" height="760" fill="#0c0a09"/>
+
+  <!-- 1 · at rest, owner -->
+  <text x="24" y="34" fill="#f3ece1" font-size="13">1 · At rest (owner): a one-case title gets a suggestion line under the title row</text>
+  <text x="24" y="80" fill="#f3ece1" font-size="24" font-weight="600" font-family="Fraunces, Georgia, serif">THE LONG GOODBYE AT MIDNIGHT</text>
+  <rect x="498" y="60" width="26" height="26" rx="2" fill="none" stroke="#2a2622"/>
+  <text x="504" y="79" fill="#9b9082" font-size="14">✎</text>
+  <rect x="536" y="62" width="96" height="22" rx="11" fill="none" stroke="#2a2622"/>
+  <text x="548" y="78" fill="#9b9082" font-size="12">4K Remaster</text>
+  <text x="24" y="112" fill="#9b9082" font-size="14">Aa  Use “<tspan fill="#f3ece1">The Long Goodbye at Midnight</tspan>”</text>
+  <line x1="24" y1="118" x2="275" y2="118" stroke="#2a2622" stroke-dasharray="2 3"/>
+  <text x="310" y="112" fill="#9b9082" font-size="12" font-style="italic">btn-quiet text-sm; accent on hover/focus; opens the form, saves nothing</text>
+  <text x="24" y="142" fill="#9b9082" font-size="12" font-style="italic">Visitors never see the line. It hides once a manual title decision stands (spec RD4).</text>
+
+  <!-- 2 · after clicking the suggestion -->
+  <text x="24" y="190" fill="#f3ece1" font-size="13">2 · After the click: the edit form opens holding the converted text; Save still saves</text>
+  <rect x="24" y="204" width="700" height="46" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="36" y="236" fill="#f3ece1" font-size="24" font-weight="600" font-family="Fraunces, Georgia, serif">The Long Goodbye at Midnight</text>
+  <rect x="24" y="260" width="54" height="30" rx="2" fill="none" stroke="#e8a33d"/>
+  <text x="36" y="280" fill="#e8a33d" font-size="14">Save</text>
+  <rect x="86" y="260" width="66" height="30" rx="2" fill="none" stroke="#2a2622"/>
+  <text x="98" y="280" fill="#f3ece1" font-size="14">Cancel</text>
+  <text x="172" y="280" fill="#f3ece1" font-size="14">Undo Title Case</text>
+  <text x="290" y="280" fill="#9b9082" font-size="12" font-style="italic">← btn-quiet; puts back the text from before the conversion</text>
+  <text x="24" y="314" fill="#9b9082" font-size="12" font-style="italic">The suggestion line is gone while the form is open. Any edit to the field turns the label back into “Title Case”.</text>
+
+  <!-- 3 · mixed title, button -->
+  <text x="24" y="362" fill="#f3ece1" font-size="13">3 · A mixed-case title: no suggestion, but the form's button fixes only the lowercase words</text>
+  <text x="24" y="390" fill="#9b9082" font-size="12">Before</text>
+  <rect x="24" y="398" width="700" height="46" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="36" y="430" fill="#f3ece1" font-size="24" font-weight="600" font-family="Fraunces, Georgia, serif">the iPhone story at dusk: a NYC night</text>
+  <rect x="24" y="454" width="54" height="30" rx="2" fill="none" stroke="#e8a33d"/>
+  <text x="36" y="474" fill="#e8a33d" font-size="14">Save</text>
+  <rect x="86" y="454" width="66" height="30" rx="2" fill="none" stroke="#2a2622"/>
+  <text x="98" y="474" fill="#f3ece1" font-size="14">Cancel</text>
+  <text x="172" y="474" fill="#f3ece1" font-size="14">Title Case</text>
+  <text x="24" y="512" fill="#9b9082" font-size="12">After pressing Title Case</text>
+  <rect x="24" y="520" width="700" height="46" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="36" y="552" fill="#f3ece1" font-size="24" font-weight="600" font-family="Fraunces, Georgia, serif">The iPhone Story at Dusk: A NYC Night</text>
+  <text x="24" y="590" fill="#9b9082" font-size="12" font-style="italic">iPhone and NYC already carry capitals, so they're kept; “a” follows a colon, so it's capitalized.</text>
+
+  <!-- 4 · phone -->
+  <text x="24" y="634" fill="#f3ece1" font-size="13">4 · 375px: the title wraps; a longer suggestion wraps too, never truncated</text>
+  <rect x="24" y="646" width="343" height="92" rx="4" fill="none" stroke="#2a2622"/>
+  <text x="36" y="674" fill="#f3ece1" font-size="22" font-weight="600" font-family="Fraunces, Georgia, serif">THE LONG GOODBYE AT</text>
+  <text x="36" y="700" fill="#f3ece1" font-size="22" font-weight="600" font-family="Fraunces, Georgia, serif">MIDNIGHT <tspan fill="#9b9082" font-size="14" font-family="Archivo, sans-serif">✎</tspan></text>
+  <text x="36" y="726" fill="#9b9082" font-size="14">Aa  Use “<tspan fill="#f3ece1">The Long Goodbye at Midnight</tspan>”</text>
+</svg>
