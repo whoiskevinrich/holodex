@@ -361,13 +361,27 @@ const (
 	carryTagWhere = `t.video_id = ?2 AND t.source = 'manual' AND NOT EXISTS (
 		SELECT 1 FROM video_tags k WHERE k.video_id = ?1 AND k.tag_id = t.tag_id AND k.source <> 'file')`
 	// A decision pinned to a provider carries only when the kept copy is matched to that
-	// provider; one pinned to a film only when either copy is linked to it (the link moves
-	// first). Otherwise the kept copy would resolve the field to nothing and lose it.
+	// provider, and to the same item as the trashed copy; one pinned to a film only when
+	// either copy is linked to it (the link moves first). Otherwise the kept copy would
+	// resolve the field to nothing, or to a different item's value (a file-facts pair whose
+	// matches disagree, spec P0-5, HOLODEX-645). The current match is the newest non-empty
+	// memo (videoWinnerCTE); a trashed copy with no id for that provider doesn't block it.
 	carryDecisionOK = `(d.source NOT LIKE 'provider:%'
 		OR (d.source LIKE 'provider:film:%' AND EXISTS (SELECT 1 FROM film_videos cf
 			WHERE cf.film_id = CAST(substr(d.source, 15) AS INTEGER) AND cf.video_id IN (?1, ?2)))
 		OR (d.source NOT LIKE 'provider:film:%' AND EXISTS (SELECT 1 FROM entity_enrichment ce
-			WHERE ce.entity_type = 'video' AND ce.entity_id = ?1 AND ce.provider = substr(d.source, 10))))`
+			WHERE ce.entity_type = 'video' AND ce.entity_id = ?1 AND ce.provider = substr(d.source, 10))
+			AND coalesce(` + trashedMatchSQL + `, '') IN ('', coalesce(` + keptMatchSQL + `, ''))))`
+	// keptMatchSQL / trashedMatchSQL are scalar subqueries for each copy's current external
+	// id from the provider the decision row d is pinned to: the newest non-empty memo.
+	keptMatchSQL = `(SELECT m.external_id FROM entity_enrichment m
+		WHERE m.entity_type = 'video' AND m.entity_id = ?1
+		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
+		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
+	trashedMatchSQL = `(SELECT m.external_id FROM entity_enrichment m
+		WHERE m.entity_type = 'video' AND m.entity_id = ?2
+		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
+		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
 	// A field's edits carry when the kept copy has no edit of any kind on that field.
 	carryFieldsSQL = `
 		SELECT d.field_key FROM field_source_decisions d

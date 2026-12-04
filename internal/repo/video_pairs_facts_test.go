@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"testing"
 
+	"holodex/internal/model"
 	"holodex/internal/repo"
 )
 
@@ -130,6 +131,46 @@ func TestVideoPairs_SameFactsVerbs(t *testing.T) {
 	}
 	if got := pairsOf(t, r); len(got) != 0 {
 		t.Fatalf("pairs after keep one = %+v, want none", got)
+	}
+}
+
+// P0-5 (owner decision 2026-12-03): on a facts pair whose matches disagree, a decision pinned
+// to that provider stays behind — on the kept copy it would resolve to a different item's
+// value. One pinned to a provider both copies match to the same item still carries.
+func TestVideoPairs_KeepOneSkipsDecisionsAcrossDisagreeingMatches(t *testing.T) {
+	ctx := context.Background()
+	r, d := newRepoDB(t)
+	k := seedVideo(t, r, "/m/k.mkv")
+	tr := seedVideo(t, r, "/m/t.mkv")
+	setFacts(t, d, k, fhd)
+	setFacts(t, d, tr, fhd)
+	matchVideo(t, r, k, "tmdb", "tmdb:2")
+	matchVideo(t, r, tr, "tmdb", "tmdb:1")
+	matchVideo(t, r, k, "otherdb", "otherdb:7")
+	matchVideo(t, r, tr, "otherdb", "otherdb:7")
+	for field, src := range map[string]string{
+		"title":   "provider:tmdb",    // different items: stays behind
+		"tagline": "provider:otherdb", // same item: carries
+	} {
+		if err := r.SetDecision(ctx, model.EnrichEntityVideo, tr, field, src, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	preview, err := r.PreviewCarry(ctx, k, tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if preview.Edits != 1 {
+		t.Fatalf("preview edits = %d, want 1 (tagline)", preview.Edits)
+	}
+	if _, err := r.KeepOneVideo(ctx, k, tr); err != nil {
+		t.Fatal(err)
+	}
+	if n := countT(t, d, `SELECT count(*) FROM field_source_decisions WHERE entity_type='video' AND entity_id=? AND field_key='title'`, k); n != 0 {
+		t.Fatal("a decision pinned to a provider that matched the copies to different items carried")
+	}
+	if n := countT(t, d, `SELECT count(*) FROM field_source_decisions WHERE entity_type='video' AND entity_id=? AND field_key='tagline'`, k); n != 1 {
+		t.Fatal("a decision pinned to a provider both copies share did not carry")
 	}
 }
 

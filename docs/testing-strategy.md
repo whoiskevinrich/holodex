@@ -4309,8 +4309,10 @@ step that writes to six tables for the owner in one go.
 1. **Lost or wrong work on keep one.** A playlist place, film link or edit vanishes at purge, or the
    kept copy's own choice is overwritten. Guard: additive-only SQL, part and edition never carry,
    one transaction.
-2. **A carried decision that blanks a field.** A decision pinned to a provider the kept copy isn't
-   matched to (or a film it isn't linked to) resolves to nothing. Guard: `carryDecisionOK`.
+2. **A carried decision that blanks or swaps a field.** A decision pinned to a provider the kept copy
+   isn't matched to (or a film it isn't linked to) resolves to nothing; one pinned to a provider
+   that matched the kept copy to a different item shows that item's value (HOLODEX-645). Guard:
+   `carryDecisionOK`.
 3. **The confirm lies.** It lists what would move, then something else moves. Guard: preview and
    apply share `planCarry`.
 4. **A stale pair acted on.** A side was trashed, re-matched or kept-both since the panel loaded.
@@ -4348,7 +4350,8 @@ step that writes to six tables for the owner in one go.
   files never pair; a facts pair lists despite different provider matches; a pair found by both
   signals lists once with both flags and the shared title; keep both and keep one work on a
   facts-only pair; a re-encoded side leaves the queue; `VideoMatches` returns each side's current
-  match and title.
+  match and title; a decision pinned to a provider that matched the two copies to different items
+  stays behind on keep one (preview agrees), while one pinned to a provider they share carries.
 
 ### 24.3 API integration (`internal/api/duplicates_video_test.go`, real repo, `httptest`)
 
@@ -4418,6 +4421,7 @@ folder and a whole-page failure when the video read fails. Item 6 is the owner's
 - Size tolerance tightened from ×400 to ×401 (run 2026-12-03) → `TestVideoPairs_SameFactsRule/sizes_exactly_0.25%_apart`.
 - A pair found by both signals not flagged `SameFacts` → `TestVideoPairs_SameFactsAcrossSignals`.
 - `matchesDiffer` always false → `TestVideoDuplicates_SameFactsReasonAndMatches`.
+- Same-item check dropped from `carryDecisionOK` → `TestVideoPairs_KeepOneSkipsDecisionsAcrossDisagreeingMatches`.
 
 ### 24.8 Standing gaps
 

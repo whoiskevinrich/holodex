@@ -30,15 +30,18 @@ on the live library (13 real, all exact-duration and within 0.25%) on 2026-12-03
 - [x] design `design-handoff` → `docs/design/**`. Handoff calls 8 (reason per signal) and 9 (Matched to row, option 2A over a note), new intro copy, `duplicate-videos-file-facts-mockup.svg`.
 - [x] backend → `{cmd,internal,providers}/**`. `videoSameFactsSQL` (pinned to `idx_videos_duration`) merged with the shared-match pairs in `listVideoPairs`, each `VideoPair` carrying `SharedMatch`/`SameFacts`; `VideoMatches`; the API row's `shared_match`/`same_facts`, compare's per-side `matches` and `matches_differ`.
 - [x] frontend → `web/src/**`. `pairReason` in the row, the Videos intro, the Matched to fact row and the disagreement line; live-checked on a seeded stress copy at desktop and 375 px.
-- [x] testing `testing-strategy` → `docs/testing-strategy.md` §24 (risk 7, §24.2/.3/.5/.6/.7/.8). `video_pairs_facts_test.go`, `duplicates_video_facts_test.go`, Vitest; three mutations each turned a test red.
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §24 (risk 7, §24.2/.3/.5/.6/.7/.8). `video_pairs_facts_test.go`, `duplicates_video_facts_test.go`, Vitest; four mutations each turned a test red.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner decides whether provider-sourced decisions should carry on Keep one when the two files are matched to different items (they currently carry and resolve to the kept copy's own match); then mark PR #608 ready.
-2. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
-3. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
+1. [ ] [—] After ship, the owner works the 18 file-facts pairs; more than about 1 in 3 resolved as Keep both means 0.25% is too loose.
+2. [ ] [—] At merge, move HOLODEX-645 to Done by hand if jira-sync doesn't, and clear `needs-spec` / `needs-design`.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-03 · carry rule
+- skills: code-review, handoff
+- handoff: The owner chose not to carry a provider-pinned edit when that provider matched the two copies to different items; `carryDecisionOK` now requires the same current item, spec P0-5 gains two criteria, and every gate is green, the owner confirmed the build matches the approved mockup, and PR #608 is ready for review.
 
 ### 2026-12-03 · build
 - skills: code-review
