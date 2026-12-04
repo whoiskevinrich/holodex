@@ -17,8 +17,8 @@ release_note: Owners can now filter and sort videos, people and studios by provi
                              # gates [x] but this empty.
 approved:
   design:
-    on: 2026-12-03
-    at: a2cc306f
+    on: 2026-12-04
+    at: 83d28d79
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -82,6 +82,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
 ### 2026-12-04 · F55 untangled from the poster view
 - skills: handoff
 - Owner's call: keep F55 as its own spec (only P0-4 is a filter) rather than fold it into a sort-and-filter spec. People poster view (HOLODEX-255) renumbered F55 → F93 across its spec, handoff, list-views, testing-strategy and five code comments. F90's spec now points to F55's Missing field filter and says how it differs from Missing.
+- The F93 renumber touched two design handoffs (four number-only lines); the owner re-confirmed the design sign-off at 83d28d79.
 - handoff: The F55 number collision is gone once this merges; next is retitling the F55 spec (Up next 1), which the claims guard allows only after the F93 move is on main.
 
 ### 2026-12-03 · the rest of §43 (R1, R2, R5–R7, A2, A4, A5, A7, nav)
