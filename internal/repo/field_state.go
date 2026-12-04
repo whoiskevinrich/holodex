@@ -10,12 +10,14 @@ import (
 
 // FieldState is one cached field of an entity (F90, field-resolution.md "Field presence and
 // provider contribution are cached in entity_field_state"): Shown when the entity's page
-// displays a value for it, Enriched when a declared provider stored data that maps to it.
-// The drain writes a row only when one of the two holds.
+// displays a value for it, Enriched when a declared provider stored data that maps to it,
+// Undecided (F91, videos only) when a provider or film value differs from the file's and the
+// owner has no standing decision. The drain writes a row only when one of the three holds.
 type FieldState struct {
-	Key      string
-	Shown    bool
-	Enriched bool
+	Key       string
+	Shown     bool
+	Enriched  bool
+	Undecided bool
 }
 
 // cachesFieldState reports whether the drain keeps entity_field_state for an entity type.
@@ -35,17 +37,17 @@ func writeFieldState(ctx context.Context, tx *sql.Tx, entityType string, ids []i
 	if _, err := tx.ExecContext(ctx, `DELETE FROM entity_field_state WHERE entity_type = ? AND entity_id IN (`+placeholders(len(ids))+`)`, args...); err != nil {
 		return fmt.Errorf("write field state: clear %s: %w", entityType, err)
 	}
-	stmt, err := tx.PrepareContext(ctx, `INSERT INTO entity_field_state (entity_type, entity_id, field_key, shown, enriched) VALUES (?, ?, ?, ?, ?)`)
+	stmt, err := tx.PrepareContext(ctx, `INSERT INTO entity_field_state (entity_type, entity_id, field_key, shown, enriched, undecided) VALUES (?, ?, ?, ?, ?, ?)`)
 	if err != nil {
 		return fmt.Errorf("write field state: prepare: %w", err)
 	}
 	defer stmt.Close()
 	for _, row := range rows {
 		for _, f := range row.Fields {
-			if !f.Shown && !f.Enriched {
+			if !f.Shown && !f.Enriched && !f.Undecided {
 				continue
 			}
-			if _, err := stmt.ExecContext(ctx, entityType, row.EntityID, f.Key, f.Shown, f.Enriched); err != nil {
+			if _, err := stmt.ExecContext(ctx, entityType, row.EntityID, f.Key, f.Shown, f.Enriched, f.Undecided); err != nil {
 				return fmt.Errorf("write field state: insert %s/%d/%s: %w", entityType, row.EntityID, f.Key, err)
 			}
 		}

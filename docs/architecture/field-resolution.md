@@ -338,8 +338,8 @@ the field has no standing decision.
   - **Reads.** "Decisions left" is a correlated `COUNT` of `undecided = 1` rows. The To decide sort
     and the owner-only `decisions:` condition read it the same way the enriched sort reads its rows,
     and drain first.
-  - **Backfill.** Adding the column bumps the boot fingerprint, so every entity is re-scored once in
-    the background.
+  - **Backfill.** The migration that adds the column marks every video dirty, as 0076 did, so the
+    next drain fills it. No boot fingerprint bump is needed.
 - **What outlived the score.** Retiring the score dropped `entity_completeness` (0077). The dirty
   set and the drain stay, now owned by this cache and `resolved_values`. `entity_completeness_missing`
   stays too, because the owner's queue reads it, with its criticality bands and its not-applicable

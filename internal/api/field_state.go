@@ -64,6 +64,38 @@ func fieldStates(fields []mapping.Field, resolved []resolver.ResolvedField, rows
 	return out
 }
 
+// markUndecided sets Undecided (F91) on each of a video's cached fields where the owner still
+// has a choice to make: a provider or film candidate differs from the file candidate, and the
+// field has no standing decision. Candidates already carry the field's casing, so this agrees
+// with the chips the page shows side by side (RD8). A file with no value isn't a conflict: the
+// page already shows the provider's (RD1). Images never reach here, because fieldStates skips
+// them (RD9), and merge fields carry no candidates.
+func markUndecided(states []repo.FieldState, resolved []resolver.ResolvedField) {
+	at := make(map[string]int, len(states))
+	for i, s := range states {
+		at[s.Key] = i
+	}
+	for _, rf := range resolved {
+		i, ok := at[rf.Canonical]
+		if !ok || rf.Decision == nil || rf.Decision.Standing {
+			continue
+		}
+		states[i].Undecided = undecided(rf.Candidates)
+	}
+}
+
+// undecided reports whether any non-file candidate offers a value differing from a non-empty
+// file value.
+func undecided(cands []resolver.FieldCandidate) bool {
+	file := slices.IndexFunc(cands, func(c resolver.FieldCandidate) bool { return c.Source == fieldsource.File })
+	if file < 0 || cands[file].Value == "" {
+		return false
+	}
+	return slices.ContainsFunc(cands, func(c resolver.FieldCandidate) bool {
+		return c.Source != fieldsource.File && c.Value != "" && c.Value != cands[file].Value
+	})
+}
+
 // shownValue reports whether the page displays a value for a resolved field: it has a winning
 // source, the presence rule resolver.Complete uses. A field the owner cleared, or whose every
 // value they removed, resolves to no winner.

@@ -47,7 +47,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
+- [/] backend → `{cmd,internal,providers}/**` — 0078 + the `undecided` flag written by the drain; sort, condition and payload still to do
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
 - [ ] security `security-review`
@@ -67,8 +67,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [backend] Migration 0078 adds `undecided` to `entity_field_state`; set it in `fieldStates` from replace-field Candidates vs the file candidate when not Decision.Standing; skip images and `local:*` slots; write a row when only the flag is set; bump the boot fingerprint — `internal/api/field_state.go`
-2. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
+1. [ ] [backend] To decide sort + owner-only `decisions:` condition (copy `enrichedOrder` / `shownClause`), list-item decisions summary (count + link state); dismissed mark = separate per-page lookup on `enrichment_dismissals` — `internal/repo/field_state.go`
+2. [ ] [spec] Owner's call: should a field whose file value was suppressed by curation (no decision) still count? Today it does (code review, 2026-12-04) — `docs/specs/decisions-left.md`
 3. [ ] [frontend] `curation/DecisionsMark.svelte` (card + cell), VideoCard mount, `to_decide` column, Most to decide sort, `decisions` chip labels — `web/src/lib/`
 4. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
 5. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
@@ -84,8 +84,8 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 -->
 
 ### 2026-12-04 · F90 merged; architecture + cross-spec edits
-- skills: handoff, implement
-- handoff: Crossed into build — design re-confirmed at 42e3db4e after the main merge; draft PR open. Start at migration 0078 and the `undecided` flag in `fieldStates`.
+- skills: handoff, implement, code-review
+- handoff: In build on draft PR #616. Migration 0078 and the drain's `undecided` flag are in, with unit, drain (provider + Film) and migration tests, mutation-checked. Next, the To decide sort, the `decisions:` condition and the list payload.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff
