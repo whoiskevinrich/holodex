@@ -241,7 +241,7 @@ func TestQueryNegationAndEmpty(t *testing.T) {
 
 // F90 P0-1: filename parsing writes shadow-store rows under its own provider name, but a
 // video whose only data came from its filename is not linked to a provider.
-// It failed against the code before the fix (testing-strategy §43.5 A1).
+// It failed against the code before the fix (testing-strategy §44.5 A1).
 func TestQueryMatchedAnyIgnoresFilename(t *testing.T) {
 	fx := newQueryFixture(t)
 	id := fx.v["Other Unmatched"]
@@ -416,7 +416,7 @@ func TestQueryExistingPlaylistsUnchanged(t *testing.T) {
 		}
 	}
 
-	// F90 (§43.5 A7): stored expr queries, one per F87 family plus OR and NOT, return the ids
+	// F90 (§44.5 A7): stored expr queries, one per F87 family plus OR and NOT, return the ids
 	// they always did. The one change is matched:, where filename parsing's rows stopped
 	// linking a video: Other Unmatched has only those, so it leaves matched:any.
 	if err := fx.r.UpsertEnrichment(context.Background(), model.EnrichEntityVideo, fx.v["Other Unmatched"], extract.Provider, "", map[string][]string{"title": {"Other Unmatched"}}); err != nil {

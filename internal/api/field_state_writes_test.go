@@ -22,7 +22,7 @@ import (
 	"holodex/internal/thumbnail"
 )
 
-// newWritePathEnv is newFSEnv with every writer §43 R2 drives wired as production wires it: a
+// newWritePathEnv is newFSEnv with every writer §44 R2 drives wired as production wires it: a
 // (generation-disabled) thumbnail pipeline for poster uploads, person and studio image
 // storage, and an enrichment service whose one declared provider is "fake".
 func newWritePathEnv(t *testing.T) *rvEnv {
@@ -67,7 +67,7 @@ func newWritePathEnv(t *testing.T) *rvEnv {
 	return &rvEnv{srv: srv, h: h, repo: r, db: database, store: store, mpath: mpath}
 }
 
-// §43 R2, P0-5: every write path that moves a has:, linked or enriched answer shows in the very
+// §44 R2, P0-5: every write path that moves a has:, linked or enriched answer shows in the very
 // next read, with no explicit drain. It extends §40's TestStaleReadAfterEachWrite to the
 // poster, the images and the providers. The ffmpeg half of a cover extract and of a regenerate
 // can't run here, so those rows make the repo and slot writes the pipeline makes, which are

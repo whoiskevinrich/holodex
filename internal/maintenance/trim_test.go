@@ -432,7 +432,7 @@ func TestTrimMKVArgsCutPassLeavesTheVideoOut(t *testing.T) {
 		}
 	}
 	// With the video gone the subtitle is track 1 of the cut file; the video returns between them.
-	merge := strings.Join(TrimMKVMergeArgs(p, "/m/cut", true, "/m/enc", []string{""}, "/m/ch.xml", "/m/dst"), " ")
+	merge := strings.Join(TrimMKVMergeArgs(p, "/m/a.mkv", "/m/cut", true, "/m/enc", []string{""}, "/m/ch.xml", "/m/dst"), " ")
 	for _, want := range []string{"--track-order 0:0,1:0,0:1", "--chapters " + toolArg("/m/ch.xml")} {
 		if !strings.Contains(merge, want) {
 			t.Errorf("merge args %q missing %q", merge, want)
@@ -441,6 +441,99 @@ func TestTrimMKVArgsCutPassLeavesTheVideoOut(t *testing.T) {
 	// A cut from the file's start, or to its end, leaves that side open.
 	if got := strings.Join(TrimMKVCutArgs(p, "/m/a.mkv", "/m/cut", trimRange{Stop: 9, HasStop: true}), " "); !strings.Contains(got, "parts:-00:00:09") {
 		t.Errorf("no start: %q", got)
+	}
+}
+
+// stillTrack is a cover image an ffmpeg remux wrote as an ordinary video track (HOLODEX-641).
+func stillTrack(i int) Stream {
+	return Stream{Index: i, CodecType: "video", CodecName: "mjpeg",
+		Tags: map[string]string{"FILENAME": "cover.jpg", "MIMETYPE": "image/jpeg"}}
+}
+
+func TestIsCoverArt(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		s    Stream
+		want bool
+	}{
+		{"attached_pic", Stream{CodecType: "video", CodecName: "mjpeg", Disposition: map[string]int{"attached_pic": 1}}, true},
+		{"still track", stillTrack(0), true},
+		{"png, lower-case tag", Stream{CodecType: "video", CodecName: "png", Tags: map[string]string{"mimetype": "image/png"}}, true},
+		{"Motion-JPEG footage", Stream{CodecType: "video", CodecName: "mjpeg"}, false},
+		{"film with an image MIME tag", Stream{CodecType: "video", CodecName: "h264", Tags: map[string]string{"MIMETYPE": "image/jpeg"}}, false},
+		{"mjpeg, other MIME", Stream{CodecType: "video", CodecName: "mjpeg", Tags: map[string]string{"MIMETYPE": "video/x-matroska"}}, false},
+	} {
+		if got := isCoverArt(c.s); got != c.want {
+			t.Errorf("%s: isCoverArt = %v, want %v", c.name, got, c.want)
+		}
+	}
+	// A still track before the film is not the picture a trim cuts.
+	p := Probe{Streams: []Stream{stillTrack(0), {Index: 1, CodecType: "video", CodecName: "h264"}}}
+	if v, _ := p.MainVideo(); v.Index != 1 {
+		t.Errorf("MainVideo = stream %d, want 1", v.Index)
+	}
+}
+
+// The gate holds a still track to cover art's rule: copied whole, never packet-compared.
+func TestVerifyTrimStillTrack(t *testing.T) {
+	withStill := func(hash string) Snapshot {
+		s := trimSnapshot(FamilyMKV)
+		s.Probe.Streams = append(s.Probe.Streams, stillTrack(2))
+		s.StreamHashes = map[int]string{2: hash}
+		return s
+	}
+	if err := VerifyTrim(withStill("a"), withStill("a"), goodExpect()); err != nil {
+		t.Fatalf("a still track copied whole: %v", err)
+	}
+	if err := VerifyTrim(withStill("a"), withStill("b"), goodExpect()); err == nil || !strings.Contains(err.Error(), "cover art") {
+		t.Errorf("a changed still track: %v", err)
+	}
+	if err := VerifyTrim(withStill("a"), trimSnapshot(FamilyMKV), goodExpect()); err == nil {
+		t.Error("a dropped still track passed")
+	}
+}
+
+// A still track's one picture sits at time zero, so the cut would drop it: step 2 leaves it out and
+// step 3 takes it whole from the original, in its place. The image attachment ffprobe lists as an
+// attached_pic stream is no track, so it shifts no track id.
+func TestTrimMKVArgsCarryStillTracksWhole(t *testing.T) {
+	p := Probe{Streams: []Stream{
+		{Index: 0, CodecType: "video", CodecName: "h264", Disposition: map[string]int{"default": 1}},
+		{Index: 1, CodecType: "audio", CodecName: "aac"},
+		stillTrack(2),
+		{Index: 3, CodecType: "subtitle"},
+		stillTrack(4),
+		{Index: 5, CodecType: "video", CodecName: "mjpeg", Disposition: map[string]int{"attached_pic": 1}},
+	}}
+	r := trimRange{Seek: 1.5, HasSeek: true, Stop: 9, HasStop: true}
+	if n := otherTracks(p); n != 2 {
+		t.Errorf("otherTracks = %d, want 2 (audio and subtitle)", n)
+	}
+	cut := strings.Join(TrimMKVCutArgs(p, "/m/a.mkv", "/m/cut", r), " ")
+	if !strings.Contains(cut, "-d !0,2,4 ") {
+		t.Errorf("cut args %q don't leave the video and both still tracks out", cut)
+	}
+	merge := strings.Join(TrimMKVMergeArgs(p, "/m/a.mkv", "/m/cut", true, "/m/enc", []string{""}, "", "/m/dst"), " ")
+	for _, want := range []string{
+		toolArg("/m/enc") + " -d 2,4 -A -S -B -M --no-global-tags --no-chapters " + toolArg("/m/a.mkv"),
+		"--track-order 1:0,0:0,2:2,0:1,2:4",
+	} {
+		if !strings.Contains(merge, want) {
+			t.Errorf("merge args %q missing %q", merge, want)
+		}
+	}
+	// Video and still tracks alone: nothing to cut, and the stills still come from the original.
+	only := Probe{Streams: []Stream{p.Streams[0], p.Streams[2]}}
+	if otherTracks(only) != 0 {
+		t.Fatalf("otherTracks = %d", otherTracks(only))
+	}
+	if got := strings.Join(TrimMKVMergeArgs(only, "/m/a.mkv", "/m/a.mkv", false, "/m/enc", []string{""}, "", "/m/dst"), " "); !strings.Contains(got, "--track-order 1:0,2:1") {
+		t.Errorf("merge args %q", got)
+	}
+	// No still track: no third input.
+	plain := Probe{Streams: p.Streams[:2]}
+	if got := strings.Join(TrimMKVMergeArgs(plain, "/m/a.mkv", "/m/cut", true, "/m/enc", []string{""}, "", "/m/dst"), " "); strings.Count(got, toolArg("/m/a.mkv")) != 0 {
+		t.Errorf("merge args %q read the original without a still track", got)
 	}
 }
 
@@ -477,7 +570,7 @@ func TestTrimMKVArgsReencodeFLACBesideTheVideo(t *testing.T) {
 	if !strings.Contains(cut, "-d !0 -a !2,4 ") {
 		t.Errorf("cut args %q don't leave the video and both FLAC tracks out", cut)
 	}
-	merge := strings.Join(TrimMKVMergeArgs(p, "/m/cut", true, "/m/enc", []string{"", "/m/t2.xml", ""}, "", "/m/dst"), " ")
+	merge := strings.Join(TrimMKVMergeArgs(p, "/m/a.mkv", "/m/cut", true, "/m/enc", []string{"", "/m/t2.xml", ""}, "", "/m/dst"), " ")
 	for _, want := range []string{
 		"--track-order 1:0,0:0,1:1,0:1,1:2",
 		"--track-name 1:Commentary --language 1:jpn --default-track-flag 1:0 --forced-display-flag 1:1 --tags 1:" + toolArg("/m/t2.xml"),
@@ -492,7 +585,7 @@ func TestTrimMKVArgsReencodeFLACBesideTheVideo(t *testing.T) {
 	if otherTracks(only) != 0 {
 		t.Fatalf("otherTracks = %d", otherTracks(only))
 	}
-	base := strings.Join(TrimMKVMergeArgs(only, "/m/a.mkv", false, "/m/enc", []string{"", ""}, "", "/m/dst"), " ")
+	base := strings.Join(TrimMKVMergeArgs(only, "/m/a.mkv", "/m/a.mkv", false, "/m/enc", []string{"", ""}, "", "/m/dst"), " ")
 	if !strings.Contains(base, "-D -A "+toolArg("/m/a.mkv")) || !strings.Contains(base, "--track-order 1:0,1:1") {
 		t.Errorf("merge args %q", base)
 	}

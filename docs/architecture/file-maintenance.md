@@ -349,12 +349,28 @@ Decided in [`59d55a75`](https://github.com/whoiskevinrich/holodex/commit/59d55a7
   `-c copy` (still on packets, and a second ffmpeg pass for nothing); remuxing it to another lossless
   codec (changes the file's codec). Proven in `holodex:test-image` (ffmpeg 7.1, mkvmerge 92): the
   kept range's PCM matched the source's for 16-, 24- and 32-bit tracks.
+- **A still track in Matroska is carried whole, like cover art.** An ffmpeg remux of a file with an
+  image attachment can write that picture back as an ordinary video track: one mjpeg (or png) frame
+  at 0:00, no `attached_pic` disposition, the attachment's `FILENAME` and `MIMETYPE` kept as track
+  tags. Each further remux adds another copy (one library file has four). `isCoverArt` counts such a
+  track as cover art: a still-picture codec **and** an `image/*` MIME tag, because the tag is what
+  separates it from Motion-JPEG footage. Preflight doesn't count it as a second video track, and
+  `MainVideo` skips it. `--split` would drop its one frame whenever the cut starts after 0:00, so
+  step 2 leaves it out with `-d !<ids>` and step 3 adds the original as a third input carrying only
+  those tracks (`-d <ids> -A -S -B -M`, global tags and chapters off, track tags kept), each in its
+  original position. The gate compares it by stream hash, like cover art. Rejected: converting it
+  into an attachment, or dropping the copies that duplicate one (cleaner files, but a trim would
+  then change more than the cut, against "every other track comes from the original"); a separate
+  clean-up action, or keeping the refusal with a clearer message (the owner chose carrying it,
+  2026-12-03). An MP4 track carries no MIME tag, so an MP4 still track
+  is still refused as a second video track. Proven in `holodex:test-image` (mkvmerge 92 reads the
+  track as `V_MJPEG`).
 - **MP4.** One ffmpeg pass does the same seek on every mapped stream: `-c copy`, with
   `-c:v:<n> <encoder>` for the main video track and the computed chapters as `-map_chapters` input.
   `-copypriorss 0` stops ffmpeg copying the packets between the keyframe it seeks to and the cut. Cover
   art's one packet sits at time zero, so each cover stream gets `-copypriorss:<n> 1`. Then the F77
   exiftool restore runs. A file with a second video track is refused, in both containers, because a
-  copied video track can only be cut on a keyframe.
+  copied video track can only be cut on a keyframe. Cover art, a still track included, is not one.
 - **Verifier relaxations for `op='trim'`:**
   - the output video's first-to-last frame distance equals `out − in`, within one frame. A file's
     overall duration also counts an audio packet running past the last frame, so this is measured on
@@ -374,7 +390,8 @@ couldn't prove a join plays. It stays a P2 behind the same contract. **Rejected:
 for sample-exact cuts. Every trim would lose audio quality, each codec would need its own encoder, and
 ffmpeg can't re-encode TrueHD or DTS-HD MA at all.
 
-Decided in [`59d55a75`](https://github.com/whoiskevinrich/holodex/commit/59d55a75) (HOLODEX-613).
+Decided in [`59d55a75`](https://github.com/whoiskevinrich/holodex/commit/59d55a75) (HOLODEX-613);
+still tracks in [`3cb3174d`](https://github.com/whoiskevinrich/holodex/commit/3cb3174d) (HOLODEX-641).
 
 ## Frame checks: exact against Holodex's own decode, shape-only against the screen
 

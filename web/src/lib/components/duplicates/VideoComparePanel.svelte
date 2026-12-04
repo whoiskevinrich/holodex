@@ -100,11 +100,11 @@
 		`${field === 'edition' ? 'w-40' : 'w-28'} max-w-full rounded-full border border-accent bg-bg px-2 py-0.5 text-xs text-ink placeholder-muted focus:outline-none focus:ring-1 focus:ring-accent`;
 
 	// While a label editor is open its field's row is the input row, inserted at the row's
-	// normal place (before "Your work") when neither file had a value yet.
+	// normal place (before "Matched to" and "Your work") when neither file had a value yet.
 	const displayRows = $derived.by(() => {
 		if (!editing || rows.some((r) => r.key === editing)) return rows;
 		const row = { key: editing, label: editing === 'edition' ? 'Edition' : 'Part', a: '', b: '' };
-		const at = rows.findIndex((r) => r.key === 'work');
+		const at = rows.findIndex((r) => r.key === 'match' || r.key === 'work');
 		return at === -1 ? [...rows, row] : [...rows.slice(0, at), row, ...rows.slice(at)];
 	});
 </script>
@@ -228,6 +228,10 @@
 				</tr>
 			</tbody>
 		</table>
+		{#if d.matches_differ}
+			<!-- Names neither match as wrong (spec RD11); the owner fixes one through Open ↗. -->
+			<p class="px-1 pt-2 text-xs text-muted sm:px-2">These files are matched to different items.</p>
+		{/if}
 	{/if}
 
 	<div class="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-rule pt-3">

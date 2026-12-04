@@ -19,7 +19,7 @@ import (
 	"holodex/internal/repo"
 )
 
-// F90 (testing-strategy §43.5 A2, A4, A5, A7): the API's entry points for matched:, has:, the
+// F90 (testing-strategy §44.5 A2, A4, A5, A7): the API's entry points for matched:, has:, the
 // People and Studios filters and the enriched sorts.
 
 // withTwoProviders wires an enrichment service declaring provider-1 and provider-2, as the
@@ -49,7 +49,7 @@ func idsOrNone(v any) []int64 {
 	return numIDs(v)
 }
 
-// §43 A2, P0-1, SEC-14: linked is a declared provider's data on the video itself. A Film's
+// §44 A2, P0-1, SEC-14: linked is a declared provider's data on the video itself. A Film's
 // enrichment (RD3), filename parsing and an undeclared provider never link a video, and the
 // value suggestions after matched: never offer filename. (A video whose only provider was
 // cleared is not linked: TestFieldStateFreshAfterEachWrite, "clear the video's provider".)
@@ -113,7 +113,7 @@ func TestMatchedCountsOnlyTheVideosOwnDeclaredProviders(t *testing.T) {
 	}
 }
 
-// §43 A4, P0-3: a filtered People or Studios URL read again, and read a page at a time, gives
+// §44 A4, P0-3: a filtered People or Studios URL read again, and read a page at a time, gives
 // the same ids in the same order and the same total.
 func TestNamedFilterURLsRoundTrip(t *testing.T) {
 	e := newNamedEnv(t)
@@ -159,7 +159,7 @@ func TestNamedFilterURLsRoundTrip(t *testing.T) {
 	}
 }
 
-// §43 A4: the Films list takes none of the new parameters: each reads byte for byte as the
+// §44 A4: the Films list takes none of the new parameters: each reads byte for byte as the
 // plain list, for the owner and for a visitor.
 func TestFilmsListIgnoresTheNewParameters(t *testing.T) {
 	e := newFSEnv(t)
@@ -189,7 +189,7 @@ func TestFilmsListIgnoresTheNewParameters(t *testing.T) {
 	}
 }
 
-// §43 A5, P0-8, SEC-12, SEC-15: a visitor's has: is refused as matched: is, at /media,
+// §44 A5, P0-8, SEC-12, SEC-15: a visitor's has: is refused as matched: is, at /media,
 // /query/parse and on a public smart playlist; a visitor's list items carry no count and no
 // link state. (/media/ids is TestHasRefusesFieldsItCannotCheck; the People and Studios
 // parameters and the enriched sorts are TestNamedListFiltersAreOwnerOnly.)
@@ -247,7 +247,7 @@ func TestVisitorHasRefusedAtEveryEntryPoint(t *testing.T) {
 	}
 }
 
-// §43 A7, P0-6, P0-9: a playlist saved with the retired Completeness sort opens in the default
+// §44 A7, P0-6, P0-9: a playlist saved with the retired Completeness sort opens in the default
 // sort with no error, for the owner and on a public read; has: runs live in a smart playlist.
 func TestSavedPlaylistsAfterTheScoreRetired(t *testing.T) {
 	e := newFSEnv(t)

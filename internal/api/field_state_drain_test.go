@@ -31,7 +31,7 @@ import (
 	"holodex/internal/repo"
 )
 
-// F90 (testing-strategy §43.4): the enriched count as the owner's lists show it, and the
+// F90 (testing-strategy §44.4): the enriched count as the owner's lists show it, and the
 // boot drain that fills entity_field_state.
 
 // enrichedOf GETs an owner list and returns each item's enriched count by its title or name.
@@ -60,7 +60,7 @@ func (e *rvEnv) enrich(t *testing.T, entityType string, id int64, provider strin
 	}
 }
 
-// §43 R5, P0-4: two declared providers storing data for one field count that field once.
+// §44 R5, P0-4: two declared providers storing data for one field count that field once.
 // The filename provider, `_` keys, images and keys no field maps from add nothing.
 func TestEnrichedCountCountsFieldsNotProviders(t *testing.T) {
 	e := newFSEnv(t)
@@ -117,7 +117,7 @@ func TestEnrichedCountCountsFieldsNotProviders(t *testing.T) {
 	}
 }
 
-// §43 R5, P0-4: Most and Least enriched over many ties, paged in threes, return every entity
+// §44 R5, P0-4: Most and Least enriched over many ties, paged in threes, return every entity
 // exactly once, ties in the list's default order (newest first for media, name for people).
 func TestEnrichedSortManyTiesPagedInThrees(t *testing.T) {
 	e := newFSEnv(t)
@@ -235,7 +235,7 @@ func fieldStateCount(t *testing.T, d *sql.DB, entityType string, id int64) int {
 	return n
 }
 
-// §43 R6, P0-6: a library from before F90, already fully drained, gets entity_field_state
+// §44 R6, P0-6: a library from before F90, already fully drained, gets entity_field_state
 // filled for every video, person and studio by the boot drain after the upgrade.
 func TestBootDrainFillsFieldStateAfterUpgrade(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.db")
@@ -302,7 +302,7 @@ func TestBootDrainFillsFieldStateAfterUpgrade(t *testing.T) {
 	}
 }
 
-// §43 R7, P0-5: while the boot drain runs, owner list reads answer from the cache as it stands
+// §44 R7, P0-5: while the boot drain runs, owner list reads answer from the cache as it stands
 // instead of waiting for the drain; once it ends they reflect every entity. The drain is held
 // mid-flight by another connection's write lock, which it waits on while holding writeMu.
 func TestListReadsDoNotWaitForTheBootDrain(t *testing.T) {

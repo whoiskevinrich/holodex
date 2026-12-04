@@ -15,7 +15,8 @@ import (
 )
 
 // Duplicate videos (F76, HOLODEX-521): the Videos group on the owner Duplicates page.
-// Pairs are computed on demand (repo.ListVideoPairs); the verbs are file verbs — keep
+// Pairs are computed on demand (repo.ListVideoPairs) from two signals, a shared provider
+// match and matching file facts (HOLODEX-645); the verbs are file verbs — keep
 // one (the other goes to Trash and the owner's work carries over), keep both, or label
 // the pair as editions or parts. Owner-gated (mounted in the requireOwner group).
 
@@ -38,11 +39,14 @@ type videoPairSide struct {
 }
 
 // videoPairRow's Title labels the row: the shared provider item's title, falling back to
-// the first file's resolved title when the provider gave none.
+// the first file's resolved title when the provider gave none or the pair was found by its
+// file facts alone. SharedMatch and SameFacts say which signals found it (spec RD11).
 type videoPairRow struct {
-	Title string        `json:"title"`
-	A     videoPairSide `json:"a"`
-	B     videoPairSide `json:"b"`
+	Title       string        `json:"title"`
+	SharedMatch bool          `json:"shared_match"`
+	SameFacts   bool          `json:"same_facts"`
+	A           videoPairSide `json:"a"`
+	B           videoPairSide `json:"b"`
 }
 
 // listVideoDuplicates pages the pairs by ?limit/offset (HOLODEX-587), in the repo's
@@ -51,7 +55,7 @@ type videoPairRow struct {
 func (h *Handlers) listVideoDuplicates(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p := pageFromQuery(r.URL.Query())
-	all, err := h.repo.ListVideoPairs(ctx)
+	all, err := h.videoPairs(ctx)
 	if err != nil {
 		h.fail(w, "list video duplicates", err)
 		return
@@ -79,13 +83,100 @@ func (h *Handlers) listVideoDuplicates(w http.ResponseWriter, r *http.Request) {
 		return videoPairSide{ID: id, Title: titles[id], Width: f.Width, Height: f.Height, Duration: f.Duration}
 	}
 	for _, p := range pairs {
-		row := videoPairRow{Title: p.Title, A: side(p.A), B: side(p.B)}
+		row := videoPairRow{Title: p.Title, SharedMatch: p.SharedMatch, SameFacts: p.SameFacts,
+			A: side(p.A), B: side(p.B)}
 		if row.Title == "" {
 			row.Title = row.A.Title
 		}
 		out = append(out, row)
 	}
 	writeJSON(w, http.StatusOK, p.envelope(out, len(all), extra))
+}
+
+// videoPairs is repo.ListVideoPairs minus the pairs whose two files already say they
+// differ (spec RD6): both resolve to a part and the parts differ, or both to an edition
+// and the editions differ. The labels come from the resolver, which SQL can't reach, so
+// this filter sits here and every surface that asks "is this a pair" goes through it —
+// the list, the lane counts, the compare panel and the verbs. Nothing is recorded, so
+// clearing a label brings the pair back.
+func (h *Handlers) videoPairs(ctx context.Context) ([]repo.VideoPair, error) {
+	all, err := h.repo.ListVideoPairs(ctx)
+	if err != nil || len(all) == 0 {
+		return all, err
+	}
+	apart, err := h.labeledApart(ctx, pairIDs(all))
+	if err != nil {
+		return nil, err
+	}
+	out := all[:0:0]
+	for _, p := range all {
+		if !apart(p.A, p.B) {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+// videoPairListed is repo.VideoPairLive under the same RD6 filter as videoPairs.
+func (h *Handlers) videoPairListed(ctx context.Context, a, b int64) (bool, error) {
+	live, err := h.repo.VideoPairLive(ctx, a, b)
+	if err != nil || !live {
+		return false, err
+	}
+	apart, err := h.labeledApart(ctx, []int64{a, b})
+	if err != nil {
+		return false, err
+	}
+	return !apart(a, b), nil
+}
+
+// labeledApart resolves part and edition for ids and reports, per pair, whether the
+// two files carry different values of either.
+func (h *Handlers) labeledApart(ctx context.Context, ids []int64) (func(a, b int64) bool, error) {
+	parts, err := h.fileFactFor(ctx, "part", ids)
+	if err != nil {
+		return nil, err
+	}
+	editions, err := h.fileFactFor(ctx, "edition", ids)
+	if err != nil {
+		return nil, err
+	}
+	return func(a, b int64) bool {
+		return labelsDiffer(parts[a], parts[b]) || labelsDiffer(editions[a], editions[b])
+	}, nil
+}
+
+// pairStillUnlabeled guards a verb against a page loaded before the two files were
+// labeled apart: such a pair is no longer listed (RD6), so it answers 409 like any other
+// pair that changed under the owner, and the verb never trashes Part 2 as a copy of
+// Part 1. The repo's own liveness check still runs inside the verb's transaction.
+func (h *Handlers) pairStillUnlabeled(ctx context.Context, w http.ResponseWriter, a, b int64) bool {
+	apart, err := h.labeledApart(ctx, []int64{a, b})
+	if err != nil {
+		h.fail(w, "video pair labels", err)
+		return false
+	}
+	if apart(a, b) {
+		writeError(w, http.StatusConflict, "this pair has changed; reload")
+		return false
+	}
+	return true
+}
+
+// labelsDiffer is true only when both files carry a label and the labels name different
+// things: "01" and "1" are one part, "Director's Cut" and "director's cut" one edition.
+// A missing label never makes two files different.
+func labelsDiffer(a, b string) bool {
+	a, b = strings.TrimSpace(a), strings.TrimSpace(b)
+	if a == "" || b == "" {
+		return false
+	}
+	na, errA := strconv.Atoi(a)
+	nb, errB := strconv.Atoi(b)
+	if errA == nil && errB == nil {
+		return na != nb
+	}
+	return !strings.EqualFold(a, b)
 }
 
 func pairIDs(pairs []repo.VideoPair) []int64 {
@@ -132,6 +223,41 @@ type videoCompareSide struct {
 	Part     string            `json:"part,omitempty"`
 	Work     repo.VideoWork    `json:"work"`
 	IfKept   repo.CarryPreview `json:"if_kept"` // what moves onto this side if it is kept
+	Matches  []videoMatchView  `json:"matches"` // the "Matched to" row; empty when unmatched
+}
+
+// videoMatchView is one current provider match as the "Matched to" row names it.
+type videoMatchView struct {
+	Provider string `json:"provider"` // display label
+	Title    string `json:"title,omitempty"`
+}
+
+// matchesDiffer reports whether one provider matched the two files to different items and
+// no provider matched them to the same one: the compare panel's "These files are matched to
+// different items" (spec RD11). A pair that shares a match is listed as such, so a second
+// provider disagreeing must not contradict its row.
+func matchesDiffer(a, b []repo.VideoMatch) bool {
+	differ := false
+	for _, ma := range a {
+		for _, mb := range b {
+			if ma.Provider != mb.Provider {
+				continue
+			}
+			if ma.ExternalID == mb.ExternalID {
+				return false
+			}
+			differ = true
+		}
+	}
+	return differ
+}
+
+func matchViews(ms []repo.VideoMatch) []videoMatchView {
+	out := make([]videoMatchView, 0, len(ms))
+	for _, m := range ms {
+		out = append(out, videoMatchView{Provider: namespaceLabel(m.Provider), Title: m.Title})
+	}
+	return out
 }
 
 func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request) {
@@ -144,7 +270,7 @@ func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	ctx := r.Context()
-	live, err := h.repo.VideoPairLive(ctx, a, b)
+	live, err := h.videoPairListed(ctx, a, b)
 	if err != nil {
 		h.fail(w, "compare video duplicate", err)
 		return
@@ -162,6 +288,11 @@ func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		h.log.Warn("compare video duplicate: parts", "err", err)
 	}
+	matches, err := h.repo.VideoMatches(ctx, []int64{a, b})
+	if err != nil {
+		h.fail(w, "compare video duplicate", err)
+		return
+	}
 	side := func(id, other int64) (videoCompareSide, error) {
 		f := facts[id]
 		f.Title = titles[id]
@@ -172,6 +303,7 @@ func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request)
 			Folder:         folder,
 			Edition:        h.videoEdition(ctx, id),
 			Part:           parts[id],
+			Matches:        matchViews(matches[id]),
 		}
 		work, werr := h.repo.VideoWorkFor(ctx, id)
 		if werr != nil {
@@ -195,6 +327,7 @@ func (h *Handlers) compareVideoDuplicate(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"can_label_editions": h.labelSettable("edition"),
 		"can_label_parts":    h.labelSettable("part"),
+		"matches_differ":     matchesDiffer(matches[a], matches[b]),
 		"a":                  sa,
 		"b":                  sb,
 	})
@@ -231,6 +364,9 @@ func (h *Handlers) keepOneVideo(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.KeepID <= 0 || body.TrashID <= 0 || body.KeepID == body.TrashID {
 		writeError(w, http.StatusBadRequest, "keep_id and trash_id must be two distinct ids")
+		return
+	}
+	if !h.pairStillUnlabeled(r.Context(), w, body.KeepID, body.TrashID) {
 		return
 	}
 	carried, err := h.repo.KeepOneVideo(r.Context(), body.KeepID, body.TrashID)
@@ -294,6 +430,9 @@ func (h *Handlers) labelVideoPair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
+	if !h.pairStillUnlabeled(ctx, w, body.Labels[0].ID, body.Labels[1].ID) {
+		return
+	}
 	var labels [2]repo.VideoLabel
 	for i, l := range body.Labels {
 		labels[i] = repo.VideoLabel{ID: l.ID, Value: enrich.SanitizeValue(l.Value)}

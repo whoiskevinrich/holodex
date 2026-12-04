@@ -363,9 +363,9 @@ const SCENARIOS = [
 	},
 	{
 		// F90: People under Most enriched with Birthdate missing. Back from a person brings the
-		// filter, its chip, the sort and the scroll back (testing-strategy §43.7).
+		// filter, its chip, the sort and the scroll back (testing-strategy §44.7).
 		key: 'people-filter-back',
-		qa: '§43.7 · P0-3',
+		qa: '§44.7 · P0-3',
 		run: async ({ page }) => {
 			await goto(page, `${base}/people?missing=birthdate&sort=enriched_desc`);
 			const list = here(page);

@@ -65,6 +65,12 @@ func videoDupServer(t *testing.T) (*httptest.Server, *repo.Repo) {
 
 func seedMatchedPair(t *testing.T, r *repo.Repo, prefix string) (int64, int64) {
 	t.Helper()
+	return seedTaggedPair(t, r, prefix, nil, nil)
+}
+
+// seedTaggedPair is seedMatchedPair with each file's own container tags.
+func seedTaggedPair(t *testing.T, r *repo.Repo, prefix string, tagsA, tagsB []model.ExtraMetadata) (int64, int64) {
+	t.Helper()
 	ctx := context.Background()
 	var ids [2]int64
 	for i, res := range []int{3840, 1920} {
@@ -72,7 +78,7 @@ func seedMatchedPair(t *testing.T, r *repo.Repo, prefix string) (int64, int64) {
 			FilePath: fmt.Sprintf("/m/%s/%d.mkv", prefix, res), FileSize: int64(res), Title: "file title",
 			Duration: 2054, Width: res, Height: res * 9 / 16,
 			FileMtime: time.Now().UTC().Truncate(time.Second),
-		}, nil)
+		}, [][]model.ExtraMetadata{tagsA, tagsB}[i])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -192,6 +198,88 @@ func TestVideoDuplicates_LabelValidation(t *testing.T) {
 	}
 	if _, body := getJSONTok(t, srv.URL+"/api/v1/owner/duplicates/videos", "tok"); len(body["items"].([]any)) != 0 {
 		t.Errorf("labeled pair still listed: %v", body)
+	}
+}
+
+// Two files that already carry different parts or editions are not a pair (RD6, HOLODEX-644),
+// wherever the label came from: the file's own tag or the owner's edit. Same values, or a
+// label on one side only, keep the pair listed.
+func TestVideoDuplicates_LabeledApartNotListed(t *testing.T) {
+	tag := func(k, v string) []model.ExtraMetadata { return []model.ExtraMetadata{{SourceKey: k, Value: v}} }
+	for _, c := range []struct {
+		name         string
+		tagsA, tagsB []model.ExtraMetadata
+		field        string // an owner edit on each side, when set
+		editA, editB string
+		listed       bool
+	}{
+		{name: "parts from file tags", tagsA: tag("PartNumber", "1"), tagsB: tag("PartNumber", "2")},
+		{name: "parts from owner edits", field: "part", editA: "1", editB: "2"},
+		{name: "editions from file tags", tagsA: tag("Edition", "Theatrical"), tagsB: tag("Edition", "Director's Cut")},
+		{name: "editions from owner edits", field: "edition", editA: "Theatrical", editB: "Extended"},
+		{name: "same part", tagsA: tag("PartNumber", "2"), tagsB: tag("PartNumber", "02"), listed: true},
+		{name: "same edition", tagsA: tag("Edition", "Extended"), tagsB: tag("Edition", "extended"), listed: true},
+		{name: "one side labeled", tagsA: tag("PartNumber", "1"), listed: true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			srv, r := videoDupServer(t)
+			a, b := seedTaggedPair(t, r, "lbl", c.tagsA, c.tagsB)
+			ctx := context.Background()
+			if c.field != "" {
+				for id, v := range map[int64]string{a: c.editA, b: c.editB} {
+					if err := r.SetDecision(ctx, model.EnrichEntityVideo, id, c.field, "manual", v); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			base := srv.URL + "/api/v1/owner/duplicates/videos"
+			want := 0
+			if c.listed {
+				want = 1
+			}
+			_, body := getJSONTok(t, base, "tok")
+			if n := len(body["items"].([]any)); n != want {
+				t.Errorf("listed pairs = %d, want %d", n, want)
+			}
+			if n := body["counts"].(map[string]any)["video"]; n != float64(want) {
+				t.Errorf("videos count = %v, want %d", n, want)
+			}
+			wantCompare := http.StatusNotFound
+			if c.listed {
+				wantCompare = http.StatusOK
+			}
+			if code, _ := getJSONTok(t, fmt.Sprintf("%s/%d/%d", base, a, b), "tok"); code != wantCompare {
+				t.Errorf("compare = %d, want %d", code, wantCompare)
+			}
+		})
+	}
+}
+
+// A page loaded before the files were labeled apart can't trash Part 2 as a copy of Part 1
+// or relabel the pair; clearing a label brings the pair back, since nothing was recorded.
+func TestVideoDuplicates_LabeledApartGuardsVerbsAndReturns(t *testing.T) {
+	srv, r := videoDupServer(t)
+	a, b := seedMatchedPair(t, r, "stale")
+	ctx := context.Background()
+	for id, v := range map[int64]string{a: "1", b: "2"} {
+		if err := r.SetDecision(ctx, model.EnrichEntityVideo, id, "part", "manual", v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base := srv.URL + "/api/v1/owner/duplicates/videos"
+	if code, _ := postTok(t, base+"/keep", "tok", map[string]any{"keep_id": a, "trash_id": b}); code != http.StatusConflict {
+		t.Errorf("keep one on a labeled-apart pair = %d, want 409", code)
+	}
+	if code, _ := postTok(t, base+"/label", "tok", map[string]any{
+		"field": "edition", "labels": []map[string]any{{"id": a, "value": "Extended"}, {"id": b, "value": ""}},
+	}); code != http.StatusConflict {
+		t.Errorf("label on a labeled-apart pair = %d, want 409", code)
+	}
+	if err := r.SetDecision(ctx, model.EnrichEntityVideo, b, "part", "manual", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, body := getJSONTok(t, base, "tok"); len(body["items"].([]any)) != 1 {
+		t.Errorf("pair did not return after clearing a part: %v", body)
 	}
 }
 

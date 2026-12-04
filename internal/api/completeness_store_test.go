@@ -40,7 +40,7 @@ func storedMissing(t *testing.T, r *repo.Repo, id int64) []string {
 	return out
 }
 
-// F90 P0-6 (§43.3 Q3, §43.5 A8): no list item carries a completeness summary for anyone, and
+// F90 P0-6 (§44.3 Q3, §44.5 A8): no list item carries a completeness summary for anyone, and
 // a retired Completeness sort in a link or saved preference reads as the list's default sort
 // with no error, for the owner and a visitor alike.
 func TestCompletenessScoreIsRetired(t *testing.T) {

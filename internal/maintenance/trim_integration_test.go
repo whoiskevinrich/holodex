@@ -189,6 +189,82 @@ var trimFixtures = []trimFixture{
 	}},
 	{"K9 mkv FLAC beside AC3 and a subtitle", buildFLACMKV(true, 24)},
 	{"K9 mkv video and FLAC only", buildFLACMKV(false, 24)},
+	{"K10 mkv cover as a still track and an attachment", buildStillMKV},
+}
+
+// buildStillMKV makes a Matroska file the way an ffmpeg remux leaves a cover (HOLODEX-641): the
+// picture as an ordinary one-frame mjpeg track tagged FILENAME and MIMETYPE, between the audio and a
+// subtitle, plus the same picture as a real attachment. Written by ffmpeg, never mkvmerge, as
+// the library's such files are.
+func buildStillMKV(t *testing.T, dir string) string {
+	cover := filepath.Join(dir, "cover.jpg")
+	ff(t, "-f", "lavfi", "-i", "color=red:s=64x96", "-frames:v", "1", cover)
+	srt := filepath.Join(dir, "s.srt")
+	os.WriteFile(srt, []byte("1\n00:00:01,000 --> 00:00:02,000\nHello\n\n2\n00:00:03,000 --> 00:00:04,000\nThere\n"), 0o644)
+	out := filepath.Join(dir, "k10.mkv")
+	ff(t, "-f", "lavfi", "-i", fmt.Sprintf("color=black:s=%dx%d:r=25:d=6,%s", bcW, bcH, barcode),
+		"-f", "lavfi", "-i", "sine=d=6", "-i", cover, "-i", srt,
+		"-map", "0:v", "-map", "1:a", "-map", "2:v", "-map", "3:s",
+		"-c:v:0", "libx264", "-preset", "veryfast", "-pix_fmt:v:0", "yuv420p", "-c:a", "aac", "-c:v:1", "copy", "-c:s", "srt",
+		"-metadata:s:v:1", "FILENAME=cover.jpg", "-metadata:s:v:1", "MIMETYPE=image/jpeg",
+		"-attach", cover, "-metadata:s:t", "mimetype=image/jpeg", "-t", "6", out)
+	return out
+}
+
+// HOLODEX-641: a cover stored as a still track passes preflight, and the trim keeps it and the
+// attachment unchanged, whichever end it cuts.
+func TestTrim_RealFiles_StillTrack(t *testing.T) {
+	w := cutWorker(t)
+	ctx := context.Background()
+	src := buildStillMKV(t, t.TempDir())
+	pf, err := checkOp(ctx, localTools, w.encoders, src, 1, true)
+	if err != nil || !pf.OK {
+		t.Fatalf("preflight: %+v, %v", pf, err)
+	}
+	op, err := RunProbe(ctx, "ffprobe", "matroska", src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	osnap, err := CollectSnapshot(ctx, localTools, FamilyMKV, src, op)
+	if err != nil {
+		t.Fatal(err)
+	}
+	still := func(p Probe) int {
+		for _, s := range p.Streams {
+			if isStillTrack(s) {
+				return s.Index
+			}
+		}
+		t.Fatal("no still track")
+		return -1
+	}
+	ts := frameTimesOf(t, src)
+	for _, c := range []struct {
+		name    string
+		in, out int
+	}{{"both", 25, 100}, {"start", 25, len(ts) - 1}, {"end", 0, 100}} {
+		t.Run(c.name, func(t *testing.T) {
+			dst, _, err := runCut(t, w, src, "cut", TrimParams{InTime: ts[c.in], OutTime: ts[c.out], Mode: TrimReplace}, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer os.Remove(dst)
+			cp, err := RunProbe(ctx, "ffprobe", "matroska", dst)
+			if err != nil {
+				t.Fatal(err)
+			}
+			csnap, err := CollectSnapshot(ctx, localTools, FamilyMKV, dst, cp)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if osnap.StreamHashes[still(op)] != csnap.StreamHashes[still(cp)] {
+				t.Error("the still track changed")
+			}
+			if d := diffTags(osnap.Extra, csnap.Extra, func(string) bool { return false }); d != "" {
+				t.Errorf("attachments: %s", d)
+			}
+		})
+	}
 }
 
 // buildFLACMKV makes a Matroska file with a FLAC track of pink noise (never periodic, so its samples

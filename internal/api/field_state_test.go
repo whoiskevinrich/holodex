@@ -19,7 +19,7 @@ import (
 	"holodex/internal/thumbnail"
 )
 
-// F90 slice 1 (testing-strategy §43): has: over the drain's entity_field_state cache.
+// F90 slice 1 (testing-strategy §44): has: over the drain's entity_field_state cache.
 
 // fsMappings adds the poster, and maps director from a provider that is never declared.
 var fsMappings = strings.Replace(rvMappings, "[fake:director, file:Director]", "[fake:director, gone:director, file:Director]", 1) +
@@ -64,7 +64,7 @@ func (e *rvEnv) holdSlot(t *testing.T, id int64, kind string) {
 	}
 }
 
-// §43 A3, P0-2: has: is what the page shows, from any source, and composes with the rest.
+// §44 A3, P0-2: has: is what the page shows, from any source, and composes with the rest.
 func TestHasMatchesWhatThePageShows(t *testing.T) {
 	e := newFSEnv(t)
 	ctx := context.Background()
@@ -147,7 +147,7 @@ func TestHasPosterIgnoresTheAutomaticThumbnail(t *testing.T) {
 	e.want(t, `-has:poster`, auto, bare, empty)
 }
 
-// §43 A6, P0-8: has: keeps a smart playlist private. It's refused on a public create, on making
+// §44 A6, P0-8: has: keeps a smart playlist private. It's refused on a public create, on making
 // the playlist public and on a query edit of a public one, while a frozen snapshot of it publishes.
 // (The enriched sorts' half is in TestSmartPlaylistVisibility.)
 func TestHasKeepsAPlaylistPrivate(t *testing.T) {
@@ -187,7 +187,7 @@ func TestHasKeepsAPlaylistPrivate(t *testing.T) {
 	}
 }
 
-// §43 R8, P0-1: a sources reload. Removing provider-2 from the declared list makes a video
+// §44 R8, P0-1: a sources reload. Removing provider-2 from the declared list makes a video
 // linked only through it read as not linked, with no data change.
 func TestSourcesReloadChangesLinked(t *testing.T) {
 	e := newFSEnv(t)
@@ -243,7 +243,7 @@ func TestHasRefusesFieldsItCannotCheck(t *testing.T) {
 	}
 }
 
-// §43 R1/R5 (the drain's half): what the cache holds for each entity type. enriched is a
+// §44 R1/R5 (the drain's half): what the cache holds for each entity type. enriched is a
 // declared provider's stored data whether or not it won; filename, `_` keys and unmapped
 // keys add nothing, and images are never enriched.
 func TestDrainWritesFieldStateForEveryEntityType(t *testing.T) {
@@ -312,7 +312,7 @@ func TestDrainWritesFieldStateForEveryEntityType(t *testing.T) {
 	}
 }
 
-// §43.5 A10, P0-2/P0-3: a field the owner promoted on videos joins has: and Media's Fields
+// §44.5 A10, P0-2/P0-3: a field the owner promoted on videos joins has: and Media's Fields
 // control under the promotion's label, beside the value search query-language P0-13 gives it.
 func TestPromotedFieldJoinsHas(t *testing.T) {
 	e := newFSEnv(t)

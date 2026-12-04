@@ -94,11 +94,35 @@ func RunProbe(ctx context.Context, ffprobe, demuxer, path string) (Probe, error)
 // not embedded cover art. ok is false when the file has none.
 func (p Probe) MainVideo() (s Stream, ok bool) {
 	for _, st := range p.Streams {
-		if st.CodecType == "video" && st.Disposition["attached_pic"] == 0 {
+		if st.CodecType == "video" && !isCoverArt(st) {
 			return st, true
 		}
 	}
 	return Stream{}, false
+}
+
+// stillCodecs are the picture codecs a cover image is stored in.
+var stillCodecs = map[string]bool{"mjpeg": true, "png": true, "bmp": true, "webp": true}
+
+// isCoverArt reports whether s is an embedded cover image rather than a timeline. That is ffmpeg's
+// attached_pic, or a still track: a Matroska attachment that an ffmpeg remux wrote back as an
+// ordinary video track of one picture, still carrying the attachment's FILENAME and MIMETYPE as
+// track tags. The MIME type is what tells one from a real Motion-JPEG track.
+func isCoverArt(s Stream) bool {
+	return s.Disposition["attached_pic"] != 0 || isStillTrack(s)
+}
+
+// isStillTrack is isCoverArt's second case: a cover image stored as an ordinary video track.
+func isStillTrack(s Stream) bool {
+	if s.CodecType != "video" || s.Disposition["attached_pic"] != 0 || !stillCodecs[s.CodecName] {
+		return false
+	}
+	for k, v := range s.Tags {
+		if strings.EqualFold(k, "mimetype") && strings.HasPrefix(strings.ToLower(v), "image/") {
+			return true
+		}
+	}
+	return false
 }
 
 // VideoOrdinal is s's position among the file's video streams (cover art included), the

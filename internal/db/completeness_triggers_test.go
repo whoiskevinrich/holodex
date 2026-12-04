@@ -120,7 +120,7 @@ func TestMigration0076_DeletingAnEntityClearsItsFieldState(t *testing.T) {
 	}
 }
 
-// F90 P0-6 (testing-strategy §43.4 R6): 0077 drops the score table and keeps the queue's
+// F90 P0-6 (testing-strategy §44.4 R6): 0077 drops the score table and keeps the queue's
 // rows and the dirty set; deleting a video still clears both, the cascade's re-dirty
 // included; down restores the table and marks everything for the drain to refill.
 func TestMigration0077_RetiresTheScoreTable(t *testing.T) {

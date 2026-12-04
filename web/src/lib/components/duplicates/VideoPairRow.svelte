@@ -1,8 +1,9 @@
 <script lang="ts">
-	// One video pair in the Duplicates queue's Videos group (F76, HOLODEX-521). The two
-	// files share a provider match, so they share a title: it shows ONCE, followed by a
-	// per-side "4K · 34:14" summary. The row's only verdict is Keep both — keeping one copy
-	// needs the facts, so "Keep this one" lives in the compare panel, one per column.
+	// One video pair in the Duplicates queue's Videos group (F76, HOLODEX-521). The title
+	// shows ONCE, followed by a per-side "4K · 34:14" summary and why the pair was listed
+	// (a shared provider match, matching file facts, or both — HOLODEX-645). The row's only
+	// verdict is Keep both — keeping one copy needs the facts, so "Keep this one" lives in
+	// the compare panel, one per column.
 	//
 	// **The row owns every verdict and `busy`** (the duplicates folder rule): the panel
 	// renders the `verdicts` and `keepThis` snippets it is handed and calls `label`, so a
@@ -15,7 +16,7 @@
 	import type { VideoCompareSide, VideoDuplicatePair } from '#lib/types.ts';
 	import ConfirmDialog from '#lib/components/shared/ConfirmDialog.svelte';
 	import VideoComparePanel from './VideoComparePanel.svelte';
-	import { carryLines, sideSummary, videoDisclosureId, videoPanelId, type LabelField } from './videoPairs';
+	import { carryLines, pairReason, sideSummary, videoDisclosureId, videoPanelId, type LabelField } from './videoPairs';
 
 	let {
 		pair,
@@ -158,7 +159,7 @@
 	<div class="flex min-w-64 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
 		<span class="truncate text-ink" title={pair.title}>{pair.title}</span>
 		<span class="shrink-0 text-xs text-muted">{sideSummary(pair.a)} ↔ {sideSummary(pair.b)}</span>
-		<span class="shrink-0 text-xs text-muted">· same provider match</span>
+		<span class="shrink-0 text-xs text-muted">· {pairReason(pair)}</span>
 	</div>
 
 	{#if error}

@@ -224,8 +224,8 @@ assert.JSONEq(t, string(want), string(got))
 | **Not-applicable mutation** (F55/HOLODEX-260, DD8, `internal/api/facet_not_applicable_test.go` + `internal/repo/facet_not_applicable_test.go`) | Integration | `PUT`/`DELETE /media/{id}/fields/{canonical}/not-applicable` round-trips set-then-clear (`TestFacetNotApplicableAPI_SetThenClear`); an unknown canonical (`registry.IsKnown` false) or a request against a non-existent video is rejected, not silently accepted (`TestFacetNotApplicableAPI_Validation`); the mutation is `requireOwner`-gated — 401 without the token (`TestFacetNotApplicableAPI_OwnerGated`); the repo layer's set/get/clear and its **batch** read across multiple entities (used by `completenessForVideos`, not a per-entity N+1) are covered independently of the HTTP layer (`TestFacetNotApplicable_SetGetClear`, `TestFacetsNotApplicableForEntities_Batch`) | ~95% |
 | **Completeness store — trigger set** (F65/HOLODEX-412, ADR-099 D4, migration 0049, `internal/db/completeness_triggers_test.go`) | Integration (migration) | The enumerating test the ADR calls for: `completenessInputs` lists every input table with one write each, and each write must leave exactly one `completeness_dirty` row for the owning entity (`TestMigration0049_EveryCompletenessInputDirtiesItsEntity`, 21 subtests); the table list is cross-checked **both ways** against the migrated schema's live `cd_*` triggers in `sqlite_master` (0049, extended by 0058), so an input table can be added neither to the migration without a test row nor to the test without a trigger (`TestMigration0049_TriggerSetMatchesEnumeratedInputs`); the `videos` update trigger fires only on a real change to `title`/`active`/`deleted_at` — a scan-shaped rewrite (`SET title = title, file_size = …`) dirties nothing, a soft-delete dirties the row (`TestMigration0049_VideoUpdateDirtiesOnlyOnScoredColumnChange`); trigger bodies survive the firing statement's conflict clause — an `INSERT OR REPLACE` and an `ON CONFLICT DO UPDATE` upsert against an already-dirty entity neither fail nor duplicate (`TestMigration0049_TriggersSurviveUpsertConflictPolicy`); deleting a `people` row drops its `entity_completeness`, `_missing` and dirty rows (`TestMigration0049_EntityDeleteDropsDerivedRows`); `video_people` / `video_studios` writes flag **both** sides — no person facet reads a link, but listability does, and a person with no active video has no store row, so re-linking must re-flag them (`TestMigration0049_LinkTablesDirtyBothSides`); shadow-table writes for an entity type nothing scores (a film's overview, a tag's alias) leave no dirty row at all (`TestMigration0049_UnscoredEntityTypesNeverDirty`); **HOLODEX-515 / migration 0058:** each input to a film's display spelling (rename, `name` decision insert/update/delete, provider `title` insert/update/delete) dirties every linked video and no `film` row, while a same-name rewrite or an unlinked film's rename dirties nothing (`TestMigration0058_FilmNameInputsDirtyLinkedVideos`); upgrading re-dirties film-linked videos (`TestMigration0058_DirtiesFilmLinkedVideosOnUpgrade`); and `completenessForVideos` scores a film-only Film present with `films_enabled` on and missing with it off (`TestCompletenessForVideos_FilmSourcesCount`) | 100% of the trigger set |
 | **Completeness store — boot re-score** (HOLODEX-469, ADR-112, `cmd/holodex/completeness_boot_test.go` + `internal/api/completeness_boot_drain_test.go`) | Unit + Integration | D1: the first boot marks every entity dirty and records a fingerprint; an unchanged restart marks nothing; a new executable, an edited mappings file, and a sources file created or deleted each re-dirty exactly once (`TestMarkCompletenessDirtyIfInputsChanged`); an unknown executable path falls back to marking every boot and records nothing, and a failed mark records nothing so the next boot retries (`TestMarkCompletenessDirtyIfInputsChanged_FailuresReScore`). D2: the background drain empties the dirty set and the owner's next list serves the stored bands (`TestDrainCompletenessInBackground_FillsStoreBeforeFirstRead`); while the boot drain runs an owner read leaves the dirty set untouched, and drains again once it is done (`TestListMedia_SkipsDrainWhileBootDrainRuns`). Mutation-checked: removing the request-path skip fails the second | 100% |
-| **Completeness store — repo** (F65/HOLODEX-412, ADR-099 D3/D4, `internal/repo/completeness_test.go`) | Integration | `DrainCompleteness` hands each dirty `(type, ids)` chunk to the compute callback under `writeMu`, stores the missing facets that come back, clears the flags, and an id compute does not return loses its rows — while `StoreCompleteness` (the detail self-heal) rewrites the rows but **never** touches the dirty flag (`TestDrainCompleteness_StoresComputedAndClearsUnscored`); `NamedListFilter`'s missing-facet predicate and id restriction compose with the people list's active-video join (`TestListPeopleFiltered_MissingFacetAndIDs`); a retired Completeness sort key is not a valid sort and reads as the default on every list (`TestValidSortMatchesOrderBy`, F90 §43.3 Q3) | ~90% |
-| **Completeness store — list surfaces** (F65/HOLODEX-412, ADR-099 D3–D4; F90 P0-6, `internal/api/completeness_store_test.go`) | Integration (HTTP) | No list item carries `completeness` for anyone; a retired Completeness sort in a link reads as the default order with 200 for the owner and a visitor on all three lists; the ring's `GET /{media}/{id}/completeness` is gone; the detail `completeness` object carries `facets` and no `score`, `extras` or `actionability` (`TestCompletenessScoreIsRetired`, §43 Q3/A8); an input-table write (a provider poster) leaves the stored missing set on the next owner read with no restart — trigger → dirty → drain (`TestListMedia_StoreRecomputesAfterMutation`); a corrupted stored missing set is rewritten by one detail view (`TestGetMedia_SelfHealsStoredCompleteness`); `GET /completeness/facets?entity_type=person` counts come from the missing rows with the band as `criticality` and never offer an optional facet (`TestCompletenessFacets_FromStore`); a visitor read never drains (`TestListMedia_VisitorReadNeverDrains`) | ~90% |
+| **Completeness store — repo** (F65/HOLODEX-412, ADR-099 D3/D4, `internal/repo/completeness_test.go`) | Integration | `DrainCompleteness` hands each dirty `(type, ids)` chunk to the compute callback under `writeMu`, stores the missing facets that come back, clears the flags, and an id compute does not return loses its rows — while `StoreCompleteness` (the detail self-heal) rewrites the rows but **never** touches the dirty flag (`TestDrainCompleteness_StoresComputedAndClearsUnscored`); `NamedListFilter`'s missing-facet predicate and id restriction compose with the people list's active-video join (`TestListPeopleFiltered_MissingFacetAndIDs`); a retired Completeness sort key is not a valid sort and reads as the default on every list (`TestValidSortMatchesOrderBy`, F90 §44.3 Q3) | ~90% |
+| **Completeness store — list surfaces** (F65/HOLODEX-412, ADR-099 D3–D4; F90 P0-6, `internal/api/completeness_store_test.go`) | Integration (HTTP) | No list item carries `completeness` for anyone; a retired Completeness sort in a link reads as the default order with 200 for the owner and a visitor on all three lists; the ring's `GET /{media}/{id}/completeness` is gone; the detail `completeness` object carries `facets` and no `score`, `extras` or `actionability` (`TestCompletenessScoreIsRetired`, §44 Q3/A8); an input-table write (a provider poster) leaves the stored missing set on the next owner read with no restart — trigger → dirty → drain (`TestListMedia_StoreRecomputesAfterMutation`); a corrupted stored missing set is rewritten by one detail view (`TestGetMedia_SelfHealsStoredCompleteness`); `GET /completeness/facets?entity_type=person` counts come from the missing rows with the band as `criticality` and never offer an optional facet (`TestCompletenessFacets_FromStore`); a visitor read never drains (`TestListMedia_VisitorReadNeverDrains`) | ~90% |
 | **Person hover card** (F68/HOLODEX-431, spec R1–R8 + RD1–RD12, `internal/api/person_card_test.go`, `web/src/lib/components/person/personCard.test.ts`) | Integration (HTTP) + Vitest + live `[agent]` | **Endpoint (R5):** `GET /people/{id}/card` on `personDerivedServer`'s pinned clock — `age` is the resolver's derived row (36 for 1990-03-14 at 2026-07-08, never a client subtraction), `nationality` the resolved values, `video_count` from `GetPerson`, `ref` = `person:{id}`; a visitor's card has **no** `completeness` key and no `display_name` when no name decision stands; the owner's carries the ring bands; unknown id 404 (`TestPersonCard`); a person with no birthdate/aliases/links/headshot omits every one of those keys rather than nulling them, and `film_count` is 0 with films disabled (`TestPersonCard_SparseOmitsKeys`). The card reuses `personResolve`, so no new resolve code is under test — the profile's own age/nationality tests cover it. **Placement (R3/RD10, pure):** `placeCard` opens below-start with room, flips above only when the card cannot fit below *and* above has more room, clamps x by the overshoot past the 16 px gutter — the OQ1 probe's numbers pinned verbatim (trigger at 120, 288 wide, 400 px viewport → −24) — never past the left gutter, and counts the 6 px gap in the fit test (6 cases). **Component contract — live `[agent]` on the films testbed 2026-09-20 (no component harness):** nothing opens before 250 ms and the card is there after; leaving closes after 150 ms, re-entering within the grace keeps it; entering a second chip swaps the card (one open, app-wide); Escape closes and returns focus to the link; keyboard focus opens at once (requires `document.hasFocus()` — the pane needs a real click first) with `aria-describedby` set on the consumer's own `<a>`; Tab order inside the card is header → ring → Videos → Films → provider badge; focus leaving the wrapper closes it; a right-column Cast tile's card is clamped (`translateX(−135.8px)`, right edge 1264 at 1280) with no horizontal scroll; two hovers of one person issue one `/card` request; the ring press inside the card fires `refresh-all` → `completeness` → `/card` and the card stays open; the `/search` page rows keep `role="option"` + roving tabindex under the wrapper while the header dropdown mounts zero chips; the visitor's card opens without a ring; under `pointer: coarse` neither hover nor focus mounts a card and the link navigates; three skins resolve the card to their own `--surface/--rule/--accent/--radius`. **Not exercised live:** the film page's billed-absent chips — the testbed's films have no billed-but-absent cast (film enrichment needs review there); same wrapper as the shelf title, left to the human pass on the real library. **Geometry harness rungs (HOLODEX-439, §12.4):** `person-card-no-page-overflow` and `person-card-inside-gutter` open the card under the `person-card-open` preparation on the right-most People tile of the `people >= 25` media pages and assert no horizontal page scroll and a ≥ 16 px right gutter — mutation-tested (clamp removed → all cells fail). The flip-above half (card below a bottom-edge trigger) stays a live check | ~90% of the backend + placement; clamp + no-scroll by harness rung, rest by live check |
 | **Provider-link badge projection** (HOLODEX-266, ADR-083, `internal/api/external_links_test.go`) | Integration | `externalLinksForEntity` (the HTTP-layer projection both `getPerson` and `getStudio` call) and `Service.BuildProviderLink`/`verifiedClient`'s link-template persistence are exercised together against a fake HTTP provider, since `persistLinkTemplates` only fires as a side effect of a real provider action (`Resolve`) — a direct repo write would skip the D2 wiring under test. `TestExternalLinks_MultiBadge`: two distinct namespaced ids attached to the same person (via two `ReconcileVideoPeople` calls, additive across namespaces per `attachExternalID`'s `INSERT OR IGNORE`) round-trip as **two** independently namespace-split, labeled, resolved badges (ADR-083 D3, "one badge per stored id, 0..N"). `TestExternalLinks_Studio` mirrors this on the studio wiring with a **mixed** resolved+degraded pair, proving both `externalLinksForEntity` call sites share one projection. `TestExternalLinks_TemplateMismatch` table-drives the degraded state (ADR-083 D2): no `link_templates` declared, a template declared for a different namespace, for a different entity kind, and enrichment disabled entirely (`h.enrich == nil`) — all four yield a **label-only** badge (`url` key omitted, not empty-string or an error), never a broken link. `TestExternalLinks_MalformedIDSkipped` proves a stored external id without a `namespace:id` separator (the column has no format constraint) is silently dropped from the response, not surfaced as a partial/broken entry. `TestExternalLinks_Film` (HOLODEX-393, F63 P0-6) is the third call site on the same projection: a film created via `CreateFilm` with `tmdb:`/`imdb:` ids attached through `AttachExternalID` (the write `Service.Enrich`'s identity step uses) renders a linked `tmdb` pill from a `film`-kind template and a label-only `imdb` pill, and a film with no ids projects no entries — the person/studio `null` contract the page's `?? []` already tolerates, so the year line stays byte-identical. `TestExternalLinks_Video` (HOLODEX-394, F63 P0-7, ADR-098 D4) is the fourth call site and the only one **off** `entity_external_ids`: `externalLinksForVideo` reads the resolver's winning `external_provider_id` (the env now wires a mapping store with `fake:external_provider_id, file:ExternalId` sources so `getMedia` actually resolves it) and runs the same `ProviderLink` precedence keyed on that value's namespace — table-driven over a provider value with a `video` template (linked), a provider value with only its own stored `_source_url` (linked to the stored page, via `SourceURLsFromRows` over the rows `getMedia` already fetched), a stored page under a **foreign** namespace (degraded — RD3 holds on video too), and a file-layer `imdb:` winner with no template (degraded); a video with no value projects `null`, so the header meta row stays byte-identical. **HOLODEX-424 (spec P0-7b)** widens the same table to the second input, the provider match stamped on the video's enrichment rows (`match` column, `want` is now a namespace→url map so cardinality is asserted, not assumed): match only with no field value (linked through the `video` template), match + foreign-namespace file tag (**two** pills), match in the file tag's namespace (one pill, keyed on the resolved value — first wins), match with neither template nor `_source_url` (degraded, never dropped), extraction-style rows with `ExternalID == ""` (`null`), and a **re-match** case that backdates the first match's rows and re-upserts under a new id with a smaller payload — the pill must follow the newest row, not the alphabetically-first leftover (`ORDER BY provider, field_key` would otherwise hand `backdrop_url`'s stale id the dedup). Mutation-checked: dropping the row loop fails three cases, replacing the newest-row rule with first-row-wins fails the re-match case | ~90% |
 | **Locked curation-relink commit** (ADR-084, HOLODEX-277) | Integration | `SetCurationChecked`'s optional `commit func()` runs under the same `writeMu` lock as the curation write, immediately after it succeeds — closes a race where two concurrent edits to different person-typed fields (`actors`/`director`) on the same video could each pass `check()` before either's relink landed, then interleave their check-write-relink cycles so the second `ReconcileVideoPeople` full-replace silently dropped the first's link; `ReconcileVideoPeopleLocked` is the locked core `commit` calls directly (no locking of its own — callable only from inside a `SetCurationChecked` callback), `ReconcileVideoPeople` a thin locking wrapper for callers outside one. `TestCurationAPI_PeopleConcurrentDifferentFields_NoLostUpdate` (`internal/api/curation_concurrency_test.go`) runs 20 rounds of genuinely concurrent HTTP requests adding to `actors`+`director` on the same video, asserting both links survive `video_people` every round | ~90% |
@@ -417,7 +417,7 @@ assert.JSONEq(t, string(want), string(got))
 | **Tag detail hierarchy & categories card** (HOLODEX-259, [spec](specs/tag-detail-hierarchy-and-categories.md), [design handoff](design/tag-detail-hierarchy-reparent-confirm-handoff.md)) | Component/Interaction + visual | Vitest + Playwright | New "Hierarchy & categories" section on `tags/[id]/+page.svelte`: **Parent** (chip + existing-tags-only typeahead, `× Clear`, cycle-guard copy shared verbatim with `/tags`' Manage-mode control via the new `web/src/lib/tagHierarchy.ts` `findTagByName`/`cycleMessage`, extracted out of and now reused by both surfaces); **Children** (chip list + resolve-or-create "+ Add child" that **attaches immediately** for a brand-new name or a childless root, but interrupts with the design handoff's `ConfirmDialog` (`variant="destructive"`) when the resolved name already has a parent and/or children of its own — decision tree asserted: new/childless-root → no dialog; has-parent-only / has-children-only / has-both → each renders its own copy variant; Cancel **preserves the typed input** and returns focus to the add-child input, never clears it); **Categories** (chip list + `CategoryPicker` `mode="add"` single-tag). Read states (shared `entityChip`/`plainLink` snippets) render for every visitor; only the `+ Add`/`×` affordances are owner-gated — absent from the DOM, not merely disabled. **Manually driven-browser QA'd this session** across all 3 skins (Cinémathèque/Broadcast/Brutalist; via `javascript_tool` DOM manipulation, since `computer`'s click-by-coordinate and `screenshot`/`zoom` were unreliable in this environment): set/clear parent, immediate-attach child, all three reparent-confirm copy variants incl. cancel-preserves-input-text and refocus-to-input, remove child, add/remove category, and owner-view toggle hiding every mutation affordance while read states stay visible. **No automated Vitest/Playwright coverage yet**, consistent with §0's standing frontend-automation gap — tracked in §11 |
 | **Unified nav search — `SearchResultsPanel` + `navSearch.svelte.ts`** (HOLODEX-249, [spec](specs/nav-search-live-filter.md), [handoff](design/nav-search-live-filter-handoff.md)) — **pre-implementation, target coverage** | Unit + Component/Interaction + a11y | Vitest + Playwright | `navSearch.svelte.ts`: NS2's scope-matching function is **pure and table-driven** — every (current-page-scope, selected-tab) pair maps to `in-place` or `overlay` with no DOM, so it gets a plain Vitest table test independent of any component; default-tab-on-load matches the page's declared scope. `SearchResultsPanel.svelte`: debounced query (fake timers, assert exactly one fetch per settled keystroke burst); **3-rows-then-"View all N"** grouping on the All tab vs. the flat 8-row cap on a single-scope tab (handoff Part B); empty-groups omitted, zero-match state, skeleton-then-real-rows with no layout shift; roving-tabindex over result rows mirrors `EnrichPicker.svelte`'s existing pattern (Arrow Up/Down, Enter activates, Escape closes **without** touching `searchTerm` or in-place filter state — NS5's explicit non-goal); tablist uses real `role="tablist"`/`role="tab"`/`aria-selected` (not the header's `role="group"` toggle-button idiom) with its own roving tabindex, Arrow-Left/Right cycling, automatic activation. **Regression guard (NS4)**: the Media (`/`) and Tags (`/tags`) pages each render **exactly one** text-search affordance in the DOM post-change — assert the old inline `#q` / `query` inputs are gone, not just that the nav box still works. **Per-page mechanics (NS3)**: Media's filter stays URL-synced server-side (`filtersToParams`/`paramsToFilters` round-trip unchanged); People/Studios/Tags filter client-side via the shared `filterByName` utility. **Detail-page video lists (NS6, promoted P1→P0 per the handoff) — implemented**: `pageScopeFor` maps `people/[id]`/`studios/[id]`/`tags/[id]` to the Videos scope (table-tested in `navSearch.test.ts`, incl. the negative case — `categories/[id]` has no video list and stays scopeless). The filtering itself lives once in the shared `EntityVideos.svelte` (not copy-pasted into the three `+page.svelte` callers, which keep passing their raw `videos`/`empty` unchanged) — it filters via `filterByTitle` (`format.ts`'s title-keyed twin of `filterByName`, unit-tested in `format.test.ts`) with **zero** network calls beyond the page's original fetch, and swaps the empty state to a query-aware `No videos match "…".` message. Verified live against `backend-amv` (person + tag detail pages, incl. tab-mismatch revert and clear-to-restore); no live studio fixture in that dataset, so the studio page is covered by the same `pageScopeFor` table test plus type-check, not a live click-through. **`/search` page reuse (handoff Part E)**: same `SearchResultsPanel` renders as the page body, unwrapped from `absolute`/`fixed` positioning, no "View all" cap, no dismiss-on-outside-click. **All 3 skins**: group-header `text-muted uppercase` treatment and skeleton bars verified against Broadcast's blue surface and Brutalist's near-black/lime combination; mobile `<640px` fixed full-sheet layout (no horizontal scroll, 5 tabs fit 375px) is the primary regression target per the spec's stated mobile pain point. **Status**: spec + design-handoff done (this row records target coverage before code exists — see §11 if implementation stalls) |
 | **Poster View for People** — `PersonViewToggle`/`viewPreference.svelte.ts`, `PersonPosterCard`, `PersonPosterGrid` (F55, HOLODEX-255, [spec](specs/people-poster-view.md), [design handoff](design/people-poster-view-handoff.md)) — **pre-implementation, target coverage** | Unit + Component/Interaction + a11y | Vitest + Playwright | `viewPreference.svelte.ts`'s `readView`/`writeView` are **pure and table-driven**, mirroring the shape `sortPreference.svelte.ts`'s `readSort`/`writeSort` would need if it had its own test today (it doesn't — no `sortPreference.test.ts` exists yet, per §0's standing frontend-automation gap, so this is new coverage, not a mirrored regression guard): missing/unset key → `'list'`; a malformed/unknown stored value (`"grid"`, `""`, corrupted JSON) → `'list'`, never throws; a valid `'poster'` round-trips through write→read. `PersonPosterCard`: conditional border is driven by `person.poster_version`, **never** `person.headshot_version` (the P0-6 regression — assert with a fixture person carrying a headshot but no poster: card must still render **with** the placeholder border); `:focus-visible` ring renders on Tab focus but **not** on a mouse click (regular `:focus`) — the two must be visibly distinguished in the DOM/computed-style assertion, not just "some ring appears." `PersonPosterGrid`'s density formula (`min(mediaDensity.value * 2, viewportTierCap.value * 2)`) asserted **in lockstep** with `density.svelte.ts`'s real `TIERS` table at every breakpoint (1536/1280/1024/480px), not a hand-copied literal table that could silently drift from RD8's stated 2:1 ratio if `TIERS` changes. **Keyboard-focus adversarial check (RD4) — genuinely new coverage, no prior portrait-frame consumer has this affordance to mirror**: a full Tab pass through a populated grid reaches **every** `PersonPosterCard` (assert `document.activeElement` visits each card's `<a>` in DOM order, none skipped) and each shows a computed `outline` matching `--accent` — run in **all three skins** (Cinémathèque/Broadcast/Brutalist), since this is exactly the kind of regression that "looks right in the default skin" masks. Merge-button auto-switch-to-List-and-select-mode (handoff's Q1 resolution) is a one-line `onclick` — covered by a single interaction test, not a flow. List-view RD7 padding fix: a computed-style regression guard (`padding-top`/`padding-left`/`padding-bottom` all resolve to `0`) rather than a visual diff |
-| **Completeness browse controls, remediation queue, breakdown panel** (F55/HOLODEX-260, [spec](specs/entity-completeness-score.md), [design handoff](design/entity-completeness-handoff.md)) | Component/Interaction + visual | Vitest + Playwright | Browse: the Completeness sort is retired (F90 P0-6; Most/Least enriched replace it, §43). `owner/completeness/+page.svelte` remediation queue: `CompletenessQueueRow` renders a candidate-ready row with a `ProvenanceBadge` + Apply button vs. a needs-research row with Search (and, for image facets, Upload) links — **individual apply/search/upload only, no bulk-apply** (HOLODEX-199 precedent, a deliberate v1 boundary a test must not assume away). `CompletenessPanel.svelte` per-entity breakdown card (video/person/studio detail pages, placed immediately after the page's Metadata/Details card per DD4): no score, bar or actionability line since F90 P0-6 — a Show fields / Hide fields toggle over the facets, grouped Critical/Nice-to-have; a four-state status pill — Curated (accent-outline pill), Provider (`ProvenanceBadge`, reused not reimplemented), Missing (dashed-muted pill), Not applicable (plain muted text) — **never `text-warn`** for any of the four, since none represents an error state; the DD8 not-applicable toggle renders only for `videoId && canonical === 'external_provider_id'` (video-only, single-facet v1 scope per the handoff, not a general per-facet affordance) and reuses the shared `.btn-accent`/`.btn-ghost` button treatments rather than a hand-forked variant. Manually driven-browser QA'd across all 3 skins this epic on every surface, including the not-applicable toggle end to end (pill flips to "Not applicable", `aria-pressed` tracks state, parent refetches via `onchanged`). **No automated Vitest/Playwright coverage yet**, consistent with §0/§11's standing frontend-automation gap for this project's velocity of shipped features |
+| **Completeness browse controls, remediation queue, breakdown panel** (F55/HOLODEX-260, [spec](specs/entity-completeness-score.md), [design handoff](design/entity-completeness-handoff.md)) | Component/Interaction + visual | Vitest + Playwright | Browse: the Completeness sort is retired (F90 P0-6; Most/Least enriched replace it, §44). `owner/completeness/+page.svelte` remediation queue: `CompletenessQueueRow` renders a candidate-ready row with a `ProvenanceBadge` + Apply button vs. a needs-research row with Search (and, for image facets, Upload) links — **individual apply/search/upload only, no bulk-apply** (HOLODEX-199 precedent, a deliberate v1 boundary a test must not assume away). `CompletenessPanel.svelte` per-entity breakdown card (video/person/studio detail pages, placed immediately after the page's Metadata/Details card per DD4): no score, bar or actionability line since F90 P0-6 — a Show fields / Hide fields toggle over the facets, grouped Critical/Nice-to-have; a four-state status pill — Curated (accent-outline pill), Provider (`ProvenanceBadge`, reused not reimplemented), Missing (dashed-muted pill), Not applicable (plain muted text) — **never `text-warn`** for any of the four, since none represents an error state; the DD8 not-applicable toggle renders only for `videoId && canonical === 'external_provider_id'` (video-only, single-facet v1 scope per the handoff, not a general per-facet affordance) and reuses the shared `.btn-accent`/`.btn-ghost` button treatments rather than a hand-forked variant. Manually driven-browser QA'd across all 3 skins this epic on every surface, including the not-applicable toggle end to end (pill flips to "Not applicable", `aria-pressed` tracks state, parent refetches via `onchanged`). **No automated Vitest/Playwright coverage yet**, consistent with §0/§11's standing frontend-automation gap for this project's velocity of shipped features |
 | **Provider-link badge** — `ProviderLinkBadge.svelte`, `EntityVideoMeta.svelte`, person page hero (HOLODEX-266, ADR-083) | Unit (shipped) + Component/Interaction + visual (target) | Vitest + Playwright | `sortExternalLinks`/`isHttpUrl` (`format.ts`) are unit-tested today (`format.test.ts`): alphabetical-by-label ordering independent of input/backend row order, non-mutating, a degraded (no-`url`) badge sorts the same as a resolved one; `isHttpUrl` accepts `http(s)://` case-insensitively and rejects `javascript:`/`data:`/`mailto:`/non-URL strings — the same scheme gate `ProviderLinkBadge.svelte` applies before ever setting `href` (defense in depth: the backend only ever emits a validated http(s) template, but Svelte doesn't sanitize `href`). The component layer itself — `ProviderLinkBadge`'s linked-`<a>` vs. non-interactive-`<span>` branch, its brand-icon/monogram fallback, and `EntityVideoMeta`'s `·`-separated badge row on the person/studio detail pages, plus the film page's year-line mount through `NameEditControl`'s `trailing` slot (HOLODEX-393, handoff DD4) — has **no** Vitest/Playwright coverage yet, consistent with §0/§11's standing frontend-automation gap; manually driven-browser QA target: multi-badge row renders one pill per external id in label-sorted order, a degraded badge is non-interactive (no `href`, `aria-label` reads "Known to {label}" not "View … on"), all 3 skins (`rounded-full` pill legible against `--surface`/`--accent` hover); on film, the `·` and pills are absent with no ids, the owner pencil follows the pills and keeps its "Change the year" name, and the pills vanish while the year is in edit mode; on media (HOLODEX-394, handoff DD5), the single pill follows the year on the header meta row (`FHD 1920×1040 · 1:30:40 · 2016 · [IMDb]`), the row is unchanged when `external_links` is null, and a 375px viewport wraps per segment with no horizontal overflow |
 | **Provider-link badge `_source_url` fallback** (HOLODEX-392, ADR-098, F63 P0-4, `internal/enrich/source_url_test.go`, `internal/api/external_links_test.go`) | Unit + Integration | Ingest (D2) is pinned over a real SQLite repo with the in-process `Fake` registered under the source name `tmdb` — provider name = namespace, the very equality D3 keys on. `TestEnrichSourceURL_StoresFirstValidValue`: a `javascript:` value is skipped, the first http(s) value is kept, extras dropped — the row is single-valued and `Service.SourceURLs` reads it back keyed by provider. `TestEnrichSourceURL_OmittedKeepsMalformedClears`: the HOLODEX-258 raw/ok rule — an enrich that omits the key leaves the prior URL (additive store), one that sends only garbage overwrites the row to empty (so `UpsertEnrichment`'s per-key upsert actually clears it), neither fails the enrich, and `Clear` removes the row with the provider's others. `TestProviderLink_Precedence` table-drives D3 on `Service.ProviderLink`: a namespace with both a template (advertised through `Fake.LinkTemplates`, persisted by `verifiedClient` on the warming `Enrich`) and a stored page takes the **template**; one with only a stored page links to it; a foreign namespace with neither is degraded even though the enriching provider stored a page (RD3); no id / nil map → degraded. The HTTP projection is covered end to end in `external_links_test.go`'s fake-provider env (now with an `/enrich` route that returns `_source_url`): `TestExternalLinks_SourceURLFallback` — a person carrying a foreign `other:1` id and a `fake:1` id attached by the real `Enrich` renders the `fake` pill with the stored URL and the `other` pill degraded; `TestExternalLinks_TemplateBeatsSourceURL` — with a `fake` template declared, the template URL renders and the stored page is inert. The enrich stub's persona table (`alpha` templates, `bravo` `_source_url`, never both — asserted by `stub.test.mjs`) makes both branches reachable in a local QA run | ~90% |
 | **TMDB sidecar `link_templates` + `homepage` unwind** (HOLODEX-391, F63 P0-2/P0-3, `providers/tmdb/tmdb_test.go`) | Unit | `TestDescribeLinkTemplates` pins the `/describe` manifest shape as a **map equality**, not a presence check: exactly the `tmdb` (person/studio/film/video) and `imdb` (person/film/video) namespaces, each kind's template string verbatim — so a template drifting to a non-`{id}` shape, a kind going missing, or a namespace appearing that core has no label for fails here before `enrich.ValidateLinkTemplate` ever sees it. The `homepage` unwind (P0-3, behaviour change) is asserted in both directions on every entity kind that had the override: `TestTMDBEnrichMovie` / `TestTMDBEnrichStudio` / `TestTMDBEnrich` (person) want the entity's **own** site when TMDB has one, and `TestTMDBEnrichMovieNoPoster` / `TestTMDBEnrichStudioNoWebsite` / `TestBuildEnrichResponseFallsBackToProfilePath` (person) want the key **omitted** — not the TMDB page — when it does not, which is the double-link the epic exists to remove (core's `ProviderLink` now owns that page). Not tested here, by design: what core does with the manifest — that is `external_links_test.go`'s fake-provider env (row above), which persists templates through the real `verifiedClient` side effect | ~95% |
@@ -4307,14 +4307,23 @@ step that writes to six tables for the owner in one go.
 1. **Lost or wrong work on keep one.** A playlist place, film link or edit vanishes at purge, or the
    kept copy's own choice is overwritten. Guard: additive-only SQL, part and edition never carry,
    one transaction.
-2. **A carried decision that blanks a field.** A decision pinned to a provider the kept copy isn't
-   matched to (or a film it isn't linked to) resolves to nothing. Guard: `carryDecisionOK`.
+2. **A carried decision that blanks or swaps a field.** A decision pinned to a provider the kept copy
+   isn't matched to (or a film it isn't linked to) resolves to nothing; one pinned to a provider
+   that matched the kept copy to a different item shows that item's value (HOLODEX-645). Guard:
+   `carryDecisionOK`.
 3. **The confirm lies.** It lists what would move, then something else moves. Guard: preview and
    apply share `planCarry`.
 4. **A stale pair acted on.** A side was trashed, re-matched or kept-both since the panel loaded.
    Guard: liveness re-checked inside the write transaction (409).
 5. **A clear that comes back.** An emptied edition reappears from the file tag or filename, or the
    file tag survives writeback. Guard: the cleared decision, and the per-container delete proof.
+6. **Two parts treated as copies (HOLODEX-644).** Files already labeled Part 1 and Part 2, or two
+   editions, are listed, and Keep this one trashes a real part. Guard: one RD6 filter shared by the
+   list, the lane counts, compare and the verbs (409 on a stale page).
+7. **A loose file-facts rule floods the queue, or a tight one misses retitled copies
+   (HOLODEX-645).** The 0.25% band was set from a hand check of the live library, so its edges are
+   pinned exactly: 0.2% and exactly 0.25% pair, 0.3% and a one-second duration difference don't.
+   Unread facts (0 or an empty codec) never pair.
 
 ### 24.2 Go unit (`internal/repo/video_pairs_test.go`)
 
@@ -4334,6 +4343,13 @@ step that writes to six tables for the owner in one go.
   decision and the trashed copy's liveness all untouched.
 - **Not live:** keep one and label both return `ErrVideoPairNotLive` on a non-pair.
 - **Labels (P0-7/8):** labeling sets the value, leaves a blank side untouched, and resolves the pair.
+- **File facts (RD10/RD11, `video_pairs_facts_test.go`):** the band's edges (0.2% and exactly 0.25%
+  pair; 0.3%, a one-second gap, another resolution or codec, and an unread codec don't); unread
+  files never pair; a facts pair lists despite different provider matches; a pair found by both
+  signals lists once with both flags and the shared title; keep both and keep one work on a
+  facts-only pair; a re-encoded side leaves the queue; `VideoMatches` returns each side's current
+  match and title; a decision pinned to a provider that matched the two copies to different items
+  stays behind on keep one (preview agrees), while one pinned to a provider they share carries.
 
 ### 24.3 API integration (`internal/api/duplicates_video_test.go`, real repo, `httptest`)
 
@@ -4346,6 +4362,14 @@ step that writes to six tables for the owner in one go.
   and zero all 400; valid parts 204.
 - Clear: emptying a side that shows an edition stores it as cleared (RD9); an unmapped edition 409s;
   the media decision API now accepts a clear on edition and still refuses one on title.
+- Labeled apart (RD6, HOLODEX-644): different parts or editions, from a file tag or an owner edit,
+  leave the list and the Videos count, and compare 404s; the same part ("2" and "02"), the same
+  edition (any case) and a label on one side stay listed. Keep one and label 409 on a labeled-apart
+  pair, and clearing one part brings the pair back.
+- File facts (HOLODEX-645, `duplicates_video_facts_test.go`): each row's `shared_match` /
+  `same_facts` follow the signal; a facts-only row falls back to the first file's resolved title;
+  the Videos count includes it; compare names each side's match and sets `matches_differ` only when
+  one provider matched the two files to different items; keep one works on a facts-only pair.
 
 ### 24.4 Per-container file proof (`-tags integration`, `make test-image`)
 
@@ -4359,7 +4383,8 @@ skipped (not installed) and needs `make test-image`.
 
 - `videoPairs.test.ts`: the `4K · 34:14` summary; fact-row presence (a row when either side has a
   value, a blank cell otherwise; Edition and Part only when set); media-page formats; work and
-  carry-over lines; the label validation copy; the focus ladder.
+  carry-over lines; the label validation copy; the focus ladder; `pairReason` for each signal;
+  `matchSummary`; the Matched to row's presence and place before Your work.
 - `verdictOwnership.test.ts`: the video panel renders the row's `verdicts` and `keepThis` snippets,
   carries no resolving call, and the row styles Keep both as the ghost and Keep this one as the pill.
 
@@ -4374,6 +4399,9 @@ skipped (not installed) and needs `make test-image`.
    nothing does); confirming trashes it and removes the pair.
 5. `[agent]` 375 px: both columns side by side, no horizontal scroll, footer actions on one line.
 6. `[human]` Compare the built page against the approved mockup (handoff §3d).
+7. `[agent]` (HOLODEX-645) Each row's reason reads per its signal, and the Videos intro names both.
+8. `[agent]` (HOLODEX-645) A facts pair with disagreeing matches shows the Matched to row and the
+   muted "These files are matched to different items." line under the table.
 
 **Live run, 2026-10-08** (`backend-stress-dup`, a copy of the stress fixture with three seeded
 pairs): items 1–5 passed; the run found and fixed a broken-image glyph, Windows backslashes in the
@@ -4386,11 +4414,17 @@ folder and a whole-page failure when the video read fails. Item 6 is the owner's
 - `edition` dropped from `clearableFields` → `TestVideoDuplicates_EditionClearableEverywhere`.
 - Keep-one liveness check skipped → `TestVideoPairs_KeepOneNotLive`.
 - Playlist carry ignoring the kept copy's membership → `TestVideoPairs_KeepOneCarriesWork`.
+- `labeledApart` always false (run 2026-12-03) → the four labeled cases of
+  `TestVideoDuplicates_LabeledApartNotListed` and `TestVideoDuplicates_LabeledApartGuardsVerbsAndReturns`.
+- Size tolerance tightened from ×400 to ×401 (run 2026-12-03) → `TestVideoPairs_SameFactsRule/sizes_exactly_0.25%_apart`.
+- A pair found by both signals not flagged `SameFacts` → `TestVideoPairs_SameFactsAcrossSignals`.
+- `matchesDiffer` always false → `TestVideoDuplicates_SameFactsReasonAndMatches`.
+- Same-item check dropped from `carryDecisionOK` → `TestVideoPairs_KeepOneSkipsDecisionsAcrossDisagreeingMatches`.
 
 ### 24.8 Standing gaps
 
-- Detection covers matched files only; unmatched copies are invisible until enriched (spec
-  non-goal, HOLODEX-520).
+- Unmatched copies are found only when they are the same encode (file facts, RD10). A re-encoded
+  copy with no shared match stays invisible until frame signatures exist (spec P2-2, HOLODEX-520).
 
 ### 24.9 Closed since merge (2026-10-09)
 
@@ -6546,6 +6580,7 @@ with the cut check. All fixtures are 320×240 and about 6 s, so the matrix fits 
 | K7 | MKV | H.264 | AC3 and AAC audio |
 | K8 | MKV | H.264, video only | The cut pass is skipped, and tags still carry |
 | K9 | MKV | H.264 | 24-bit FLAC (HOLODEX-624), named and with a language, through mkvmerge. Two shapes: beside an AC3 track and a subtitle, and with no other track, so nothing is left to cut. The FLAC is pink noise, never periodic, so its samples can be found in the original by content |
+| K10 | MKV, written by ffmpeg (never mkvmerge) | H.264 | HOLODEX-641: the cover as an ordinary one-frame mjpeg **still track** tagged `FILENAME`/`MIMETYPE`, between AAC and a subtitle, plus the same picture as a real attachment, the shape found in the library. `TestTrim_RealFiles_StillTrack` asserts preflight passes and the still track's stream hash and the attachment list are unchanged for a cut at both ends and at each end alone. Mutation: with `stillTracks` returning nothing, all three cuts fail |
 
 **Frame content**, one short clip per case with no barcode, because a barcode would make the frames
 distinct:
@@ -6580,6 +6615,7 @@ a part number, a `manual` edition decision and a filename carrying an edition ma
 | U10 | Recovery at boot, `stage='landed'`: target present with no clone runs the clone once; target present with a clone changes nothing; target absent restarts from the original | 4 |
 | U11 | Captures go when a job succeeds or a failed one is dismissed, stay for Retry after a failure, and a boot sweep removes any folder no queue row names | 6 |
 | U12 | A capture resembling no reference (another scene) fails the screen check instead of matching the least-bad neighbour | 1 |
+| U13 | Still tracks (HOLODEX-641): `isCoverArt` takes `attached_pic` and an mjpeg/png/bmp/webp track with an image MIME tag, and refuses Motion-JPEG footage with no tag and an H.264 track with one; a still track before the film is never `MainVideo`. The Matroska cut leaves still tracks out (`-d !0,2,4`), the rebuild takes them whole from the original as a third input in their own place, an image attachment shifts no track id, and a file with no still track reads the original no third time. The gate copies a still track whole: a changed or dropped one fails | — |
 
 ### 41.4 Per-container file proof (`-tags integration`, `make test-image`)
 
@@ -6958,7 +6994,51 @@ A smart playlist naming an un-promoted field reads as out of date through the ex
 `ParseStored` marks a field missing from the catalogue as gone. No new case covers it, because the
 catalogue is the only change.
 
-## 43. Provider link and field filters, the enriched count, the score retired (F90, HOLODEX-626)
+## 43. Title Case for a video title (F92, HOLODEX-647)
+
+[Spec](specs/video-title-case.md) · [handoff](design/video-title-case-handoff.md). Frontend only:
+the save is the existing title decision, already covered by §§ on the title collision check, so no
+Go test changes.
+
+The invariant: **a conversion changes letter case and nothing else, never saves on its own, and the
+suggestion never shows to a visitor or after the owner has saved a title by hand.**
+
+### 43.1 Risks, ranked by how quietly they would fail
+
+1. A conversion that changes more than case (spacing, punctuation, a dropped character). Caught by
+   the "changes letter case only" property in the unit test.
+2. Not idempotent: the button keeps changing an already-converted title. Caught by the idempotence
+   property.
+3. A word the owner already fixed (`iPhone`, `NYC`) gets flattened. Covered by the mixed-title cases.
+4. The suggestion keeps nagging after a deliberate save. Covered by QA 2 (it depends on the page's
+   decision check, which has no unit seam).
+5. The button saves by itself. Covered by the component test's "does not save until Save".
+
+### 43.2 Frontend (`cd web && npm run test`)
+
+- `src/lib/titleCase.test.ts` (node): every P0-1 example, spacing kept exactly, idempotence and
+  case-only change over a set of titles, `isOneCase` for lowercase, uppercase, mixed, digits and a
+  caseless script, and `suggestTitleCase` returning null for mixed, caseless and correct titles.
+- `src/lib/components/entity/NameEditControl.svelte.test.ts` (browser): convert → Undo → convert →
+  type drops the undo; no `onCommit` until Save; `open(start)` holds the start text with the
+  original as the undo; no button unless `titleCase` is set.
+
+### 43.3 QA checklist
+
+The handoff's QA list (1–9) is the checklist for this feature: run the `[agent]` items in
+Cinémathèque against the stress fixture before merge, and leave `[human]` 9 to the owner after the
+merge to main.
+
+### 43.4 Requirement map
+
+| Requirement | Covered by |
+|---|---|
+| P0-1 conversion | `titleCase.test.ts` |
+| P0-2 suggestion | `suggestTitleCase` unit cases; QA 1–4, 7–8 |
+| P0-3 button + undo | `NameEditControl.svelte.test.ts`; QA 5 |
+| P0-4 save unchanged | component "does not save until Save"; QA 2; existing title collision tests |
+
+## 44. Provider link and field filters, the enriched count, the score retired (F90, HOLODEX-626)
 
 [Spec](specs/provider-and-field-filters.md) · [handoff](design/provider-and-field-filters-handoff.md) ·
 [presence cache](architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) ·
@@ -6971,7 +7051,7 @@ F90 adds one cache that can go stale (`entity_field_state`) and narrows what `ma
 The invariant behind every test below: **a filter's answer equals what the entity's own page
 shows, and only the owner can ask.**
 
-### 43.1 Risks, ranked by how quietly they would fail
+### 44.1 Risks, ranked by how quietly they would fail
 
 1. **The cache disagrees with the page.** A write path marks nothing dirty, or a poster writer
    moves neither `video_poster_sources` nor `thumbnail_state`, and `-has:poster` keeps an entity
@@ -6992,7 +7072,7 @@ shows, and only the owner can ask.**
    - ties repeat or skip an item across pages (P0-4).
 7. **The panel rewrites a query it can't show** (P0-3).
 
-### 43.2 Fixtures
+### 44.2 Fixtures
 
 Synthesized in each test over the seeded-SQLite helpers, so nothing is committed beyond Go test
 data.
@@ -7021,7 +7101,7 @@ data.
 - **People:** P1 with a birthdate from `provider-1`, P2 with none, P3 with a headshot only.
 - **Studios:** S1 linked, S2 not linked, S3 with a branding image.
 
-### 43.3 Go unit, `internal/query` (`make test`)
+### 44.3 Go unit, `internal/query` (`make test`)
 
 | # | Case | Proves |
 |---|---|---|
@@ -7029,7 +7109,7 @@ data.
 | Q2 | `OwnerOnly` is true for `has:` and for each enriched sort, alone, under NOT and inside an OR group. | P0-8 (risk 3) |
 | Q3 | A stored Completeness sort key reads as the list's default sort, with no error. **Green**: `TestValidSortMatchesOrderBy`, `TestCompletenessScoreIsRetired`. | P0-6 (risk 5) |
 
-### 43.4 Repo (`make test`, real SQLite)
+### 44.4 Repo (`make test`, real SQLite)
 
 | # | Case | Proves |
 |---|---|---|
@@ -7042,7 +7122,7 @@ data.
 | R7 | **Boot drain in flight.** List reads return at once while the drain runs, and reflect every entity once it ends. **Green** (`TestListReadsDoNotWaitForTheBootDrain`): a second connection holds the write lock so the drain is stuck mid-run; owner reads of Media (plain, enriched sort, `has:`) and People each answer within 2 s, then every entity is cached once the lock is released. Mutation-checked by making reads drain during the boot drain. While it runs, reads are as current as the cache was. | P0-5 |
 | R8 | **A sources reload.** Removing `provider-2` from the declared list makes an entity linked only through it read as not linked, with no data change. | P0-1 |
 
-### 43.5 API (`internal/api`, `httptest` over the real repo)
+### 44.5 API (`internal/api`, `httptest` over the real repo)
 
 | # | Case | Proves |
 |---|---|---|
@@ -7058,7 +7138,7 @@ data.
 | A10 | **Promoted video fields in `has:` and the Fields control.** A field the owner promoted on videos is refused by `has:` and absent from Media's Fields control before promotion; after it, the control offers it under the promotion's label and `has:`/`-has:` narrow by it, beside the value search §42.12 covers. **Green** (`TestPromotedFieldJoinsHas`). | P0-2, P0-3, SEC-14 |
 | A11 | **`has:` in the search tool.** Over HTTP, `search_videos` parses with the server's catalogue and drains before an index-reading read, so `has:`/`-has:` split the library as `/media` does, and a query that reads no index doesn't drain. Over stdio the same condition is refused with a message naming `/mcp`. **Green** (`TestSearchHasDrainsOverHTTP` with a stand-in drain, mutation-checked by removing the drain call; the real `*api.Handlers` wiring is compile-checked in `cmd/holodex`). | P0-9 |
 
-### 43.6 Frontend (`cd web && npm run test`)
+### 44.6 Frontend (`cd web && npm run test`)
 
 | # | File | Case | Proves |
 |---|---|---|---|
@@ -7071,7 +7151,7 @@ data.
 The ring has no test of its own: its component and modules are deleted, so a remaining import fails
 the build. QA covers what's rendered.
 
-### 43.7 Browser harnesses
+### 44.7 Browser harnesses
 
 - **Geometry (§12):** the panel on People and Studios at 375 and 1280, the chips row and the
   Studios Table view. No overflow, and the 375 layout is the bottom sheet.
@@ -7085,7 +7165,7 @@ the build. QA covers what's rendered.
   and no longer tests an owner-only one. Mutation-checked: handing the People `listController`
   `false` for the owner makes Back lose the sort.
 
-### 43.8 QA checklist (`[smoke]` / `[agent]` / `[human]`)
+### 44.8 QA checklist (`[smoke]` / `[agent]` / `[human]`)
 
 On a **copy** of the stress fixture (`backend-stress-9300` + `web-9300`, Cinémathèque), signed in as
 the owner unless an item says visitor. Run the handoff's
@@ -7103,7 +7183,7 @@ isn't restated here.
    ring.
 5. `[human]` **On the real library** (`backend`, read-only), repeat item 2 for the success metrics.
 
-### 43.9 Requirement map
+### 44.9 Requirement map
 
 | Item | Tests |
 |---|---|
@@ -7122,7 +7202,7 @@ isn't restated here.
 | SEC-15 No link state or count for visitors | A5, QA 4 |
 | Success metrics | QA 2, 4, 5 |
 
-### 43.10 Mutation checks (run once the code exists)
+### 44.10 Mutation checks (run once the code exists)
 
 | Mutation | Fails |
 |---|---|
@@ -7136,7 +7216,7 @@ isn't restated here.
 | Remove `has` from `OwnerOnly` | Q2, A5 |
 | Rewrite the expr when the panel opens | W2 |
 
-### 43.11 Standing gaps
+### 44.11 Standing gaps
 
 - **R1's oracle is the detail-page code.** A bug shared by the page and the cache passes R1, so QA
   items 2 and 5 compare against what the page shows.

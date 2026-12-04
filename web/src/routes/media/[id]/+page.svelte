@@ -4,6 +4,7 @@
 	import { PlayCounter } from '#lib/playCount.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { exitAfterRemoval } from '#lib/listState.ts';
+	import { suggestTitleCase } from '#lib/titleCase.ts';
 	import { api, ApiError, collisionMessage } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
 	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, EntityRef, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, ResolvedField, Studio, Tag, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
@@ -98,6 +99,9 @@
 	} from '#lib/maintenance.ts';
 
 	let video = $state<Video | null>(null);
+	// Bumped on every applied detail, so a child that derives from the video server-side (the
+	// File name row's rename plan) reloads after each edit.
+	let detailVersion = $state(0);
 	let extra = $state<ExtraMetadata[]>([]);
 	let fields = $state<MappedField[]>([]);
 	let resolved = $state<ResolvedField[]>([]);
@@ -301,6 +305,15 @@
 	// filename-derived video.title. Falls back gracefully when no mapping is configured.
 	const displayTitle = $derived(
 		resolved.find((f) => f.canonical === 'title')?.values[0] ?? video?.title ?? ''
+	);
+	// F92: the owner's Title Case suggestion, for a one-case title with no manual title
+	// decision — saving a title by hand is the owner's answer, so it never nags after (RD4).
+	let titleControl = $state<{ open: (start?: string) => void } | null>(null);
+	let titleEditing = $state(false);
+	const titleSuggestion = $derived(
+		isOwner && resolved.find((f) => f.canonical === 'title')?.decision?.source !== 'manual'
+			? suggestTitleCase(displayTitle)
+			: null
 	);
 	// F39 (ADR-056): split the curatable canonical/mapped fields from the display-only
 	// auto-registered non-canonical fields, which render read-only after them.
@@ -672,6 +685,7 @@
 	// Apply a freshly-fetched media detail to the page state (shared by the initial
 	// load, post-enrich, and post-refresh refetches).
 	function applyMediaDetail(res: MediaDetailResponse) {
+		detailVersion++;
 		video = res.video;
 		extra = res.metadata ?? [];
 		fields = res.fields ?? [];
@@ -1836,14 +1850,20 @@
 					     breaks words), the pill is `shrink-0` so it wraps to its own line instead of
 					     stealing width, and `max-w-full` + `wrap-anywhere` keep a value wider than the
 					     viewport wrapping inside the pill rather than widening the page. -->
-					<div class="flex flex-wrap items-center gap-2">
+					<!-- While the Title Case suggestion sits under the title (F92), the title item is two
+					     lines tall; baseline keeps the pills level with the title instead of centred
+					     between the two lines. -->
+					<div class="flex flex-wrap gap-2 {titleSuggestion && !titleEditing ? 'items-baseline' : 'items-center'}">
 						<!-- `has-[form]:basis-full`: while the title is being edited the control takes
 						     the whole row, so its wrapping field shows the full title and the pill
 						     drops beneath it (HOLODEX-512). At rest it shrinks to fit, as above. -->
 						<div class="min-w-0 max-w-full has-[form]:basis-full">
 					{#key id}
 						<NameEditControl
+							bind:this={titleControl}
+							bind:editing={titleEditing}
 							multiline
+							titleCase
 							id="field-title"
 							name={displayTitle}
 							{isOwner}
@@ -1865,6 +1885,19 @@
 							{/snippet}
 						</NameEditControl>
 					{/key}
+						<!-- Title Case suggestion (F92, docs/design/video-title-case-handoff.md): owner-only,
+						     under a one-case title with no manual title decision. Opens the edit form
+						     already converted; saves nothing. In the title's wrapper so it stays directly
+						     under the title on a phone; not the control's `trailing` slot, which never wraps. -->
+						{#if titleSuggestion && !titleEditing}
+							<button
+								type="button"
+								class="btn-quiet wrap-anywhere text-left text-sm text-muted"
+								onclick={() => titleControl?.open(titleSuggestion)}
+							>
+								<span aria-hidden="true">Aa</span>&nbsp; Use “<span class="text-ink">{titleSuggestion}</span>”
+							</button>
+						{/if}
 						</div>
 						<!-- Empty slot + owner: the "+ Set …" text CTA (HOLODEX-490 rule), which swaps in
 						     place for an input. Part needed this because its empty Metadata row is only the
@@ -2864,7 +2897,7 @@
 						{/if}
 						<!-- F86: re-keyed on the held original, which blocks a rename while it lasts. -->
 						{#key maintenance.held?.expires_at}
-							<FileNameRow videoId={video.id} heldUntil={maintenance.held?.expires_at} />
+							<FileNameRow videoId={video.id} heldUntil={maintenance.held?.expires_at} refresh={detailVersion} />
 						{/key}
 					</section>
 				{/if}

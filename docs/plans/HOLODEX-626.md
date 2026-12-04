@@ -31,7 +31,7 @@ approved:
 Done means the owner can ask which videos, people and studios are linked to a provider, which have or
 lack a field's value, and how much providers contributed, with the Completeness score and ring gone.
 
-**Design package:** [spec F90](../specs/provider-and-field-filters.md) · architecture: [field-resolution.md](../architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) · handoff: [provider-and-field-filters-handoff.md](../design/provider-and-field-filters-handoff.md) · testing-strategy: [§42](../testing-strategy.md#43-provider-link-and-field-filters-the-enriched-count-the-score-retired-f90-holodex-626)
+**Design package:** [spec F90](../specs/provider-and-field-filters.md) · architecture: [field-resolution.md](../architecture/field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types) · handoff: [provider-and-field-filters-handoff.md](../design/provider-and-field-filters-handoff.md) · testing-strategy: [§44](../testing-strategy.md#44-provider-link-and-field-filters-the-enriched-count-the-score-retired-f90-holodex-626)
 
 ## Gates — definition of done
 
@@ -48,7 +48,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
 - [x] design `design-handoff` → `docs/design/**` — provider-and-field-filters-handoff.md + two SVGs; owner picked option A and a Studios Table view; signed off, re-confirmed 2026-12-03 at f7837696
 - [x] backend → `{cmd,internal,providers}/**` — `matched` counts only declared providers; `entity_field_state` (0076) is drained for all three types; `has:` works on Media; People and Studios take `link`, `has`, `missing`; Most/Least enriched sorts and an owner-only `enriched` count on every list item; the score is retired (0077 drops `entity_completeness`, completeness sorts read as the default)
 - [x] frontend → `web/src/**` — Filters panel (Provider link, add-a-field Has/Missing) on Media, People and Studios; Linked and "Label: has|missing" chips; Most/Least enriched sorts; Enriched column and a Studios Table view; the ring removed. `CompletenessPanel` is the field list behind Show fields / Hide fields. Browser-checked on the stress fixture
-- [/] testing `testing-strategy` — every §43 row is green and mutation-checked (R1–R8, A1–A11, Q1–Q3, W1–W5) and the `people-filter-back` nav scenario passes; `make test`, `npm run check` and `npm run test` green 2026-12-03. Held at [/] only for /handoff §3d: the owner compares the built UI with the signed-off mockup before this last gate settles
+- [/] testing `testing-strategy` — every §44 row is green and mutation-checked (R1–R8, A1–A11, Q1–Q3, W1–W5) and the `people-filter-back` nav scenario passes; `make test`, `npm run check` and `npm run test` green 2026-12-03. Held at [/] only for /handoff §3d: the owner compares the built UI with the signed-off mockup before this last gate settles
 - [x] security `security-review` — rules SEC-12 to SEC-15 in security-perimeter.md; the built-code review (2026-12-03, through d46e71e4) found no vulnerability, MCP HTTP drain path included
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
@@ -66,12 +66,11 @@ lack a field's value, and how much providers contributed, with the Completeness 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [testing] Merge origin/main: it took §43 for F92 (Title Case), so F90's testing strategy becomes §44 — renumber F90's §43 refs (worklog, spec, test comments) as the 42→43 merge did — `docs/testing-strategy.md`
-2. [ ] [testing] /handoff §3d: owner compares the built Filters panel, chips and Studios Table with the signed-off mockups, then tick testing and mark #589 ready — `docs/design/provider-and-field-filters-handoff.md`
-3. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
-4. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
-5. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
-6. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
+1. [ ] [testing] /handoff §3d: owner compares the built Filters panel, chips and Studios Table with the signed-off mockups, then tick testing and mark #589 ready — `docs/design/provider-and-field-filters-handoff.md`
+2. [ ] [spec] The F55 spec's H1 still says "Entity Completeness Score (F55)", and people-poster-view.md also claims F55; rename it with the owner — `docs/specs/entity-completeness-score.md`
+3. [ ] [frontend] HOLODEX-628 (ring in the visitor preview) is moot: the ring is gone from every list (2026-11-14). Close it with F90's merge
+4. [ ] [architecture] On this epic's squash, replace "pending squash (HOLODEX-626)" with the commit — `docs/architecture/field-resolution.md`, `security-perimeter.md`
+5. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -86,8 +85,8 @@ lack a field's value, and how much providers contributed, with the Completeness 
 ### 2026-12-03 · the rest of §43 (R1, R2, R5–R7, A2, A4, A5, A7, nav)
 - skills: code-review, handoff
 - R2 `TestFieldStateFreshAfterEachWrite` (13 write paths through the real routes) found that `/media/ids` and smart playlists under an enriched sort read the cache undrained; fixed in `drainForFilter` (aa96830c). New: R1 page oracle, R5 distinct-field count and paging, R6 boot fill from 0075, R7 reads during a stuck boot drain, A2/A4/A5/A7 at API and MCP, the `people-filter-back` nav scenario (and the owner-only sort scenario moved off retired `completeness_asc`). Every new test mutation-checked; §43 rows updated. The pre-existing `missing_facet` half of the same drain gap → HOLODEX-649
-- Merging origin/main conflicts in `docs/testing-strategy.md`: main's F92 took §43, so F90 must become §44; stopped and reported rather than renumber unasked
-- handoff: Every §43 test is green; ready is held on two things — merge origin/main renumbering F90's testing strategy to §44 (Up next 1), then the owner's build-vs-mockup check (§3d) before ticking testing and marking #589 ready.
+- Merged origin/main (6 commits, F92 Title Case among them): main's F92 took §43, so on the owner's yes F90's testing strategy is now §44 (heading, sub-sections, the test comments and the worklog link); migrations unchanged (0076, 0077)
+- handoff: Every §44 test is green and origin/main is merged in; ready is held only on the owner's build-vs-mockup check (/handoff §3d, Up next 1), then tick testing and mark #589 ready.
 
 ### 2026-12-03 · §43 A6 and R8 tests
 - skills: code-review

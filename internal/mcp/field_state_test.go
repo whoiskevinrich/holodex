@@ -19,7 +19,7 @@ import (
 	"holodex/internal/repo"
 )
 
-// §43.5 A5, A2, SEC-12: search_videos refuses a visitor's has: as F87 refuses matched:, over
+// §44.5 A5, A2, SEC-12: search_videos refuses a visitor's has: as F87 refuses matched:, over
 // HTTP and over stdio, and the owner's matched:any counts only declared providers.
 func TestSearchHasOwnerOnlyAndMatchedDeclared(t *testing.T) {
 	database, err := db.Open(filepath.Join(t.TempDir(), "mcp.db"))

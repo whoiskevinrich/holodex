@@ -141,6 +141,9 @@ If a rule can't be met for a file, the trim is refused before it starts.
 **R3. Preflight refusals.** F77's refusals apply (read-only library, free space, encoder, missing
 file, deleted video), with the free space sized for the kept range. Also:
 - [ ] A file with a second video track is refused, because that track could only be cut on a keyframe.
+- [ ] A cover image is not a second video track, even when a tool saved it as one (a video track
+      holding a single picture). The trimmed file keeps every cover image unchanged, with no step for
+      the owner (HOLODEX-641).
 - [ ] A Matroska file with FLAC audio is trimmed like any other, with its audio intact and in sync.
 - [ ] **Save as edition** is refused when the edition name is empty, equals the original's edition, or
       the target filename already exists.

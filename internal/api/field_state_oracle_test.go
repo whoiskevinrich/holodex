@@ -102,9 +102,9 @@ func (e *rvEnv) checkCacheEqualsPage(t *testing.T, entityType string, id int64, 
 	}
 }
 
-// §43.4 R1, P0-2/P0-4: the cache equals the page. After one drain, for every fixture video,
+// §44.4 R1, P0-2/P0-4: the cache equals the page. After one drain, for every fixture video,
 // person and studio and every field the cache covers, shown is what that entity's detail
-// response displays. The fixture is §43's V1–V10 (V6, linked only through its Film, is a
+// response displays. The fixture is §44's V1–V10 (V6, linked only through its Film, is a
 // matched: case with no shown field of its own and is covered by A2), P1–P3 and S1–S3, plus
 // a removed value, a cleared field and an owner's upload.
 //
@@ -223,7 +223,7 @@ func TestFieldStateCacheEqualsThePage(t *testing.T) {
 		shows["studio"][s] = page
 	}
 
-	// The oracle isn't vacuous: the cases §43 names read as the strategy says.
+	// The oracle isn't vacuous: the cases §44 names read as the strategy says.
 	pin := func(entityType string, id int64, key string, want bool) {
 		t.Helper()
 		if got := shows[entityType][id][key]; got != want {

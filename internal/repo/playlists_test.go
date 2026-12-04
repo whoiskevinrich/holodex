@@ -13,7 +13,7 @@ func TestValidSortMatchesOrderBy(t *testing.T) {
 	if defaultClause != addedDesc {
 		t.Fatalf("orderBy default %q is not added_desc %q", defaultClause, addedDesc)
 	}
-	// F90 P0-6 (testing-strategy §43.3 Q3): a stored Completeness sort reads as the default,
+	// F90 P0-6 (testing-strategy §44.3 Q3): a stored Completeness sort reads as the default,
 	// and a new one can't be saved.
 	for _, retired := range []string{"completeness_asc", "completeness_desc"} {
 		if ValidSort(retired) {
