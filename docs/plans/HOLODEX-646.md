@@ -8,7 +8,7 @@ status: in-progress                 # DERIVED from the Gates below — nothing s
                              # `done` and `released` are read from here (a merge and a release are
                              # facts the checklist can't see). Any other value is ignored, so this
                              # field cannot drift. If the status looks wrong, a gate is wrong.
-profile: feature             # the gate posture (see flightplan.yaml `postures:`). Which gates this
+profile: full                # the gate posture (see flightplan.yaml `postures:`). Which gates this
                              # epic HAS — a judgment, so no hook sets it. SessionStart prompts every
                              # session until it does, and the Gates rows below are matched to it.
 depends-on: [HOLODEX-626]    # [KEY-…] cross-epic deps that must land first
@@ -32,7 +32,7 @@ Done means the owner can sort and filter Media by how many field decisions are s
 and every video card and list row shows the video's provider link state and that count. It's a
 follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
-**Design package:** [spec](../specs/decisions-left.md) · architecture: to be decided · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
+**Design package:** [spec](../specs/decisions-left.md) · architecture: an "undecided conflict" flag on F90's `entity_field_state` rows (decided 2026-12-03; the doc edit waits for F90) · [handoff](../design/decisions-left-handoff.md) · testing-strategy §: to be written
 
 ## Gates — definition of done
 
@@ -45,10 +45,12 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      /handoff writes [~] or [x]. -->
 
 - [x] spec `write-spec` → `docs/specs/**`
+- [/] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
+- [ ] security `security-review`
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -65,9 +67,10 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [architecture] Decide count-at-query-time vs a cache beside F90's field-state table; a cache is a fork, so switch posture to `full` and run `/architecture` — `docs/architecture/field-resolution.md`
+1. [ ] [architecture] After F90 merges, run `/architecture`: extend field-resolution.md's "Field presence and provider contribution are cached" section with the undecided-conflict flag (rejected: a separate count table — duplicate invalidation; per-read resolve — SQL can't sort it)  ⛔ blocked on HOLODEX-626 merging — `docs/architecture/field-resolution.md`
 2. [ ] [spec] After F90 merges, edit F90 P0-6/Goal 4 and F87's query-language spec in place, as "Changes other specs" says  ⛔ blocked on HOLODEX-626 merging — `docs/specs/`
-3. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
+3. [ ] [backend] Build notes: set the flag in `fieldStates` (internal/api/field_state.go) from replace-field Candidates vs the file candidate when not Decision.Standing; skip image fields and `local:*` slots; write a row when the flag is set even if not shown/enriched; bump the boot fingerprint; dismissed mark = separate per-page lookup on `enrichment_dismissals` (the resolver never reads it) — `internal/`
+4. [ ] [—] Design phase: push only. `/implement` opens the PR once the design gates are settled and F90 has merged.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -81,7 +84,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff
-- handoff: F91 spec and design are settled; the owner signed off the handoff + SVG at e8c2bd79. Next, decide whether the count is computed per read or cached (the cache choice is an architecture fork), then /implement once F90 (HOLODEX-626) merges.
+- handoff: F91 spec, design (signed off at e8c2bd79) and storage choice (a flag on F90's field-state rows; images never count, RD9) are settled; everything left waits on F90 (HOLODEX-626) merging. Then write the architecture section, make the two spec edits and /implement.
 
 ## Dropped — newest first (the reason is the point)
 

@@ -59,6 +59,8 @@ its field list.
 - **Fields the decision model doesn't cover**: tags, multi-value and merge fields, linked entities
   (actors, studio) and identity fields. *Why*: they have no standing source decision to make, so
   there is nothing to count ([field-resolution.md](../architecture/field-resolution.md)).
+- **Images** (poster and other image fields). *Why*: a provider's image almost always differs from the
+  file's cover art, so counting it would add one to nearly every linked video (RD9).
 - **Which provider disagrees.** The count doesn't say which source differs; the video's page does.
 
 ## Concepts
@@ -107,7 +109,7 @@ and filter.
 - [ ] A field where the provider agrees with the file doesn't count.
 - [ ] A field where the file is empty and a provider has a value doesn't count.
 - [ ] Two providers that both differ from the file on the same field count once.
-- [ ] Tags, actors and studio never count.
+- [ ] Tags, actors and studio never count, and neither does the poster.
 - [ ] A Film value that differs from the file counts, on a video with no provider link of its own.
 - [ ] A provider title that differs from the file's only in case counts when the title field has no
       casing rule, and doesn't count when its casing rule makes the two read the same.
@@ -193,6 +195,8 @@ None.
 - **RD8 Differs as the page shows it** (2026-12-03). Compared after the field's casing rule and
   otherwise exactly, so the count matches what the owner sees side by side, over looser matching
   that would hide visible differences.
+- **RD9 Images never count** (2026-12-03). The owner chose to exclude the poster and other images, as
+  tags, actors and studio are excluded, so the count isn't inflated by cover art that always differs.
 
 ## Timeline Considerations
 
