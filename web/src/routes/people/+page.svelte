@@ -41,7 +41,7 @@
 	// The owner's Filters panel (F90): provider link and field conditions, in the URL.
 	const ownerFilters = new EntityFilters('people', () => list.state.query, (q) => list.setQuery(q), () => isOwner);
 
-	// List/Poster display mode, persisted per page (F55 RD1) — a sibling key to sort's own
+	// List/Poster display mode, persisted per page (F93 RD1) — a sibling key to sort's own
 	// holodex:sort:people. Only the toggle's change handler writes it (F73 R7).
 	let activeView = $state<PersonView>(readView('people'));
 	const tableColumns = PEOPLE_COLUMNS.map((c) => ({
@@ -131,7 +131,7 @@
 		choosing = false;
 	}
 
-	// Poster view has no select-mode checkbox affordance (F55 RD2) — entering select mode
+	// Poster view has no select-mode checkbox affordance (F93 RD2) — entering select mode
 	// switches to List so the checkbox is visible, rather than leaving the click a dead end
 	// or hiding the button entirely.
 	function startSelect() {

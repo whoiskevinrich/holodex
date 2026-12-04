@@ -105,7 +105,7 @@ Card density: at the 8-column maximum (HOLODEX-331) a poster is ~130 px wide; a 
 
 ### People Poster View (`person/PersonPosterCard.svelte`)
 
-`/people` has a second layout — the F55 Poster View (HOLODEX-255) — whose card is a 2:3 portrait
+`/people` has a second layout — the F93 Poster View (HOLODEX-255) — whose card is a 2:3 portrait
 over a two-line caption (name, count). F65.4 covers every person card in a browse grid, so the ring
 rides the caption's count line under the **row rule**: `<CompletenessRing size="row" …/>` trailing,
 immediately before the count, in a `flex items-center gap-1.5` wrapper. The name line never moves

@@ -9,7 +9,7 @@ views). HOLODEX-57 (add to a playlist from the grid by multi-select) was split o
 **Builds on**: [`list-toolbar.md`](list-toolbar.md) (F73). This spec fills the toolbar's View slot
 on Media and Tags and adds a third view to People. It does not change F73's slot order, its
 list-state rules (R7) or how sort works (R2).
-**Builds on**: [`people-poster-view.md`](people-poster-view.md) (F55). People's List and Poster
+**Builds on**: [`people-poster-view.md`](people-poster-view.md) (F93). People's List and Poster
 views and the remembered People choice are unchanged.
 **Reuses**: [`studio-images.md`](studio-images.md) (F51). A tag's poster image follows the owner
 upload rules that studio and person images already have.
@@ -48,7 +48,7 @@ would repeat that.
 ## Non-Goals
 
 - **Multi-select in any view.** Adding videos to a playlist from the grid is HOLODEX-57's own
-  epic. People's merge selection stays in List view only (F55 RD2), and Tags' bulk select stays in
+  epic. People's merge selection stays in List view only (F93 RD2), and Tags' bulk select stays in
   Chips.
 - **New sort orders.** A header is clickable only when the toolbar's Sort already has a matching
   entry. This spec adds no entries.

@@ -63,7 +63,7 @@ func headshotVersionOf(people []model.Person, id int64) int64 {
 	return -1
 }
 
-// ListPeople's poster_id subquery mirrors headshot_id but for role='poster' (F55 P0-6).
+// ListPeople's poster_id subquery mirrors headshot_id but for role='poster' (F93 P0-6).
 // The two roles are independently fillable — a person can have one without the other —
 // so this asserts all four combinations in one table-driven pass rather than as four
 // separate tests, and specifically the two mixed cases a naive shared-subquery
