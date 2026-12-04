@@ -401,4 +401,4 @@ one forgotten caller leaks. **Rejected:** letting visitors use `has:` on fields 
 can already see. It would tell a visitor which fields the owner has left empty, and it would split
 one rule into a per-field one.
 
-Decided in: pending squash (HOLODEX-626).
+Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626).

@@ -341,7 +341,7 @@ or SQL-only enriched count. Mapping a provider's keys to canonical fields lives 
 `matched` SQL. Any later internal namespace would count until someone remembered to add it; the
 declared-provider list can't drift that way.
 
-Decided in: pending squash (HOLODEX-626).
+Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626).
 
 ## A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs
 
