@@ -18,6 +18,10 @@
 //     fact, not something a script can fix, so a collision is flagged only when a spec
 //     that is NOT on main claims a number some other spec also claims — the in-flight
 //     case that renumbering can still catch before merge.
+//   * A branch claims only the specs whose heading it added or changed since it forked
+//     from main. One cut before main renumbered a spec still carries the old number, and
+//     that stale copy is not a claim (otherwise a renumbered-away number stays blocked for
+//     as long as any old branch survives).
 //
 // Same mechanics otherwise: derived from git (read-only, never fetches), cached in a
 // gitignored file at the MAIN worktree root, --reserve for a number not yet in git.
@@ -164,11 +168,53 @@ export function parseGrep(text, ref) {
   return rows;
 }
 
+// The spec paths whose `# ` heading a branch added or changed, from
+// `git diff -U0 <trunk>...<branch>`: a new spec, or an edited H1. A spec the branch only
+// carries from before it forked is not in the set — its heading is main's past, not a claim.
+export function headingChangedPaths(diffText) {
+  const paths = new Set();
+  let path = null;
+  for (const line of diffText.split("\n")) {
+    if (line.startsWith("+++ ")) {
+      path = line.startsWith("+++ b/") ? line.slice(6).trimEnd() : null;
+    } else if (path && /^\+#\s/.test(line)) {
+      paths.add(path);
+    }
+  }
+  return paths;
+}
+
+// The trunk every branch's claims are measured against: origin/main, else local main.
+function trunkSha(cwd) {
+  for (const ref of ["refs/remotes/origin/main", "refs/heads/main"]) {
+    try {
+      return git(["rev-parse", "--verify", "--quiet", ref], cwd).trim();
+    } catch {
+      // not present; try the next
+    }
+  }
+  return null;
+}
+
 // Exported for scripts/hooks/feature-claims-guard.mjs, which needs the same claim set
 // at /write-spec time without shelling out and re-parsing this script's output.
+//
+// The trunk's specs all count. A branch's spec counts only when the branch added or changed
+// its heading since it forked (headingChangedPaths): a branch cut before main renumbered a
+// spec still carries the old number, and counting that copy would block the number forever.
 export function scanRefs(cwd) {
+  const trunk = trunkSha(cwd);
   const rows = [];
   for (const [sha, ref] of refsBySha(cwd)) {
+    let keep = null; // null = every spec on the ref counts
+    if (trunk && sha !== trunk) {
+      try {
+        keep = headingChangedPaths(git(["diff", "-U0", "--no-color", `${trunk}...${sha}`, "--", SPEC_GLOB], cwd));
+      } catch {
+        continue; // no merge base or an unreadable ref: nothing it can claim
+      }
+      if (keep.size === 0) continue;
+    }
     let out;
     try {
       out = git(["grep", "-E", "^# ", sha, "--", SPEC_GLOB], cwd);
@@ -177,7 +223,8 @@ export function scanRefs(cwd) {
       // (partial clone, pruned object). Neither should fail the run.
       continue;
     }
-    rows.push(...parseGrep(out, ref));
+    const found = parseGrep(out, ref);
+    rows.push(...(keep ? found.filter((r) => keep.has(`docs/specs/${r.slug}.md`)) : found));
   }
   return rows;
 }
