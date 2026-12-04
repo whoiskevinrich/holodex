@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Poster-grid card for the People index (F55) — a name/count block over the shared
+	// Poster-grid card for the People index (F93) — a name/count block over the shared
 	// 2:3 .portrait-frame well. Border/focus-ring are Tailwind utilities (matching
 	// people/+page.svelte's own conditional-border idiom and the app's existing
 	// focus-visible:ring-* convention); the hover-lift transform/shadow lives in

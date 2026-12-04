@@ -1,8 +1,8 @@
-# Design Handoff: Poster View for the People list page (F55)
+# Design Handoff: Poster View for the People list page (F93)
 
 **Status**: Draft (pre-implementation handoff)
 **Date**: 2026-08-05
-**Spec**: [`docs/specs/people-poster-view.md`](../specs/people-poster-view.md) (F55, Jira [HOLODEX-255](https://whoiskevinrich.atlassian.net/browse/HOLODEX-255))
+**Spec**: [`docs/specs/people-poster-view.md`](../specs/people-poster-view.md) (F93, Jira [HOLODEX-255](https://whoiskevinrich.atlassian.net/browse/HOLODEX-255))
 **Architecture**: none required — see the spec header ("New ADRs required: none")
 **Theming contract**: [ADR-021](../architecture/archive/ADR-021-frontend-theming-and-skins.md) + [`theming.md`](theming.md) — **tokens only, QA Cinémathèque.**
 
@@ -181,7 +181,7 @@ person-detail `PersonPoster`, none of which get this card's hover/border behavio
 ### CSS (new, additive — `app.css`, filed next to the `.portrait-frame` block)
 
 ```css
-/* ---- Person poster-grid card (F55) — hover/focus/conditional-border layered onto
+/* ---- Person poster-grid card (F93) — hover/focus/conditional-border layered onto
    .portrait-frame, scoped to this card only so PersonAvatar/PersonBanner/the
    person-detail PersonPoster are unaffected. */
 .poster-card-frame {

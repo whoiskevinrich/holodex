@@ -84,8 +84,11 @@ fields answers some of this, but it's a queue for working through gaps, not a wa
   or the owner's curation).
   - A value the owner's source decision hid doesn't count, and neither does one a provider stored for a
     different field the owner doesn't map.
-  - A field marked *not applicable* with no value counts as **missing** (RD4). Not applicable only keeps
-    an item out of the owner's queue.
+  - A field marked *not applicable* with no value counts as **missing** (RD4). Not applicable keeps an
+    item out of the owner's queue and F55's Missing field filter only.
+  - This is not F55's **Missing field** filter, which stays beside it
+    ([entity-completeness-score.md](entity-completeness-score.md), P0-4). That one offers only Critical
+    and Nice-to-have fields, leaves out a field marked not applicable, and counts as the queue does.
 - **Poster, photo and branding image**: images count as fields here. A video **has a poster** when it has
   a real poster, from the file's cover art, a provider or the owner. An automatic thumbnail doesn't count,
   even though it fills the card.
