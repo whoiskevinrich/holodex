@@ -15,6 +15,10 @@ depends-on: []               # [KEY-…] cross-epic deps that must land first
 release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
+approved:
+  design:
+    on: 2026-12-03
+    at: d3091e95
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -61,12 +65,11 @@ title. Nothing saves until Save.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [design] Owner signs off the handoff + mockup, then /implement opens the Draft PR — `docs/design/video-title-case-handoff.md`
-2. [ ] [testing] Add the F92 entry (conversion unit cases, suggestion/undo component cases, QA list) — `docs/testing-strategy.md`
-3. [ ] [frontend] Title Case conversion + unit tests from spec P0-1 — `web/src/lib/`
-4. [ ] [frontend] `NameEditControl` opt-in `titleCase` button with Undo label, and `open(value)` — `web/src/lib/components/entity/NameEditControl.svelte`
-5. [ ] [frontend] Owner-only suggestion line under the title row — `web/src/routes/media/[id]/+page.svelte`
-6. [ ] [—] Library pass for one-case titles → HOLODEX-648
+1. [ ] [testing] Add the F92 entry (conversion unit cases, suggestion/undo component cases, QA list) — `docs/testing-strategy.md`
+2. [ ] [frontend] Title Case conversion + unit tests from spec P0-1 — `web/src/lib/`
+3. [ ] [frontend] `NameEditControl` opt-in `titleCase` button with Undo label, and `open(value)` — `web/src/lib/components/entity/NameEditControl.svelte`
+4. [ ] [frontend] Owner-only suggestion line under the title row — `web/src/routes/media/[id]/+page.svelte`
+5. [ ] [—] Library pass for one-case titles → HOLODEX-648
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -79,8 +82,8 @@ title. Nothing saves until Save.
 -->
 
 ### 2026-12-03 · session
-- skills: design-handoff
-- handoff: Spec (F92) and design handoff + SVG mockup are committed and the epic waits on the owner's design sign-off; next, run /implement to show the mockup, record the yes and open the Draft PR.
+- skills: design-handoff, implement
+- handoff: Crossed into build — design signed off at d3091e95; draft PR open. Start at the testing-strategy F92 entry, then the Title Case conversion in web/src/lib/.
 
 ## Dropped — newest first (the reason is the point)
 
