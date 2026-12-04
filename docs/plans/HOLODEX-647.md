@@ -3,7 +3,7 @@
 # Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing).
 # Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo).
 key: HOLODEX-647                 # the tracker key; must match the branch key regex
-status: in-progress                 # DERIVED from the Gates below — nothing settled is todo, some movement
+status: done                        # DERIVED from the Gates below — nothing settled is todo, some movement
                              # is in-progress, all settled with a release_note is in-review. Only
                              # `done` and `released` are read from here (a merge and a release are
                              # facts the checklist can't see). Any other value is ignored, so this
@@ -18,7 +18,7 @@ release_note: "A video whose title is all lowercase or ALL CAPS now offers its T
 approved:
   design:
     on: 2026-12-03
-    at: 9018ef8c   # re-pinned with the owner's yes after the main merge brought in #608's design files; this epic's own design files unchanged
+    at: 36a6a164   # #609's squash commit on main; docs/design/** is byte-identical to 9018ef8c, the branch-only merge commit the owner's yes was re-pinned to
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -46,7 +46,7 @@ title. Nothing saves until Save.
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [~] backend → `{cmd,internal,providers}/**` — no backend change: the save reuses the existing title decision and its collision check — until: the bulk pass (HOLODEX-648) needs a server-side list
+- [~] backend → `{cmd,internal,providers}/**` — no backend change: the save reuses the existing title decision and its collision check
 - [x] frontend → `web/src/**`
 - [x] testing `testing-strategy`
 
@@ -65,10 +65,8 @@ title. Nothing saves until Save.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [—] Squash-merge #609 once CI is green — `docs/plans/HOLODEX-647.md`
-2. [ ] [testing] After the merge, human QA 9 on main: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
-3. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
-4. [ ] [—] Library pass for one-case titles → HOLODEX-648
+1. [ ] [testing] Human QA 9 on main: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
+2. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -79,6 +77,10 @@ title. Nothing saves until Save.
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-03 · drop the bulk follow-up
+- skills: none
+- handoff: #609 merged as 36a6a164; the owner ruled bulk title fixing out of scope, so HOLODEX-648 is Won't Do and the spec no longer lists it — left: human QA 9 on main and the collision-verdict nit.
 
 ### 2026-12-03 · session
 - skills: design-handoff, implement, code-review
@@ -91,3 +93,5 @@ title. Nothing saves until Save.
      record, so its reason lives here. Shape:
 - [~] [testing] <thing you decided not to do> — dropped 2026-07-29, <why>
 -->
+
+- [~] [—] Library pass for one-case titles (HOLODEX-648, Won't Do) — dropped 2026-12-03, the owner ruled bulk title fixing out of scope (RD6); it was never a deferral
