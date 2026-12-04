@@ -28,8 +28,11 @@ suggestion that saves in one click (no chance to fix `Nyc` before it lands).
 
 ## Layout
 
-- **Suggestion line**: its own line inside the media page's `<header class="space-y-2">`, directly
-  after the title + edition row and before anything below it. It isn't placed in
+- **Suggestion line**: inside the title's own wrapper in the title + edition row, directly under
+  `NameEditControl`. That keeps it right under the title on a phone, where the row wraps and
+  "+ Set edition" and "Mark watched" would otherwise come between them (panel 4). While it shows, the
+  row aligns `items-baseline` instead of `items-center`, so the pills stay level with the title
+  rather than centring on the two-line title block (panel 1). It isn't placed in
   `NameEditControl`'s `trailing` slot, because that row never wraps (see the entity folder's
   CLAUDE.md), and the suggestion has to wrap on a phone.
 - **Title Case button**: in the edit form, after Cancel, on the same wrapping line as Save and

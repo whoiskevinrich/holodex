@@ -12,7 +12,7 @@ profile: feature             # the gate posture (see flightplan.yaml `postures:`
                              # epic HAS — a judgment, so no hook sets it. SessionStart prompts every
                              # session until it does, and the Gates rows below are matched to it.
 depends-on: []               # [KEY-…] cross-epic deps that must land first
-release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
+release_note: "A video whose title is all lowercase or ALL CAPS now offers its Title Case form under the title, and the title's edit form has a Title Case button."  # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
 approved:
@@ -47,8 +47,8 @@ title. Nothing saves until Save.
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [~] backend → `{cmd,internal,providers}/**` — no backend change: the save reuses the existing title decision and its collision check — until: the bulk pass (HOLODEX-648) needs a server-side list
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] frontend → `web/src/**`
+- [/] testing `testing-strategy` — §43 and the unit + component tests are in; held short of [x] until the owner compares the build with the approved mockup
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -65,11 +65,10 @@ title. Nothing saves until Save.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [testing] Add the F92 entry (conversion unit cases, suggestion/undo component cases, QA list) — `docs/testing-strategy.md`
-2. [ ] [frontend] Title Case conversion + unit tests from spec P0-1 — `web/src/lib/`
-3. [ ] [frontend] `NameEditControl` opt-in `titleCase` button with Undo label, and `open(value)` — `web/src/lib/components/entity/NameEditControl.svelte`
-4. [ ] [frontend] Owner-only suggestion line under the title row — `web/src/routes/media/[id]/+page.svelte`
-5. [ ] [—] Library pass for one-case titles → HOLODEX-648
+1. [ ] [design] Owner re-confirms the handoff's Layout edit and compares the build with the mockup, then mark #609 ready — `docs/design/video-title-case-handoff.md`
+2. [ ] [testing] Human QA 9: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
+3. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
+4. [ ] [—] Library pass for one-case titles → HOLODEX-648
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,8 +81,8 @@ title. Nothing saves until Save.
 -->
 
 ### 2026-12-03 · session
-- skills: design-handoff, implement
-- handoff: Crossed into build — design signed off at d3091e95; draft PR open. Start at the testing-strategy F92 entry, then the Title Case conversion in web/src/lib/.
+- skills: design-handoff, implement, code-review
+- handoff: Built and QA'd in Cinémathèque on the stress fixture (agent QA 1–8 pass); the suggestion moved into the title's wrapper, so the design sign-off needs re-confirming and the build comparing with the mockup before testing is ticked and #609 marked ready.
 
 ## Dropped — newest first (the reason is the point)
 
