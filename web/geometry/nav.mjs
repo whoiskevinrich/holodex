@@ -354,11 +354,29 @@ const SCENARIOS = [
 		key: 'back-restores-owner-only-sort-scroll',
 		qa: 'R7/R8 · EL7',
 		run: async ({ page }) => {
-			const list = '/?sort=completeness_asc';
+			const list = '/?sort=enriched_asc';
 			await goto(page, `${base}${list}`);
 			await scrollTo(page, 3000);
 			await openVisible(page, MEDIA_CARD, /^\/media\/\d+$/);
 			await backTo(page, list, 3000);
+		}
+	},
+	{
+		// F90: People under Most enriched with Birthdate missing. Back from a person brings the
+		// filter, its chip, the sort and the scroll back (testing-strategy §44.7).
+		key: 'people-filter-back',
+		qa: '§44.7 · P0-3',
+		run: async ({ page }) => {
+			await goto(page, `${base}/people?missing=birthdate&sort=enriched_desc`);
+			const list = here(page);
+			const q = new URL(list, base).searchParams;
+			expect(q.get('missing') === 'birthdate' && q.get('sort') === 'enriched_desc', `the list landed on ${list}`);
+			expect((await page.locator(CHIP).count()) === 1, 'the filter drew no chip');
+			await scrollTo(page, 600);
+			await openVisible(page, PERSON_ROW, /^\/people\/\d+$/);
+			await backTo(page, list, 600);
+			expect((await page.locator(CHIP).count()) === 1, 'Back lost the filter chip');
+			expect((await page.locator(SORT).inputValue()) === 'enriched_desc', 'Back lost the sort');
 		}
 	},
 	{

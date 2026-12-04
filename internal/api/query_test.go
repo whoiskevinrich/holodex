@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"holodex/internal/extract"
 	"holodex/internal/model"
 	"holodex/internal/query"
 	"holodex/internal/repo"
@@ -31,6 +32,7 @@ type queryFixture struct {
 func newQueryFixture(t *testing.T) *queryFixture {
 	t.Helper()
 	srv, r, sqlDB := filmEntityServer(t)
+	r.SetDeclaredProviders([]string{"provider-1"}) // filename is never declared (F90 P0-1)
 	ctx := context.Background()
 	fx := &queryFixture{base: srv.URL + "/api/v1", r: r, db: sqlDB, v: map[string]int64{}, tag: map[string]int64{}}
 	exec := func(q string, args ...any) sql.Result {
@@ -237,6 +239,23 @@ func TestQueryNegationAndEmpty(t *testing.T) {
 	}
 }
 
+// F90 P0-1: filename parsing writes shadow-store rows under its own provider name, but a
+// video whose only data came from its filename is not linked to a provider.
+// It failed against the code before the fix (testing-strategy §44.5 A1).
+func TestQueryMatchedAnyIgnoresFilename(t *testing.T) {
+	fx := newQueryFixture(t)
+	id := fx.v["Other Unmatched"]
+	if err := fx.r.UpsertEnrichment(context.Background(), model.EnrichEntityVideo, id, extract.Provider, "", map[string][]string{"title": {"Other Unmatched"}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := fx.expr(t, "matched:any", filmTok); slices.Contains(got, id) {
+		t.Errorf("matched:any includes a filename-only video: %v", got)
+	}
+	if got := fx.expr(t, "-matched:any", filmTok); !slices.Contains(got, id) {
+		t.Errorf("-matched:any drops a filename-only video: %v", got)
+	}
+}
+
 // A4: a bare word matches the title or the exact Tag; part of a Tag name is title only;
 // a Tag created later widens a stored bare word.
 func TestQueryBareWords(t *testing.T) {
@@ -394,6 +413,30 @@ func TestQueryExistingPlaylistsUnchanged(t *testing.T) {
 		slices.Sort(got)
 		if want := fx.ids(t, q, filmTok); !slices.Equal(got, want) {
 			t.Errorf("%s: playlist %v, /media %v", q, got, want)
+		}
+	}
+
+	// F90 (§44.5 A7): stored expr queries, one per F87 family plus OR and NOT, return the ids
+	// they always did. The one change is matched:, where filename parsing's rows stopped
+	// linking a video: Other Unmatched has only those, so it leaves matched:any.
+	if err := fx.r.UpsertEnrichment(context.Background(), model.EnrichEntityVideo, fx.v["Other Unmatched"], extract.Provider, "", map[string][]string{"title": {"Other Unmatched"}}); err != nil {
+		t.Fatal(err)
+	}
+	for e, want := range map[string][]int64{
+		`tag:sci-fi OR tag:comedy`:           fx.want("Blade Ward", "Cold Space", "Wizard Moon", "Funny Action", "Long Comedy"),
+		`person:"harrison ford" -tag:action`: fx.want("Blade Ward", "Cold Space", "Neither"),
+		`-(tag:action OR tag:comedy)`:        fx.all("Rush Hour", "Funny Action", "Other Hero", "Long Comedy"),
+		`studio:paramount -matched:any`:      fx.want("Para Unmatched"),
+		`matched:provider-1`:                 fx.want("Para Matched"),
+		`matched:any`:                        fx.want("Para Matched"),
+		`-matched:any`:                       fx.all("Para Matched"),
+	} {
+		plURL, stored := fx.smart(t, "expr="+url.QueryEscape(e), nil)
+		_, body := getJSONTok(t, plURL, filmTok)
+		got := numIDs(body["ids"])
+		slices.Sort(got)
+		if !slices.Equal(got, want) || !slices.Equal(got, fx.ids(t, stored, filmTok)) {
+			t.Errorf("%s (stored %s): playlist %v, want %v", e, stored, got, want)
 		}
 	}
 }

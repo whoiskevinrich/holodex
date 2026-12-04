@@ -259,6 +259,8 @@ type Options struct {
 	// baseline: the file candidate's value, the undecided file-first winner and a
 	// file pin's value, as fieldsource.FileCoverToken — so an undecided Poster row
 	// on a file with cover art reads `·file`, in sync, not a pending provider (F85).
+	// A pass that reads only whether a poster is shown (the F90 field-state drain) may pass
+	// any non-empty marker instead of the hash.
 	FileCover string
 }
 

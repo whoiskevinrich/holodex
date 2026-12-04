@@ -31,7 +31,7 @@ func (e *rvEnv) person(t *testing.T, name string) int64 {
 // checks it left no person dirty.
 func (e *rvEnv) drainPeople(t *testing.T) {
 	t.Helper()
-	if code, body := getJSONTok(t, e.srv.URL+"/api/v1/people?sort="+repo.SortCompletenessDesc, "s3cret"); code != http.StatusOK {
+	if code, body := getJSONTok(t, e.srv.URL+"/api/v1/people?sort="+repo.SortEnrichedDesc, "s3cret"); code != http.StatusOK {
 		t.Fatalf("drain: %d %v", code, body)
 	}
 	if n := e.dirtyPeople(t); n != 0 {
