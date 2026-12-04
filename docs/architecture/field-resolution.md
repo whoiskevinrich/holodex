@@ -362,7 +362,7 @@ pass could drift apart. **Rejected:** counting undecided fields per read. SQL ca
 count that Go computes afterwards, the same reason as above.
 
 Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626);
-the `undecided` flag is pinned when HOLODEX-646 merges.
+the `undecided` flag in [`4d0d780e`](https://github.com/whoiskevinrich/holodex/commit/4d0d780e) (HOLODEX-646).
 
 ## A person's winning values get a sibling index; computed fields are rewritten to SQL over their inputs
 
