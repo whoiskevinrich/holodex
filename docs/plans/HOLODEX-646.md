@@ -67,10 +67,9 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [design] Owner compares the built chip, column and sort to the signed-off mockup (handoff §3d) — `docs/design/decisions-left-mockup.svg`
-2. [ ] [security] `/security-review`: new owner-only sort, `decisions:` condition and tile field (visitor refusal tested) — `internal/`
-3. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
-4. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
+1. [ ] [security] `/security-review`: new owner-only sort, `decisions:` condition and tile field (visitor refusal tested) — `internal/`
+2. [ ] [testing] Write the F91 testing-strategy section and its tests — `docs/testing-strategy.md`
+3. [ ] [architecture] After the squash, pin the `undecided` flag's "Decided in" line in field-resolution.md — `docs/architecture/field-resolution.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -84,7 +83,7 @@ follow-up to F90 (HOLODEX-626) and lands after F90 merges.
 
 ### 2026-12-04 · F90 merged; architecture + cross-spec edits
 - skills: handoff, implement, code-review
-- handoff: Backend and frontend are built on draft PR #616 and QA'd live (chip on grid, Film page and related shelves; To decide column; Most to decide; `decisions:` chips). Next, the owner's build-vs-mockup check, then /security-review and the testing-strategy section.
+- handoff: Backend and frontend are built on draft PR #616 and QA'd live; the owner confirmed on 2026-12-04 that the build matches the signed-off mockup. Next, /security-review, then the F91 testing-strategy section.
 
 ### 2026-12-03 · session
 - skills: handoff, design-handoff
