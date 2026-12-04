@@ -18,7 +18,7 @@ release_note: "A video whose title is all lowercase or ALL CAPS now offers its T
 approved:
   design:
     on: 2026-12-03
-    at: d3091e95
+    at: 1d7f2e83
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -48,7 +48,7 @@ title. Nothing saves until Save.
 - [x] design `design-handoff` → `docs/design/**`
 - [~] backend → `{cmd,internal,providers}/**` — no backend change: the save reuses the existing title decision and its collision check — until: the bulk pass (HOLODEX-648) needs a server-side list
 - [x] frontend → `web/src/**`
-- [/] testing `testing-strategy` — §43 and the unit + component tests are in; held short of [x] until the owner compares the build with the approved mockup
+- [x] testing `testing-strategy`
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -65,10 +65,9 @@ title. Nothing saves until Save.
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [design] Owner re-confirms the handoff's Layout edit and compares the build with the mockup, then mark #609 ready — `docs/design/video-title-case-handoff.md`
-2. [ ] [testing] Human QA 9: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
-3. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
-4. [ ] [—] Library pass for one-case titles → HOLODEX-648
+1. [ ] [testing] Human QA 9: the suggestion reads as a quiet hint — `docs/design/video-title-case-handoff.md`
+2. [ ] [frontend] Hide the suggestion while a title collision verdict shows (review nit, skipped) — `web/src/routes/media/[id]/+page.svelte`
+3. [ ] [—] Library pass for one-case titles → HOLODEX-648
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,7 +81,7 @@ title. Nothing saves until Save.
 
 ### 2026-12-03 · session
 - skills: design-handoff, implement, code-review
-- handoff: Built and QA'd in Cinémathèque on the stress fixture (agent QA 1–8 pass); the suggestion moved into the title's wrapper, so the design sign-off needs re-confirming and the build comparing with the mockup before testing is ticked and #609 marked ready.
+- handoff: Built, QA'd in Cinémathèque (agent QA 1–8 pass), owner confirmed the build matches the mockup and re-signed the design at 1d7f2e83; every gate is settled and #609 is marked ready for review — next is human QA 9 and the merge.
 
 ## Dropped — newest first (the reason is the point)
 
