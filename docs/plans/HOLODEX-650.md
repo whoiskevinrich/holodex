@@ -26,7 +26,7 @@ the person-tile on-file glyph is deferred to HOLODEX-651 (a sibling, `Relates`).
 - [x] spec `write-spec` → `docs/specs/**` — F72 extended in place: Cast definitions, P0-6–P0-9, AC 8–13
 - [x] architecture `architecture` → `docs/architecture/**` — writeback.md: `videos.file_cast` from the write tag (rejected: mapped `file:` sources, ledger, extractor people list)
 - [x] design `design-handoff` → `docs/design/**` — tag-set handoff §5 + `cast-set-writeback-mockup.svg`; owner signed off 2026-12-04 ("Approved, build it")
-- [x] backend → `{cmd,internal,providers}/**` — migration 0078 `file_cast`, recorded at `UpsertVideo` from the Artist extra, scanner fill via `StatByPath`, `PersonIdentityKeys`, owner-only actors stamp (shared `applySetSync`), `writebackMedia` recompute, empty cast deletes Artist (no-op when the file has none)
+- [x] backend → `{cmd,internal,providers}/**` — migration 0079 `file_cast`, recorded at `UpsertVideo` from the Artist extra, scanner fill via `StatByPath`, `PersonIdentityKeys`, owner-only actors stamp (shared `applySetSync`), `writebackMedia` recompute, empty cast deletes Artist (no-op when the file has none)
 - [x] frontend → `web/src/**` — `isSetRow`/`isCastSetRow`, `setNouns`, one `setRowBody` snippet; owner confirmed the build matches the approved mockup (2026-12-04)
 - [x] testing `testing-strategy` — repo, guard, API (incl. visitor), worker, SPA unit, exiftool integration on MKV+MP4, live QA; stamp and owner gate mutation-checked
 - [~] security — no auth, access or infrastructure change

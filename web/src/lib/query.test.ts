@@ -176,6 +176,29 @@ describe('the watch conditions', () => {
 	});
 });
 
+// F91 handoff "Query chips": the decisions condition's chip words.
+describe('the decisions condition', () => {
+	const cond = (x: Partial<QueryNode>): QueryNode => ({ kind: 'cond', expr: '', field: 'decisions', ...x });
+	it('labels it from the handoff table', () => {
+		expect(condLabel(cond({ op: '>', lo: 0, label: '1 or more' }))).toBe('Decisions left');
+		expect(condLabel(cond({ op: '=', lo: 0, label: '0' }))).toBe('No decisions left');
+		expect(condLabel(cond({ op: '>', lo: 2, label: '3 or more' }))).toBe('Decisions left: more than 2');
+		expect(condLabel(cond({ op: '=', lo: 3, label: '3' }))).toBe('Decisions left: 3');
+		expect(condLabel(cond({ op: '..', lo: 1, hi: 3, label: '1 to 3' }))).toBe('Decisions left: 1 to 3');
+	});
+	it('folds -decisions:>0 into No decisions left, with the key glyph', () => {
+		const chip = (toChips(not(cond({ op: '>', lo: 0 }))) as { items: { chip: { label: string; negated: boolean; ownerOnly?: boolean } }[] }).items[0].chip;
+		expect(chip.label).toBe('No decisions left');
+		expect(chip.ownerOnly).toBe(true);
+		const zero = (toChips(not(cond({ op: '=', lo: 0 }))) as { items: { chip: { label: string } }[] }).items[0].chip;
+		expect(zero.label).toBe('Decisions left');
+	});
+	it('offers it to the owner alone', () => {
+		expect(fieldsFor(true)).toContain('decisions');
+		expect(fieldsFor(false)).not.toContain('decisions');
+	});
+});
+
 // §42.7 W2: the caret inside a person:( … ) bracket is on a Person field.
 describe('the caret inside a person bracket', () => {
 	it('switches to query mode as the bracket opens', () => {

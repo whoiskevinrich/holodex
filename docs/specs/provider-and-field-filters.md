@@ -52,6 +52,8 @@ fields answers some of this, but it's a queue for working through gaps, not a wa
 3. **"Has a value" agrees with the page.** A filter's answer matches what the entity's own page shows
    for that field.
 4. **Less on screen.** No completeness percentage or ring remains anywhere in the product.
+   [F91](decisions-left.md) later adds an owner-only card chip showing link state and decisions
+   left. That chip is a fact, not a score, so this goal still holds.
 5. **Visitors see no difference.** Everything here is owner-only.
 
 ## Non-Goals
@@ -178,7 +180,8 @@ a list reflects it.
 
 **P0-6 The score is retired.** The percentage, extras number, ring and Completeness sort are removed
 everywhere: cards, list rows, the person hover card, film scene rows and detail pages.
-- [ ] No completeness percentage or ring appears anywhere, for owner or visitor.
+- [ ] No completeness percentage or ring appears anywhere, for owner or visitor. F91's decisions-left
+      chip isn't a ring or a score, and its rules are in [decisions-left.md](decisions-left.md).
 - [ ] A saved sort preference, shared link or saved playlist using the Completeness sort opens with the
       list's default sort, with no error.
 - [ ] One-click refresh from a card goes with the ring. Refreshing from the entity's own page is unchanged.

@@ -147,7 +147,8 @@ func (q *Query) Display(ctx context.Context, r Resolver) (DisplayNode, error) {
 	return display(ctx, r, q.Root)
 }
 
-// playsLabel words a play count for a chip: `plays:>=3` is "3 or more" (handoff).
+// playsLabel words a count for a chip: `plays:>=3` is "3 or more" (handoff). F91's
+// `decisions:` count reads the same way.
 func playsLabel(c *Cond) string {
 	lo, hi := strconv.FormatInt(c.Lo, 10), strconv.FormatInt(c.Hi, 10)
 	switch c.Op {
@@ -188,7 +189,7 @@ func display(ctx context.Context, r Resolver, n Node) (DisplayNode, error) {
 			d.Label = DateLabel(t)
 		case t.Kind == KindNumber:
 			d.Label = condValue(t)
-		case t.Field == FieldPlays:
+		case t.Field == FieldPlays, t.Field == FieldDecisions:
 			d.Label = playsLabel(t)
 		}
 		if entityFields[t.Field] && t.ID > 0 {

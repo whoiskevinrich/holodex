@@ -125,9 +125,8 @@ func TestMigration0076_DeletingAnEntityClearsItsFieldState(t *testing.T) {
 // included; down restores the table and marks everything for the drain to refill.
 func TestMigration0077_RetiresTheScoreTable(t *testing.T) {
 	db, m := openAt(t)
-	// Pinned to 0077, not Up: Steps(-1) below must undo 0077, whatever ships after it.
-	if err := m.Migrate(77); err != nil {
-		t.Fatalf("migrate to 0077: %v", err)
+	if err := m.Migrate(77); err != nil { // pinned, so the one step down below is 0077's
+		t.Fatalf("migrate to 77: %v", err)
 	}
 	table := func(name string) int {
 		return count(t, db, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '`+name+`'`)
@@ -152,6 +151,33 @@ func TestMigration0077_RetiresTheScoreTable(t *testing.T) {
 	}
 	if n := count(t, db, `SELECT COUNT(*) FROM completeness_dirty WHERE entity_type = 'person'`); n != count(t, db, `SELECT COUNT(*) FROM people`) || n == 0 {
 		t.Errorf("0077 down left %d people dirty, want all of them", n)
+	}
+}
+
+// F91: 0078 adds entity_field_state.undecided and marks every video dirty so the drain fills
+// it; down drops rows that held only the flag, then the column.
+func TestMigration0078_AddsUndecided(t *testing.T) {
+	db, m := openAt(t)
+	if err := m.Migrate(77); err != nil {
+		t.Fatalf("migrate to 77: %v", err)
+	}
+	seedCompletenessFixture(t, db)
+	mustExec(t, db, `DELETE FROM completeness_dirty`)
+	if err := m.Migrate(78); err != nil {
+		t.Fatalf("migrate to 78: %v", err)
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM completeness_dirty WHERE entity_type = 'video'`); n != count(t, db, `SELECT COUNT(*) FROM videos`) || n == 0 {
+		t.Errorf("0078 up left %d videos dirty, want all of them", n)
+	}
+	mustExec(t, db, `INSERT INTO entity_field_state (entity_type, entity_id, field_key, shown, enriched, undecided) VALUES ('video', 1, 'title', 1, 0, 1), ('video', 1, 'director', 0, 0, 1)`)
+	if err := m.Steps(-1); err != nil {
+		t.Fatalf("0078 down: %v", err)
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM pragma_table_info('entity_field_state') WHERE name = 'undecided'`); n != 0 {
+		t.Error("0078 down kept the undecided column")
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM entity_field_state WHERE entity_id = 1`); n != 1 {
+		t.Errorf("0078 down left %d rows for video 1, want only the shown title", n)
 	}
 }
 

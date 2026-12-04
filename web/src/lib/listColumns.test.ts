@@ -23,15 +23,17 @@ describe('V7 the column lists are the handoff’s', () => {
 	const shape = (cols: readonly ColumnSpec<string>[]) =>
 		cols.map((c) => [c.header, c.align ?? 'left', c.keepBelow ?? 'always', c.ownerOnly ? 'owner' : 'all']);
 
-	it('Media: title, duration, res, added, size and enriched', () => {
+	it('Media: title, duration, res, added, size, enriched and to decide', () => {
 		expect(shape(MEDIA_COLUMNS)).toEqual([
 			['Title', 'left', 'always', 'all'],
 			['Duration', 'right', 'always', 'all'],
 			['Res', 'left', 'sm', 'all'],
 			['Added', 'left', 'sm', 'all'],
 			['Size', 'right', 'lg', 'owner'],
-			['Enriched', 'right', 'lg', 'owner']
+			['Enriched', 'right', 'lg', 'owner'],
+			['To decide', 'right', 'lg', 'owner'] // F91: sorts Most to decide only
 		]);
+		expect(MEDIA_COLUMNS.at(-1)?.sorts).toEqual([{ value: 'decisions_desc', dir: 'descending' }]);
 	});
 	it('People: name, videos and enriched', () => {
 		expect(shape(PEOPLE_COLUMNS)).toEqual([

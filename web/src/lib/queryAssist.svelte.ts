@@ -39,7 +39,8 @@ const HEADINGS: Record<string, string> = {
 	matched: 'Providers',
 	watched: 'Watched',
 	plays: 'Plays',
-	played: 'Played'
+	played: 'Played',
+	decisions: 'Decisions left'
 };
 
 /** GET /query/fields for this reader, loaded once per owner status and shared by every
@@ -206,6 +207,7 @@ export class QueryAssist {
 						rows = ['yes', 'no'].filter((x) => x.startsWith(p.toLowerCase())).map((x) => at(x));
 						break;
 					case 'plays':
+					case 'decisions':
 						break; // a number: nothing to list
 					case 'playlist':
 						// The server lists what this reader may name: a visitor, public ones only.

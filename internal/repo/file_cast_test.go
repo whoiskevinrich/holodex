@@ -13,7 +13,7 @@ import (
 // TestFileCast_RecordedAtUpsert covers F72 P0-6 (HOLODEX-650): every UpsertVideo records
 // the names in the cast write tag (Artist), split and deduped in file order, whatever other
 // person tags the file has. A file with no Artist records an empty cast, and a row never read
-// since 0078 reports unknown rather than "no cast".
+// since 0079 reports unknown rather than "no cast".
 func TestFileCast_RecordedAtUpsert(t *testing.T) {
 	r, db := newRepoDB(t)
 	ctx := context.Background()
@@ -42,7 +42,7 @@ func TestFileCast_RecordedAtUpsert(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, known, err := r.FileCast(ctx, id); known || err != nil {
-		t.Errorf("pre-0078 row: known=%v err=%v, want unknown", known, err)
+		t.Errorf("pre-0079 row: known=%v err=%v, want unknown", known, err)
 	}
 	if st, ok, err := r.StatByPath(ctx, v.FilePath); err != nil || !ok || st.FileTagsKnown {
 		t.Errorf("StatByPath with unknown cast: FileTagsKnown=%v ok=%v err=%v, want false so the scan re-reads it", st.FileTagsKnown, ok, err)

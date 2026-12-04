@@ -115,7 +115,7 @@ type VideoStat struct {
 	// fast-path so a delete is never undone by a re-scan of a still-present file.
 	Deleted bool
 	// FileTagsKnown is false while videos.file_tags or videos.file_cast is NULL —
-	// the row predates migration 0054 or 0078 and its file has never been re-read.
+	// the row predates migration 0054 or 0079 and its file has never been re-read.
 	// The fast-path treats that as changed so the next scan fills both once
 	// (HOLODEX-468, ADR-111 D1, F72 P0-6).
 	FileTagsKnown bool
@@ -477,6 +477,8 @@ func (f VideoFilter) orderBy() (string, []any) {
 		return enrichedOrder(model.EnrichEntityVideo, "v.id", "DESC") + ", v.id DESC", nil
 	case SortEnrichedAsc:
 		return enrichedOrder(model.EnrichEntityVideo, "v.id", "ASC") + ", v.id DESC", nil
+	case SortDecisionsDesc: // ties keep the default order (F91 P0-3)
+		return decisionsOrder("v.id") + ", v.id DESC", nil
 	default: // "added_desc" and anything unrecognized
 		return "v.id DESC", nil
 	}
@@ -648,7 +650,7 @@ func (r *Repo) ListVideoIDs(ctx context.Context, f VideoFilter) ([]int64, error)
 func ValidSort(s string) bool {
 	switch s {
 	case "added_desc", "added_asc", "updated_desc", "updated_asc", "title_asc", "title_desc", "duration_desc", "duration_asc",
-		"resolution_desc", "resolution_asc", "random", SortEnrichedDesc, SortEnrichedAsc:
+		"resolution_desc", "resolution_asc", "random", SortEnrichedDesc, SortEnrichedAsc, SortDecisionsDesc:
 		return true
 	}
 	return false

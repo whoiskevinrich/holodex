@@ -90,8 +90,8 @@ export interface ParsedQuery {
 export type QueryParseResult = ({ ok: true } & ParsedQuery) | { ok: false; error: QueryError };
 
 /** The fields a condition may name; `matched` is the owner's only. */
-export const QUERY_FIELDS = ['tag', 'person', 'studio', 'category', 'duration', 'year', 'added', 'updated', 'released', 'resolution', 'playlist', 'matched', 'has', 'watched', 'plays', 'played'] as const;
-export const OWNER_ONLY_FIELDS: readonly string[] = ['matched', 'has', 'watched', 'plays', 'played'];
+export const QUERY_FIELDS = ['tag', 'person', 'studio', 'category', 'duration', 'year', 'added', 'updated', 'released', 'resolution', 'playlist', 'matched', 'has', 'watched', 'plays', 'played', 'decisions'] as const;
+export const OWNER_ONLY_FIELDS: readonly string[] = ['matched', 'has', 'watched', 'plays', 'played', 'decisions'];
 
 /** Fields offered while typing, for this reader: a visitor is never offered `matched` (P0-5).
  * mapped is the reader's own list from the server, which already leaves out hidden fields. */
@@ -277,6 +277,12 @@ export function condLabel(n: QueryNode): string {
 		case 'played':
 		case 'plays':
 			return `${n.field}: ${name}`;
+		case 'decisions': // F91 handoff "Query chips"
+			if (n.op === '>' && (n.lo ?? 0) === 0) return 'Decisions left';
+			if ((!n.op || n.op === '=') && (n.lo ?? 0) === 0) return 'No decisions left';
+			if (n.op === '>') return `Decisions left: more than ${n.lo ?? 0}`;
+			if (!n.op || n.op === '=') return `Decisions left: ${n.lo ?? 0}`;
+			return `Decisions left: ${name}`;
 		case 'watched':
 			return n.value === 'no' ? 'unwatched' : 'watched';
 		case 'playlist':
@@ -301,10 +307,13 @@ export function fieldChipLabel(label: string, has: boolean): string {
 }
 
 /** A NOT chip's text: `not ` before the condition, except F90's own words for the two the
- * Filters panel writes (`-matched:any` is Not linked, `-has:x` is X: missing). */
+ * Filters panel writes (`-matched:any` is Not linked, `-has:x` is X: missing), and F91's
+ * `-decisions:>0`, which folds into No decisions left. */
 function negatedLabel(n: QueryNode): string {
 	if (n.field === 'matched' && n.value === 'any') return 'Not linked';
 	if (n.field === 'has') return fieldChipLabel(n.field_label ?? n.value ?? '', false);
+	if (n.field === 'decisions' && n.op === '>' && (n.lo ?? 0) === 0) return 'No decisions left';
+	if (n.field === 'decisions' && (!n.op || n.op === '=') && (n.lo ?? 0) === 0) return 'Decisions left';
 	return `not ${condLabel(n)}`;
 }
 

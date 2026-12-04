@@ -33,6 +33,13 @@ func HasThumbnailImage(state string) bool {
 	return state == ThumbnailEmbedded || state == ThumbnailGenerated || state == ThumbnailUploaded
 }
 
+// VideoDecisions is a video's decisions-left summary (F91): how many fields still wait on the
+// owner, and its provider link state ("linked", "unlinked" or "dismissed").
+type VideoDecisions struct {
+	Left int    `json:"left"`
+	Link string `json:"link"`
+}
+
 // Video is one indexed media file. file metadata is the source of truth; this
 // record is a rebuildable cache of it (ADR-003/004).
 type Video struct {
@@ -85,6 +92,9 @@ type Video struct {
 	// Enriched is the owner-only enriched count (F90 P0-4): how many fields a declared
 	// provider contributed to, for the Table view's Enriched column. Absent for a visitor.
 	Enriched *int `json:"enriched,omitempty"`
+	// Decisions is the owner-only decisions-left summary (F91) for the card chip and the To
+	// decide column. Absent for a visitor.
+	Decisions *VideoDecisions `json:"decisions,omitempty"`
 	// Watched is the owner's watched mark (F89 P0-9), stamped by the API layer for the
 	// owner only, so a visitor's payload never carries it (SEC-10).
 	Watched bool `json:"watched,omitempty"`

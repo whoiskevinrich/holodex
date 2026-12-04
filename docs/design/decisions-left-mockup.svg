@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="t d">
+  <title id="t">Decisions left (F91): card chip states, Media Table view column and sort</title>
+  <desc id="d">Five video cards show the owner-only chip: linked with 3 decisions left, linked and settled, unlinked, unlinked with 2 decisions from its Film, and every provider dismissed. Below, the Media Table view adds a To decide column after F90's Enriched column, sorted most first, beside the sort menu's owner group with Most to decide selected.</desc>
+  <defs>
+    <g id="i-link" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.5)">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </g>
+    <g id="i-unlink" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.5)">
+      <path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      <path d="M8 2v3M2 8h3M16 19v3M19 16h3"/>
+    </g>
+    <g id="i-dismissed" fill="none" stroke-width="2.5" stroke-linecap="round" transform="scale(0.5)">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M5.6 5.6 18.4 18.4"/>
+    </g>
+    <g id="i-check" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.5)">
+      <path d="M20 6 9 17l-5-5"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="560" fill="#0c0a09"/>
+  <g font-family="'Archivo Variable', Archivo, system-ui, sans-serif">
+
+  <!-- Section A: card chips -->
+  <text x="12" y="26" font-size="13" fill="#9b9082">Video card, owner only · bottom-left chip in the part badge's treatment (bg-black/70, rounded-theme, text-xs)</text>
+
+  <!-- Card 1: linked, 3 left -->
+  <g transform="translate(12,40)">
+    <rect width="176" height="99" rx="4" fill="#181310" stroke="#2a2622"/>
+    <rect x="6" y="75" width="30" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <use href="#i-link" x="11" y="78" stroke="#e8a33d"/>
+    <text x="26" y="88.5" font-size="12" fill="#e8a33d" font-variant-numeric="tabular-nums">3</text>
+    <text x="0" y="118" font-size="12" fill="#f3ece1">Linked · 3 to decide</text>
+    <text x="0" y="134" font-size="11" fill="#9b9082">"Linked, 3 decisions left"</text>
+  </g>
+
+  <!-- Card 2: linked, settled, beside a part badge -->
+  <g transform="translate(202,40)">
+    <rect width="176" height="99" rx="4" fill="#181310" stroke="#2a2622"/>
+    <rect x="6" y="75" width="33" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <use href="#i-link" x="11" y="78" stroke="#e8a33d"/>
+    <use href="#i-check" x="24" y="78" stroke="#f3ece1"/>
+    <rect x="43" y="75" width="44" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <text x="49" y="88.5" font-size="12" fill="#f3ece1">Part 2</text>
+    <text x="0" y="118" font-size="12" fill="#f3ece1">Linked · settled</text>
+    <text x="0" y="134" font-size="11" fill="#9b9082">part badge keeps its place after</text>
+  </g>
+
+  <!-- Card 3: unlinked, 0 -->
+  <g transform="translate(392,40)">
+    <rect width="176" height="99" rx="4" fill="#181310" stroke="#2a2622"/>
+    <rect x="6" y="75" width="22" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <use href="#i-unlink" x="11" y="78" stroke="#9b9082"/>
+    <text x="0" y="118" font-size="12" fill="#f3ece1">Unlinked · 0</text>
+    <text x="0" y="134" font-size="11" fill="#9b9082">mark only, never a check</text>
+  </g>
+
+  <!-- Card 4: unlinked, 2 from its Film -->
+  <g transform="translate(582,40)">
+    <rect width="176" height="99" rx="4" fill="#181310" stroke="#2a2622"/>
+    <rect x="6" y="75" width="30" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <use href="#i-unlink" x="11" y="78" stroke="#9b9082"/>
+    <text x="26" y="88.5" font-size="12" fill="#e8a33d" font-variant-numeric="tabular-nums">2</text>
+    <text x="0" y="118" font-size="12" fill="#f3ece1">Unlinked · 2 from its Film</text>
+    <text x="0" y="134" font-size="11" fill="#9b9082">count in accent: work waiting</text>
+  </g>
+
+  <!-- Card 5: every provider dismissed -->
+  <g transform="translate(772,40)">
+    <rect width="176" height="99" rx="4" fill="#181310" stroke="#2a2622"/>
+    <rect x="6" y="75" width="22" height="18" rx="4" fill="#000" fill-opacity="0.7"/>
+    <use href="#i-dismissed" x="11" y="78" stroke="#9b9082"/>
+    <text x="0" y="118" font-size="12" fill="#f3ece1">Every provider dismissed</text>
+    <text x="0" y="134" font-size="11" fill="#9b9082">"No provider has this video"</text>
+  </g>
+
+  <!-- Section B: Table view -->
+  <text x="12" y="222" font-size="13" fill="#9b9082">Media · Table view, owner only · To decide follows F90's Enriched column; its header sorts Most to decide</text>
+  <g transform="translate(12,236)">
+    <rect width="616" height="282" rx="4" fill="#15110e" stroke="#2a2622"/>
+    <text x="16" y="28" font-size="12" fill="#9b9082">Title</text>
+    <text x="300" y="28" font-size="12" fill="#9b9082">Studio</text>
+    <text x="508" y="28" font-size="12" fill="#9b9082" text-anchor="end">Enriched</text>
+    <text x="600" y="28" font-size="12" fill="#e8a33d" text-anchor="end">To decide ↓</text>
+    <line x1="0" y1="40" x2="616" y2="40" stroke="#2a2622"/>
+
+    <g font-size="14" fill="#f3ece1">
+      <!-- row 1 -->
+      <text x="16" y="70">Title one</text><text x="300" y="70" fill="#9b9082">Studio A</text>
+      <text x="508" y="70" text-anchor="end" font-variant-numeric="tabular-nums">6</text>
+      <use href="#i-link" x="566" y="60" stroke="#e8a33d"/>
+      <text x="600" y="70" text-anchor="end" font-variant-numeric="tabular-nums">5</text>
+      <line x1="0" y1="88" x2="616" y2="88" stroke="#2a2622"/>
+      <!-- row 2 -->
+      <text x="16" y="118">Title two</text><text x="300" y="118" fill="#9b9082">Studio B</text>
+      <text x="508" y="118" text-anchor="end" font-variant-numeric="tabular-nums">4</text>
+      <use href="#i-link" x="566" y="108" stroke="#e8a33d"/>
+      <text x="600" y="118" text-anchor="end" font-variant-numeric="tabular-nums">3</text>
+      <line x1="0" y1="136" x2="616" y2="136" stroke="#2a2622"/>
+      <!-- row 3: unlinked with Film decisions -->
+      <text x="16" y="166">Title three</text><text x="300" y="166" fill="#9b9082">Studio A</text>
+      <text x="508" y="166" text-anchor="end" fill="#9b9082">0</text>
+      <use href="#i-unlink" x="566" y="156" stroke="#9b9082"/>
+      <text x="600" y="166" text-anchor="end" font-variant-numeric="tabular-nums">2</text>
+      <line x1="0" y1="184" x2="616" y2="184" stroke="#2a2622"/>
+      <!-- row 4: linked settled -->
+      <text x="16" y="214">Title four</text><text x="300" y="214" fill="#9b9082">Studio C</text>
+      <text x="508" y="214" text-anchor="end" font-variant-numeric="tabular-nums">7</text>
+      <use href="#i-link" x="566" y="204" stroke="#e8a33d"/>
+      <text x="600" y="214" text-anchor="end" fill="#9b9082">0</text>
+      <line x1="0" y1="232" x2="616" y2="232" stroke="#2a2622"/>
+      <!-- row 5: unlinked, 0 -->
+      <text x="16" y="262">Title five</text><text x="300" y="262" fill="#9b9082">Studio B</text>
+      <text x="508" y="262" text-anchor="end" fill="#9b9082">0</text>
+      <use href="#i-unlink" x="566" y="252" stroke="#9b9082"/>
+      <text x="600" y="262" text-anchor="end" fill="#9b9082">0</text>
+    </g>
+  </g>
+
+  <!-- Section C: sort menu owner group -->
+  <text x="652" y="222" font-size="13" fill="#9b9082">Sort menu · owner group</text>
+  <g transform="translate(652,236)">
+    <rect width="296" height="160" rx="4" fill="#15110e" stroke="#2a2622"/>
+    <text x="16" y="28" font-size="12" fill="#9b9082">Owner</text>
+    <text x="16" y="60" font-size="14" fill="#f3ece1">Most enriched</text>
+    <text x="16" y="92" font-size="14" fill="#f3ece1">Least enriched</text>
+    <rect x="6" y="104" width="284" height="30" rx="4" fill="#181310"/>
+    <text x="16" y="124" font-size="14" fill="#e8a33d">Most to decide</text>
+    <text x="16" y="152" font-size="11" fill="#9b9082">new · 14 characters · one direction only</text>
+  </g>
+  <text x="652" y="428" font-size="12" fill="#9b9082">Ties keep the list's default order. Link state</text>
+  <text x="652" y="446" font-size="12" fill="#9b9082">never reorders: rows 3 and 4 sort by count alone.</text>
+  <text x="652" y="476" font-size="12" fill="#9b9082">Visitors: no chip, no column, no sort.</text>
+  </g>
+</svg>

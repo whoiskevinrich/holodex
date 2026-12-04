@@ -25,7 +25,8 @@ export const MEDIA_SORTS: readonly { value: SortOrder; label: string; ownerOnly?
 	{ value: 'resolution_asc', label: 'Resolution — lowest' },
 	{ value: 'random', label: 'Random' },
 	{ value: 'enriched_desc', label: 'Most enriched', ownerOnly: true },
-	{ value: 'enriched_asc', label: 'Least enriched', ownerOnly: true }
+	{ value: 'enriched_asc', label: 'Least enriched', ownerOnly: true },
+	{ value: 'decisions_desc', label: 'Most to decide', ownerOnly: true } // F91 P0-3
 ];
 
 export const SORT_ORDERS: readonly SortOrder[] = MEDIA_SORTS.map((s) => s.value);

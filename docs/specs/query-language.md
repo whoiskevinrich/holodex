@@ -103,6 +103,8 @@ needs a well-defined query to translate into, and today there isn't one.
     a video's filename parse doesn't count.
   - **has**: the video has a value for a field (`has:director`, `-has:poster`). Owner-only; F90 owns
     the rules.
+  - **decisions**: how many field decisions are left on the video, with a comparison
+    (`decisions:>0`, `decisions:0`). Owner-only; [F91](decisions-left.md) owns the rules.
   - **Bare words** (no `field:`): a video matches when its title contains the word **or** it has
     the Tag whose name or alias is exactly that word (with that Tag's descendants). A bare word
     never matches a person or a studio; those need `person:` and `studio:`. Quote a phrase to

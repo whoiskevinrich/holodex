@@ -121,12 +121,17 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 	}
 	authorized := h.auth.authorized(r)
 	var watched map[int64]bool
+	var decisions map[int64]*model.VideoDecisions // F91's chip, owner-only like watched
 	if authorized {
 		ids := make([]int64, len(fvs))
 		for i, fv := range fvs {
 			ids[i] = fv.Video.ID
 		}
 		if watched, err = h.repo.WatchedVideos(r.Context(), ids); err != nil {
+			h.fail(w, "film videos", err)
+			return
+		}
+		if decisions, err = h.videoDecisions(r.Context(), ids); err != nil {
 			h.fail(w, "film videos", err)
 			return
 		}
@@ -137,6 +142,7 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		h.setThumbnailURL(&fv.Video)
 		h.setMontageURL(&fv.Video)
 		fv.Video.Watched = watched[fv.Video.ID]
+		fv.Video.Decisions = decisions[fv.Video.ID]
 		redactFileMetadataForVisitor(&fv.Video, authorized)
 		if fv.IsFullFilm {
 			fv.Edition = h.videoEdition(r.Context(), fv.Video.ID)
