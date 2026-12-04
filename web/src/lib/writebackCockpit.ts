@@ -8,8 +8,9 @@ import {
 	fileCandidateValue,
 	isCleared,
 	isLocalSource,
+	isCastSetRow,
 	isReplaceField,
-	isTagSetRow,
+	isSetRow,
 	isWritable,
 	resolveSelection,
 	type SourceChip
@@ -25,8 +26,8 @@ export interface StagedPick {
 
 // isCockpitRow is true for the rows that get a chooser: every replace field — text (chip
 // row / stacked rows) and image_url (image tiles, HOLODEX-403 / ADR-101 D3). Merge rows
-// never carry a decision (RD1) and get no chooser; the tag set row among them still writes
-// (isTagSetRow, HOLODEX-401 — its applied set is curated on the page, not here).
+// never carry a decision (RD1) and get no chooser; the set rows among them still write
+// (isSetRow: tags HOLODEX-401, cast HOLODEX-650 — each set is curated on the page, not here).
 export function isCockpitRow(field: ResolvedField): boolean {
 	return isReplaceField(field);
 }
@@ -104,7 +105,7 @@ export function rowClass(field: ResolvedField, value: string): RowClass {
 	if (!isWritable(field)) return 'unwritable';
 	// The tag set row has no per-value candidates; the server's set comparison is the verdict,
 	// and an unknown one (file tags never recorded) writes, like any unverifiable decision.
-	if (isTagSetRow(field)) return field.in_sync === true ? 'matches' : 'write';
+	if (isSetRow(field)) return field.in_sync === true ? 'matches' : 'write';
 	if (field.candidates !== undefined && value.trim() === fileCandidateValue(field).trim()) {
 		return 'matches';
 	}
@@ -188,7 +189,7 @@ export function willWrite(
 ): boolean {
 	// The tag set row (HOLODEX-401): the applied set is the standing decision, so it writes
 	// whenever the file lags or is unread — no pick, no checkbox; Cancel is the opt-out.
-	if (isTagSetRow(field)) return rowClass(field, value) === 'write';
+	if (isSetRow(field)) return rowClass(field, value) === 'write';
 	if (!isCockpitRow(field)) return false;
 	if (rowClass(field, value) !== 'write') return false;
 	if (isBlankCustom(opts.staged) && !writesClear(field, opts.staged)) return false;
@@ -220,7 +221,7 @@ export function writeEntry(
 	if (writesClear(field, staged)) return { field: field.canonical, clear: true };
 	return {
 		field: field.canonical,
-		values: isTagSetRow(field) ? field.values : [value].filter((v) => v.length > 0),
+		values: isSetRow(field) ? field.values : [value].filter((v) => v.length > 0),
 		source: field.winning_source ?? ''
 	};
 }
@@ -242,7 +243,7 @@ export function savesDecisionOnly(
 	return needsDecision(field, chips, opts.staged);
 }
 
-// TagSetDiff is the tag set row's chip model (HOLODEX-401, handoff §1): the write set split by
+// TagSetDiff is a set row's chip model (tags HOLODEX-401, cast HOLODEX-650; handoff §1, §5): the write set split by
 // the server's per-item `on_file`, plus the file-only tags a write drops. `known` is false while
 // the file's tags were never recorded — then every applied tag is listed plainly in `applied`.
 export interface TagSetDiff {
@@ -251,6 +252,21 @@ export interface TagSetDiff {
 	onFile: string[];
 	willAdd: string[];
 	willDrop: string[];
+}
+
+// SetNouns is the only thing that differs between the two set rows' bodies (handoff §5): the
+// chip list's accessible name, the counted noun in "Writes the {n} …", and the empty-set line.
+export interface SetNouns {
+	list: string;
+	count: string;
+	clears: string;
+}
+
+export function setNouns(field: ResolvedField, n: number): SetNouns {
+	if (isCastSetRow(field)) {
+		return { list: 'People to write', count: `${n === 1 ? 'person' : 'people'} on this page`, clears: "Clears the file's cast." };
+	}
+	return { list: 'Tags to write', count: `applied tag${n === 1 ? '' : 's'}`, clears: "Clears the file's tags." };
 }
 
 export function tagSetDiff(field: ResolvedField): TagSetDiff {

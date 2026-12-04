@@ -64,13 +64,19 @@ func TagNameKey(s string) string {
 // genres writer's extra-key filter and the on-file read-back (ADR-111 D2), so
 // "kept on write" and "on the file" can never disagree.
 func (r *Repo) TagIdentityKeys(ctx context.Context, names []string) (map[string]string, error) {
+	return r.identityKeys(ctx, model.EntityTag, TagNameKey, names)
+}
+
+// identityKeys is TagIdentityKeys / PersonIdentityKeys for one entity type, keyed by
+// that type's name key (the Go mirror of nameKeyExpr).
+func (r *Repo) identityKeys(ctx context.Context, entityType string, nameKey func(string) string, names []string) (map[string]string, error) {
 	out := make(map[string]string, len(names))
 	for _, n := range names {
-		k := TagNameKey(n)
+		k := nameKey(n)
 		if _, done := out[k]; done || k == "" {
 			continue
 		}
-		id, ok, err := r.LookupEntityIDByName(ctx, model.EntityTag, n)
+		id, ok, err := r.LookupEntityIDByName(ctx, entityType, n)
 		if err != nil {
 			return nil, err
 		}

@@ -28,7 +28,7 @@
 	import { toMessage, providerFromWinningSource } from '#lib/format.ts';
 	import {
 		fileCandidateValue,
-		isTagSetRow,
+		isSetRow,
 		isWritable,
 		needsWriteback,
 		resolveSelection,
@@ -47,6 +47,7 @@
 		savesDecisionOnly,
 		stacksCandidates,
 		stagedValue,
+		setNouns,
 		tagSetDiff,
 		willWrite,
 		writeEntry
@@ -130,8 +131,9 @@
 	// back (ADR-093). Everything else is listed but inert until the owner acts: a cockpit row
 	// writes once a chip is picked (willWrite) — a poster tile included, whose write triggers
 	// the server-side download + cover-art embed. Merge rows have nothing to decide here (no
-	// decision model, RD1), so they are read-only — except the tag set row (HOLODEX-401), which
-	// writes the applied tags whenever the file lags; the tags themselves are curated on the page.
+	// decision model, RD1), so they are read-only — except the set rows (tags HOLODEX-401, cast
+	// HOLODEX-650), which write the applied set whenever the file lags; the set itself is curated
+	// on the page.
 	// svelte-ignore state_referenced_locally — fields prop is stable for the dialog's lifetime
 	const rows = $state<Row[]>(fields.map(seedRow));
 
@@ -194,8 +196,8 @@
 	// it behind the disclosure would let the footer promise a write the owner cannot see.
 	// The header's "· {n} out of sync" is therefore a lower bound on this group, never more.
 	function leadRow(row: Row): boolean {
-		// The tag set row leads whenever it writes — an unread file (in_sync unknown) included.
-		if (isTagSetRow(row.field)) return rowWillWrite(row);
+		// A set row leads whenever it writes — an unread file (in_sync unknown) included.
+		if (isSetRow(row.field)) return rowWillWrite(row);
 		if (!isCockpitRow(row.field)) return needsWriteback(row.field);
 		return !!row.field.decision?.standing && rowClass(row.field, row.originalValue) === 'write';
 	}
@@ -462,11 +464,12 @@
 <!-- The tag set row's body (HOLODEX-401, docs/design/tag-set-writeback-handoff.md §1): the applied
      tags against the file's, as static chips — on file · will add · will drop — then one summary
      line. Nothing here is a control: tags are curated on the page, and the row writes on open. -->
-{#snippet tagSetBody(field: ResolvedField)}
+{#snippet setRowBody(field: ResolvedField)}
 	{@const diff = tagSetDiff(field)}
 	{@const n = diff.applied.length}
 	{@const drops = diff.willDrop}
-	<ul role="list" aria-label="Tags to write" class="flex flex-wrap gap-1.5">
+	{@const nouns = setNouns(field, n)}
+	<ul role="list" aria-label={nouns.list} class="flex flex-wrap gap-1.5">
 		{#if diff.known}
 			{#each diff.onFile as name (name)}
 				<li class="rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink wrap-anywhere">
@@ -491,11 +494,11 @@
 	</ul>
 	<p class="mt-1 text-xs text-muted">
 		{#if !diff.known}
-			Not read from this file yet — writes the {n} applied tag{n === 1 ? '' : 's'}.
+			Not read from this file yet — writes the {n} {nouns.count}.
 		{:else if n === 0}
-			Clears the file's tags.
+			{nouns.clears}
 		{:else}
-			Writes the {n} applied tag{n === 1 ? '' : 's'}.
+			Writes the {n} {nouns.count}.
 			{#if drops.length > 0}
 				<span class="text-ink">{drops.join(', ')}</span>
 				{drops.length === 1 ? 'is' : 'are'} on the file but won't be written.
@@ -508,7 +511,7 @@
 				{@const writable = isWritable(row.field)}
 				{@const tag = sourceTag(row.field.winning_source)}
 				{@const cockpit = isCockpitRow(row.field)}
-				{@const tagSet = isTagSetRow(row.field)}
+				{@const setRow = isSetRow(row.field)}
 				{@const fileVal = fileCandidateValue(row.field)}
 				<!-- matchesFile drives both the "matches the file" line and the gutter's non-checkable
 				     "=" tier (R4.3). Calls the same rowMatchesFile() used by submit()'s filter, rather
@@ -534,8 +537,8 @@
 					     information. Which data CAN reach the file is on the header line (→ tag, or
 					     "no file tag for this container"), independent of the gutter. -->
 					<div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center">
-						<!-- A writable tag set row takes the ↧ / = glyphs below like a cockpit row. -->
-						{#if !cockpit && !(tagSet && writable)}
+						<!-- A writable set row takes the ↧ / = glyphs below like a cockpit row. -->
+						{#if !cockpit && !(setRow && writable)}
 							<svg
 								class="h-4 w-4 text-muted"
 								viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
@@ -652,10 +655,10 @@
 								<span class="text-ink">{rowValue(row) || '—'}</span>
 								<span>— matches the file</span>
 							</p>
-						{:else if tagSet}
-							{@render tagSetBody(row.field)}
+						{:else if setRow}
+							{@render setRowBody(row.field)}
 						{:else}
-							<!-- Merge (multi) row other than tags: no decision model (RD1), so nothing to
+							<!-- Merge (multi) row other than a set row: no decision model (RD1), so nothing to
 							     decide and nothing written from here. Read-only. -->
 							<p class="text-xs text-muted">
 								<span class="text-ink">{row.value || '—'}</span>

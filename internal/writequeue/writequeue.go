@@ -309,6 +309,7 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 	if writesGenres && !slices.ContainsFunc(mapped, func(m writeback.Mapped) bool { return m.Source == SourceRevert }) {
 		mapped = q.withTagKeyFilter(ctx, job, v, mapped)
 	}
+	mapped = q.dropNoopCastDelete(ctx, v, mapped)
 	if len(mapped) == 0 {
 		// Nothing writable for this container — a success no-op, recorded so the
 		// operator sees why (e.g. .avi with no tag mapping).
@@ -400,6 +401,22 @@ func (q *Queue) withTagKeyFilter(ctx context.Context, job *repo.WritebackJob, v 
 		if err == nil && cur[genresField] == "" {
 			mapped = slices.Delete(mapped, i, i+1)
 		}
+	}
+	return mapped
+}
+
+// dropNoopCastDelete drops an empty cast set's delete (F72 P0-8b) when the file has no
+// cast tag to clear — the same rule withTagKeyFilter applies to a Genre delete, since
+// on Matroska the write would be a full remux for nothing. A read failure keeps the
+// delete: writing it is harmless, skipping it could leave a stale cast.
+func (q *Queue) dropNoopCastDelete(ctx context.Context, v *model.Video, mapped []writeback.Mapped) []writeback.Mapped {
+	i := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.Field == "actors" && m.Delete })
+	if i < 0 {
+		return mapped
+	}
+	cur, err := q.readCurrent(ctx, v.FilePath, []writeback.Mapped{mapped[i]})
+	if err == nil && cur["actors"] == "" {
+		return slices.Delete(mapped, i, i+1)
 	}
 	return mapped
 }
@@ -521,8 +538,8 @@ func (q *Queue) Revert(ctx context.Context, batchID string) ([]int64, error) {
 //
 // Two shapes bypass the canonical mapping (ADR-110): a TagKeyFieldPrefix field
 // (a derived tag-key write's revert) is written under its own tag name, but only
-// when writeback.ValidTagKeyName allows it; and a genres field with no values
-// deletes the Genre tag — the written set is empty, so the file holds no tags.
+// when writeback.ValidTagKeyName allows it; and a set field (genres, actors — F72)
+// with no values deletes its tag — the written set is empty, so the file holds none.
 //
 // A Clear field (ADR-120 D4) deletes its write target and each of its live
 // mapping sources, every name held to writeback.ValidClearTagName here, in the
@@ -567,8 +584,8 @@ func buildBatch(fields []JobField, container string, clearSources ClearSourcesFu
 			continue
 		}
 		if len(cleaned) == 0 {
-			if f.Field == genresField {
-				if tag, ok := writeback.TagForField(genresField, container); ok {
+			if writeback.IsSetField(f.Field) {
+				if tag, ok := writeback.TagForField(f.Field, container); ok {
 					direct = append(direct, writeback.Mapped{Field: f.Field, TagName: tag, Source: f.Source, Delete: true})
 				}
 			}

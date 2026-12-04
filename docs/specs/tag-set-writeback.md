@@ -1,7 +1,8 @@
-# Spec: Tag set writeback — write tags from the dialog, and show which are on the file (F72)
+# Spec: Set writeback — write Tags and Cast from the dialog, and show what is on the file (F72)
 
 **Status**: Draft
-**Story**: [HOLODEX-401](https://whoiskevinrich.atlassian.net/browse/HOLODEX-401) (epic HOLODEX-167 Writeback)
+**Story**: [HOLODEX-401](https://whoiskevinrich.atlassian.net/browse/HOLODEX-401) (epic HOLODEX-167 Writeback) ·
+Cast: [HOLODEX-650](https://whoiskevinrich.atlassian.net/browse/HOLODEX-650)
 **Owner**: Project owner
 **Date**: 2026-09-26
 **Architecture**: [ADR-111](../architecture/archive/ADR-111-recorded-file-tag-set.md) · **Design**:
@@ -23,12 +24,19 @@ actually on the file:
 > "I don't care where the tags came from. I care about what tags are applied … and if they exist on the
 > media file." — owner, 2026-09-16
 
+The cast has the same gap (HOLODEX-650). Adding or removing a person in the People section never lights
+the Write button, and the dialog's Cast row reads "Nothing to decide here yet". Holodex already writes
+the cast in two other cases: when a person is renamed and when two people are merged. The owner's own
+cast edits are the only ones that never reach the file.
+
 ## Goals
 
 1. The writeback dialog writes the video's tags as one set, in the same atomic job as the other rows.
 2. The dialog shows the set diff, *applied ∪ file*, one chip per tag: **on file**, **will add**, **will
    drop**.
 3. On the media page, owner tag chips carry a glyph saying whether each tag is on the file.
+4. The dialog writes the video's cast the same way: as one set, with the same three chip groups, and
+   counted by the Write button whenever the page's people differ from the file's.
 
 ## Non-goals
 
@@ -36,7 +44,11 @@ actually on the file:
   `·provider` suffix on owner chips goes away (ADR-111 Consequences).
 - **Editing tags in the dialog.** Tags are curated in the page's Tags section. The dialog shows the
   consequence and writes it; it has no chooser, no per-chip toggle and no checkbox (HOLODEX-400).
-- **Other merge fields** (people, studios). They keep the read-only merge row (RD1).
+- **Other merge fields** (director, studios and the rest). They keep the read-only merge row (RD1).
+  Director has no file tag to write to in any container, which HOLODEX-217 owns.
+- **Editing the cast in the dialog.** People are added and removed in the page's People section, the
+  same way tags are curated in Tags.
+- **An on-file glyph on person tiles.** Deferred to HOLODEX-651 (owner, 2026-12-04).
 - **Film pages.** The film dialog has no genres set row, so nothing changes there.
 - **Attach/detach writing the file.** Still no (ADR-110 owner decision). The file changes only on Write.
 - **Backfilling file tags at boot.** Unknown until the file is next re-extracted (owner,
@@ -54,6 +66,15 @@ actually on the file:
   (`videos.file_tags`). Unknown (`NULL`) until the video's first scan after this ships.
 - **Same tag**: the two names share a tag name key, or they resolve to one tag entity through
   aliases and merges. This is the rule the writer's filter already uses (ADR-111 D2).
+- **Cast tag**: the file tag the cast is written to for the video's container: `Artist` on most
+  containers and `QuickTime:Artist` on MP4. It is fixed by the container, not by the owner's mapping.
+- **Wc (written cast)**: the cast the People section shows, each person once by their canonical name.
+  It is the resolved actors value after the owner's adds and removals.
+- **Fc (file cast)**: the names Holodex last read from the file's cast tag. It is recorded at every
+  scan and re-extract, whether or not the owner's mapping reads that tag. It is unknown until the
+  video's first scan after HOLODEX-650 ships.
+- **Same person**: the two names share a name key, or they name one person through aliases and
+  merges. An alias spelling on the file therefore counts as that person being on the file.
 
 ## Requirements
 
@@ -116,6 +137,44 @@ from P0-3. This is the 2B treatment (owner, 2026-09-26):
 
 Visitors see the plain link chip, unchanged.
 
+### P0-6 · Record the file's cast
+Every scan and re-extract records Fc, the names in the cast tag, in file order and without
+duplicates. A file with no cast tag records an empty cast, which is different from unknown. Videos
+read before HOLODEX-650 stay unknown until their next re-extract. The background scan re-reads each
+such file once, as it does for tags (HOLODEX-468), and nothing is filled at boot (owner, 2026-12-04).
+
+### P0-7 · The actors row carries the diff
+The video's actors row reports the cast diff exactly as P0-2 does for tags, with Wc, Fc and "same
+person" in place of W, F and "same tag":
+- **P0-7a** Each cast value says whether that person is on the file.
+- **P0-7b** The names on the file that are not in Wc are listed in the file's spelling and order.
+- **P0-7c** It is in sync when Wc and Fc are the same set of people, out of sync when they differ,
+  and unknown when Fc is unknown. When it is unknown, P0-7a and P0-7b are left out too.
+- **P0-7d** The row is present when Wc or Fc is non-empty, so removing everyone from the page still
+  shows the write that clears the file's cast.
+
+### P0-8 · The dialog's Cast row
+An actors row with a cast tag is a **cast set row**. It behaves exactly like the Tags row in P0-4,
+with this wording:
+- **P0-8a** In sync: `=` gutter, and the line reads "{Wc joined} — matches the file".
+- **P0-8b** Out of sync: `↧` gutter, a chip per person in three groups (on file, will add, will drop),
+  and a summary: "Writes the {n} {person/people} on this page." When there are drops, it adds
+  "{names} {is/are} on the file but won't be written." When Wc is empty it reads "Clears the file's
+  cast." (owner, 2026-12-04).
+- **P0-8c** Unknown: `↧` gutter, the page's people without markers, and "Not read from this file yet —
+  writes the {n} {person/people} on this page."
+- **P0-8d** A container with no cast tag keeps the read-only "No file tag for this container" row.
+- **P0-8e** The row writes whenever it is not in sync, counts toward the Write button and the header's
+  count, sits in the lead group, and has no control of its own. Cancel is the opt-out.
+- **P0-8f** What is written is Wc as the server works it out at write time, never the list the dialog
+  sent, so a stale dialog cannot write an old cast.
+
+### P0-9 · Cast round trip
+After a cast write, the re-extract records Fc and the next page load reports the row in sync, with
+every chip on file. This holds when the owner's mapping reads the cast from a different tag than the
+cast tag. Person renames and merges keep writing the cast as they do today, and the same diff then
+reports them in sync. The job still makes one write per file.
+
 ## Acceptance criteria
 
 1. Scan an MP4 whose Genre is `Drama, Noir` and whose Keywords is `heist`. `file_tags` is
@@ -134,8 +193,23 @@ Visitors see the plain link chip, unchanged.
    even though W is empty.
 7. An alias on the file (`Sci-Fi` → tag `science fiction`) counts as on file for `science fiction`.
    It does not appear in `file_only`.
+8. Scan an MP4 whose Artist is `Person One, Person Two`. Fc is `Person One, Person Two`, even when the
+   owner's mapping reads the cast only from `Cast`.
+9. Add Person Three and remove Person Two in the People section. The Write button counts one more
+   change. The dialog's Cast row shows Person One on file, Person Three will add and Person Two will
+   drop, with "Writes the 2 people on this page. Person Two is on the file but won't be written."
+10. Write. After the job and re-extract, the row reads "Person One, Person Three — matches the file"
+    and the Write button no longer counts it.
+11. Remove every person and write. The row read "Clears the file's cast." beforehand, and afterwards
+    the file has no cast tag and the row reports in sync.
+12. A file whose cast tag holds an alias of Person One counts Person One as on file, and the alias is
+    not listed as a drop.
+13. A video read before HOLODEX-650 shows "Not read from this file yet" on the Cast row. Writing it,
+    or the next background scan, records Fc.
 
 ## Open questions
 
-None. The four design choices were settled by the owner on 2026-09-26: write on open, 2B glyph on
-every chip, record at every scan, and unknown until rescan.
+None. The four Tags choices were settled by the owner on 2026-09-26: write on open, 2B glyph on
+every chip, record at every scan, and unknown until rescan. The three Cast choices were settled on
+2026-12-04: record the cast tag itself, an empty cast clears the file, and the person-tile glyph waits
+for HOLODEX-651.

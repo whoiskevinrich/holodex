@@ -119,10 +119,11 @@ func (h *Handlers) markWriteTargets(fields []resolver.ResolvedField, container s
 		// its target too. A blank pin — a file/provider pin to an empty layer — is
 		// neither offered nor cleared and keeps the unwritable stamp.
 		// An empty tag set row (the last tag removed while the file still has it) is
-		// written as a Genre delete (ADR-110 D6), so it needs its target too.
+		// written as a Genre delete (ADR-110 D6), so it needs its target too. So is an
+		// empty cast set row: removing everyone clears the cast tag (F72 P0-8b).
 		offered := len(vals) == 0 && ((!f.Multi && (f.Decision == nil || !f.Decision.Standing) &&
 			registry.OffersWhenEmpty(f.Canonical)) || isClearedField(f) ||
-			(f.Multi && strings.EqualFold(f.Canonical, "genres")))
+			(f.Multi && writeback.IsSetField(strings.ToLower(f.Canonical))))
 		if offered {
 			vals = []string{""}
 		}
@@ -342,30 +343,50 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	// "genres" entry, so stop at the first match rather than recomputing per
 	// duplicate if a client ever submits more than one. Uses the video already
 	// loaded above rather than GenreWritebackValues' own re-fetch.
-	for i, f := range body.Fields {
-		if f.Field != "genres" {
+	//
+	// F72 P0-8f (HOLODEX-650): an "actors" write is the cast set row's, recomputed the
+	// same way from the server's resolved cast, and an empty cast clears the cast tag.
+	recomputed := map[string]bool{}
+	for i := 0; i < len(body.Fields); i++ {
+		f := body.Fields[i]
+		if !writeback.IsSetField(f.Field) {
 			continue
 		}
-		values, gerr := h.genreWritebackValuesForVideo(r.Context(), v, extra)
+		if recomputed[f.Field] {
+			// A later entry for the same set field is client data and would race the
+			// recomputed one for its tag. The queued path skips it below; drop it here so
+			// the synchronous path can't write it either.
+			body.Fields = append(body.Fields[:i], body.Fields[i+1:]...)
+			i--
+			continue
+		}
+		recomputed[f.Field] = true
+		var values []string
+		var gerr error
+		if f.Field == "genres" {
+			values, gerr = h.genreWritebackValuesForVideo(r.Context(), v, extra)
+		} else {
+			values, gerr = h.castWritebackValues(r.Context(), v, extra)
+		}
 		if gerr != nil {
-			h.fail(w, "compute genre writeback values", gerr)
+			h.fail(w, "compute "+f.Field+" writeback values", gerr)
 			return
 		}
 		switch {
 		case len(values) > 0:
 			body.Fields[i].Values = values
 		case h.writeQueue != nil:
-			// An empty union still writes (ADR-110): the worker deletes Genre and
-			// filters the other tag keys, so a video whose tags were all removed or
-			// ignored ends with none on file.
+			// An empty set still writes (ADR-110): the worker deletes the tag (and,
+			// for genres, filters the other tag keys), so a video whose tags or cast
+			// were all removed ends with none on file.
 			body.Fields[i].Values = nil
 		default:
-			// Legacy synchronous path: no tag-key filter there, so an empty union
-			// is nothing to write. Drop the entry rather than leave it with empty
-			// Values, which the guards below would reject as a malformed batch.
+			// Legacy synchronous path: no delete there, so an empty set is nothing
+			// to write. Drop the entry rather than leave it with empty Values, which
+			// the guards below would reject as a malformed batch.
 			body.Fields = append(body.Fields[:i], body.Fields[i+1:]...)
+			i--
 		}
-		break
 	}
 
 	// Queued path (F30, ADR-048): when the durable queue is wired, sanitize and
@@ -373,25 +394,25 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	// the worker so the request returns immediately and writes are throttled.
 	if h.writeQueue != nil {
 		jobFields := make([]writequeue.JobField, 0, len(body.Fields))
-		seenGenres := false
+		seenSet := map[string]bool{}
 		for _, f := range body.Fields {
-			// Only the first genres entry was server-computed above (empty means
-			// clear); a later one is client data and would race it for Genre.
-			isGenres := f.Field == "genres"
-			if isGenres && seenGenres {
+			// Only the first entry of each set field was server-computed above (empty
+			// means clear); a later one is client data and would race it for the tag.
+			isSet := writeback.IsSetField(f.Field)
+			if isSet && seenSet[f.Field] {
 				continue
 			}
-			seenGenres = seenGenres || isGenres
+			seenSet[f.Field] = seenSet[f.Field] || isSet
 			if f.Clear {
 				jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Clear: true, Source: fieldsource.Manual})
 				continue
 			}
-			if f.Field == "" || (len(f.Values) == 0 && !isGenres) {
+			if f.Field == "" || (len(f.Values) == 0 && !isSet) {
 				writeError(w, http.StatusBadRequest, "each field entry requires field and values")
 				return
 			}
 			cleaned := enrich.SanitizeValues(f.Values)
-			if len(cleaned) == 0 && !isGenres {
+			if len(cleaned) == 0 && !isSet {
 				continue
 			}
 			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source})

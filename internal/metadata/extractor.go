@@ -390,6 +390,24 @@ func ToString(v any) string {
 }
 
 // splitMulti splits a multi-value tag on common separators and trims each.
+// CastTagKey is the Extra SourceKey the cast write tag reads back as: writeback's
+// formatMap writes actors to Artist (QuickTime:Artist on MP4), and the extractor
+// keys both as "Artist" (no group prefix, Matroska language suffix stripped).
+// TestCastTagKeyMatchesWriteTargets holds the two together.
+const CastTagKey = "Artist"
+
+// CastFromExtra returns the names in the file's cast write tag (F72 P0-6), split
+// and deduped like ex.People, in file order. nil when the file has no such tag.
+func CastFromExtra(extra []model.ExtraMetadata) []string {
+	var out []string
+	for _, e := range extra {
+		if e.SourceKey == CastTagKey {
+			out = append(out, splitMulti(e.Value)...)
+		}
+	}
+	return dedupe(out)
+}
+
 func splitMulti(s string) []string {
 	fields := strings.FieldsFunc(s, func(r rune) bool {
 		return r == ',' || r == ';' || r == '/' || r == '\n'

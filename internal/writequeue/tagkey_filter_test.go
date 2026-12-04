@@ -127,6 +127,26 @@ func TestTagKeyFilter_EmptyGenresDeletesGenre(t *testing.T) {
 	}
 }
 
+// F72 P0-8b (HOLODEX-650): an empty cast set deletes the cast tag, and on a file
+// with no cast it writes nothing, like an empty genres set.
+func TestEmptyActorsDeletesCastTag(t *testing.T) {
+	r := newRepo(t)
+	id := seedVideo(t, r, "MP4")
+	got := byTag(runJob(t, r, id,
+		[]writequeue.JobField{{Field: "actors", Source: "curation"}},
+		map[string][]string{}, map[string]string{"actors": "Person One"}))
+	if a, ok := got["QuickTime:Artist"]; !ok || !a.Delete || len(a.Values) != 0 {
+		t.Errorf("Artist = %+v (present %v), want a delete", a, ok)
+	}
+
+	id2 := seedVideo(t, r, "Matroska")
+	if got := runJob(t, r, id2,
+		[]writequeue.JobField{{Field: "actors", Source: "curation"}},
+		map[string][]string{}, map[string]string{"actors": ""}); got != nil {
+		t.Errorf("no cast on file: wrote %+v, want no write", got)
+	}
+}
+
 // A Genre delete on a file with no Genre and nothing else to filter is not a
 // write at all — on Matroska it would be a full remux for nothing.
 func TestTagKeyFilter_NothingToClearWritesNothing(t *testing.T) {

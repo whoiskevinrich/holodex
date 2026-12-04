@@ -40,38 +40,45 @@ func (h *Handlers) stampTagSetSync(ctx context.Context, resolved []resolver.Reso
 }
 
 // applyTagSetSync is stampTagSetSync's pure half for the genres row (ADR-111 D3). ident
-// maps repo.TagNameKey(name) to a tag identity for every item and file name. With the
-// file's tags unknown it changes nothing (in_sync stays omitted). A file with tags but an
-// empty write set still gets a row: that write deletes Genre (ADR-110 D6), and hiding
-// the row would hide it.
+// maps repo.TagNameKey(name) to a tag identity for every item and file name.
 func applyTagSetSync(resolved []resolver.ResolvedField, field mapping.Field, fileTags []string, known bool, ident map[string]string) []resolver.ResolvedField {
+	return applySetSync(resolved, field, "tag:genres", fileTags, known, ident, repo.TagNameKey)
+}
+
+// applySetSync diffs a set row (genres, or actors — F72 P0-2/P0-7) against the file's
+// recorded set: per-item on_file, file_only (file names not written, file spelling and
+// order) and a set-valued in_sync. ident maps nameKey(name) to an identity for every item
+// and file name. With the file's set unknown it changes nothing (in_sync stays omitted).
+// A file with names but an empty write set still gets a row (with winningSource): that
+// write clears the tag, and hiding the row would hide it.
+func applySetSync(resolved []resolver.ResolvedField, field mapping.Field, winningSource string, fileNames []string, known bool, ident map[string]string, nameKey func(string) string) []resolver.ResolvedField {
 	if !known {
 		return resolved
 	}
 	idx := -1
 	for i := range resolved {
-		if strings.EqualFold(resolved[i].Canonical, "genres") {
+		if strings.EqualFold(resolved[i].Canonical, field.Canonical) {
 			idx = i
 			break
 		}
 	}
 	if idx < 0 {
-		if len(fileTags) == 0 {
+		if len(fileNames) == 0 {
 			return resolved
 		}
 		label, display := resolver.LabelAndDisplay(field)
 		resolved = append(resolved, resolver.ResolvedField{
-			Canonical: "genres", Label: label, Display: display,
-			Values: []string{}, Multi: true, WinningSource: "tag:genres",
+			Canonical: field.Canonical, Label: label, Display: display,
+			Values: []string{}, Multi: true, WinningSource: winningSource,
 		})
 		idx = len(resolved) - 1
 	}
 	rf := &resolved[idx]
-	onFile := identitySet(fileTags, ident)
+	onFile := identitySet(fileNames, ident, nameKey)
 	written := make(map[string]bool, len(rf.Items))
 	inSync := true
 	for i := range rf.Items {
-		id := ident[repo.TagNameKey(rf.Items[i].Value)]
+		id := ident[nameKey(rf.Items[i].Value)]
 		written[id] = true
 		on := onFile[id]
 		rf.Items[i].OnFile = &on
@@ -79,8 +86,8 @@ func applyTagSetSync(resolved []resolver.ResolvedField, field mapping.Field, fil
 	}
 	rf.FileOnly = nil
 	seen := map[string]bool{}
-	for _, n := range fileTags {
-		id := ident[repo.TagNameKey(n)]
+	for _, n := range fileNames {
+		id := ident[nameKey(n)]
 		if id == "" || written[id] || seen[id] {
 			continue
 		}
@@ -100,7 +107,7 @@ func stampTagMembership(tags []model.Tag, items []resolver.ResolvedValue, fileTa
 	for _, it := range items {
 		written[ident[repo.TagNameKey(it.Value)]] = true
 	}
-	onFile := identitySet(fileTags, ident)
+	onFile := identitySet(fileTags, ident, repo.TagNameKey)
 	for i := range tags {
 		id := "id:" + strconv.FormatInt(tags[i].ID, 10)
 		w := written[id]
@@ -112,10 +119,10 @@ func stampTagMembership(tags []model.Tag, items []resolver.ResolvedValue, fileTa
 	}
 }
 
-func identitySet(names []string, ident map[string]string) map[string]bool {
+func identitySet(names []string, ident map[string]string, nameKey func(string) string) map[string]bool {
 	out := make(map[string]bool, len(names))
 	for _, n := range names {
-		if id := ident[repo.TagNameKey(n)]; id != "" {
+		if id := ident[nameKey(n)]; id != "" {
 			out[id] = true
 		}
 	}

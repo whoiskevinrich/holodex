@@ -43,6 +43,20 @@ export function isTagSetRow(field: ResolvedField): boolean {
 	return !isReplaceField(field) && field.canonical === 'genres';
 }
 
+// isCastSetRow: the actors row — the video's cast, written as one set the same way (F72 P0-8,
+// HOLODEX-650). People are curated in the page's People section; its `in_sync` is the server's
+// set comparison against the file's recorded cast tag.
+export function isCastSetRow(field: ResolvedField): boolean {
+	return !isReplaceField(field) && field.canonical === 'actors';
+}
+
+// isSetRow: a merge field the writeback dialog writes as one whole set — the tag set row or the
+// cast set row. Everything about writing it (class, gate, payload, count) is shared; only the
+// dialog's nouns differ.
+export function isSetRow(field: ResolvedField): boolean {
+	return isTagSetRow(field) || isCastSetRow(field);
+}
+
 // decidedSource is the field's currently-pinned source. An absent decision is the implicit
 // baseline default (file-first, RD4), so an undecided field reports the baseline key.
 export function decidedSource(field: ResolvedField, baselineKey = 'file'): DecisionSource {
@@ -305,10 +319,10 @@ export function isWritable(field: ResolvedField): boolean {
 // pre-checked, because the button writes *decisions*. Also requires isWritable — a decided value
 // with no file-tag mapping for the container must never auto-check into a write that can only
 // silently drop it (HOLODEX-216); it still lists, just unchecked and disabled, like any other
-// unwritable row. The tag set row (isTagSetRow) is the one merge field that counts: its
-// `in_sync` is a set comparison with the file (HOLODEX-401, ADR-111 D3).
+// unwritable row. The set rows (isSetRow: tags, cast) are the merge fields that count: their
+// `in_sync` is a set comparison with the file (HOLODEX-401, ADR-111 D3; HOLODEX-650).
 export function needsWriteback(field: ResolvedField): boolean {
-	return (isReplaceField(field) || isTagSetRow(field)) && outOfSync(field) && isWritable(field);
+	return (isReplaceField(field) || isSetRow(field)) && outOfSync(field) && isWritable(field);
 }
 
 // matchesFile is true for a replace field with nothing to decide (HOLODEX-220 Part B): no
