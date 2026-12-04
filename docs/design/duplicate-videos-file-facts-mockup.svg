@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" role="img" aria-labelledby="t d">
+<title id="t">Duplicate videos (F76): pair reason and disagreeing provider matches</title>
+<desc id="d">Two panels in the Cinémathèque skin. 1: the Videos group with its intro and three collapsed rows whose reason reads "same provider match", "same file facts" and "same provider match and file facts". 2: an expanded file-facts pair whose fact table ends with a Matched to row naming each side's provider item, followed by the muted line "These files are matched to different items."</desc>
+<style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.ink{fill:#f3ece1}.muted{fill:#9b9082}.accent{fill:#e8a33d}
+.s11{font-size:11px}.s12{font-size:12px}.s14{font-size:14px}
+</style>
+<rect width="720" height="520" fill="#0c0a09"/>
+
+<text x="24" y="28" class="accent s12">1 · Rows say why the pair was listed</text>
+<rect x="24" y="40" width="672" height="196" rx="4" fill="#181310" stroke="#2a2622"/>
+<text x="36" y="62" class="muted s11" letter-spacing="0.8">VIDEOS · 3</text>
+<text x="36" y="82" class="muted s12">Files matched to the same provider item, or with the same length, resolution and size.</text>
+<text x="36" y="98" class="muted s12">Keep one, keep both, or label them as editions or parts.</text>
+
+<line x1="24" y1="110" x2="696" y2="110" stroke="#2a2622"/>
+<path d="M40 122l5 5 5-5" fill="none" stroke="#9b9082" stroke-width="1.6"/>
+<text x="62" y="130" class="ink s14">Harbor lights</text>
+<text x="200" y="130" class="muted s12">4K · 34:14 ↔ FHD · 34:12 · same provider match</text>
+<rect x="612" y="116" width="72" height="24" rx="4" fill="none" stroke="#4a4038"/>
+<text x="648" y="132" class="ink s12" text-anchor="middle">Keep both</text>
+
+<line x1="24" y1="152" x2="696" y2="152" stroke="#2a2622"/>
+<path d="M40 164l5 5 5-5" fill="none" stroke="#9b9082" stroke-width="1.6"/>
+<text x="62" y="172" class="ink s14">Night swim</text>
+<text x="200" y="172" class="muted s12">FHD · 21:05 ↔ FHD · 21:05 · same file facts</text>
+<rect x="612" y="158" width="72" height="24" rx="4" fill="none" stroke="#4a4038"/>
+<text x="648" y="174" class="ink s12" text-anchor="middle">Keep both</text>
+
+<line x1="24" y1="194" x2="696" y2="194" stroke="#2a2622"/>
+<path d="M40 206l5 5 5-5" fill="none" stroke="#9b9082" stroke-width="1.6"/>
+<text x="62" y="214" class="ink s14">Rooftop</text>
+<text x="200" y="214" class="muted s12">FHD · 18:40 ↔ FHD · 18:40 · same provider match and file facts</text>
+<rect x="612" y="200" width="72" height="24" rx="4" fill="none" stroke="#4a4038"/>
+<text x="648" y="216" class="ink s12" text-anchor="middle">Keep both</text>
+
+<text x="24" y="270" class="accent s12">2 · A file-facts pair whose provider matches disagree</text>
+<rect x="24" y="282" width="672" height="214" rx="4" fill="#15110e" stroke="#2a2622"/>
+<text x="140" y="306" class="muted s11">…posters, Folder, Resolution and the other rows as in the F76 mockup</text>
+
+<line x1="36" y1="318" x2="684" y2="318" stroke="#2a2622"/>
+<text x="44" y="338" class="muted s12">File</text>
+<text x="140" y="338" class="ink s12">night-swim.mkv</text>
+<text x="412" y="338" class="ink s12">Night Swim (retitled).mkv</text>
+
+<line x1="36" y1="350" x2="684" y2="350" stroke="#2a2622"/>
+<text x="44" y="370" class="muted s12">Duration</text>
+<text x="140" y="370" class="ink s12">21:05</text>
+<text x="412" y="370" class="ink s12">21:05</text>
+
+<line x1="36" y1="382" x2="684" y2="382" stroke="#2a2622"/>
+<text x="44" y="402" class="muted s12">File size</text>
+<text x="140" y="402" class="ink s12">43.9 MB</text>
+<text x="412" y="402" class="ink s12">44.0 MB</text>
+
+<line x1="36" y1="414" x2="684" y2="414" stroke="#2a2622"/>
+<text x="44" y="434" class="muted s12">Matched to</text>
+<text x="140" y="434" class="ink s12">provider-1 · Night swim</text>
+<text x="412" y="434" class="ink s12">provider-1 · Lakeside</text>
+
+<line x1="36" y1="446" x2="684" y2="446" stroke="#2a2622"/>
+<text x="44" y="466" class="muted s12">These files are matched to different items.</text>
+<text x="44" y="484" class="muted s11">Your work · Keep this one · Open ↗ · footer: unchanged</text>
+</svg>

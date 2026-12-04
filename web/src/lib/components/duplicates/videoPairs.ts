@@ -3,7 +3,7 @@
 // panel and the page derive their per-pair ids from here; the fact table, the confirm's
 // carry-over list and the label validation are pure functions of the API payload.
 import { formatBitrate, formatBytes, formatDuration, resolutionBucket } from '#lib/format.ts';
-import type { CarryPreview, VideoCompareSide, VideoDuplicatePair, VideoPairSide, VideoWork } from '#lib/types.ts';
+import type { CarryPreview, VideoCompareSide, VideoDuplicatePair, VideoMatch, VideoPairSide, VideoWork } from '#lib/types.ts';
 import { lanePanelId, QUEUE_ID } from './queue';
 
 export function videoPairKey(p: VideoDuplicatePair): string {
@@ -24,7 +24,18 @@ export function sideSummary(s: Pick<VideoPairSide, 'width' | 'duration_sec'>): s
 	return `${resolutionBucket(s.width)} · ${formatDuration(s.duration_sec)}`;
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** The row's reason (spec RD11): which signal found the pair. */
+export function pairReason(p: Pick<VideoDuplicatePair, 'shared_match' | 'same_facts'>): string {
+	if (p.shared_match && p.same_facts) return 'same provider match and file facts';
+	return p.same_facts ? 'same file facts' : 'same provider match';
+}
+
+/** The "Matched to" cell: "provider-1 · Night swim", several matches joined by a comma. */
+export function matchSummary(ms: VideoMatch[] | undefined): string {
+	return (ms ?? []).map((m) => (m.title ? `${m.provider} · ${m.title}` : m.provider)).join(', ');
+}
+
+const plural =(n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The compact "Your work" cell: "2 playlists · film link · 3 edits", '' when none. */
 export function workSummary(w: VideoWork): string {
@@ -74,6 +85,7 @@ export function factRows(a: VideoCompareSide, b: VideoCompareSide): FactRow[] {
 		{ key: 'container', label: 'Container', a: a.container ?? '', b: b.container ?? '' },
 		{ key: 'edition', label: 'Edition', a: a.edition ?? '', b: b.edition ?? '' },
 		{ key: 'part', label: 'Part', a: a.part ?? '', b: b.part ?? '' },
+		{ key: 'match', label: 'Matched to', a: matchSummary(a.matches), b: matchSummary(b.matches) },
 		{ key: 'work', label: 'Your work', a: workSummary(a.work), b: workSummary(b.work) }
 	];
 	return rows.filter((r) => r.a !== '' || r.b !== '');

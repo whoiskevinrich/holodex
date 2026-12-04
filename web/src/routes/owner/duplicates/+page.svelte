@@ -58,7 +58,8 @@
 	const INLINE_INTRO =
 		'Possible duplicate names within an entity — case and spacing are already merged automatically; these are the judgement calls. Merge folds one into the other (the merged name stays as a searchable alias); Keep separate remembers your choice.';
 	const LANE_INTRO: Record<DuplicateLane, string> = {
-		video: 'Files matched to the same provider item. Keep one, keep both, or label them as editions or parts.',
+		video:
+			'Files matched to the same provider item, or with the same length, resolution and size. Keep one, keep both, or label them as editions or parts.',
 		person: `Possible duplicate people. ${COMPARE_INTRO}`,
 		studio: `Possible duplicate studios. ${COMPARE_INTRO}`,
 		tag: INLINE_INTRO,
