@@ -48,7 +48,7 @@ func TestMappedFieldsParse(t *testing.T) {
 	if c := Conds(q.Root)[0]; c.Kind != "" || !IsEntityField(c.Field) {
 		t.Errorf("built-in studio parsed as %+v", c)
 	}
-	for _, name := range []string{"tag", "added", "released", "watched", "plays", "played"} {
+	for _, name := range []string{"tag", "added", "released", "watched", "plays", "played", "decisions"} {
 		if !IsBuiltin(name) {
 			t.Errorf("%s isn't reserved", name)
 		}

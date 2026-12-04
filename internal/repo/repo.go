@@ -473,6 +473,8 @@ func (f VideoFilter) orderBy() (string, []any) {
 		return enrichedOrder(model.EnrichEntityVideo, "v.id", "DESC") + ", v.id DESC", nil
 	case SortEnrichedAsc:
 		return enrichedOrder(model.EnrichEntityVideo, "v.id", "ASC") + ", v.id DESC", nil
+	case SortDecisionsDesc: // ties keep the default order (F91 P0-3)
+		return decisionsOrder("v.id") + ", v.id DESC", nil
 	default: // "added_desc" and anything unrecognized
 		return "v.id DESC", nil
 	}
@@ -644,7 +646,7 @@ func (r *Repo) ListVideoIDs(ctx context.Context, f VideoFilter) ([]int64, error)
 func ValidSort(s string) bool {
 	switch s {
 	case "added_desc", "added_asc", "updated_desc", "updated_asc", "title_asc", "title_desc", "duration_desc", "duration_asc",
-		"resolution_desc", "resolution_asc", "random", SortEnrichedDesc, SortEnrichedAsc:
+		"resolution_desc", "resolution_asc", "random", SortEnrichedDesc, SortEnrichedAsc, SortDecisionsDesc:
 		return true
 	}
 	return false

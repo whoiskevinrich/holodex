@@ -586,7 +586,12 @@ func (h *Handlers) hydrateTiles(ctx context.Context, items []model.Video, isOwne
 	}
 	h.applyPartsTo(ctx, items)
 	if isOwner {
+		// The counts below read the field-state cache; a playlist read hasn't drained it yet.
+		h.drainCompleteness(ctx)
 		if err := h.attachVideoEnriched(ctx, items); err != nil {
+			return err
+		}
+		if err := h.attachVideoDecisions(ctx, items); err != nil {
 			return err
 		}
 		if err := h.attachWatched(ctx, items); err != nil {

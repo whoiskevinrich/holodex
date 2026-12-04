@@ -340,13 +340,13 @@ func (h *Handlers) completenessForStudios(ctx context.Context, f repo.NamedListF
 }
 
 // wantsCompleteness reports whether a listMedia/listPeople/listStudios request
-// touches an owner-only store-backed surface — an enriched sort (F90 P0-4) or any
-// missing_facet (F55.6) — so a visitor is rejected rather than silently served the
-// default order. A retired Completeness sort key is no longer one: it reads as the
-// list's default for anyone (F90 P0-6).
+// touches an owner-only store-backed surface — an enriched sort (F90 P0-4), Most to decide
+// (F91 P0-3) or any missing_facet (F55.6) — so a visitor is rejected rather than silently
+// served the default order. A retired Completeness sort key is no longer one: it reads as
+// the list's default for anyone (F90 P0-6).
 func wantsCompleteness(sort string, missingFacets []string) bool {
 	switch sort {
-	case repo.SortEnrichedDesc, repo.SortEnrichedAsc:
+	case repo.SortEnrichedDesc, repo.SortEnrichedAsc, repo.SortDecisionsDesc:
 		return true
 	}
 	return len(missingFacets) > 0
@@ -509,6 +509,35 @@ func attachEnriched[T any](ctx context.Context, h *Handlers, entityType string, 
 func (h *Handlers) attachVideoEnriched(ctx context.Context, items []model.Video) error {
 	return attachEnriched(ctx, h, model.EnrichEntityVideo, items,
 		func(v *model.Video) int64 { return v.ID }, func(v *model.Video) **int { return &v.Enriched })
+}
+
+// attachVideoDecisions stamps the owner-only decisions-left summary (F91 P0-5, P0-6) onto one
+// page of videos. The caller gates on the owner, so a visitor's items never carry it.
+func (h *Handlers) attachVideoDecisions(ctx context.Context, items []model.Video) error {
+	ids := make([]int64, len(items))
+	for i := range items {
+		ids[i] = items[i].ID
+	}
+	left, err := h.repo.DecisionsLeft(ctx, ids)
+	if err != nil {
+		return err
+	}
+	var supporting []string
+	if h.enrich != nil {
+		for _, src := range h.enrich.Sources() {
+			if src.Supports(model.EnrichEntityVideo) {
+				supporting = append(supporting, src.Name)
+			}
+		}
+	}
+	links, err := h.repo.VideoLinkStates(ctx, ids, h.repo.DeclaredProviders(), supporting)
+	if err != nil {
+		return err
+	}
+	for i := range items {
+		items[i].Decisions = &model.VideoDecisions{Left: left[items[i].ID], Link: links[items[i].ID]}
+	}
+	return nil
 }
 
 func (h *Handlers) attachPersonEnriched(ctx context.Context, items []model.Person) error {

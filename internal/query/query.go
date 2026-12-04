@@ -27,14 +27,15 @@ const (
 	FieldYear       = "year"
 	FieldDuration   = "duration"
 	FieldMatched    = "matched"
-	FieldAdded      = "added"    // F89 P0-1: when the video arrived in the library
-	FieldPlaylist   = "playlist" // F89 P0-3: in that playlist as it is now, cap included
-	FieldUpdated    = "updated"  // F89 RD2: when anything about the video last changed
-	FieldReleased   = "released" // F89 P0-1: the resolved release date
-	FieldWatched    = "watched"  // F89 P0-8: yes or no, the owner's mark first
-	FieldPlays      = "plays"    // F89 P0-8: how many counted plays
-	FieldPlayed     = "played"   // F89 P0-8: when the last counted play happened
-	FieldHas        = "has"      // F90 P0-2: the video shows a value for the named field
+	FieldAdded      = "added"     // F89 P0-1: when the video arrived in the library
+	FieldPlaylist   = "playlist"  // F89 P0-3: in that playlist as it is now, cap included
+	FieldUpdated    = "updated"   // F89 RD2: when anything about the video last changed
+	FieldReleased   = "released"  // F89 P0-1: the resolved release date
+	FieldWatched    = "watched"   // F89 P0-8: yes or no, the owner's mark first
+	FieldPlays      = "plays"     // F89 P0-8: how many counted plays
+	FieldPlayed     = "played"    // F89 P0-8: when the last counted play happened
+	FieldHas        = "has"       // F90 P0-2: the video shows a value for the named field
+	FieldDecisions  = "decisions" // F91 P0-4: how many field decisions are left on the video
 )
 
 // HasPoster is `has:poster` (F90 P0-2): a real poster, not the automatic thumbnail. The
@@ -103,7 +104,7 @@ var knownFields = map[string]bool{
 	FieldTag: true, FieldPerson: true, FieldStudio: true, FieldCategory: true,
 	FieldResolution: true, FieldYear: true, FieldDuration: true, FieldMatched: true,
 	FieldAdded: true, FieldPlaylist: true, FieldUpdated: true, FieldReleased: true,
-	FieldWatched: true, FieldPlays: true, FieldPlayed: true, FieldHas: true,
+	FieldWatched: true, FieldPlays: true, FieldPlayed: true, FieldHas: true, FieldDecisions: true,
 }
 
 // IsBuiltin reports whether a name belongs to the grammar, so a mapped field of that name
@@ -226,7 +227,7 @@ func Conds(n Node) []*Cond {
 // ownerOnly reports whether one condition is the owner's alone.
 func (c *Cond) ownerOnly() bool {
 	switch c.Field {
-	case FieldMatched, FieldWatched, FieldPlays, FieldPlayed, FieldHas:
+	case FieldMatched, FieldWatched, FieldPlays, FieldPlayed, FieldHas, FieldDecisions:
 		return true
 	}
 	return c.Owner
@@ -248,7 +249,7 @@ func OwnerOnly(n Node) bool {
 // change stamp, which the dirty set's drain keeps current (field-resolution.md, "Drain").
 func NeedsIndex(n Node) bool {
 	for _, c := range Conds(n) {
-		if c.Kind != "" || c.Field == FieldUpdated || c.Field == FieldReleased || c.Field == FieldHas {
+		if c.Kind != "" || c.Field == FieldUpdated || c.Field == FieldReleased || c.Field == FieldHas || c.Field == FieldDecisions {
 			return true
 		}
 	}

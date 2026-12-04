@@ -169,6 +169,16 @@ func playsClause(c *query.Cond) (string, []any) {
 	return count + " " + sqlOp(c.Op) + " ?", []any{c.Lo}
 }
 
+// decisionsClause compares a video's decisions left (F91 P0-4), the count of its undecided
+// field-state rows, which the drain keeps current (NeedsIndex).
+func decisionsClause(c *query.Cond) (string, []any) {
+	const count = "(SELECT COUNT(*) FROM entity_field_state efs WHERE efs.entity_type = 'video' AND efs.entity_id = v.id AND efs.undecided = 1)"
+	if c.Op == query.OpRange {
+		return count + " >= ? AND " + count + " <= ?", []any{c.Lo, c.Hi}
+	}
+	return count + " " + sqlOp(c.Op) + " ?", []any{c.Lo}
+}
+
 // PlaylistRef is one referenced playlist a `playlist:` condition compiles against (F89
 // P0-3): a snapshot's membership rows, or a smart playlist's own filter, cap included.
 // The api layer builds these (it owns the loop, depth and visibility checks, SEC-5/6);
@@ -291,6 +301,8 @@ func (e compileEnv) cond(c *query.Cond) (string, []any) {
 		return watchedClause(c.Value)
 	case query.FieldPlays:
 		return playsClause(c)
+	case query.FieldDecisions:
+		return decisionsClause(c)
 	case query.FieldPlayed:
 		// A video never played has no row, so matches no date, and its negation includes it.
 		s, args := instantClause("w.last_played_at", c, e.now)

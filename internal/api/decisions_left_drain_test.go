@@ -2,6 +2,9 @@ package api_test
 
 import (
 	"context"
+	"net/http"
+	"net/url"
+	"slices"
 	"testing"
 
 	"holodex/internal/repo"
@@ -103,5 +106,142 @@ func TestDrainWritesUndecided(t *testing.T) {
 	e.ids(t, `has:title`, "s3cret")
 	if e.undecidedFields(t, differs)["title"] {
 		t.Error("differs: title still undecided after the owner chose a source")
+	}
+}
+
+// TestDecisionsCondition (F91 P0-4): `decisions:` compares the count, drains first, composes
+// with NOT, and is owner-only. A video with nothing offered reads as 0, linked or not.
+func TestDecisionsCondition(t *testing.T) {
+	e := newWritePathEnv(t)
+	ctx := context.Background()
+
+	// Title is the one field in this mapping a provider and the file can both offer, so 1 is the most.
+	two := e.video(t, "/m/two.mkv")
+	one := e.video(t, "/m/one.mkv")
+	settled := e.video(t, "/m/settled.mkv")
+	plain := e.video(t, "/m/plain.mkv")
+	for _, v := range []int64{two, one, settled} {
+		if err := e.repo.UpsertEnrichment(ctx, "video", v, "fake", "x", map[string][]string{"title": {"Provider Title"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.repo.SetDecision(ctx, "video", settled, "title", "file", ""); err != nil {
+		t.Fatal(err)
+	}
+
+	if n := len(e.undecidedFields(t, two)); n != 0 {
+		t.Fatalf("the cache was filled before any read: %d rows", n)
+	}
+	e.want(t, `decisions:>0`, sortedIDs(two, one)...) // the first read drains
+	e.want(t, `decisions:>=2`)
+	e.want(t, `decisions:0`, sortedIDs(settled, plain)...)
+	e.want(t, `-decisions:>0`, sortedIDs(settled, plain)...)
+	e.want(t, `decisions:1..3 -title:one`, two)
+
+	if code, _ := getJSONTok(t, e.srv.URL+"/api/v1/media/ids?expr="+url.QueryEscape(`decisions:>0`), ""); code != http.StatusUnauthorized {
+		t.Errorf("visitor decisions: = %d, want 401", code)
+	}
+}
+
+func sortedIDs(ids ...int64) []int64 { slices.Sort(ids); return ids }
+
+// TestPlaylistReadShowsCurrentDecisions (F91 P0-2): a playlist read drains before it stamps
+// the count, so a card there is current even when nothing else has read since a decision.
+func TestPlaylistReadShowsCurrentDecisions(t *testing.T) {
+	e := newWritePathEnv(t)
+	ctx := context.Background()
+	v := e.video(t, "/m/v.mkv")
+	if err := e.repo.UpsertEnrichment(ctx, "video", v, "fake", "x", map[string][]string{"title": {"Provider Title"}}); err != nil {
+		t.Fatal(err)
+	}
+	p, err := e.repo.CreatePlaylist(ctx, "Mine", "", "private", nil, []int64{v})
+	if err != nil {
+		t.Fatal(err)
+	}
+	left := func() int {
+		t.Helper()
+		code, body := getJSONTok(t, e.srv.URL+"/api/v1/playlists/"+itoa(p.ID), "s3cret")
+		if code != http.StatusOK {
+			t.Fatalf("playlist read: %d %v", code, body)
+		}
+		d := body["items"].([]any)[0].(map[string]any)["decisions"].(map[string]any)
+		return int(d["left"].(float64))
+	}
+	if n := left(); n != 1 {
+		t.Errorf("before the decision: left = %d, want 1", n)
+	}
+	if err := e.repo.SetDecision(ctx, "video", v, "title", "file", ""); err != nil {
+		t.Fatal(err)
+	}
+	if n := left(); n != 0 {
+		t.Errorf("after the decision: left = %d, want 0", n)
+	}
+}
+
+// TestMostToDecideSortAndPayload (F91 P0-3, P0-5, P0-7): Most to decide puts every video with
+// decisions left first, ties in the default newest-first order whatever the link state; each
+// owner item carries its count and link state; a visitor is refused the sort and never sees
+// the summary.
+func TestMostToDecideSortAndPayload(t *testing.T) {
+	e := newWritePathEnv(t)
+	ctx := context.Background()
+
+	oldLinked := e.video(t, "/m/a.mkv")
+	settled := e.video(t, "/m/b.mkv") // linked, 0 left
+	plain := e.video(t, "/m/d.mkv")   // unlinked, 0 left: ties with settled whatever the link
+	newLinked := e.video(t, "/m/e.mkv")
+	for _, v := range []int64{oldLinked, settled, newLinked} {
+		if err := e.repo.UpsertEnrichment(ctx, "video", v, "fake", "x", map[string][]string{"title": {"Provider Title"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.repo.SetDecision(ctx, "video", settled, "title", "file", ""); err != nil {
+		t.Fatal(err)
+	}
+
+	code, body := getJSONTok(t, e.srv.URL+"/api/v1/media?sort=decisions_desc", "s3cret")
+	if code != 200 {
+		t.Fatalf("owner media: %d %v", code, body)
+	}
+	type summary struct {
+		left int
+		link string
+	}
+	var order []int64
+	got := map[int64]summary{}
+	for _, it := range body["items"].([]any) {
+		m := it.(map[string]any)
+		id := int64(m["id"].(float64))
+		order = append(order, id)
+		d, _ := m["decisions"].(map[string]any)
+		if d == nil {
+			t.Fatalf("owner item %d has no decisions summary", id)
+		}
+		got[id] = summary{int(d["left"].(float64)), d["link"].(string)}
+	}
+	// The two with 1 left newest first, then the two with 0 newest first, linked or not.
+	if want := []int64{newLinked, oldLinked, plain, settled}; !slices.Equal(order, want) {
+		t.Errorf("decisions_desc order = %v, want %v", order, want)
+	}
+	want := map[int64]summary{
+		oldLinked: {1, "linked"}, newLinked: {1, "linked"}, settled: {0, "linked"}, plain: {0, "unlinked"},
+	}
+	for id, w := range want {
+		if got[id] != w {
+			t.Errorf("video %d summary = %+v, want %+v", id, got[id], w)
+		}
+	}
+
+	if code, _ := getJSONTok(t, e.srv.URL+"/api/v1/media?sort=decisions_desc", ""); code != http.StatusUnauthorized {
+		t.Errorf("visitor decisions_desc: %d, want 401", code)
+	}
+	code, body = getJSONTok(t, e.srv.URL+"/api/v1/media", "")
+	if code != 200 {
+		t.Fatalf("visitor media: %d", code)
+	}
+	for _, it := range body["items"].([]any) {
+		if _, ok := it.(map[string]any)["decisions"]; ok {
+			t.Errorf("visitor item carries decisions: %v", it)
+		}
 	}
 }
