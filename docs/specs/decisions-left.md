@@ -22,7 +22,7 @@ Completeness score and ring. This spec builds on both and lands after F90 merges
 - F87 [query-language.md](query-language.md): adds the `decisions` condition.
 
 **Architecture**: to be decided.
-**Design handoff**: to be written. **Test plan**: to be written.
+**Design handoff**: [decisions-left-handoff.md](../design/decisions-left-handoff.md). **Test plan**: to be written.
 
 ---
 
