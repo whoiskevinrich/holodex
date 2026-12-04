@@ -18,7 +18,7 @@ release_note: Owners can now filter and sort videos, people and studios by provi
 approved:
   design:
     on: 2026-12-04
-    at: 83d28d79
+    at: a09ee1b1
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -66,8 +66,7 @@ lack a field's value, and how much providers contributed, with the Completeness 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [spec] Retitle the F55 spec "Metadata gaps — the owner's queue, field list and missing-field filter (F55)" once the poster view's move to F93 is on main (the claims guard refuses it before) — `docs/specs/entity-completeness-score.md`
-2. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
+1. [ ] [backend] F90 has 0076 and 0077 (renumbered after HOLODEX-638 took 0075); the next is 0078. Re-check against origin/main before adding one — `internal/db/migrations/`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,8 +81,9 @@ lack a field's value, and how much providers contributed, with the Completeness 
 ### 2026-12-04 · F55 untangled from the poster view
 - skills: handoff
 - Owner's call: keep F55 as its own spec (only P0-4 is a filter) rather than fold it into a sort-and-filter spec. People poster view (HOLODEX-255) renumbered F55 → F93 across its spec, handoff, list-views, testing-strategy and five code comments. F90's spec now points to F55's Missing field filter and says how it differs from Missing.
-- The F93 renumber touched two design handoffs (four number-only lines); the owner re-confirmed the design sign-off at 83d28d79.
-- handoff: The F55 number collision is gone once this merges; next is retitling the F55 spec (Up next 1), which the claims guard allows only after the F93 move is on main.
+- The F93 renumber touched two design handoffs (four number-only lines); the owner re-confirmed the design sign-off at 83d28d79, re-pinned to #613's squash a09ee1b1 (design files identical) so it names a commit on main.
+- The guard still refused the F55 retitle: 312 old branches carried the pre-F93 poster view. On the owner's call it was fixed first (#614, 7934f4ea: a branch claims only specs whose heading it changed), then the F55 spec retitled "Metadata gaps — the owner's queue, field list and missing-field filter (F55)".
+- handoff: F90 is fully closed out: F55 has one owner and its new title, the poster view is F93; only the migration-number reminder is left in Up next.
 
 ### 2026-12-03 · the rest of §43 (R1, R2, R5–R7, A2, A4, A5, A7, nav)
 - skills: code-review, handoff

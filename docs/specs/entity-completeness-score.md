@@ -1,4 +1,4 @@
-# Spec: Entity Completeness Score (F55)
+# Spec: Metadata gaps — the owner's queue, field list and missing-field filter (F55)
 
 **Status**: Shipped. The completeness score, the extras number, the ring badge and the Completeness
 sort were retired by [F90](provider-and-field-filters.md)
