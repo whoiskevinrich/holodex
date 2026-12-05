@@ -47,8 +47,8 @@ that lands on the exact surfaces where the profile's facts are furthest away.
   only (RD6). Popover-on-popover is deferred until it earns a design.
 - **Curation chips** (`CurationChip` person values) — the owner's chip row already opens its own
   `PopoverMenu`; a hover card beside an editing menu invites collisions (RD7).
-- **Studio / Film / Tag cards** — Studio and Film may follow with their own facts; Tag has no
-  image and likely never gets one.
+- **Studio / Film / Tag cards** — Studio is [F94](studio-hover-card.md); Film may follow with its
+  own facts; Tag has no image and likely never gets one.
 - **Age at release** — "27 when this title came out" needs the video's year threaded into the
   card; deferred, the endpoint leaves room for it (P2).
 - **Touch long-press** — no hover, no card; the link works.
@@ -212,9 +212,8 @@ rung asserting no horizontal overflow with the card open at max density.
   passes its resolved year. The endpoint shape reserves the field name.
 - **In-tile stats reveal** for the people index cards — same card data, rendered inside an
   existing `group-hover:` reveal (the grid tiles now get the floating card instead).
-- **Studio / Film cards** — a `StudioHoverCard` over `StudioLinkCard` reusing the chip's
-  open/close logic (extract to a `use:hoverCard` action when the second consumer arrives, not
-  before).
+- **Film card.** The studio card is now [F94](studio-hover-card.md), which lifts this chip's
+  open/close logic into a shared trigger.
 - **Header-dropdown search rows and curation chips** — once a popover-in-popover posture exists.
 - **Touch long-press.**
 

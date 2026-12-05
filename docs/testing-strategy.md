@@ -7342,3 +7342,77 @@ tag that differs from the Film's name, with the backend stopped. Run the handoff
   startup; QA item 3 covers it.
 - **Performance:** nothing times Most to decide on the `-big` fixture. It is the same correlated
   count as the enriched sort, which §44 leaves the same way.
+
+## 46. Studio hover card (F94, HOLODEX-653)
+
+[Spec](specs/studio-hover-card.md) · [handoff](design/studio-hover-card-handoff.md) · sibling of the
+F68 row in §4 (person hover card) and its §12 geometry rungs. No architecture doc: no technology fork.
+
+The invariant behind every test below: **a studio card behaves exactly as a person card does, shows
+only facts the studio has, and every studio image is drawn by one box.** F94 also moves F68's
+trigger into a shared component, so F68's contract is re-proved, not assumed.
+
+### 46.1 Risks, ranked by how quietly they would fail
+
+1. **The lift breaks the person card.** Moving the trigger into `entity/EntityHoverChip` changes a
+   timer, the focus handling or the single-open latch, and F68 regresses on a surface nobody
+   re-hovers (P0-1).
+2. **Two cards open at once,** because person and studio keep separate open latches (RD5).
+3. **The card is clipped or breaks a row:** the table cell's `overflow: hidden` clips it, or wrapping
+   the list row's link shrinks its `::after` stretch so the row stops navigating (P0-2, P0-5).
+4. **A placeholder appears for a missing fact** ("0 films", an empty alias line) (P0-3).
+5. **The logo box drifts:** a surface keeps a hand-rolled image, or the queue shows the icon where a
+   logo exists (P0-6).
+
+### 46.2 Go (`make test`, `internal/api`, `httptest` over the real repo)
+
+| # | Case | Proves |
+|---|---|---|
+| A1 | **Shape.** `GET /api/v1/studios/{id}/card` returns `id`, `ref` = `studio:{id}`, `name`, `video_count`, `film_count`, `aliases`, `external_links`, `logo_url`, `icon_url`, `image_halo`; `display_name` only when a name decision stands; `Cache-Control` starts `private`. (`TestStudioCard`, `internal/api/studio_card_test.go`.) | P0-3, P0-7 |
+| A2 | **Unknown or deleted studio → 404.** (`TestStudioCard`.) | P0-4 |
+| A3 | **Sparse omits keys.** A studio with no aliases, links or images omits each key rather than nulling it; `film_count` is 0 with Films off. (`TestStudioCard_SparseOmitsKeys`.) | P0-3 |
+| A4 | **Visitor = owner.** The same studio read with and without the owner token yields byte-identical JSON. | P0-7, RD9 |
+| A5 | **Queue row carries the logo.** The completeness queue's studio rows include `logo_url` and the per-role `image_halo`, not only the icon. | P0-6 |
+
+### 46.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Proves |
+|---|---|---|---|
+| W1 | `entity/hoverCard.test.ts` (moved from `person/personCard.test.ts`) | `placeCard`'s six F68 cases, unchanged, pinned to the OQ1 probe numbers; the lease cache: one flight per key, a failed flight is dropped so the next load retries, releasing the last waiter aborts. One cache serves both kinds without key collisions (`person:7` vs `studio:7`). | P0-2, P0-4, risk 1 |
+| W2 | `entity/StudioHoverCard.svelte.test.ts` | Absent-segment rules: `film_count` 0 → no films segment and no Films link; no aliases → no line; four aliases → three shown; no links → no badges, Videos still there; `display_name` wins over `name`; `card` null → name only, empty slot, no link row. A wordmark-shaped logo still renders the name and the `img` has `alt=""`. | P0-3, P0-4, RD2, risk 4 |
+| W3 | `entity/StudioLogoBox.svelte.test.ts` | `size="sm"` renders the 24 px box classes, `md` the 48 px; logo → icon → monogram order at both sizes; plate only under the monogram; `decorative` forces `alt=""` even when the logo is a wordmark; without it the caption rule (`studioLogo.ts`) is unchanged. | P0-6, risk 5 |
+| W4 | `entity/EntityHoverChip.svelte.test.ts` | With fake timers: nothing before 250 ms, open after; close after 150 ms of leave, re-entry cancels; focus on the link opens at once; opening a second chip of the **other** kind closes the first (one shared `openToken`); under a coarse-pointer `matchMedia` nothing mounts. If `web/` still has no component harness for this, W4 is the live `[agent]` pass below instead, as F68's was. | P0-1, RD5, risks 1–2 |
+
+### 46.4 Geometry harness (§12)
+
+- **Rungs `studio-card-no-page-overflow` and `studio-card-inside-gutter`**, under a
+  `studio-card-open` preparation on the right-most Studios list row at every width cell: no
+  horizontal page scroll, ≥ 16 px right gutter. Mutation: `placeCard` returning `shiftX: 0` must fail
+  them. The F68 rungs stay and must still pass after the lift (risk 1).
+- **The table cell:** with the card open from the Studios table view's name cell, the card's
+  `getBoundingClientRect()` height equals its `offsetHeight` (not clipped by the cell). Live check if
+  the harness cannot open the table view.
+
+### 46.5 QA checklist
+
+The handoff's [QA checklist](design/studio-hover-card-handoff.md#qa-checklist) (items 1–17) is the
+live pass. In addition, re-run F68's live `[agent]` contract (§4 row) on one person surface after the
+lift, because the shared trigger replaces the person chip's internals.
+
+### 46.6 Requirement map
+
+| Item | Tests |
+|---|---|
+| P0-1 Opens and closes like a person card | W4, QA 2–5, 13 |
+| P0-2 Always on screen | W1, §46.4, QA 7, 11 |
+| P0-3 Content | A1, A3, W2, QA 9–10 |
+| P0-4 Loading and failure | A2, W1, W2, QA 12 |
+| P0-5 Surfaces | QA 6–8, 15 |
+| P0-6 One logo box | A5, W3, QA 14–15 |
+| P0-7 Public | A1, A4 |
+| P0-8 Looks | QA 2 |
+
+### 46.7 Standing gaps
+
+- **The film page studio** mounts only with Films on at startup; it is QA item 5, not automated.
+- **Spec OQ1** (wordmark cap in the card) is a human judgement, QA item 16.
