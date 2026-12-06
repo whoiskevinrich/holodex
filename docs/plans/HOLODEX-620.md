@@ -34,9 +34,13 @@ renames a drifted file inside the write job, and Job sweeps drifted names after 
 
 1. [ ] [backend] Job mode: a settle-window sweep over `video_file_names.desired_*` (R14, sweep half of R24) — `internal/rename/`  ⛔ blocked on the owner's media-server rename test (spec Open Questions, QA 21)
 2. [ ] [testing] R23's `make test-integration` case against a real MKV (write, rename, read-back) — `internal/writequeue/`
-3. [ ] [testing] QA 15 against the owner's backend: write back a tag to an out-of-date video and see it renamed; a never-renamed video keeps its name
+3. [ ] [testing] QA 15 on the owner's own library and the workbench instance (passed on a scratch MP4 library; not yet on real media)
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-06 · QA 15 on a scratch library
+- skills: —
+- handoff: QA 15 passed from the media details page on two ffmpeg-made MP4s: a never-named file wrote its title and kept its name; after a Manual rename, a changed title written back renamed `Alpha One.mp4` → `Alpha Two.mp4` (journal trigger `writeback`), and the page showed the rename and History (2).
 
 ### 2026-12-06 · On writeback rename built
 - skills: code-review
