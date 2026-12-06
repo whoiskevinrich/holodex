@@ -88,6 +88,19 @@ const openPersonCard = {
 	prepare: ['person-card-open']
 };
 
+/**
+ * The studio hover card open on the right-most /studios list row (HOLODEX-654, F94 §46.4).
+ * Shared so the two studio card rungs measure the same open state. Unlike the person rungs
+ * these do NOT exercise placeCard's clamp: the card anchors to the row's left edge and no
+ * studio trigger sits within 288 + 16px of the viewport's right edge at any width cell —
+ * measured, a placeCard returning `shiftX: 0` still passes both. They guard the card's own
+ * width and anchoring instead; the clamp is pinned by hoverCard.test.ts and the person rungs.
+ */
+const openStudioCard = {
+	urls: ['/studios'],
+	prepare: ['studio-card-open']
+};
+
 /** @type {Assertion[]} */
 export const ASSERTIONS = [
 	{
@@ -144,6 +157,31 @@ export const ASSERTIONS = [
 			'closer than 16px means the clamp stopped running or measures the wrong box.',
 		...openPersonCard,
 		selector: '.person-hover-card',
+		measure: 'gutterRight',
+		expect: { min: 16 }
+	},
+
+	{
+		key: 'studio-card-no-page-overflow',
+		finds:
+			'Hovering the right-most /studios row makes the whole page scroll sideways: the studio ' +
+			'card (F94) is absolutely positioned from its row and pushes the document past the ' +
+			'viewport.',
+		...openStudioCard,
+		selector: ':document',
+		measure: 'overflowX',
+		expect: { max: 0 }
+	},
+
+	{
+		key: 'studio-card-inside-gutter',
+		finds:
+			'The studio card’s right edge running into — or past — the viewport’s right edge. The ' +
+			'card anchors to the row’s left edge at 288px wide, so this fails when the card grows ' +
+			'past its width cap or anchors somewhere further right; the shared clamp itself is ' +
+			'proved by the person rungs, since no studio row sits close enough to need it.',
+		...openStudioCard,
+		selector: '.studio-hover-card',
 		measure: 'gutterRight',
 		expect: { min: 16 }
 	},

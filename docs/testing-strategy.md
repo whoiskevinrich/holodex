@@ -7385,13 +7385,19 @@ trigger into a shared component, so F68's contract is re-proved, not assumed.
 
 ### 46.4 Geometry harness (§12)
 
-- **Rungs `studio-card-no-page-overflow` and `studio-card-inside-gutter`**, under a
-  `studio-card-open` preparation on the right-most Studios list row at every width cell: no
-  horizontal page scroll, ≥ 16 px right gutter. Mutation: `placeCard` returning `shiftX: 0` must fail
-  them. The F68 rungs stay and must still pass after the lift (risk 1).
-- **The table cell:** with the card open from the Studios table view's name cell, the card's
-  `getBoundingClientRect()` height equals its `offsetHeight` (not clipped by the cell). Live check if
-  the harness cannot open the table view.
+- **Rungs `studio-card-no-page-overflow` and `studio-card-inside-gutter`** (built, HOLODEX-654),
+  under a `studio-card-open` preparation on the right-most Studios list row at every width cell: no
+  horizontal page scroll, ≥ 16 px right gutter. **They do not exercise `placeCard`'s clamp**, and
+  the planned mutation could not hold: the card anchors to the row's left edge, and no studio trigger
+  sits within 288 + 16 px of the viewport's right edge at any width cell, so a `placeCard` returning
+  `shiftX: 0` still passes both (measured). What they guard is the card's own width and anchoring:
+  dropping the card's width cap (`w-[600px]`, no `max-w`) fails both at the phone cell (measured).
+  The clamp is proved by W1 and the F68 rungs, which still pass after the lift and fail under the
+  `shiftX: 0` mutation (measured, risk 1).
+- **The table cell:** with the card open from the Studios table view's name cell, the card is drawn
+  whole, not clipped by the cell (the name column is `noClip`). Live check, done 2026-12-06 on the
+  stress fixture. The harness's metrics read `getBoundingClientRect`, which a clipping ancestor does
+  not change, so they cannot see a clip.
 
 ### 46.5 QA checklist
 
