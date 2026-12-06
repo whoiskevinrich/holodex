@@ -27,16 +27,19 @@ renames a drifted file inside the write job, and Job sweeps drifted names after 
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**` — P0-7 already states both modes; the open question now gates Job only
-- [/] backend — On writeback landed; Job's sweep is still to build
-- [/] testing `testing-strategy` — R23 unit-tested; R14 and the sweep half of R24 wait on Job
+- [x] backend — On writeback landed; Job mode was split out to HOLODEX-656
+- [x] testing `testing-strategy` — R23 unit-tested, QA 15 passed on a scratch MP4 library; the real-MKV integration case moved to HOLODEX-656
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Job mode: a settle-window sweep over `video_file_names.desired_*` (R14, sweep half of R24) — `internal/rename/`  ⛔ blocked on the owner's media-server rename test (spec Open Questions, QA 21)
-2. [ ] [testing] R23's `make test-integration` case against a real MKV (write, rename, read-back) — `internal/writequeue/`
-3. [ ] [testing] QA 15 on the owner's own library and the workbench instance (passed on a scratch MP4 library; not yet on real media)
+1. [ ] [testing] QA 15 on the workbench instance once the merge's `edge` image is deployed — a Holodex-named file renames on write
+2. [ ] [—] Job mode sweep and R23's real-MKV integration case → HOLODEX-656
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-06 · Job split out, merging for the workbench
+- skills: —
+- handoff: Job mode and the real-MKV case moved to HOLODEX-656 (Relates); this PR merges On writeback alone so the owner can test it on the workbench from the `edge` image.
 
 ### 2026-12-06 · QA 15 on a scratch library
 - skills: —
