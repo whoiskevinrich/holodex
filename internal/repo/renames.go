@@ -14,8 +14,9 @@ const (
 	RenamePending = "pending"
 	RenameDone    = "done"
 
-	RenameTriggerManual = "manual"
-	RenameTriggerUndo   = "undo"
+	RenameTriggerManual    = "manual"
+	RenameTriggerWriteback = "writeback"
+	RenameTriggerUndo      = "undo"
 
 	LockAuto  = "auto"
 	LockOwner = "owner"

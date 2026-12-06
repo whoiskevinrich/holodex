@@ -76,14 +76,15 @@ const genresField = "genres"
 
 // Queue is the durable writeback worker.
 type Queue struct {
-	repo        *repo.Repo
-	write       WriteFunc
-	postWrite   PostWriteFunc
-	clearSrc    ClearSourcesFunc
-	readTagKeys func(ctx context.Context, path, container string) (map[string][]string, error)
-	readCurrent func(ctx context.Context, path string, mapped []writeback.Mapped) (map[string]string, error)
-	log         *slog.Logger
-	rename      RenameFunc
+	repo          *repo.Repo
+	write         WriteFunc
+	postWrite     PostWriteFunc
+	clearSrc      ClearSourcesFunc
+	readTagKeys   func(ctx context.Context, path, container string) (map[string][]string, error)
+	readCurrent   func(ctx context.Context, path string, mapped []writeback.Mapped) (map[string]string, error)
+	log           *slog.Logger
+	rename        RenameFunc
+	renameOnWrite WritebackRenameFunc
 	// renameRequeue and renameNoop classify a rename job's error.
 	renameRequeue, renameNoop func(error) bool
 	mediaRoot                 string
@@ -120,6 +121,14 @@ type RenameFunc func(ctx context.Context, job *repo.WritebackJob) error
 func (q *Queue) SetRename(run RenameFunc, requeue, noop func(error) bool) {
 	q.rename, q.renameRequeue, q.renameNoop = run, requeue, noop
 }
+
+// WritebackRenameFunc is the On writeback rename step (F86 P0-7). It runs after a successful
+// write and before the post-write hook, and returns the file's path afterwards. A refused
+// rename is an error, but the write still succeeds and the file keeps its name.
+type WritebackRenameFunc func(ctx context.Context, videoID int64) (path string, err error)
+
+// SetWritebackRename wires the On writeback rename step. Unset, a write never renames.
+func (q *Queue) SetWritebackRename(fn WritebackRenameFunc) { q.renameOnWrite = fn }
 
 // SetPostWrite wires the optional post-write hook (e.g. cover-art re-extract).
 func (q *Queue) SetPostWrite(fn PostWriteFunc) { q.postWrite = fn }
@@ -362,10 +371,20 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 			q.log.Warn("promote ignored file tags", "id", job.ID, "video", job.VideoID, "err", err)
 		}
 	}
-	if q.postWrite != nil {
-		q.postWrite(ctx, job.VideoID, v.FilePath)
+	// The rename runs inside this job, before the read-back, so nothing interleaves between the
+	// write and the rename and the read-back sees the file at its new name (file-rename.md).
+	path := v.FilePath
+	if q.renameOnWrite != nil {
+		if p, err := q.renameOnWrite(ctx, job.VideoID); err != nil {
+			q.log.Warn("on-writeback rename refused; the file keeps its name", "id", job.ID, "video", job.VideoID, "err", err)
+		} else if p != "" {
+			path = p
+		}
 	}
-	finish(true, "", len(mapped), detailLine(v.FilePath, len(mapped), unmapped, snapBatch))
+	if q.postWrite != nil {
+		q.postWrite(ctx, job.VideoID, path)
+	}
+	finish(true, "", len(mapped), detailLine(path, len(mapped), unmapped, snapBatch))
 }
 
 // withTagKeyFilter adds a genres job's derived tag-key writes (ADR-110 D2): every

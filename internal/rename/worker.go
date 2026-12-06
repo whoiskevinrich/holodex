@@ -39,6 +39,11 @@ type Executor struct {
 	Repo *repo.Repo
 	Root string
 	Plan PlanFunc
+	// Templates gives the template texts a plan row's index points into, for the journal row
+	// OnWriteback records. Nil records no template.
+	Templates func() []string
+	// Mode gives the owner's current rename mode, read per write. Nil never renames on a write.
+	Mode func() string
 }
 
 // Run executes one rename job (file-rename.md "Crash ordering"): journal, rename, one transaction.
@@ -131,6 +136,63 @@ func (e *Executor) Run(ctx context.Context, job *repo.WritebackJob) error {
 		return e.unwind(ctx, f, dir, job, fr, err)
 	}
 	return e.Repo.CompleteRename(ctx, fr, dir)
+}
+
+// OnWriteback is the On writeback rename step (P0-7), run inside a write job after the tags are
+// written. It renames the file only when Holodex named it and its values have since drifted
+// (out of date); a file Holodex never named keeps its name. It returns the file's path
+// afterwards, which is unchanged when there was nothing to do. Below the On writeback mode it does
+// nothing and returns "".
+func (e *Executor) OnWriteback(ctx context.Context, videoID int64) (string, error) {
+	if e.Mode == nil || !ModeAtLeast(e.Mode(), ModeWriteback) {
+		return "", nil
+	}
+	path, err := e.Repo.PathByID(ctx, videoID)
+	if err != nil {
+		return "", fmt.Errorf("video not found: %w", err)
+	}
+	if held, err := e.Repo.GetHeldOriginal(ctx, videoID); err != nil || held != nil {
+		return path, err
+	}
+	if locked, err := e.Repo.NameLocked(ctx, videoID); err != nil || locked {
+		return path, err
+	}
+	// A journal row left by an interrupted rename belongs to boot recovery or its own job.
+	if pending, err := e.Repo.PendingRename(ctx, videoID); err != nil || pending != nil {
+		return path, err
+	}
+	row, err := e.Plan(ctx, videoID, []int64{videoID})
+	if err != nil || row.Reason != ReasonOutOfDate {
+		return path, err
+	}
+	dir, cur := filepath.Dir(path), filepath.Base(path)
+	f, err := OpenFolder(e.Root, dir)
+	if err != nil {
+		return path, err
+	}
+	defer f.Close()
+	fr := repo.FileRename{VideoID: videoID, OldName: cur, NewName: row.Name,
+		TokenValues: row.Written, Trigger: repo.RenameTriggerWriteback}
+	if e.Templates != nil {
+		if texts := e.Templates(); row.Template >= 0 && row.Template < len(texts) {
+			fr.Template = texts[row.Template]
+		}
+	}
+	if fr.ID, err = e.Repo.InsertPendingRename(ctx, fr); err != nil {
+		return path, err
+	}
+	journal := func(via string) error {
+		fr.ViaName = via
+		return e.Repo.SetRenameVia(ctx, fr.ID, via)
+	}
+	if err := f.Move(videoID, cur, fr.NewName, journal); err != nil {
+		// No batch: unwind puts the file back at its old name and drops the journal row.
+		return path, e.unwind(ctx, f, dir, &repo.WritebackJob{VideoID: videoID}, fr, err)
+	}
+	if err := e.Repo.CompleteRename(ctx, fr, dir); err != nil {
+		return path, err
+	}
+	return filepath.Join(dir, fr.NewName), nil
 }
 
 // unwind handles a failed move. A target held by another job of this batch waits for it, and a
