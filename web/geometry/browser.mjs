@@ -235,6 +235,26 @@ export const PREPARATIONS = {
 	// measured, and focusing the link instead needs `document.hasFocus()`. The wait is on
 	// the *loaded* card (its Videos link renders only once `/card` answered), so the
 	// measure that follows the fetch has run. Idempotent: a card already open is left be.
+	// F94's studio card (HOLODEX-654): the same open, on the right-most /studios list row.
+	// StudioListRow wraps the whole row in the chip, so the wrapper is the row; the card
+	// anchors to the wrapper's left edge. Same dispatch and same wait as the person card.
+	'studio-card-open': async (page) => {
+		const chips = '[data-hover-chip^="studio-"]';
+		if ((await page.locator('.studio-hover-card').count()) === 0) {
+			await page.waitForSelector(chips, { state: 'attached', timeout: 10000 });
+			const rightmost = await page.$$eval(chips, (els) => {
+				let best = 0;
+				els.forEach((el, i) => {
+					if (el.getBoundingClientRect().right > els[best].getBoundingClientRect().right) best = i;
+				});
+				return best;
+			});
+			const chip = page.locator(chips).nth(rightmost);
+			await chip.scrollIntoViewIfNeeded();
+			await chip.dispatchEvent('pointerenter');
+		}
+		await page.waitForSelector('.studio-hover-card a[href$="#videos"]', { state: 'attached', timeout: 5000 });
+	},
 	'person-card-open': async (page) => {
 		const chips = 'li.curation-chip [data-hover-chip]';
 		if ((await page.locator('.person-hover-card').count()) === 0) {

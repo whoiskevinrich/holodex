@@ -73,7 +73,7 @@ adding.
 | `expect` | `{ min }`, `{ max }`, or both. Inclusive. |
 | `applies` | `each` (default) bounds every match; `count` bounds how many matched. |
 | `atLeast` | Matches required before the assertion means anything. Default 1. |
-| `prepare` | `metadata-fold`, `source-badge:<field>`, `visitor-view`, `enrich-picker-open:<provider>`, `person-card-open`, `view:<view>` — subtrees that exist only after an interaction (two folds, the role switch, the Enrich picker opened on the stub's ten-entry `searched[]` cascade, the person hover card on the right-most People tile, and a list page's remembered view — `view:table` / `view:posters` sets `holodex:view:<page>` from the URL's page, reloads, then removes the key so later pages in the cell keep their default). |
+| `prepare` | `metadata-fold`, `source-badge:<field>`, `visitor-view`, `enrich-picker-open:<provider>`, `person-card-open`, `studio-card-open`, `view:<view>` — subtrees that exist only after an interaction (two folds, the role switch, the Enrich picker opened on the stub's ten-entry `searched[]` cascade, the person hover card on the right-most People tile, the studio hover card on the right-most /studios row, and a list page's remembered view — `view:table` / `view:posters` sets `holodex:view:<page>` from the URL's page, reloads, then removes the key so later pages in the cell keep their default). |
 | `requires` | `{why, met(manifest)}` — skip, with the reason printed, when the fixture is the wrong shape. |
 | `blockedBy` | A filed, unfixed ticket. Reported but does not fail the run. |
 
