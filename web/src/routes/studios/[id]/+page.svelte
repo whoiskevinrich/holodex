@@ -31,6 +31,7 @@
 	import { filmsRow } from '#lib/filmsRow.svelte.ts';
 	import EntityVideoMeta from '#lib/components/entity/EntityVideoMeta.svelte';
 	import NameEditControl from '#lib/components/entity/NameEditControl.svelte';
+	import StudioLogoBox from '#lib/components/entity/StudioLogoBox.svelte';
 	import DisplayNameLine from '#lib/components/entity/DisplayNameLine.svelte';
 	import MergeOfferCard from '#lib/components/entity/MergeOfferCard.svelte';
 	import CompletenessPanel from '#lib/components/completeness/CompletenessPanel.svelte';
@@ -324,32 +325,38 @@
 			<!-- Docked-pencil rename (HOLODEX-269), replacing AliasPanel's old allowRename
 			     trigger — same shared mechanism as Person/Tag. A studio's name is derived
 			     identity; the old name is kept as an alias so re-derivation (RelinkVideoStudios)
-			     survives (RD6). -->
-			<NameEditControl
-				bind:this={nameControl}
-				name={displayName}
-				editValue={studio?.name ?? ''}
-				{isOwner}
-				onCommit={commitStudioRename}
-				label="studio"
-				headingClass="skin-title text-2xl font-semibold text-ink"
-				hint={studio ? aliasHint(studio.name) : undefined}
-			>
-				{#snippet verdict(c, resolve)}
-					<MergeOfferCard
-						noun="studio"
-						entityName={studio?.name ?? ''}
-						conflict={c}
-						busy={renameMergeBusy}
-						error={renameMergeError}
-						onmerge={() => mergeRenameConflict(c, resolve)}
-						onkeepseparate={() => {
-							renameMergeError = '';
-							resolve();
-						}}
-					/>
-				{/snippet}
-			</NameEditControl>
+			     survives (RD6). F94: the studio's logo box sits beside the heading (decorative —
+			     the h1 says the name); no hover card on the studio's own page. -->
+			<div class="flex items-center gap-3">
+				{#if studio}<StudioLogoBox {studio} decorative />{/if}
+				<div class="min-w-0 flex-1">
+					<NameEditControl
+						bind:this={nameControl}
+						name={displayName}
+						editValue={studio?.name ?? ''}
+						{isOwner}
+						onCommit={commitStudioRename}
+						label="studio"
+						headingClass="skin-title text-2xl font-semibold text-ink"
+						hint={studio ? aliasHint(studio.name) : undefined}
+					>
+						{#snippet verdict(c, resolve)}
+							<MergeOfferCard
+								noun="studio"
+								entityName={studio?.name ?? ''}
+								conflict={c}
+								busy={renameMergeBusy}
+								error={renameMergeError}
+								onmerge={() => mergeRenameConflict(c, resolve)}
+								onkeepseparate={() => {
+									renameMergeError = '';
+									resolve();
+								}}
+							/>
+						{/snippet}
+					</NameEditControl>
+				</div>
+			</div>
 			<DisplayNameLine
 				field={nameField}
 				canonical={studio?.name ?? ''}

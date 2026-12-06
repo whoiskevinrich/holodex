@@ -447,10 +447,10 @@
 			animation: portrait-fade 0.18s ease-out both;
 		}
 	}
-	/* F68: the person hover card enters with a short fade + 2px rise; close is instant.
+	/* F68/F94: every hover card (person, studio) enters with a short fade + 2px rise; close is instant.
 	   Reduced motion gets an instant open. */
 	@media (prefers-reduced-motion: no-preference) {
-		.person-hover-card-motion {
+		.hover-card-motion {
 			animation: hover-card-in 0.12s ease-out both;
 		}
 	}

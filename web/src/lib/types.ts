@@ -1428,6 +1428,22 @@ export interface PersonCard {
 	external_links?: ExternalLink[];
 }
 
+// StudioCard is GET /studios/{id}/card (HOLODEX-653): the studio hover card's
+// payload, the sibling of PersonCard. Absent facts are absent keys.
+export interface StudioCard {
+	id: number;
+	ref: string;
+	name: string;
+	display_name?: string;
+	video_count: number;
+	film_count: number;
+	aliases?: string[];
+	external_links?: ExternalLink[];
+	logo_url?: string;
+	icon_url?: string;
+	image_halo?: Partial<Record<StudioImageRole, HaloMode[]>>;
+}
+
 // CompletenessQueueRow is one (entity, missing facet) pair in the facet-first
 // remediation queue (F55.7, GET /owner/completeness-queue) — mirrors
 // internal/api.QueueRow. Exactly one of thumbnail_url/headshot_version/icon_url
@@ -1441,6 +1457,9 @@ export interface CompletenessQueueRow {
 	headshot_version?: number;
 	icon_url?: string;
 	icon_halo?: HaloMode[]; // studio rows: the icon's halo modes (HOLODEX-463)
+	// Studio rows (F94): the logo URL and per-role halo modes for the hover card's logo box.
+	logo_url?: string;
+	image_halo?: Partial<Record<StudioImageRole, HaloMode[]>>;
 	provider?: string;
 }
 

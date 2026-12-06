@@ -559,6 +559,21 @@ func (r *Repo) CountFilmsForPerson(ctx context.Context, personID int64) (int, er
 	return n, nil
 }
 
+// CountFilmsForStudio counts the films a studio's videos belong to — the same
+// film_videos ⋈ video_studios membership ListFilmsForEntity lists for the studio
+// page's Films row, so the studio card's "N films" agrees with it.
+func (r *Repo) CountFilmsForStudio(ctx context.Context, studioID int64) (int, error) {
+	var n int
+	err := r.db.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM films f WHERE `+liveFilm+` AND EXISTS (
+			SELECT 1 FROM film_videos fv JOIN video_studios vs ON vs.video_id = fv.video_id
+			WHERE fv.film_id = f.id AND vs.studio_id = ?)`, studioID).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("count films for studio: %w", err)
+	}
+	return n, nil
+}
+
 // GetFilm returns a live film by id with its active-video count, or ErrNotFound — a
 // film in Trash is not found (F78 RD5), which is also what refuses every /films/{id}
 // mutation on it.

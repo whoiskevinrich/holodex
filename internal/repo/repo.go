@@ -2164,6 +2164,11 @@ func (r *Repo) Search(ctx context.Context, query string, limit int, filmsEnabled
 	if err := fillSearchVideoCounts(ctx, r, "video_studios", "studio_id", res.Studios, func(s *model.Studio) (int64, *int) { return s.ID, &s.VideoCount }); err != nil {
 		return res, err
 	}
+	// Image versions + halo on the studio hits, batched (F94): the studio hover card on a
+	// search result shows the logo box without a second fetch.
+	if err := r.attachStudioImages(ctx, res.Studios); err != nil {
+		return res, err
+	}
 
 	// Videos: title matches first, then the media of every matched entity (incl.
 	// alias matches) so searching its name OR alias returns its library — the merge

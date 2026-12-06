@@ -80,8 +80,10 @@ with staged selection + Confirm/Cancel. The Tier-2 default for scalar fields.
 hover-intent or keyboard focus, closes on leave / Escape / outside click, never on touch, one open
 at a time; the link inside stays the navigation and the card adds facts plus a few links beside
 it. It is *chrome around a link*, not a control — nothing in it edits. First instance: the person
-hover card (F68, `person/PersonLinkChip` + `PersonHoverCard`).
-→ [person-hover-card-handoff.md](../design/person-hover-card-handoff.md)
+hover card (F68, `person/PersonLinkChip` + `PersonHoverCard`); the studio hover card (F94,
+`entity/StudioLinkChip` + `StudioHoverCard`) rides the same trigger, `entity/EntityHoverChip`.
+→ [person-hover-card-handoff.md](../design/person-hover-card-handoff.md) ·
+[studio-hover-card-handoff.md](../design/studio-hover-card-handoff.md)
 
 **Pencil + modal.** A pencil in the field's heading opens `SourceEditModal` — one full-width
 radio row per candidate source plus a Custom textarea. The pattern for `long_text` (Person bio,

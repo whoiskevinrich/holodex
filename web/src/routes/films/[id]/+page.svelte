@@ -59,6 +59,7 @@
 	import FilmStudioCascadeDialog from '#lib/components/film/FilmStudioCascadeDialog.svelte';
 	import EntityImageSlot from '#lib/components/entity/EntityImageSlot.svelte';
 	import StudioLinkCard from '#lib/components/entity/StudioLinkCard.svelte';
+	import StudioLinkChip from '#lib/components/entity/StudioLinkChip.svelte';
 	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
 	import PersonLinkChip from '#lib/components/person/PersonLinkChip.svelte';
 	import TagLinkChip from '#lib/components/entity/TagLinkChip.svelte';
@@ -762,7 +763,7 @@
 							<div class="name-edit-row flex flex-wrap items-center gap-3 pt-1">
 								{#if studios.length}
 									{#each studios as s (s.id)}
-										<StudioLinkCard studio={s} />
+										<StudioLinkChip id={s.id} name={s.display_name ?? s.name}><StudioLinkCard studio={s} /></StudioLinkChip>
 									{/each}
 								{:else}
 									<span class="text-sm text-muted">No studio set</span>

@@ -379,6 +379,9 @@ func (h *Handlers) Mount(r chi.Router) {
 	r.Get("/media/{id}/montage", h.serveMontage)
 	r.Get("/studios", h.listStudios)
 	r.Get("/studios/{id}", h.getStudio)
+	// HOLODEX-653: the studio hover card's payload — public read, the sibling of
+	// /people/{id}/card.
+	r.Get("/studios/{id}/card", h.getStudioCard)
 	// Films (F56, ADR-085) — unregistered entirely when films_enabled is off,
 	// per spec: not merely hidden, the routes don't exist. Mutations gated below.
 	if h.filmsEnabled {
@@ -1616,6 +1619,9 @@ func (h *Handlers) search(w http.ResponseWriter, r *http.Request) {
 	}
 	h.applyPartsTo(r.Context(), res.Videos)
 	redactFileMetadataForVisitors(res.Videos, h.auth.authorized(r))
+	for i := range res.Studios {
+		setStudioImageURLs(&res.Studios[i])
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 
