@@ -73,9 +73,9 @@ too-long name up front with a plain message, and trim's edition names keep to th
 -->
 
 ### 2026-12-06 · session (build)
-- skills: code-review, handoff
+- skills: code-review, handoff, implement
 - note: the posture stays `backend`; the web/src change is copy only (two refusal lines, unit-tested), not a UI change. Trim editions get their own limit (222 bytes): a Matroska edition is built at `.holodex-new` and written through `.holodex-tmp.tags.xml`, 33 bytes in all.
-- handoff: Built and committed: `internal/workname` derives the 230/222 limits, rename falls through on too-long, writeback and trim refuse up front, full Go suite green; next is opening the PR.
+- handoff: Crossed into build (backend posture, no sign-off gate) and built; every gate settled, PR open and marked ready. Next: CI green and merge, then walk the owner through reordering their rename templates.
 
 ### 2026-12-06 · session
 - skills: code-review, handoff
