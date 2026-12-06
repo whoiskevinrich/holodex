@@ -83,7 +83,7 @@ func TestPlanFolderCaseOnly(t *testing.T) {
 
 // N11: a name that fits plain but not with the disambiguator is refused when it needs one.
 func TestPlanFolderDisambiguatorTooLong(t *testing.T) {
-	long := strings.Repeat("a", 251) + ".mkv"
+	long := strings.Repeat("a", 222) + ".mkv" // 226 bytes plain, 237 with " {hx-12345}"
 	f := folder([]string{long, "b.mkv"}, map[string]int64{long: 1, "b.mkv": 12345})
 	out := PlanFolder(f, []Want{{12345, "b.mkv", long}})
 	if !errors.Is(out[12345].Err, ErrTooLong) {

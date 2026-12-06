@@ -463,8 +463,11 @@ type Name struct {
 
 // Build gives a video's desired name (P0-2): the first template whose every token has a value,
 // read back with the whole list (P0-3) and checked whole (P0-4, P0-5). ext is the current file's
-// extension, which never changes. A refusal never falls through to a later template.
+// extension, which never changes. A refusal never falls through to a later template, except a
+// name that is too long (P0-2): the next template is tried, and when none fits within the limit
+// the first too-long name is refused.
 func Build(list []*Template, v Values, delimiter string, chars Characters, ext string) (Name, error) {
+	var tooLong *Name
 	for i, t := range list {
 		stem, written, ok, err := t.render(v, delimiter, chars)
 		if err != nil {
@@ -474,7 +477,12 @@ func Build(list []*Template, v Values, delimiter string, chars Characters, ext s
 			continue
 		}
 		n := Name{Name: stem + ext, Template: t.Text, Index: i, Written: written}
-		if err := CheckName(n.Name); err != nil {
+		if err := CheckName(n.Name); errors.Is(err, ErrTooLong) {
+			if tooLong == nil {
+				tooLong = &n
+			}
+			continue
+		} else if err != nil {
 			return n, err
 		}
 		parsed, _, ok := ReadBack(list, stem, delimiter)
@@ -482,6 +490,9 @@ func Build(list []*Template, v Values, delimiter string, chars Characters, ext s
 			return n, &ReadBackError{Parsed: parsed}
 		}
 		return n, nil
+	}
+	if tooLong != nil {
+		return *tooLong, ErrTooLong
 	}
 	return Name{}, ErrNoTemplate
 }

@@ -23,6 +23,7 @@ import (
 	"holodex/internal/enrich"
 	"holodex/internal/model"
 	"holodex/internal/repo"
+	"holodex/internal/workname"
 	"holodex/internal/writeback"
 )
 
@@ -624,7 +625,7 @@ func (q *Queue) sweepOrphans() {
 		if err != nil || d.IsDir() {
 			return nil //nolint:nilerr // never abort the sweep on a single error
 		}
-		if strings.HasSuffix(path, ".holodex-tmp") || strings.HasSuffix(path, ".holodex-new") {
+		if strings.HasSuffix(path, workname.Tmp) || strings.HasSuffix(path, workname.New) {
 			if rmErr := os.Remove(path); rmErr == nil {
 				removed++
 			}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_CHARACTERS,
+	badNameLine,
 	characterExample,
 	characterOrder,
 	draftTable,
@@ -36,6 +37,18 @@ describe('renameableCount', () => {
 		expect(renameableCount(counts, 'all')).toBe(1241);
 		expect(renameableCount(counts, 'out-of-date')).toBe(37);
 		expect(renameableCount(counts, 'clash')).toBe(0);
+	});
+});
+
+describe('badNameLine', () => {
+	it('states the 230-byte limit (HOLODEX-655)', () => {
+		const name = 'é'.repeat(120) + '.mkv'; // 244 bytes
+		expect(badNameLine(row({ reason: 'bad-name', bad_name: 'too-long', name }))).toBe(
+			'The name would be 244 bytes. The limit is 230.'
+		);
+		expect(badNameLine(row({ reason: 'bad-name', bad_name: 'too-long' }))).toBe(
+			'The name would be longer than 230 bytes.'
+		);
 	});
 });
 

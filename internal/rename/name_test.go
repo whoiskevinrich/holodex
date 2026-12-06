@@ -123,16 +123,16 @@ func TestCheckNameReserved(t *testing.T) {
 
 // N11 (whole-name half): bytes, not characters.
 func TestCheckNameBytes(t *testing.T) {
-	ok := strings.Repeat("a", 251) + ".mkv"
+	ok := strings.Repeat("a", 226) + ".mkv"
 	if err := CheckName(ok); err != nil {
-		t.Errorf("255 bytes: %v", err)
+		t.Errorf("230 bytes: %v", err)
 	}
 	if err := CheckName("a" + ok); !errors.Is(err, ErrTooLong) {
-		t.Errorf("256 bytes: %v, want ErrTooLong", err)
+		t.Errorf("231 bytes: %v, want ErrTooLong", err)
 	}
-	multi := strings.Repeat("é", 126) + ".mkv" // 126 characters, 256 bytes
+	multi := strings.Repeat("é", 114) + ".mkv" // 118 characters, 232 bytes
 	if err := CheckName(multi); !errors.Is(err, ErrTooLong) {
-		t.Errorf("multibyte 256 bytes: %v, want ErrTooLong", err)
+		t.Errorf("multibyte 232 bytes: %v, want ErrTooLong", err)
 	}
 }
 

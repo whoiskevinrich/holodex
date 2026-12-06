@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"holodex/internal/workname"
 )
 
 // FieldWrite is one tag assignment for WriteBatch.
@@ -79,6 +81,10 @@ func WriteBatch(ctx context.Context, path string, fields []FieldWrite) error {
 		}
 	}
 
+	if len(filepath.Base(path)) > workname.MaxName {
+		return ErrNameTooLong
+	}
+
 	ext := strings.ToLower(filepath.Ext(path))
 	switch ext {
 	case ".mkv", ".mka", ".mks", ".webm":
@@ -87,6 +93,10 @@ func WriteBatch(ctx context.Context, path string, fields []FieldWrite) error {
 		return writeExiftoolBatch(ctx, path, fields)
 	}
 }
+
+// ErrNameTooLong refuses a file whose name leaves no room for the working copy writeback keeps
+// beside it (spec R2.1b). It names no path, so it is safe as the stored, owner-facing message.
+var ErrNameTooLong = fmt.Errorf("The file name is too long to write to (over %d bytes). Rename the file to shorten it.", workname.MaxName)
 
 // Write embeds a single tag into the file at path. Delegates to WriteBatch.
 func Write(ctx context.Context, path, tagName string, values []string) error {
@@ -120,7 +130,7 @@ func writeMKVBatch(ctx context.Context, path string, fields []FieldWrite) error 
 // writeExiftoolBatch writes all fields in one exiftool invocation. Text fields
 // use -TAG=VALUE; image fields use -TAG<=file (binary read from a temp download).
 func writeExiftoolBatch(ctx context.Context, path string, fields []FieldWrite) error {
-	tmp := path + ".holodex-tmp"
+	tmp := path + workname.Tmp
 	remuxed, err := stageTemp(ctx, path, tmp)
 	if err != nil {
 		return err
@@ -202,12 +212,12 @@ func writeMKVWithMkvpropedit(ctx context.Context, path string, fields []FieldWri
 		}
 	}
 
-	tmp := path + ".holodex-tmp"
+	tmp := path + workname.Tmp
 	if err := copyFile(path, tmp); err != nil {
 		return fmt.Errorf("writeback copy: %w", err)
 	}
 
-	xmlPath := tmp + ".tags.xml"
+	xmlPath := tmp + workname.Tags
 	if len(xmlTags) > 0 || len(args) > 0 {
 		if len(xmlTags) > 0 {
 			if err := os.WriteFile(xmlPath, []byte(mergedTags), 0o600); err != nil {
@@ -465,7 +475,7 @@ func probeStreams(ctx context.Context, path string) ([]probedStream, error) {
 //
 // ffmpeg reads from the original and writes to a temp path; rename is atomic.
 func writeMKVWithFFmpeg(ctx context.Context, path string, fields []FieldWrite) error {
-	newPath := path + ".holodex-new"
+	newPath := path + workname.New
 
 	// ffmpeg determines the output muxer from the file extension by default.
 	// Our temp file ends in ".holodex-new" which is unrecognised, so we must

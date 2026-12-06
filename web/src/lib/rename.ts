@@ -234,13 +234,17 @@ export function readBack(row: RenamePlanRow, templates: string[]): ReadBackLine 
 	return first;
 }
 
+// NAME_LIMIT_BYTES is the rename length limit (spec P0-4), internal/workname's MaxName: 255 bytes
+// less the longest working-file suffix Holodex keeps beside a file.
+const NAME_LIMIT_BYTES = 230;
+
 // badNameLine spells out a bad-name refusal (spec P0-4).
 export function badNameLine(row: RenamePlanRow): string {
 	switch (row.bad_name) {
 		case 'too-long':
 			return row.name
-				? `The name would be ${new TextEncoder().encode(row.name).length} bytes. The limit is 255.`
-				: 'The name would be longer than 255 bytes.';
+				? `The name would be ${new TextEncoder().encode(row.name).length} bytes. The limit is ${NAME_LIMIT_BYTES}.`
+				: `The name would be longer than ${NAME_LIMIT_BYTES} bytes.`;
 		case 'reserved':
 			return 'The name is reserved on Windows.';
 		case 'trailing':
