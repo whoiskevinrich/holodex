@@ -17,6 +17,7 @@ import type {
 	MontageStatus,
 	Category,
 	PersonCard,
+	StudioCard,
 	EnrichCandidate,
 	EnrichedField,
 	EnrichEntityKind,
@@ -1361,6 +1362,10 @@ export const api = {
 	// owner's session cookie rides along and the payload gains `completeness`.
 	personCard: (id: number, signal?: AbortSignal) =>
 		get<PersonCard>(`/people/${id}/card`, fetch, { signal, credentials: CREDS }),
+
+	// The studio hover card's payload (HOLODEX-653), fetched like personCard.
+	studioCard: (id: number, signal?: AbortSignal) =>
+		get<StudioCard>(`/studios/${id}/card`, fetch, { signal, credentials: CREDS }),
 
 
 	// Media soft-delete / purge / restore / Trash (F24, ADR-037). All owner-gated.

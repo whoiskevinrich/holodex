@@ -16,11 +16,33 @@
 	// `wordmark` is bound OUT: the caller decides whether to render the name beside the box
 	// (studioLogo.ts `showName`). It is read from the loaded image's natural size, so it stays
 	// null — and the caller shows nothing beside a bare logo — until the logo has loaded.
+	//
+	// Knobs (F94, docs/design/studio-hover-card-handoff.md): `size` — `md` (default, 48px
+	// tall, ≤ 192px wide), `card` (md with a 128px cap; the hover card only, spec RD11) or `sm`
+	// (24px tall, ≤ 96px wide; search rows, the table name cell, the completeness queue).
+	// `decorative` — the caller always writes the name beside the box, so `alt=""` whatever
+	// the wordmark state.
 	let {
 		studio,
 		wordmark = $bindable(null),
-		eager = true
-	}: { studio: Studio; wordmark?: Wordmark; eager?: boolean } = $props();
+		eager = true,
+		size = 'md',
+		decorative = false
+	}: {
+		studio: Studio;
+		wordmark?: Wordmark;
+		eager?: boolean;
+		size?: 'md' | 'card' | 'sm';
+		decorative?: boolean;
+	} = $props();
+
+	// Literal class strings per size, so Tailwind sees every one.
+	const SIZES = {
+		md: { box: 'h-12 min-w-12 max-w-48', empty: 'w-12', pad: 'p-1', mono: 'text-sm' },
+		card: { box: 'h-12 min-w-12 max-w-32', empty: 'w-12', pad: 'p-1', mono: 'text-sm' },
+		sm: { box: 'h-6 min-w-6 max-w-24', empty: 'w-6', pad: 'p-0.5', mono: 'text-xs' }
+	} as const;
+	const sz = $derived(SIZES[size]);
 
 	const image = $derived(studio.logo_url || studio.icon_url);
 	const bare = $derived(Boolean(studio.logo_url));
@@ -42,9 +64,9 @@
 </script>
 
 <span
-	class="flex h-12 max-w-48 min-w-12 shrink-0 items-center justify-center overflow-hidden rounded-theme {image
+	class="flex {sz.box} shrink-0 items-center justify-center overflow-hidden rounded-theme {image
 		? ''
-		: 'w-12 border border-dashed border-rule bg-logo-plate'}"
+		: `${sz.empty} border border-dashed border-rule bg-logo-plate`}"
 >
 	{#if image}
 		<!-- `loading` before `src`: a fetch that has already started is not deferred by a
@@ -53,13 +75,13 @@
 			bind:this={img}
 			loading={eager ? 'eager' : 'lazy'}
 			src={image}
-			alt={imageAlt(studio.name, bare, wordmark)}
-			class="{halo} h-full w-auto max-w-full object-contain p-1"
+			alt={decorative ? '' : imageAlt(studio.name, bare, wordmark)}
+			class="{halo} h-full w-auto max-w-full object-contain {sz.pad}"
 			onload={decide}
 			onerror={() => (wordmark = false)}
 		/>
 	{:else}
-		<span class="font-display text-sm font-semibold text-logo-plate-ink" aria-hidden="true">
+		<span class="font-display {sz.mono} font-semibold text-logo-plate-ink" aria-hidden="true">
 			{monogram(studio.name)}
 		</span>
 	{/if}

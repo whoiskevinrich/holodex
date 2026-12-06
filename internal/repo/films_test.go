@@ -252,6 +252,47 @@ func TestFilmStudios_IncludesIconAndCount(t *testing.T) {
 	}
 }
 
+// TestCountFilmsForStudio pins the studio card's film count (HOLODEX-653) to the
+// studio page's Films row: a film counts once however many of its videos carry the
+// studio, a film with no studio video doesn't count, and a trashed film drops out.
+func TestCountFilmsForStudio(t *testing.T) {
+	r := newRepo(t)
+	ctx := context.Background()
+
+	heat, _ := r.CreateFilm(ctx, "Heat", 1995)
+	ronin, _ := r.CreateFilm(ctx, "Ronin", 1998)
+	other, _ := r.CreateFilm(ctx, "Other", 2001)
+	v1, _ := r.UpsertVideo(ctx, sampleVideo("/m/h1.mkv", "H1", nil, nil), nil)
+	v2, _ := r.UpsertVideo(ctx, sampleVideo("/m/h2.mkv", "H2", nil, nil), nil)
+	v3, _ := r.UpsertVideo(ctx, sampleVideo("/m/r1.mkv", "R1", nil, nil), nil)
+	v4, _ := r.UpsertVideo(ctx, sampleVideo("/m/o1.mkv", "O1", nil, nil), nil)
+	for _, a := range []struct{ film, video int64 }{{heat, v1}, {heat, v2}, {ronin, v3}, {other, v4}} {
+		if _, err := r.AttachFilmVideo(ctx, a.film, a.video, nil, false); err != nil {
+			t.Fatalf("attach: %v", err)
+		}
+	}
+	for _, v := range []int64{v1, v2, v3} {
+		if err := r.ReconcileVideoStudios(ctx, v, []string{"Acme"}, nil); err != nil {
+			t.Fatalf("reconcile: %v", err)
+		}
+	}
+	acme := studioByName(t, r, "Acme").ID
+
+	if n, err := r.CountFilmsForStudio(ctx, acme); err != nil || n != 2 {
+		t.Errorf("CountFilmsForStudio = %d, %v; want 2 (Heat once, Ronin)", n, err)
+	}
+	listed, err := r.ListFilmsForEntity(ctx, 0, acme, 0)
+	if err != nil || len(listed) != 2 {
+		t.Errorf("ListFilmsForEntity(studio) = %d, %v; want the same 2", len(listed), err)
+	}
+	if err := r.SoftDeleteFilm(ctx, ronin); err != nil {
+		t.Fatalf("soft delete: %v", err)
+	}
+	if n, err := r.CountFilmsForStudio(ctx, acme); err != nil || n != 1 {
+		t.Errorf("CountFilmsForStudio after trash = %d, %v; want 1", n, err)
+	}
+}
+
 func TestListAndSearchFilms(t *testing.T) {
 	sqlDB, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {

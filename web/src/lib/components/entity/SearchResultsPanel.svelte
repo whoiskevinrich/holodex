@@ -11,6 +11,8 @@
 	import type { Film, Person, SearchResponse, Studio, Tag, Video } from '#lib/types.ts';
 	import { SEARCH_TABS, type SearchTab } from '#lib/navSearch.svelte.ts';
 	import PersonLinkChip from '#lib/components/person/PersonLinkChip.svelte';
+	import StudioLinkChip from './StudioLinkChip.svelte';
+	import StudioLogoBox from './StudioLogoBox.svelte';
 	import { monogram } from '#lib/format.ts';
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
 
@@ -42,9 +44,10 @@
 	type GroupKey = 'people' | 'videos' | 'studios' | 'tags' | 'films';
 	// thumb: true renders a monogram poster chip before the label — films is the one
 	// group where a thumbnail matters (design handoff), the rest stay text-only rows.
-	// personId marks a people row so the page variant can wrap it in the F68 hover card
-	// (the dropdown never does — a floating card inside a floating panel is out of scope, RD6).
-	type RowItem = { id: string; label: string; sub: string; href: string; thumb?: boolean; personId?: number };
+	// personId / studio mark a people / studio row so the page variant can wrap it in the
+	// F68 / F94 hover card (the dropdown never does — a floating card inside a floating panel
+	// is out of scope, RD6). A studio row also draws the small logo box in both variants (F94).
+	type RowItem = { id: string; label: string; sub: string; href: string; thumb?: boolean; personId?: number; studio?: Studio };
 	type Group = { key: GroupKey; label: string; rows: RowItem[]; total: number; hasMore: boolean };
 
 	const GROUP_LABELS: Record<GroupKey, string> = {
@@ -68,7 +71,7 @@
 		return { id: `p${p.id}`, label: p.display_name ?? p.name, sub: `${p.video_count ?? 0}`, href: `/people/${p.id}`, personId: p.id };
 	}
 	function studioRow(s: Studio): RowItem {
-		return { id: `s${s.id}`, label: s.display_name ?? s.name, sub: `${s.video_count ?? 0}`, href: `/studios/${s.id}` };
+		return { id: `s${s.id}`, label: s.display_name ?? s.name, sub: `${s.video_count ?? 0}`, href: `/studios/${s.id}`, studio: s };
 	}
 	function tagRow(t: Tag): RowItem {
 		return { id: `t${t.id}`, label: t.name, sub: `${t.video_count ?? 0}`, href: `/tags/${t.id}` };
@@ -280,9 +283,14 @@
 						{@render children()}
 					</a>
 			{/snippet}
-			{#snippet resultRow(flatIndex: number, href: string, kind: 'row' | 'viewall', children: Snippet, person?: { id: number; name: string })}
+			{#snippet resultRow(flatIndex: number, href: string, kind: 'row' | 'viewall', children: Snippet, person?: { id: number; name: string }, studio?: { id: number; name: string })}
 				<li role="presentation">
-					{#if person && variant === 'page'}
+					{#if studio && variant === 'page'}
+						<!-- F94 studio hover card, same rule as the people rows (RD6). -->
+						<StudioLinkChip id={studio.id} name={studio.name} wrapClass="relative block">
+							{@render rowLink(flatIndex, href, kind, children)}
+						</StudioLinkChip>
+					{:else if person && variant === 'page'}
 						<!-- F68 hover card on the /search page's people rows only (RD6). The row's
 						     own <a> — roving tabindex, option role, handlers — is untouched inside. -->
 						<PersonLinkChip id={person.id} name={person.name} wrapClass="relative block">
@@ -311,11 +319,14 @@
 											aria-hidden="true">{monogram(row.label)}</span
 										>
 									{/if}
+									{#if row.studio}
+										<StudioLogoBox studio={row.studio} size="sm" decorative />
+									{/if}
 									<span class="truncate">{row.label}</span>
 								</span>
 								{#if row.sub}<span class="shrink-0 text-xs text-muted">{row.sub}</span>{/if}
 							{/snippet}
-							{@render resultRow(flatIndex, row.href, 'row', rowBody, row.personId !== undefined ? { id: row.personId, name: row.label } : undefined)}
+							{@render resultRow(flatIndex, row.href, 'row', rowBody, row.personId !== undefined ? { id: row.personId, name: row.label } : undefined, row.studio ? { id: row.studio.id, name: row.label } : undefined)}
 						{/each}
 						{#if g.hasMore}
 							{@const flatIndex = groupOffsets[gi] + g.rows.length}
