@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"holodex/internal/workname"
 )
 
 // Held-original journal states (F77, migration 0063, docs/architecture/file-maintenance.md).
@@ -14,7 +16,7 @@ const (
 	HeldHeld       = "held"
 	HeldRestoring  = "restoring"
 	HeldDiscarding = "discarding"
-	HeldPathSuffix = ".holodex-orig"
+	HeldPathSuffix = workname.Held
 )
 
 // HeldOriginal is one video's pre-maintenance original, set aside beside the file.

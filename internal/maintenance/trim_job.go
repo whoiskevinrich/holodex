@@ -132,7 +132,7 @@ func (w *Worker) runTrimJob(ctx context.Context, job *repo.WritebackJob, t *Trim
 	case TrimEdition:
 		target, name, ok := EditionTarget(path, t.Edition)
 		if !ok {
-			return refuse(ReasonEditionName, "")
+			return refuse(editionRefusal(t.Edition), "")
 		}
 		if err := w.targetFree(ctx, target); err != nil {
 			return err

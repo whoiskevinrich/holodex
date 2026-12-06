@@ -166,6 +166,25 @@ func TestEditionTargetCapsLengthOnARuneBoundary(t *testing.T) {
 	}
 }
 
+// N26: an original whose name leaves no room for an edition marker is refused, never left over the
+// limit; one with a little room still gets a shortened edition.
+func TestEditionTargetRefusesWithNoRoom(t *testing.T) {
+	marker := len(" {edition-}") + len(".mkv")
+	if _, _, ok := EditionTarget(strings.Repeat("a", maxNameBytes-marker)+".mkv", "Trimmed"); ok {
+		t.Error("a name with no room for an edition was accepted")
+	}
+	if got := editionRefusal("Trimmed"); got != ReasonEditionLong {
+		t.Errorf("refusal for a named edition = %q, want %q", got, ReasonEditionLong)
+	}
+	if got := editionRefusal(" {} "); got != ReasonEditionName {
+		t.Errorf("refusal for an empty edition = %q, want %q", got, ReasonEditionName)
+	}
+	got, name, ok := EditionTarget(strings.Repeat("a", maxNameBytes-marker-3)+".mkv", "Trimmed")
+	if !ok || name != "Tri" || len(filepath.Base(got)) != maxNameBytes {
+		t.Errorf("got %q (%d bytes), %q, %v; want edition Tri at %d bytes", filepath.Base(got), len(filepath.Base(got)), name, ok, maxNameBytes)
+	}
+}
+
 // flat returns a frame of one grey level, and shaped one with a bright box at x.
 func flat(v byte) grey {
 	g := make(grey, checkSize)

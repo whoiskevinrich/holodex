@@ -6,6 +6,7 @@ package rename
 
 import (
 	"errors"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"unicode"
@@ -13,10 +14,13 @@ import (
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
+
+	"holodex/internal/workname"
 )
 
-// MaxNameBytes is the longest whole file name, extension and disambiguator included (P0-4).
-const MaxNameBytes = 255
+// MaxNameBytes is the longest whole file name, extension and disambiguator included (P0-4): room
+// is left for every working file Holodex keeps beside it.
+var MaxNameBytes = workname.MaxName
 
 // Bad-name reasons. Each is a plan chip (handoff "Bad name") and never carries the name itself.
 var (
@@ -24,7 +28,7 @@ var (
 	ErrEmptyName   = errors.New("empty name")
 	ErrReserved    = errors.New("a name Windows reserves")
 	ErrTrailing    = errors.New("ends in a dot or a space")
-	ErrTooLong     = errors.New("longer than 255 bytes")
+	ErrTooLong     = fmt.Errorf("longer than %d bytes", MaxNameBytes)
 	ErrBadChar     = errors.New("contains a character no file name may hold")
 	ErrNotLocal    = errors.New("does not stay in its folder")
 )

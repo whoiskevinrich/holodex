@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"holodex/internal/workname"
 	"holodex/internal/writeback"
 )
 
@@ -252,8 +253,8 @@ func TrimMKVMergeArgs(p Probe, src, base string, baseHasTracks bool, intermediat
 // file when it is non-empty. It does not verify or land anything. On error dst and every working
 // file are removed.
 func RebuildTrim(ctx context.Context, t Tools, family string, available map[string]bool, src, dst string, p Probe, r trimRange, chapters []Chapter, edition string) (err error) {
-	intermediate := src + ".holodex-tmp"
-	cut := src + ".holodex-cut.holodex-tmp"
+	intermediate := src + workname.Tmp
+	cut := src + workname.Cut
 	for _, name := range []string{dst, intermediate, cut} {
 		if err := refuseSymlink(name); err != nil {
 			return err

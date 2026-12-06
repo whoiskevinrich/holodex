@@ -9,13 +9,15 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"holodex/internal/workname"
 )
 
 // Rebuild writes dst: src with op applied to its main video stream and everything else kept
 // (file-maintenance.md, "The re-encode"). It does not verify or swap; the caller runs Verify
 // on the result before anything touches src. On error dst and any intermediate are removed.
 func Rebuild(ctx context.Context, t Tools, family string, op Op, available map[string]bool, src, dst string, p Probe) (err error) {
-	intermediate := src + ".holodex-tmp" // MKV only; swept at boot like a tag write's temp
+	intermediate := src + workname.Tmp // MKV only; swept at boot like a tag write's temp
 	for _, name := range []string{dst, intermediate} {
 		if err := refuseSymlink(name); err != nil {
 			return err

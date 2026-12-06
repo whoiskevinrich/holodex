@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"holodex/internal/repo"
+	"holodex/internal/workname"
 )
 
 // HeldStore is the held_originals journal (implemented by *repo.Repo).
@@ -45,7 +46,7 @@ func NewSwapper(store HeldStore, hold time.Duration) *Swapper {
 func HeldPath(path string) string { return path + repo.HeldPathSuffix }
 
 // NewPath is where a verified candidate for path waits for the swap.
-func NewPath(path string) string { return path + ".holodex-new" }
+func NewPath(path string) string { return path + workname.New }
 
 // Swap puts the verified candidate NewPath(path) in place of path. The first operation on a
 // file holds the original at HeldPath(path); a later one while that hold stands replaces the
