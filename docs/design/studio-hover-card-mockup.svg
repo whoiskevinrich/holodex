@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 884" width="960" height="884" role="img" aria-labelledby="t d">
 <title id="t">Studio hover card (F94) and the one studio logo box, Cinémathèque, drawn at 1:1</title>
-<desc id="d">Panel A: a media page's studio trigger (logo box, name, video count) with the 288px hover card open 6px below it. The card's header is one link: a 48px logo box, then the studio name in the display font, a muted meta line "27 videos · 3 films", and an italic "also known as" line; under a rule, a link row of Videos, Films and a provider-1 badge. Panel B: a 3:1 wordmark logo keeps the name beside it. Panel C: no image, so the dashed monogram plate; zero films and no aliases leave no trace. Panel D: the loading state, an empty 48px slot and the name only. Panel E: a 4:1 wordmark at the 192px cap leaves 60px for the name, which truncates. Panel F: the shared logo box at its small size (24px tall) on the /search page rows, the nav search dropdown (no card), the /studios table name cell and the completeness queue, and at its default size beside the studio page's heading. All studio names are fictional.</desc>
+<desc id="d">Panel A: a media page's studio trigger (logo box, name, video count) with the 288px hover card open 6px below it. The card's header is one link: a 48px logo box, then the studio name in the display font, a muted meta line "27 videos · 3 films", and an italic "also known as" line; under a rule, a link row of Videos, Films and a provider-1 badge (a rounded pill with a 16px icon), drawn in its hover state with an accent border and ink label: it opens the studio's provider page in a new tab. Panel B: a 3:1 wordmark logo, held to the card's 128px cap, keeps the name beside it. Panel C: no image, so the dashed monogram plate; zero films and no aliases leave no trace. Panel D: the loading state, an empty 48px slot and the name only. Panel E: a 4:1 wordmark capped at 128px draws 128 by 32, centred in the 48px row; the name starts 12px to its right and gets about 124px, so a long name truncates after about fifteen characters. Panel F: the shared logo box at its small size (24px tall) on the /search page rows, the nav search dropdown (no card), the /studios table name cell and the completeness queue, and at its default size beside the studio page's heading. All studio names are fictional.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif}
 .serif{font-family:Georgia,'Times New Roman',serif}
@@ -15,7 +15,8 @@ text{font-family:Arial,Helvetica,sans-serif}
   <g id="mark24"><circle cx="12" cy="10.5" r="5.5" fill="none" stroke="#f3ece1" stroke-width="1.5"/><line x1="4" y1="19" x2="20" y2="19" stroke="#f3ece1" stroke-width="1.5"/></g>
   <g id="word24"><text x="36" y="16" font-size="11" font-weight="bold" letter-spacing="1" text-anchor="middle" fill="#f3ece1">HALCYON</text></g>
   <g id="mono24"><rect x="0.5" y="0.5" width="23" height="23" rx="2" fill="#e9e0d0" stroke="#2a2622" stroke-dasharray="3 2"/><text x="12" y="16" font-size="11" font-weight="bold" text-anchor="middle" fill="#2a2018" class="serif">MS</text></g>
-  <g id="badge"><rect x="0" y="0" width="82" height="18" rx="9" fill="none" stroke="#2a2622"/><circle cx="10" cy="9" r="5" fill="#9b9082" opacity="0.8"/><text x="19" y="13" font-size="11" fill="#9b9082">provider-1</text></g>
+  <g id="badge"><rect x="0.5" y="0.5" width="91" height="21" rx="10.5" fill="none" stroke="#2a2622"/><circle cx="17" cy="11" r="8" fill="#9b9082" opacity="0.8"/><text x="29" y="15" font-size="12" fill="#9b9082">provider-1</text></g>
+  <g id="badgeHover"><rect x="0.5" y="0.5" width="91" height="21" rx="10.5" fill="none" stroke="#e8a33d"/><circle cx="17" cy="11" r="8" fill="#9b9082" opacity="0.8"/><text x="29" y="15" font-size="12" fill="#f3ece1">provider-1</text></g>
 </defs>
 
 <rect width="960" height="884" fill="#0c0a09"/>
@@ -38,13 +39,17 @@ text{font-family:Arial,Helvetica,sans-serif}
 <line x1="44" y1="221" x2="308" y2="221" stroke="#2a2622"/>
 <text x="44" y="242" font-size="12" class="accent">Videos</text>
 <text x="94" y="242" font-size="12" class="accent">Films</text>
-<use href="#badge" x="136" y="231"/>
+<use href="#badgeHover" x="136" y="227"/>
+<path d="M214 236 l0 14 l3.5 -3.5 l2.5 5.5 l2 -1 l-2.5 -5.5 l5 0 z" fill="#f3ece1" stroke="#0c0a09" stroke-width="0.8"/>
 <text x="336" y="164" class="note">6 px gap, below-start;</text>
 <text x="336" y="178" class="note">flips above and clamps</text>
 <text x="336" y="192" class="note">x like the person card</text>
-<text x="336" y="222" class="note">logo + name + meta +</text>
-<text x="336" y="236" class="note">aliases = one link to</text>
-<text x="336" y="250" class="note">the studio page</text>
+<text x="336" y="208" class="note">logo + name + meta +</text>
+<text x="336" y="222" class="note">aliases = one link to</text>
+<text x="336" y="236" class="note">the studio page</text>
+<line x1="240" y1="238" x2="330" y2="254" stroke="#9b9082" stroke-width="0.8" opacity="0.6"/>
+<text x="336" y="258" class="note">chip (hovered): opens</text>
+<text x="336" y="272" class="note">provider page in a new tab</text>
 <text x="32" y="292" class="note">Opens after 250 ms of hover, or at once on keyboard focus.</text>
 <text x="32" y="307" class="note">Leaving trigger and card for 150 ms closes it; Escape and an outside</text>
 <text x="32" y="322" class="note">click close it. One card is open app-wide, person or studio.</text>
@@ -52,17 +57,17 @@ text{font-family:Arial,Helvetica,sans-serif}
 
 <!-- B · wordmark -->
 <rect x="488" y="36" width="456" height="160" rx="3" fill="none" stroke="#2a2622"/>
-<text x="500" y="54" class="cap">B · Wordmark logo (3:1, 144 px wide) — name stays</text>
+<text x="500" y="54" class="cap">B · Wordmark logo (3:1, capped at 128 px wide) — name stays</text>
 <rect x="506" y="71" width="288" height="114" rx="2" fill="#000" opacity="0.45"/>
 <rect x="504" y="66" width="288" height="114" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="588" y="110" font-size="22" font-weight="bold" letter-spacing="2" text-anchor="middle" class="ink">HALCYON</text>
-<text x="672" y="93" font-size="14" font-weight="bold" class="ink serif">Halcyon Films</text>
-<text x="672" y="111" font-size="12" class="muted">12 videos · 1 film</text>
-<text x="672" y="127" font-size="12" font-style="italic" class="muted">also known as Hal…</text>
+<text x="580" y="109" font-size="20" font-weight="bold" letter-spacing="2" text-anchor="middle" class="ink">HALCYON</text>
+<text x="656" y="93" font-size="14" font-weight="bold" class="ink serif">Halcyon Films</text>
+<text x="656" y="111" font-size="12" class="muted">12 videos · 1 film</text>
+<text x="656" y="127" font-size="12" font-style="italic" class="muted">also known as Halcy…</text>
 <line x1="516" y1="139" x2="780" y2="139" stroke="#2a2622"/>
 <text x="516" y="160" font-size="12" class="accent">Videos</text>
 <text x="566" y="160" font-size="12" class="accent">Films</text>
-<use href="#badge" x="608" y="149"/>
+<use href="#badge" x="608" y="145"/>
 <text x="804" y="86" class="note">The logo's alt is</text>
 <text x="804" y="100" class="note">empty: the name is</text>
 <text x="804" y="114" class="note">read once, as text.</text>
@@ -102,21 +107,23 @@ text{font-family:Arial,Helvetica,sans-serif}
 
 <!-- E · stressed wordmark -->
 <rect x="488" y="376" width="456" height="152" rx="3" fill="none" stroke="#2a2622"/>
-<text x="500" y="394" class="cap">E · Stressed — 4:1 wordmark at the 192 px cap</text>
+<text x="500" y="394" class="cap">E · Stressed — 4:1 wordmark at the card's 128 px cap</text>
 <rect x="506" y="409" width="288" height="113" rx="2" fill="#000" opacity="0.45"/>
 <rect x="504" y="404" width="288" height="113" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="612" y="447" font-size="20" font-weight="bold" letter-spacing="1" text-anchor="middle" class="ink">QUARRY LANE</text>
-<text x="720" y="431" font-size="14" font-weight="bold" class="ink serif">Quarr…</text>
-<text x="720" y="449" font-size="12" class="muted">3 videos</text>
-<text x="720" y="465" font-size="12" font-style="italic" class="muted">also k…</text>
+<rect x="516.5" y="424.5" width="127" height="31" fill="none" stroke="#9b9082" stroke-dasharray="2 3" opacity="0.35"/>
+<text x="580" y="446" font-size="15" font-weight="bold" letter-spacing="0.5" text-anchor="middle" class="ink">QUARRY LANE</text>
+<text x="656" y="431" font-size="14" font-weight="bold" class="ink serif">Quarry Lane Pi…</text>
+<text x="656" y="449" font-size="12" class="muted">3 videos</text>
+<text x="656" y="465" font-size="12" font-style="italic" class="muted">also known as Quar…</text>
 <line x1="516" y1="476" x2="780" y2="476" stroke="#2a2622"/>
 <text x="516" y="497" font-size="12" class="accent">Videos</text>
-<use href="#badge" x="566" y="486"/>
-<text x="804" y="428" class="note">60 px is left for the</text>
-<text x="804" y="442" class="note">text column; the name</text>
-<text x="804" y="456" class="note">truncates (full name</text>
-<text x="804" y="470" class="note">in the link's title).</text>
-<text x="804" y="484" class="note">Spec open question 1.</text>
+<use href="#badge" x="566" y="482"/>
+<text x="804" y="428" class="note">Logo 128 × 32 (box</text>
+<text x="804" y="442" class="note">outline shown only</text>
+<text x="804" y="456" class="note">here); ~124 px left:</text>
+<text x="804" y="470" class="note">~15 letters, then …</text>
+<text x="804" y="484" class="note">(full name in title).</text>
+<text x="804" y="498" class="note">Spec RD11.</text>
 
 <!-- F · the one logo box -->
 <text x="16" y="552" font-size="13" font-weight="bold" class="ink">F · One logo box everywhere — size sm (24 px tall, ≤ 96 px wide) in rows; default (48 px) in the hero</text>

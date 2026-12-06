@@ -15,7 +15,7 @@ headshot slot holding the studio's logo box. Two pieces of work ride one ticket:
 1. **The card.** `StudioHoverCard.svelte`, mounted only by a new `StudioLinkChip.svelte`. Both chips
    (`PersonLinkChip` and `StudioLinkChip`) become thin shells over one entity-generic trigger, so the
    hover behaviour exists once.
-2. **The logo box everywhere.** `StudioLogoBox` gains a `size` knob (`md` default, `sm` new) and a
+2. **The logo box everywhere.** `StudioLogoBox` gains a `size` knob (`md` default, `sm` and `card` new) and a
    `decorative` knob, and replaces the hand-rolled studio image on four more surfaces.
 
 Cinémathèque is the only look (HOLODEX-476); every state in the mockup is Cinémathèque.
@@ -80,7 +80,7 @@ Props `{ id: number; name: string; card: StudioCard | null; cardId: string }`, t
 
 | Knob | Values | Effect |
 |---|---|---|
-| `size` | `'md'` (default) · `'sm'` | **md** = today: `h-12 min-w-12 max-w-48`, image `p-1`, monogram `text-sm`, empty `w-12`. **sm** = `h-6 min-w-6 max-w-24` (24 px tall, ≤ 96 px wide), image `p-0.5`, monogram `text-xs`, empty `w-6`. Same order (logo → icon → monogram), same bare image + halo, same dashed plate under the monogram only, same `object-contain`. |
+| `size` | `'md'` (default) · `'card'` · `'sm'` | **md** = today: `h-12 min-w-12 max-w-48`, image `p-1`, monogram `text-sm`, empty `w-12`. **card** = md with the width cap narrowed to `max-w-32` (`h-12 min-w-12 max-w-32`: 48 px tall, ≤ 128 px wide); used only by `StudioHoverCard` (spec RD11), so a 4:1 wordmark draws 128 × 32. **sm** = `h-6 min-w-6 max-w-24` (24 px tall, ≤ 96 px wide), image `p-0.5`, monogram `text-xs`, empty `w-6`. Same order (logo → icon → monogram), same bare image + halo, same dashed plate under the monogram only, same `object-contain`. |
 | `decorative` | `false` (default) · `true` | `true` = the caller always writes the name beside the box, so `alt=""` whatever the wordmark state. The card, the hero, and every `sm` mount set it. `StudioLinkCard` and `StudioListRow` don't: they keep the caption rule, where a wordmark's alt is the name. |
 
 `bind:wordmark` still works with either knob; callers that set `decorative` simply don't bind it.
@@ -102,12 +102,13 @@ files.
 
 | Element | Spec | Notes |
 |---|---|---|
-| Header | `<a href="/studios/{id}" class="group/card flex min-w-0 flex-1 gap-3">` | Named group, as in `PersonHoverCard`: the Studios list row is itself a hover target. `title={shownName}` so a truncated name is still readable (OQ1). |
-| Logo | `StudioLogoBox studio={…} decorative` (md: 48 px tall, width follows the logo up to 192 px) | Logo → icon → monogram plate. The `Studio` passed in is built from the card payload. |
+| Header | `<a href="/studios/{id}" class="group/card flex min-w-0 flex-1 gap-3">` | Named group, as in `PersonHoverCard`: the Studios list row is itself a hover target. `title={shownName}` so a truncated name is still readable. |
+| Logo | `StudioLogoBox studio={…} size="card" decorative` (48 px tall, width follows the logo up to 128 px; spec RD11) | Logo → icon → monogram plate. The `Studio` passed in is built from the card payload. |
 | Name | `display_name ?? name`; `skin-title truncate font-display text-sm font-semibold group-hover/card:text-accent` | **Always shown, wordmark or not** (spec RD2). |
 | Meta | `videoCount(video_count)` · `N film(s)` only when `film_count > 0` | Absent segments dropped, never "—". |
 | Aliases | "also known as A, B, C", first three, `block truncate` | Omitted when empty. |
 | Link row | `flex flex-wrap items-center gap-x-3 gap-y-1` · Videos `/studios/{id}#videos` · Films `/studios/{id}#films` (only when `film_count > 0`) · `ProviderLinkBadge` per `sortExternalLinks(external_links)` | Rendered only once the payload has landed. Both anchors already exist and land (`EntityVideos`, HOLODEX-459). |
+| Provider chip | `ProviderLinkBadge link={…} entityName={shownName}`, unchanged. **Linked branch** (the payload's link has an http(s) `url`, built server-side from the provider's studio link template or its stored `_source_url`): an `<a href={url} target="_blank" rel="noopener noreferrer">`, `aria-label` "View {name} on {provider}'s site (opens in a new tab)", hover and `focus-visible` → `border-accent text-ink` (+ `ring-1 ring-accent` on focus). **Degraded branch** (no url): a non-interactive `<span>` pill, `aria-label` "Known to {provider}", no hover. Shell either way: `rounded-full border-rule px-2 py-0.5 text-xs text-muted`, 16 px `ProviderIcon` + label. | Spec RD4 (owner ask 2026-12-06): clickable like the person card's. Tab order already includes the badges (see "Placement, interaction, motion"). |
 
 The card reads one public endpoint, `GET /api/v1/studios/{id}/card`, through `api.getStudioCard(id, signal)`
 and a `StudioCard` type in `types.ts`. Its shape is pinned by the API test in
@@ -118,11 +119,11 @@ and a `StudioCard` type in `types.ts`. Its shape is pinned by the API test in
 | State | What shows | Mockup |
 |---|---|---|
 | Loaded, square logo | Full anatomy | A |
-| Wordmark | Logo up to 192 px wide; name beside it; logo `alt=""` | B |
+| Wordmark | Logo up to 128 px wide; name beside it; logo `alt=""` | B |
 | No image | Dashed monogram plate (`bg-logo-plate`, `text-logo-plate-ink`) | C |
 | Sparse | No films → no segment and no Films link; no aliases → no line; no links → no badges. Videos always shows. | C |
 | Loading | An empty `span` at the logo box's md footprint (`h-12 w-12 shrink-0`, no border, `aria-hidden`) + the name from the chip's props; no meta, no link row. Don't mount `StudioLogoBox` before the payload: it would request the image without knowing which role wins. | D |
-| Stressed | A 4:1 wordmark at the 192 px cap leaves 60 px; name and aliases truncate | E (spec OQ1) |
+| Stressed | A 4:1 wordmark capped at 128 px (128 × 32); the name gets ~124 px (about 15 characters) and a longer name and the aliases truncate | E (spec RD11) |
 | Error / 404 | Card closes or never opens; not cached, next hover retries | — |
 | Touch | Nothing mounts; the link navigates | — |
 
@@ -185,9 +186,17 @@ no image, no films, no aliases. `[agent]` items use `javascript_tool` computed s
 13. `[agent]` Mobile preset (`pointer: coarse`): no card mounts on any surface; links navigate.
 14. `[agent]` Logo box sizes: on `/search`, the table view and the completeness queue the box is 24 px
     tall and ≤ 96 px wide; on the studio page hero, the media page and the list rows it is 48 px tall
-    and ≤ 192 px wide. The queue shows a studio's logo where it used to show only its icon.
+    and ≤ 192 px wide; in the card it is 48 px tall and ≤ 128 px wide. The queue shows a studio's
+    logo where it used to show only its icon.
 15. `[agent]` Studio page: the logo sits beside the heading, the heading is still the `h1`, and no
     card mounts anywhere on the page.
-16. `[human]` On the real library: does the wordmark card read well with the name beside it, and is
-    a 4:1 wordmark's shortened name acceptable (spec OQ1)?
+16. `[agent]` Wide-wordmark studio's card: the logo box's `getBoundingClientRect().width` is ≤ 128
+    and the name element's is ≥ 120 (spec RD11); the same studio's `StudioLinkCard` box still
+    reaches 192.
 17. `[human]` Do the small logos on `/search` and in the table read as logos at 24 px, or as noise?
+18. `[agent]` Studio with a provider link: the card's provider chip is an `<a>` whose `href` is
+    http(s), with `target="_blank"` and a `rel` containing `noopener`; hovering it gives
+    `border-color` = `--accent` and `color` = `--ink`. A provider with no studio page renders a
+    `<span>` with `aria-label` "Known to {provider}".
+19. `[human]` Click the provider-1 chip in a card: the studio's page on provider-1 opens in a new
+    tab, and Holodex stays put.

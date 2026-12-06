@@ -67,13 +67,14 @@ Approved by the owner on 2026-12-05 from the mockup now in the design handoff.
 | RD1 | **Layout A, "person parity".** The card is the person card's frame with studio content: the logo at its usual height in the slot where a person's headshot sits, then the name, the counts line and up to three other names, then a link row. | One card shape across entities. The owner picked it over a logo-on-top layout. |
 | RD2 | **A wordmark logo keeps the name beside it in the card.** Elsewhere a logo that already spells the studio's name (at least twice as wide as tall) replaces the caption. In the card the name always shows, and screen readers hear it once. | The card is a label: its job is to say the name. |
 | RD3 | **Counts line: "N videos · N films".** The films part appears only when the studio has at least one film. | The person card's rule: absent is absent. |
-| RD4 | **Link row: Videos · Films · one badge per provider page.** Films only when there is at least one. The header (logo and name) is the link to the studio's page. | Same as F68 RD4. |
+| RD4 | **Link row: Videos · Films · one badge per provider page.** Films only when there is at least one. The header (logo and name) is the link to the studio's page. Each provider badge is clickable, as on the person card: it opens the studio's page on that provider in a new tab. A badge is not clickable only when the provider offers no page for studios, and then it reads "Known to" and the provider's name, e.g. "Known to provider-1" (owner ask, 2026-12-06). | Same as F68 RD4. |
 | RD5 | **Trigger behaviour identical to F68.** The F68 timings, focus, dismissal, single-open, touch and placement rules apply unchanged (F68 RD9, RD10, R2, R3). A person card and a studio card never show at once. | One hover-card behaviour in the app ([ui-vocabulary, "Hover card"](../reference/ui-vocabulary.md)). |
 | RD6 | **Surfaces with the card:** the studio on the media page, the studio on the film page, the Studios list rows, the Studios table view's name cell, and the studio rows on the search page. | Every place a studio is a link to its page, except the two below. |
 | RD7 | **Surfaces without the card:** the nav search dropdown (logo only) and the studio's own page. | F68 RD6; the page is the card. |
 | RD8 | **One logo drawn one way, at two sizes.** Full size (48 px tall) on the media and film pages, in the Studios list rows and beside the studio page's heading. A small size (24 px tall) on the search page rows and dropdown, the Studios table view and the completeness queue. In each the logo comes first, then the icon, then the monogram. | The owner asked for the logo everywhere a studio appears. The queue showed only the icon before. |
 | RD9 | **The card's facts are public and private to the browser.** A visitor sees the same card as the owner. The browser may keep a card's facts for a few minutes; no shared cache may. | Nothing on the card is owner-only, matching the Studios list. |
 | RD10 | **While loading, the card shows the logo's empty slot and the name only.** It fills in where it stands. A failed load closes the card quietly and the next hover tries again. | Same as F68. |
+| RD11 | **In the card a logo is at most 128 px wide** (decided 2026-12-06). A 4:1 wordmark draws 128 × 32 and the name keeps about 124 px, roughly fifteen letters. Square logos, icons and the monogram are unchanged, and every full-size logo outside the card keeps its 192 px cap. | At 192 px a wide wordmark left the name only a few letters. |
 
 ## User Stories
 
@@ -95,8 +96,8 @@ Approved by the owner on 2026-12-05 from the mockup now in the design handoff.
 - A studio with no films shows no films count and no Films link.
 - A studio with no other names shows no "also known as" line.
 - A studio with no provider pages shows no badges; the link row still has Videos.
-- A very wide wordmark leaves little room beside it in the card; the name shortens with an ellipsis
-  and the full name is still in the link's tooltip (OQ1).
+- A very wide wordmark is held to 128 px in the card (RD11); a name longer than the room left
+  shortens with an ellipsis and the full name is still in the link's tooltip.
 
 ## Requirements
 
@@ -127,6 +128,9 @@ fit below but does fit above, and moves left rather than run past the window's r
 - [ ] The link row is Videos, then Films (only with at least one film), then one badge per provider
   page in the app's usual provider order. Videos and Films land on those sections of the studio's
   page, as the person card's do.
+- [ ] Clicking a provider badge opens the studio's page on that provider in a new tab, and the app
+  stays where it was. A badge is not clickable only when the provider offers no page for studios;
+  it then says "Known to" and the provider's name (RD4, owner ask 2026-12-06).
 - [ ] A missing fact leaves nothing in its place: no "—", no "0 films", no empty line.
 
 **P0-4 Loading and failure (RD10).**
@@ -146,7 +150,7 @@ fit below but does fit above, and moves left rather than run past the window's r
 - [ ] Every surface in RD8 draws a studio's image the same way: logo, else icon, else monogram on
   the plate; any image drawn whole, never cropped; the owner's halo choice honoured.
 - [ ] The small size is 24 px tall and at most 96 px wide; the full size 48 px tall and at most
-  192 px wide.
+  192 px wide, except in the card, where it is at most 128 px wide (RD11).
 - [ ] The search page rows, the nav search dropdown, the Studios table view and the completeness
   queue show the logo, at the small size, before the name.
 - [ ] The studio's own page shows the logo, at full size, beside its name.
@@ -178,11 +182,7 @@ A single-owner instance, so concrete checks instead of adoption numbers:
 
 ## Open Questions
 
-- **OQ1 (design, non-blocking): should the card cap a wordmark narrower than 192 px?** At the
-  192 px cap the card has 60 px left for the name, so a 4:1 wordmark's name shortens to a few
-  letters (the handoff's panel E). The approved layout keeps the 192 px cap. A tighter card-only cap
-  (say 120 px) would leave room for about twelve letters. Build as approved; decide from the human
-  QA pass on the real library.
+- None. OQ1 (a narrower wordmark cap in the card) was decided on 2026-12-06 as RD11.
 
 ## Timeline / routing
 
