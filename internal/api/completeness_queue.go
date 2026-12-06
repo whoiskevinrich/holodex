@@ -27,6 +27,10 @@ type QueueRow struct {
 	// IconHalo is the palette modes the owner turned the icon's halo on for
 	// (HOLODEX-463, ADR-109); empty = off. Studio rows only.
 	IconHalo []string `json:"icon_halo,omitempty"`
+	// LogoURL and ImageHalo (role → halo modes, model.Studio's shape) let the studio
+	// hover card (F94) render the logo box without a second fetch. Studio rows only.
+	LogoURL   string              `json:"logo_url,omitempty"`
+	ImageHalo map[string][]string `json:"image_halo,omitempty"`
 	// Provider is the candidate's namespace (e.g. "tmdb") — set only on
 	// candidate-ready rows, mirroring FacetScore.Provider.
 	Provider string `json:"provider,omitempty"`
@@ -167,6 +171,8 @@ func (h *Handlers) remediationQueue(ctx context.Context) ([]FacetGroup, error) {
 				Name:       sc.Studio.Name,
 				IconURL:    sc.Studio.IconURL,
 				IconHalo:   sc.Studio.ImageHalo[model.StudioImageIcon],
+				LogoURL:    sc.Studio.LogoURL,
+				ImageHalo:  sc.Studio.ImageHalo,
 			})
 		}
 	}

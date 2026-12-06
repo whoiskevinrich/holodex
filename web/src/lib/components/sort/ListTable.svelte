@@ -43,7 +43,8 @@
 		owner,
 		onsort,
 		window: win,
-		root = $bindable()
+		root = $bindable(),
+		firstCellWrap
 	}: {
 		columns: readonly Column[];
 		items?: readonly T[];
@@ -63,6 +64,10 @@
 		};
 		/** The <table>, bound out in window mode (the page's A–Z jump focuses inside it). */
 		root?: HTMLElement;
+		/** Wraps the first cell's link (F94: the Studios table's hover-card chip, which must
+		 * wrap the link it triggers from). Gets the item and the link to render inside it. The
+		 * page sets `noClip` on that column so a card can open past the cell. */
+		firstCellWrap?: Snippet<[T, Snippet<[T]>]>;
 	} = $props();
 
 	// The window prop is set once per mount (the page swaps the table out, not the prop).
@@ -107,11 +112,15 @@
 	}
 </script>
 
+{#snippet firstLink(item: T)}
+	<a href={href(item)} class="block truncate focus-visible:outline-none">{@render shown[0].cell(item)}</a>
+{/snippet}
+
 {#snippet itemCells(item: T)}
 	{#each shown as c, i (c.id)}
 		<td class="px-2 {c.noClip ? 'relative overflow-visible' : 'truncate'} {alignClass(c)} {keepClass(c)} {c.align === 'right' ? 'text-muted' : ''}">
 			{#if i === 0}
-				<a href={href(item)} class="block truncate focus-visible:outline-none">{@render c.cell(item)}</a>
+				{#if firstCellWrap}{@render firstCellWrap(item, firstLink)}{:else}{@render firstLink(item)}{/if}
 			{:else}
 				{@render c.cell(item)}
 			{/if}

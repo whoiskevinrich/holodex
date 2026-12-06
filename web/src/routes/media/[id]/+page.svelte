@@ -59,6 +59,7 @@
 	import CollisionOfferCard from '#lib/components/entity/CollisionOfferCard.svelte';
 	import StudioPicker from '#lib/components/entity/StudioPicker.svelte';
 	import StudioLinkCard from '#lib/components/entity/StudioLinkCard.svelte';
+	import StudioLinkChip from '#lib/components/entity/StudioLinkChip.svelte';
 	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
 	import PosterTile from '#lib/components/entity/PosterTile.svelte';
 	import { filmsPeopleLayout } from '#lib/filmsPeopleLayout.ts';
@@ -1987,7 +1988,7 @@
 				{#if isOwner || studioField?.values?.length}
 					<div class="flex flex-wrap items-center gap-3" id="field-studio">
 						{#each studios as s (s.id)}
-							<StudioLinkCard studio={s} />
+							<StudioLinkChip id={s.id} name={s.display_name ?? s.name}><StudioLinkCard studio={s} /></StudioLinkChip>
 						{/each}
 						{#if isOwner}
 							<StudioPicker

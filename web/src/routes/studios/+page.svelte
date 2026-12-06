@@ -11,7 +11,10 @@
 	import ScrollPositionChip from '#lib/components/shared/ScrollPositionChip.svelte';
 	import ListToolbar from '#lib/components/sort/ListToolbar.svelte';
 	import SortDropdown from '#lib/components/sort/SortDropdown.svelte';
+	import type { Snippet } from 'svelte';
 	import StudioListRow from '#lib/components/entity/StudioListRow.svelte';
+	import StudioLinkChip from '#lib/components/entity/StudioLinkChip.svelte';
+	import StudioLogoBox from '#lib/components/entity/StudioLogoBox.svelte';
 	import AlphaIndex from '#lib/components/entity/AlphaIndex.svelte';
 	import DuplicatesBanner from '#lib/components/duplicates/DuplicatesBanner.svelte';
 	import SweepStatusLine from '#lib/components/activity/SweepStatusLine.svelte';
@@ -40,8 +43,11 @@
 	const ownerFilters = new EntityFilters('studios', () => list.state.query, (q) => list.setQuery(q), () => isOwner);
 	// List or Table (F90 handoff, Studios Table view); only the toggle writes it (F73 R7).
 	let activeView = $state<PageView<'studios'>>(readView('studios'));
+	// The name column is `noClip` (F94): a truncating cell is `overflow: hidden` and would clip
+	// the studio hover card; the link inside keeps its own `truncate`.
 	const tableColumns = STUDIO_COLUMNS.map((c) => ({
 		...c,
+		...(c.id === 'name' ? { noClip: true } : {}),
 		cell: { name: nameCell, videos: videosCell, enriched: enrichedCell }[c.id]!
 	}));
 	const studioCount = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'studio' : 'studios'}`;
@@ -160,6 +166,7 @@
 					onsort={(s) => list.setSort(s)}
 					window={{ list: studios, virt, roving, label: 'Studios', noun: 'studios' }}
 					bind:root={listEl}
+					firstCellWrap={nameWrap}
 				/>
 			</div>
 		{:else}
@@ -188,6 +195,8 @@
 </section>
 
 <!-- Table view cells (F90 handoff, Studios Table view); the column list is STUDIO_COLUMNS. -->
-{#snippet nameCell(s: Studio)}<span class="truncate">{s.name}</span>{/snippet}
+{#snippet nameCell(s: Studio)}<span class="flex min-w-0 items-center gap-2"><StudioLogoBox studio={s} size="sm" decorative /><span class="truncate">{s.name}</span></span>{/snippet}
+<!-- F94: the hover-card chip wraps the first cell's link (ListTable owns the link). -->
+{#snippet nameWrap(s: Studio, link: Snippet<[Studio]>)}<StudioLinkChip id={s.id} name={s.display_name ?? s.name} wrapClass="relative block">{@render link(s)}</StudioLinkChip>{/snippet}
 {#snippet videosCell(s: Studio)}{s.video_count}{/snippet}
 {#snippet enrichedCell(s: Studio)}<span class="tabular-nums {s.enriched ? 'text-ink' : 'text-muted'}">{s.enriched ?? ''}</span>{/snippet}

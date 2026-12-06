@@ -11,6 +11,7 @@
 	// a lighter "or upload an image directly" link to the page's upload control.
 	import ProvenanceBadge from '#lib/components/enrichment/ProvenanceBadge.svelte';
 	import PersonAvatar from '#lib/components/person/PersonAvatar.svelte';
+	import StudioLogoBox from '#lib/components/entity/StudioLogoBox.svelte';
 	import { monogram } from '#lib/format.ts';
 	import { toMessage } from '#lib/format.ts';
 	import { haloClass } from '#lib/halo.ts';
@@ -92,6 +93,20 @@
 		/>
 	{:else if row.entity_type === 'person'}
 		<PersonAvatar personId={row.entity_id} name={row.name} version={row.headshot_version} size="sm" />
+	{:else if row.entity_type === 'studio'}
+		<!-- F94: the one studio logo box, logo first (logo → icon → monogram). -->
+		<StudioLogoBox
+			studio={{
+				id: row.entity_id,
+				ref: `studio:${row.entity_id}`,
+				name: row.name,
+				logo_url: row.logo_url,
+				icon_url: row.icon_url,
+				image_halo: row.image_halo ?? { icon: row.icon_halo }
+			}}
+			size="sm"
+			decorative
+		/>
 	{:else}
 		<span
 			class="flex h-[26px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-theme {row.icon_url

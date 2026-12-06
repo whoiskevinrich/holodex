@@ -236,7 +236,7 @@ export const PREPARATIONS = {
 	// the *loaded* card (its Videos link renders only once `/card` answered), so the
 	// measure that follows the fetch has run. Idempotent: a card already open is left be.
 	'person-card-open': async (page) => {
-		const chips = 'li.curation-chip [data-person-chip]';
+		const chips = 'li.curation-chip [data-hover-chip]';
 		if ((await page.locator('.person-hover-card').count()) === 0) {
 			await page.waitForSelector(chips, { state: 'attached', timeout: 10000 });
 			const rightmost = await page.$$eval(chips, (els) => {
