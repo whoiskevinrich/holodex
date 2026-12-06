@@ -115,6 +115,14 @@ the owner-facing message **should be a stable summary** ("Couldn't write to the 
 locked or read-only") with the raw tool output confined to `job_runs` and the Activity page, so the
 media payload never becomes a transport for tool stderr.
 
+**R2.1b — a file name too long to write back is refused up front** (decided 2026-12-06). A file
+whose name is longer than the rename length limit ([file-rename.md](file-rename.md) P0-4, 230 bytes
+today) can't hold the working copy writeback keeps beside it. Writeback refuses it before touching
+the file and records a stable message naming the current limit, such as "The file name is too long
+to write to (over 230 bytes). Rename the file to shorten it." It never runs a writing tool to find
+out. A name rename gives now is always within the limit. This covers files named some other way, and
+names an earlier version of rename gave, until they are renamed again.
+
 **R2.2** Absence means nothing to report. `FinishWriteback` deletes the row on success, so no row
 covers succeeded, swept, and never-existed alike — all three correctly render nothing (ADR-091 D3).
 
