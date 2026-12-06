@@ -6263,7 +6263,9 @@ On a **copy** of the stress fixture (`backend-stress-9300` + `web-9300`, Cinéma
 Tests land with the mode they guard, so each slice is green on its own:
 1. **Plan:** N1–N16, A1, A3, A5–A7, W1–W3, W5, W7; QA 1–4, 17, 20.
 2. **Manual:** N17–N19, F1–F8, R1–R13, R15–R22, R24–R25, A2, A4, A8, A9, W4, W6; QA 5–14, 18, 19.
-3. **On writeback:** R23; QA 15. Blocked on the owner's open question (QA 21).
+3. **On writeback:** R23 (`TestOnWriteback*` in `internal/rename`,
+   `TestQueue_WritebackRenameBeforeReadBack` in `internal/writequeue`); QA 15. Built ahead of the
+   owner's open question at the owner's request; QA 21 still gates Job.
 4. **Job:** R14 and the sweep half of R24; QA 16.
 
 ### 39.9 Mutation checks (run once the code exists)

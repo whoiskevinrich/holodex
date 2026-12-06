@@ -66,7 +66,11 @@ func (l *lib) plan(ctx context.Context, videoID int64, run []int64) (Row, error)
 		disk.Paths[p.ID] = p.FilePath
 		if inRun[p.ID] {
 			locked, _ := l.r.NameLocked(ctx, p.ID)
-			inputs = append(inputs, Input{ID: p.ID, Path: p.FilePath, Values: Values{"title": {l.titles[p.ID]}}, Locked: locked})
+			in := Input{ID: p.ID, Path: p.FilePath, Values: Values{"title": {l.titles[p.ID]}}, Locked: locked}
+			if fr, _ := l.r.LatestDoneRename(ctx, p.ID); fr != nil {
+				in.Last = &Record{NewName: fr.NewName, TokenValues: fr.TokenValues}
+			}
+			inputs = append(inputs, in)
 		}
 	}
 	for _, row := range Plan(list, "", nil, inputs, disk, func(id int64) bool { return inRun[id] }) {
@@ -358,6 +362,95 @@ func TestRunRefusesHeldAndLocked(t *testing.T) {
 	errs := l.drain()
 	if errs[held] == nil || errs[locked] == nil || l.path(held) != "h.mkv" || l.path(locked) != "l.mkv" {
 		t.Errorf("errs = %v", errs)
+	}
+}
+
+// R23: On writeback renames a file Holodex named whose values drifted, and journals it with the
+// writeback trigger. A never-renamed file, a locked one and an up-to-date one keep their names.
+func TestOnWritebackRenamesOnlyOutOfDate(t *testing.T) {
+	l := newLib(t)
+	l.ex.Templates = func() []string { return []string{"{title}"} }
+	l.ex.Mode = func() string { return ModeWriteback }
+	named := l.video("junk.mkv", "Ada")
+	never := l.video("other.mkv", "Bea")
+	locked := l.video("lock.mkv", "Cy")
+	l.enqueue("b", named, locked)
+	if errs := l.drain(); errs[named] != nil || errs[locked] != nil {
+		t.Fatalf("manual rename: %v", errs)
+	}
+	l.titles[named], l.titles[never], l.titles[locked] = "Ada Two", "Bea Two", "Cy Two"
+	l.r.SetNameLock(l.ctx, locked, true, repo.LockOwner, time.Now())
+
+	path, err := l.ex.OnWriteback(l.ctx, named)
+	if err != nil || filepath.Base(path) != "Ada Two.mkv" || l.path(named) != "Ada Two.mkv" {
+		t.Fatalf("drifted: path %q, err %v, db %q", path, err, l.path(named))
+	}
+	if _, err := os.Stat(filepath.Join(l.dir, "Ada Two.mkv")); err != nil {
+		t.Errorf("the file was not moved: %v", err)
+	}
+	if got := l.scalar(`SELECT trigger || '|' || template FROM file_renames WHERE video_id = ? ORDER BY id DESC LIMIT 1`, named); got != "writeback|{title}" {
+		t.Errorf("journal row = %q", got)
+	}
+	for id, want := range map[int64]string{never: "other.mkv", locked: "Cy.mkv"} {
+		path, err := l.ex.OnWriteback(l.ctx, id)
+		if err != nil || filepath.Base(path) != want || l.path(id) != want {
+			t.Errorf("video %d: path %q, err %v, want %q", id, path, err, want)
+		}
+	}
+	// Already at its desired name: nothing to do.
+	if path, err := l.ex.OnWriteback(l.ctx, named); err != nil || filepath.Base(path) != "Ada Two.mkv" {
+		t.Errorf("second pass: path %q, err %v", path, err)
+	}
+}
+
+// A4: below On writeback (Off, Plan, Manual, or no mode wired) a write renames nothing.
+func TestOnWritebackGatedByMode(t *testing.T) {
+	l := newLib(t)
+	id := l.video("junk.mkv", "Ada")
+	l.enqueue("b", id)
+	if errs := l.drain(); errs[id] != nil {
+		t.Fatal(errs)
+	}
+	l.titles[id] = "Ada Two"
+	for _, mode := range []string{"", ModeOff, ModePlan, ModeManual} {
+		l.ex.Mode = func() string { return mode }
+		if mode == "" {
+			l.ex.Mode = nil
+		}
+		if path, err := l.ex.OnWriteback(l.ctx, id); err != nil || path != "" || l.path(id) != "Ada.mkv" {
+			t.Errorf("mode %q: path %q, err %v, db %q", mode, path, err, l.path(id))
+		}
+	}
+}
+
+// R23: a refused move (the name is taken) leaves the file and its row where they were.
+func TestOnWritebackRefusedKeepsName(t *testing.T) {
+	l := newLib(t)
+	id := l.video("junk.mkv", "Ada")
+	l.enqueue("b", id)
+	if errs := l.drain(); errs[id] != nil {
+		t.Fatal(errs)
+	}
+	l.titles[id] = "Taken"
+	l.ex.Mode = func() string { return ModeJob }
+	// An untracked file the plan can't see takes the name between plan and move.
+	plan := l.ex.Plan
+	l.ex.Plan = func(ctx context.Context, v int64, run []int64) (Row, error) {
+		row, err := plan(ctx, v, run)
+		os.WriteFile(filepath.Join(l.dir, "Taken.mkv"), []byte("x"), 0o644)
+		return row, err
+	}
+	if _, err := l.ex.OnWriteback(l.ctx, id); err == nil {
+		t.Fatal("want a refusal")
+	}
+	if l.path(id) != "Ada.mkv" {
+		t.Errorf("db path = %q", l.path(id))
+	}
+	if _, err := os.Stat(filepath.Join(l.dir, "Ada.mkv")); err != nil {
+		t.Errorf("the file moved: %v", err)
+	}
+	if n := l.scalar(`SELECT COUNT(*) FROM file_renames WHERE video_id = ? AND state = 'pending'`, id); n != "0" {
+		t.Errorf("pending rows = %s", n)
 	}
 }
 

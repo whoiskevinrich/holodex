@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -148,6 +149,65 @@ func TestQueue_PostWriteHookRunsForEveryWrite(t *testing.T) {
 			})
 			if got := hookVideo.Load(); got != id {
 				t.Errorf("post-write hook got video %d, want %d", got, id)
+			}
+		})
+	}
+}
+
+// R23: the On writeback rename runs after the write and before the read-back, which gets the new
+// path. A refused rename leaves the write successful and the read-back on the old path.
+func TestQueue_WritebackRenameBeforeReadBack(t *testing.T) {
+	for _, refused := range []bool{false, true} {
+		t.Run(map[bool]string{false: "renamed", true: "refused"}[refused], func(t *testing.T) {
+			r := newRepo(t)
+			id := seedVideo(t, r, "MP4")
+			old, _ := r.PathByID(context.Background(), id)
+			renamed := filepath.Join(filepath.Dir(old), "New.mp4")
+
+			var order []string
+			var mu sync.Mutex
+			var hookPath string
+			log := func(s string) { mu.Lock(); order = append(order, s); mu.Unlock() }
+			write := func(context.Context, string, []writeback.FieldWrite) error { log("write"); return nil }
+
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			q := writequeue.New(r, write, testLogger(), 1, "")
+			q.SetWritebackRename(func(context.Context, int64) (string, error) {
+				log("rename")
+				if refused {
+					return old, errors.New("the name is taken")
+				}
+				return renamed, nil
+			})
+			q.SetPostWrite(func(_ context.Context, _ int64, path string) {
+				mu.Lock()
+				hookPath = path
+				mu.Unlock()
+				log("read-back")
+			})
+			q.Start(ctx)
+			if _, err := q.Enqueue(ctx, id, []writequeue.JobField{{Field: "title", Values: []string{"New"}, Source: "manual:title"}}); err != nil {
+				t.Fatalf("enqueue: %v", err)
+			}
+			waitFor(t, func() bool {
+				n, _ := r.PendingWritebackCount(ctx)
+				mu.Lock()
+				defer mu.Unlock()
+				return n == 0 && len(order) == 3
+			})
+			want := renamed
+			if refused {
+				want = old
+			}
+			mu.Lock()
+			if strings.Join(order, ",") != "write,rename,read-back" || hookPath != want {
+				t.Errorf("refused=%v: order %v, read-back path %q, want %q", refused, order, hookPath, want)
+			}
+			mu.Unlock()
+			runs, _ := r.ListJobRuns(ctx, 30)
+			if len(runs) == 0 || runs[0].Status != model.JobStatusOK {
+				t.Errorf("refused=%v: the write did not succeed: %+v", refused, runs)
 			}
 		})
 	}

@@ -358,13 +358,13 @@ would not read back, collision with an untracked file, locked, held.
 
 ## Open Questions
 
-- **[owner · blocks On writeback and Job only]** How does the other media server treat a renamed
+- **[owner · blocks Job only; On writeback was built ahead of it at the owner's request]** How does the other media server treat a renamed
   file: does it keep its watch state, or see a new item? Test by renaming one file by hand and
   rescanning it there. Plan and Manual don't depend on the answer.
 
 ## Timeline Considerations
 
 - Ship the modes in order. Plan alone is useful and touches no file, so it can land first; Manual
-  next; On writeback and Job after the open question is answered.
+  next; On writeback at the owner's request; Job after the open question is answered.
 - Architecture, design, testing strategy and security review each run as their own gate after this
   spec.

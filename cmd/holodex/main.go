@@ -441,10 +441,17 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 		} else if n > 0 {
 			log.Info("rename: recovered interrupted renames", "count", n)
 		}
-		renamer := &rename.Executor{Repo: repository, Root: cfg.MediaPath, Plan: handlers.RenamePlanRow}
+		renamer := &rename.Executor{Repo: repository, Root: cfg.MediaPath, Plan: handlers.RenamePlanRow,
+			Templates: func() []string {
+				texts, _ := rename.DecodeTemplates(settingsStore.Get(rename.KeyTemplates))
+				return texts
+			},
+			// Read per write, so a change on the File names tab applies to the next job.
+			Mode: func() string { return settingsStore.Get(rename.KeyMode) }}
 		writeQ.SetRename(renamer.Run,
 			func(err error) bool { return errors.Is(err, rename.ErrRequeue) },
 			func(err error) bool { return errors.Is(err, rename.ErrNoop) })
+		writeQ.SetWritebackRename(renamer.OnWriteback) // On writeback (P0-7)
 		handlers.SetRenamer(writeQ)
 	}
 	maintWorker := maintenance.NewWorker(repository, swapper, maintTools, maintEncoders, maintPostWrite, writeQ.Kick, log)
