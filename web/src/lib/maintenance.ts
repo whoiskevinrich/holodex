@@ -108,6 +108,8 @@ export function nameRefusalCopy(pf: Pick<MaintenancePreflight, 'reason' | 'targe
 	switch (pf.reason) {
 		case 'edition_name_empty':
 			return 'Enter a name for this edition.';
+		case 'edition_name_too_long':
+			return "This video's file name is too long to add an edition to. Shorten the file name first.";
 		case 'edition_same':
 			return `This video is already the ${pf.edition} edition. Choose another name.`;
 		case 'target_exists':

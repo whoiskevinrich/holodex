@@ -21,6 +21,7 @@ const (
 	// Trim only (F88).
 	ReasonMultiVideo   = "multiple_video_tracks"
 	ReasonEditionName  = "edition_name_empty"
+	ReasonEditionLong  = "edition_name_too_long" // the original's name leaves no room for an edition
 	ReasonEditionSame  = "edition_same"
 	ReasonTargetExists = "target_exists"
 )

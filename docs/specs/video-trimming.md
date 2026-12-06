@@ -201,6 +201,10 @@ file. For an edition, the status is shown on the original's page until the editi
 **R9. Edition: file and duplicates.**
 - [ ] The new file sits in the original's folder. Its name carries the edition in the form Holodex
       already reads from filenames, so a rescan from scratch still recognises it as that edition.
+- [ ] The new filename keeps within the rename length limit ([file-rename.md](file-rename.md) P0-4),
+      with room for the working copies the edition is built in, so it can be written back to later. A
+      long edition name is shortened to fit; when the original's name leaves no room for an edition
+      at all, **Save as edition** is refused (decided 2026-12-06, HOLODEX-655).
 - [ ] The original and the edition are labelled as editions of each other, as a duplicates answer
       would do. They never enter the duplicates queue as a pair.
 - [ ] A part number on the original is copied to the edition, so a trimmed part stays the same part.

@@ -45,6 +45,7 @@ describe('trim copy (F88)', () => {
 	});
 	it("refuses the edition's name under the file name", () => {
 		expect(nameRefusalCopy({ reason: 'edition_name_empty' })).toBe('Enter a name for this edition.');
+		expect(nameRefusalCopy({ reason: 'edition_name_too_long' })).toContain('too long to add an edition');
 		expect(nameRefusalCopy({ reason: 'edition_same', edition: 'Trimmed' })).toBe('This video is already the Trimmed edition. Choose another name.');
 		expect(nameRefusalCopy({ reason: 'target_exists', target: 'a {edition-T}.mkv' })).toBe('A file named a {edition-T}.mkv already exists. Choose another name.');
 		expect(nameRefusalCopy({ reason: 'no_space' })).toBe('');

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"holodex/internal/workname"
 )
 
 // OpTrim keeps one continuous range of a file (F88, file-maintenance.md "A trim is a maintenance
@@ -235,8 +237,9 @@ func writeTempFile(pattern, content string) (string, error) {
 // editionMarker is the filename grammar internal/extract/pattern.go lifts the edition from.
 var editionMarker = regexp.MustCompile(`\s*\{edition-[^{}]*\}\s*`)
 
-// maxNameBytes is the longest file name the common volumes allow; the working suffix counts.
-const maxNameBytes = 255 - len(".holodex-new")
+// maxNameBytes is the longest edition file name: room is left for the working files it is built
+// in and later written back through (video-trimming R9, HOLODEX-655).
+var maxNameBytes = workname.MaxBuiltName
 
 // SanitizeEditionName returns name as it can sit inside a filename marker: path separators,
 // braces and control characters removed, no leading dots, trimmed. An empty result means the name
@@ -254,6 +257,15 @@ func SanitizeEditionName(name string) string {
 	return strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(clean), "."))
 }
 
+// editionRefusal is why EditionTarget refused name: it is empty once sanitized, or else the
+// original's own name leaves no room for an edition.
+func editionRefusal(name string) string {
+	if SanitizeEditionName(name) == "" {
+		return ReasonEditionName
+	}
+	return ReasonEditionLong
+}
+
 // EditionTarget returns the file an edition lands in: the original's folder, stem and extension,
 // with the edition marker in place of any it already carries. ok is false when name sanitizes to
 // nothing. A long name is cut at a rune boundary so the whole file name fits the volume.
@@ -266,7 +278,10 @@ func EditionTarget(path, name string) (target, cleanName string, ok bool) {
 	ext := filepath.Ext(base)
 	stem := strings.TrimSpace(editionMarker.ReplaceAllString(strings.TrimSuffix(base, ext), " "))
 	room := maxNameBytes - len(stem) - len(ext) - len(" {edition-}")
-	for len(cleanName) > room && room > 0 {
+	if room <= 0 {
+		return "", "", false // no room for any edition name: refused, never left over the limit
+	}
+	for len(cleanName) > room {
 		_, size := utf8.DecodeLastRuneInString(cleanName)
 		cleanName = cleanName[:len(cleanName)-size]
 	}

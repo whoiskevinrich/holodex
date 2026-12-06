@@ -2,6 +2,7 @@ package rename
 
 import (
 	"errors"
+	"fmt"
 	"math/rand"
 	"path/filepath"
 	"reflect"
@@ -245,6 +246,35 @@ func TestBuildKeepsExtension(t *testing.T) {
 	n, err := Build(mustList(t, "{title}"), Values{"title": {"Ada"}}, "", nil, ".MKV")
 	if err != nil || n.Name != "Ada.MKV" {
 		t.Fatalf("got %q, %v", n.Name, err)
+	}
+}
+
+// N24: a name over the limit falls through to the next template; with no shorter template the
+// first too-long name is refused, and every name built reads back with the whole list.
+func TestBuildTooLongFallsThrough(t *testing.T) {
+	texts := []string{"[{studio}] {title} ({people}) {year} {film?}", "[{studio}] {title} ({people}) {year}", "[{studio}] {title} {year}"}
+	list := mustList(t, texts...)
+	values := func(cast int) Values {
+		v := Values{"studio": {"Acme"}, "title": {"Ada"}, "year": {"2023"}, "film": {"Ada Film Redux"}}
+		for i := range cast {
+			v["people"] = append(v["people"], fmt.Sprintf("Person Number %02d", i))
+		}
+		return v
+	}
+	for _, c := range []struct{ cast, want int }{{3, 0}, {11, 1}, {13, 2}} {
+		n, err := Build(list, values(c.cast), "", nil, ".mkv")
+		if err != nil || n.Index != c.want || len(n.Name) > MaxNameBytes {
+			t.Errorf("cast %d: got template %d (%d bytes), %v; want template %d", c.cast, n.Index, len(n.Name), err, c.want)
+			continue
+		}
+		stem := strings.TrimSuffix(n.Name, ".mkv")
+		if got, _, ok := ReadBack(list, stem, ""); !ok || !reflect.DeepEqual(got, n.Written) {
+			t.Errorf("cast %d: read back = %v, want %v", c.cast, got, n.Written)
+		}
+	}
+	n, err := Build(mustList(t, texts[0]), values(11), "", nil, ".mkv")
+	if !errors.Is(err, ErrTooLong) || n.Index != 0 {
+		t.Errorf("first template alone: got %q, %v; want ErrTooLong", n.Name, err)
 	}
 }
 

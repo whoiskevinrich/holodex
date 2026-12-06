@@ -143,6 +143,18 @@ the plan says it has no fitting template.
 - Given templates `[{studio}] {title} ({year})`, `{title} ({year})` and `{title}`, a video with
   studio Acme, title Ada Lovelace and year 2023 is named `[Acme] Ada Lovelace (2023)`. With no
   studio it is named `Ada Lovelace (2023)`. With no studio and no year it is named `Ada Lovelace`.
+- **A name that is too long falls through** (decided 2026-12-06). When a template's name is longer
+  than the length limit (P0-4), the next template in the list is tried, as if the first had no value
+  for a required token. The owner chooses what a long name gives up first by ordering the list: a
+  shorter template placed after a longer one is the long one's fallback. A video whose every fitting
+  template gives a name that is too long is refused as too long, and keeps its current name.
+  - Given templates `[{studio}] {title} ({people}) {year} {film?}`,
+    `[{studio}] {title} ({people}) {year}` and `[{studio}] {title} {year}`, a video with a cast of
+    twelve whose first name would be 241 bytes is named by the second template if that fits, and
+    by the third if it doesn't.
+  - Only length falls through. Optional tokens in a template are still dropped only when they have
+    no value (P0-1), never to make a name shorter, and a value is never cut short: a cast is written
+    whole or not at all.
 
 **P0-3. A name must read back exactly.** Before a name is used, Holodex reads it back with the
 template list (P0-11). If the read-back values differ from the values written, the video is
@@ -156,6 +168,7 @@ occurrence of that text.
 - An earlier template that would read a later template's name differently also refuses the name.
 - A refused video does **not** fall through to the next template. The first fitting template is
   the video's template, so a quirk of spelling never silently changes which template names it.
+  Length is the one exception (P0-2): a name that is too long is not a fitting template's name.
 - Identity, edition and part markers never cause a refusal, because braces are removed from values
   (P0-4).
 
@@ -202,8 +215,18 @@ Windows and Linux, on every platform:
   superscript ¹ ² ³). The part before the first dot decides, in any case and ignoring trailing
   spaces, so `con.mkv`, `NUL.tar.mkv` and `CON .mkv` are all reserved. Such a name is refused.
 - The name is valid Unicode text, in composed form (NFC). A value that isn't valid text is refused.
-- The whole file name, extension and any disambiguator included, is at most **255 bytes**. A longer
-  name is refused, not cut short.
+- **The length limit** (decided 2026-12-06). The whole file name, extension and any disambiguator
+  included, is at most **230 bytes**. File systems allow 255 bytes per name, but while Holodex writes
+  metadata into a file, or rebuilds it, it keeps a working copy beside it named after the file with
+  a suffix, and a writing tool can add its own. The longest of those together is 25 bytes, so a name
+  over 230 bytes could be created but never written back. If Holodex ever adds a longer suffix, the
+  limit drops to match. A template's name over the limit falls through to the next template (P0-2);
+  it is never cut short. A name the disambiguator (P0-6) pushes over the limit is refused as too
+  long, because the template was already chosen by then.
+  - A name an earlier version of rename gave, between 231 and 255 bytes, now breaks this rule, so
+    the video shows as out of date (P0-12) and its next rename gives a name within the limit.
+  - Bytes, not characters: an accented letter takes two bytes and a CJK character three, so a name
+    of 100 CJK characters is 300 bytes and over the limit.
 - A rename that only changes letter case takes effect, including on a filesystem that ignores case.
 - The values written, and the read-back check of P0-3, use the sanitised values.
 

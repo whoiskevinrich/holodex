@@ -72,7 +72,7 @@ func (w *Worker) CheckTrim(ctx context.Context, path string, kept float64, mode,
 	}
 	target, name, ok := EditionTarget(path, edition)
 	if !ok {
-		return Preflight{Reason: ReasonEditionName, NeedBytes: pf.NeedBytes, FreeBytes: pf.FreeBytes}, nil
+		return Preflight{Reason: editionRefusal(edition), NeedBytes: pf.NeedBytes, FreeBytes: pf.FreeBytes}, nil
 	}
 	pf.Target, pf.Edition = filepath.Base(target), name
 	if name == current {
