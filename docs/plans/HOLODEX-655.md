@@ -40,8 +40,8 @@ too-long name up front with a plain message, and trim's edition names keep to th
      /handoff writes [~] or [x]. -->
 
 - [x] spec `write-spec` → `docs/specs/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] testing `testing-strategy`
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -58,12 +58,9 @@ too-long name up front with a plain message, and trim's edition names keep to th
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [testing] Add rows: suffix-budget test, too-long fall-through, disambiguator refusal, writeback up-front refusal — `docs/testing-strategy.md`
-2. [ ] [backend] Derive MaxNameBytes from the working-file suffixes (230) and fall through on too-long in Build — `internal/rename/name.go`, `internal/rename/template.go`
-3. [ ] [backend] Refuse a too-long name before writeback touches the file, message naming the limit — `internal/writeback/writeback.go`
-4. [ ] [backend] Cap trim edition names at the same budget (today 243) — `internal/maintenance/trim.go`
-5. [ ] [—] After merge: walk the owner through reordering their rename templates (drop `{film?}`, then the cast) and preview the plan
-6. [ ] [—] Sweep HOLODEX-655 to Done on merge if CI doesn't — Jira
+1. [ ] [—] Open the PR (draft, then ready) and get CI green — `gh pr`
+2. [ ] [—] After merge: walk the owner through reordering their rename templates (drop `{film?}`, then the cast) and preview the plan
+3. [ ] [—] Sweep HOLODEX-655 to Done on merge if CI doesn't — Jira
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -74,6 +71,11 @@ too-long name up front with a plain message, and trim's edition names keep to th
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-06 · session (build)
+- skills: code-review, handoff
+- note: the posture stays `backend`; the web/src change is copy only (two refusal lines, unit-tested), not a UI change. Trim editions get their own limit (222 bytes): a Matroska edition is built at `.holodex-new` and written through `.holodex-tmp.tags.xml`, 33 bytes in all.
+- handoff: Built and committed: `internal/workname` derives the 230/222 limits, rename falls through on too-long, writeback and trim refuse up front, full Go suite green; next is opening the PR.
 
 ### 2026-12-06 · session
 - skills: code-review, handoff
