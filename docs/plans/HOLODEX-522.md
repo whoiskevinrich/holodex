@@ -5,6 +5,10 @@ status: in-progress
 profile: full                # migration (data model) + Trash page UI + an owner settings write
 depends-on: []
 release_note: Videos whose files have been missing for 30 days now go to Trash on their own, except ones you've edited, which wait for you on the Trash page.
+approved:
+  design:
+    on: 2026-12-07
+    at: c156e802
 ---
 
 # HOLODEX-522 · Missing videos go to Trash on their own (F95)
@@ -43,7 +47,7 @@ missing folders), so this epic is now F95.
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-07 · re-scope + design phase
-- skills: write-spec, architecture, design-handoff
+- skills: write-spec, architecture, design-handoff, handoff
 - Found that move detection and the twin heal had already shipped as HOLODEX-568. Prod probe (counts only): schema 79, 84 twins left, 3,532 missing videos (3,529 pre-fingerprint; 3,200 in 69 all-missing folders; 11 with owner work, 81 provider-only); last scans hid 0.
 - Owner decisions: automatic after N days (not a review page); default 30, on; held back if it carries owner work, and provider data alone doesn't count; clock starts at upgrade for existing rows; setting and held-back list on the Trash page; mockup approved as shown.
 - Wrote spec F95, the media-ingest.md section (missing_since stamp, purge-pass trash step, ENOENT-only, no reason column, unreadable-subdir guard), and the design handoff + SVG.
