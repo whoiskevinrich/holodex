@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { api } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
 	import { toMessage, videoCount, tagCount, aliasHint } from '#lib/format.ts';
@@ -17,6 +18,8 @@
 	import NameEditControl from '#lib/components/entity/NameEditControl.svelte';
 	import MergeOfferCard from '#lib/components/entity/MergeOfferCard.svelte';
 	import AliasPanel from '#lib/components/person/AliasPanel.svelte';
+	import TagHiddenReason from '#lib/components/entity/TagHiddenReason.svelte';
+	import TagDeleteDialog from '#lib/components/entity/TagDeleteDialog.svelte';
 
 	let tag = $state<Tag | null>(null);
 	// Read from the tag payload and bound into AliasPanel (F43 RD7, HOLODEX-507), which
@@ -36,6 +39,7 @@
 	let toggleBusy = $state(false);
 	let toggleError = $state('');
 	let syncOpen = $state(false);
+	let deleteOpen = $state(false); // TagDeleteDialog (HOLODEX-657)
 
 	$effect(() => {
 		const current = id;
@@ -453,7 +457,7 @@
 					{/if}
 				</div>
 			{/if}
-			{#if videoTotal != null}<p class="text-sm text-muted">{videoCount(videoTotal)}</p>{/if}
+			{#if videoTotal != null}<p class="text-sm text-muted">{videoCount(videoTotal)}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}</p>{/if}
 		{/snippet}
 
 		{#snippet detail()}
@@ -719,6 +723,18 @@
 						</div>
 					</dl>
 				</section>
+				<!-- Manage (HOLODEX-657): the film page's Manage block, one outlined danger button;
+				     no split, because tags have no Trash. -->
+				<section class="space-y-2 border-t border-rule pt-4">
+					<h2 class="text-xs uppercase tracking-wide text-muted">Manage</h2>
+					<button
+						type="button"
+						onclick={() => (deleteOpen = true)}
+						class="rounded-theme border border-warn px-3 py-1.5 text-sm text-warn hover:bg-warn/10"
+					>
+						Delete tag
+					</button>
+				</section>
 			{/if}
 		{/snippet}
 		{#snippet footer()}
@@ -735,6 +751,15 @@
 		trigger={() => api.syncTagWriteback(t.id)}
 		batchStatus={api.writebackBatchStatus}
 		onclose={() => (syncOpen = false)}
+	/>
+{/if}
+
+{#if deleteOpen && tag}
+	<TagDeleteDialog
+		id={tag.id}
+		name={tag.name}
+		oncancel={() => (deleteOpen = false)}
+		ondeleted={() => goto('/tags')}
 	/>
 {/if}
 

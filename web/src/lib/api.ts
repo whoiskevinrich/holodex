@@ -637,6 +637,10 @@ export const api = {
 	getTag: (id: number, fetchFn?: typeof fetch) =>
 		get<{ tag: Tag }>(`/tags/${id}`, fetchFn),
 
+	// Owner-only manual delete (HOLODEX-657); deny also deny-lists the name.
+	deleteTag: (id: number, deny: boolean) =>
+		sendAuthed<Record<string, never>>('DELETE', `/tags/${id}${deny ? '?deny=1' : ''}`),
+
 	// Tag hierarchy (F50, ADR-075 D1) — the /tags pill-menu "Set parent…"/"Clear
 	// parent" action. parentId: null clears to root. A 400 with {cycle: true}
 	// means the proposed parent is the tag itself or one of its own descendants

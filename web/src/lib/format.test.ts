@@ -184,3 +184,20 @@ describe('releaseYear', () => {
 		});
 	}
 });
+
+describe('hiddenReason', () => {
+	it('is empty with nothing hidden', async () => {
+		const { hiddenReason } = await import('./format');
+		expect(hiddenReason({})).toEqual([]);
+		expect(hiddenReason({ missing_count: 0, trashed_count: 0 })).toEqual([]);
+	});
+	it('names missing (warn) before trash (muted), each only when non-zero', async () => {
+		const { hiddenReason } = await import('./format');
+		expect(hiddenReason({ missing_count: 3 })).toEqual([{ text: '3 missing', warn: true }]);
+		expect(hiddenReason({ trashed_count: 2 })).toEqual([{ text: '2 in trash', warn: false }]);
+		expect(hiddenReason({ missing_count: 1, trashed_count: 1 })).toEqual([
+			{ text: '1 missing', warn: true },
+			{ text: '1 in trash', warn: false }
+		]);
+	});
+});

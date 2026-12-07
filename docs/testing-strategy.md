@@ -7431,3 +7431,52 @@ lift, because the shared trigger replaces the person chip's internals.
   for a 12:1 logo the card's logo box measures ≤ 128 px wide (and the name ≥ 120 px), while the
   same studio's `StudioLinkCard` box measures 192 px. Handoff QA item 16.
 - **A provider chip really opening the provider's page** is human QA item 19; W2 pins the link.
+
+## 47. Why a tag shows 0, and deleting a tag by hand (HOLODEX-657)
+
+[Spec](specs/tag-governance-and-video-enrichment.md) ("Why a tag shows 0", "Deleting a tag by hand") ·
+[handoff](design/unused-tag-visibility-and-delete-handoff.md). No architecture doc: no technology fork.
+
+The invariant: **the owner can see why a count leaves videos out, and a deleted tag is gone everywhere
+and comes back only when the owner let it.** A visitor sees nothing new.
+
+### 47.1 Risks, ranked by how quietly they would fail
+
+1. **A visitor sees the hidden counts.** They come out of every tag read, so the owner gate is
+   the API's, not the page's.
+2. **A deleted tag comes back on the next scan** although the owner ticked "Also deny".
+3. **A delete leaves debris:** a link, alias, category membership or a child still pointing at it.
+4. **The counts are wrong:** a trashed missing video counted twice, or a watchable one counted.
+
+### 47.2 Go (`make test`)
+
+| # | Case | Proves |
+|---|---|---|
+| G1 | **Counts.** One watchable, one missing and one trashed video on a tag: detail and list read (1, 1, 1), and `file_tagged_count` is 3 (`TestTagHiddenCounts`, `internal/repo/tag_delete_test.go`). A watchable-only tag reads (0, 0) (`TestTagHiddenCounts_NoneForWatchableOnly`). | risk 4 |
+| G2 | **Delete cleans up.** Links, aliases and category memberships are gone, the child drops to the top level, the name is not denied, and a second delete is `ErrNotFound` (`TestDeleteTag_RemovesLinksAndOwnerData`). | risk 3 |
+| G3 | **Deny holds across a rescan.** With deny, re-upserting a file that carries the tag doesn't re-create it (`TestDeleteTag_DenyStopsRescanRecreating`); without deny it does, which is why the dialog's default exists (`TestDeleteTag_WithoutDenyRescanRecreates`). | risk 2 |
+| G4 | **API.** The owner gets the counts on the detail and the list, and a visitor gets none of the three keys (`TestTagHiddenCountsOwnerOnly`, `internal/api/tag_delete_test.go`). `DELETE /tags/{id}` is 401 without the token, 404 for an unknown id and 204 on success, and `?deny=1` deny-lists the name (`TestTagDeleteEndpoint`). | risks 1–2 |
+
+### 47.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `format.test.ts` | `hiddenReason`: empty with nothing hidden; "N missing" (warn) before "N in trash" (muted), each only when non-zero. |
+
+### 47.4 Mutation checks (run 2026-12-06, each caught)
+
+- `clearTagOwnerCounts` emptied → G4 fails on the visitor detail and list.
+- The deny step skipped → G3 and G4 fail.
+
+### 47.5 QA (live, stress fixture, 2026-12-06)
+
+`[agent]`: chips, Table and tag page show "0 · 1 missing", "45 · 1 missing · 1 in trash" with
+"missing" in `--warn`; Owner view off shows today's counts; the ⋯ menu's "Delete tag…" sits below a
+divider in warn; the dialog ticks "Also deny" for a file-carried tag; delete from `/tags` removes the
+row and deny-lists the name; delete from the tag page with deny unticked lands on `/tags` and leaves
+the name undenied. `[human]`: run the production backlog (34 missing-file tags) through it once.
+
+### 47.6 Standing gaps
+
+- **No component test for `TagDeleteDialog`.** Its copy and default are QA'd live; the default rests on
+  `file_tagged_count`, which G1 pins.

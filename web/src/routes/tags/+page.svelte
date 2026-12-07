@@ -20,6 +20,8 @@
 	import EntityPicker from '#lib/components/entity/EntityPicker.svelte';
 	import MergeCanonicalDialog from '#lib/components/entity/MergeCanonicalDialog.svelte';
 	import CategoryPicker from '#lib/components/entity/CategoryPicker.svelte';
+	import TagHiddenReason from '#lib/components/entity/TagHiddenReason.svelte';
+	import TagDeleteDialog from '#lib/components/entity/TagDeleteDialog.svelte';
 	import ConfirmDialog from '#lib/components/shared/ConfirmDialog.svelte';
 	import DuplicatesBanner from '#lib/components/duplicates/DuplicatesBanner.svelte';
 	import WritebackBatchDialog from '#lib/components/writeback/WritebackBatchDialog.svelte';
@@ -86,10 +88,13 @@
 	// Manage tags works in every view: each tag's ⋯ menu rides its pill, card or row (P0-8);
 	// selecting several for a bulk action stays in Chips.
 	let activeView = $state(readView('tags'));
-	const baseColumns = TAG_COLUMNS.map((c) => ({
+	const tagColumns = TAG_COLUMNS.map((c) => ({
 		...c,
 		cell: { name: nameCell, videos: countCell, parent: parentCell }[c.id]!
 	}));
+	// The owner's Hidden column, after Videos (HOLODEX-657): why a count leaves videos out.
+	const hiddenColumn = { id: 'hidden', header: 'Hidden', align: 'right' as const, width: '9rem', keepBelow: 'sm' as const, cell: hiddenCell };
+	const baseColumns = $derived(isOwner ? [...tagColumns.slice(0, 2), hiddenColumn, ...tagColumns.slice(2)] : tagColumns);
 	// While managing, a trailing ⋯ column; unclipped so its menu can open past the cell.
 	const tableColumns = $derived(
 		manage
@@ -161,6 +166,11 @@
 	const catMenu = new PopoverMenu<'menu' | 'rename'>();
 	let catActionInput = $state<HTMLInputElement | null>(null);
 	let catDeleting = $state<Category | null>(null); // drives the delete ConfirmDialog
+	let tagDeleting = $state<Tag | null>(null); // drives TagDeleteDialog (HOLODEX-657)
+	// A chip's count. A zero count is omitted from the payload and shows nothing, except
+	// for the owner when videos are hidden: then "0 · 3 missing" (HOLODEX-657).
+	const shownCount = (t: Tag) =>
+		t.video_count ?? (isOwner && (t.missing_count || t.trashed_count) ? 0 : '');
 	let catDeleteBusy = $state(false);
 	let catDeleteError = $state('');
 
@@ -846,7 +856,7 @@
 						>
 							{#if selected}<span aria-hidden="true" class="text-accent">✓</span>{/if}
 							{t.name}
-							<span class="text-xs text-muted">{t.video_count}</span>
+							<span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}</span>
 						</button>
 						<!-- ⋯ opens the per-tag identity menu (shared with Posters cards and Table rows). -->
 						{@render tagMenuButton(t, 'inline-flex items-center rounded-r-full border-l border-rule px-2 text-muted hover:text-accent')}
@@ -859,7 +869,7 @@
 						href={`/tags/${t.id}`}
 						class="rounded-full border border-rule bg-surface px-3 py-1.5 text-sm text-ink hover:border-accent"
 					>
-					{t.name} <span class="text-xs text-muted">{t.video_count}</span>
+					{t.name} <span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}</span>
 					</a>
 				{/if}
 			{/each}
@@ -1094,6 +1104,18 @@
 				>
 					Add to category…
 				</button>
+				<div class="my-1 border-t border-rule" role="separator"></div>
+				<button
+					role="menuitem"
+					type="button"
+					onclick={() => {
+						tagDeleting = t;
+						tagMenu.close(false);
+					}}
+					class="block w-full rounded-theme px-3 py-1.5 text-left text-sm text-warn hover:bg-surface"
+				>
+					Delete tag…
+				</button>
 			{:else if actionNearMiss}
 				{@render nearMissCard(actionNearMiss, tagMenu.busy, tagMenu.error, () => mergeNearMiss(t.id), () => keepBoth(t.id))}
 			{:else if tagMenu.action === 'parent'}
@@ -1269,6 +1291,7 @@
 	{/if}
 {/snippet}
 {#snippet countCell(r: TagRow)}{r.kind === 'tag' ? (r.tag.video_count ?? 0) : tagCount(r.cat.tag_count)}{/snippet}
+{#snippet hiddenCell(r: TagRow)}{#if r.kind === 'tag'}<span class="text-xs text-muted"><TagHiddenReason tag={r.tag} lead={false} /></span>{/if}{/snippet}
 {#snippet parentCell(r: TagRow)}{r.kind === 'tag' ? (r.tag.parent_name ?? '') : ''}{/snippet}
 {#snippet menuCell(r: TagRow)}
 	{#if r.kind === 'tag'}
@@ -1326,7 +1349,7 @@
 			</span>
 			<span class="skin-title line-clamp-1 pt-1.5 text-sm font-medium text-ink" title={name}>{name}</span>
 		</a>
-		<span class="text-xs text-muted">{count}</span>
+		<span class="text-xs text-muted">{count}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}</span>
 		{#if manage && tag}
 			<span class="absolute right-1.5 top-1.5 z-10">
 				{@render tagMenuButton(
@@ -1375,6 +1398,20 @@
 		categories={catPicker.categories}
 		onclose={() => (catPicker = null)}
 		onapplied={categoryPickerApplied}
+	/>
+{/if}
+
+<!-- Delete tag… from a tag's ⋯ menu (HOLODEX-657). -->
+{#if tagDeleting}
+	<TagDeleteDialog
+		id={tagDeleting.id}
+		name={tagDeleting.name}
+		oncancel={() => (tagDeleting = null)}
+		ondeleted={() => {
+			selectedTags = selectedTags.filter((s) => s.id !== tagDeleting?.id);
+			tagDeleting = null;
+			reload();
+		}}
 	/>
 {/if}
 
