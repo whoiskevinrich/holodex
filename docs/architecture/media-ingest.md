@@ -106,7 +106,7 @@ evidence, where the match runs, and the fold.
 - **Stat the old path at match time.** No holding is needed, but a move plus a copy in one pass would
   be decided by worker order, which breaks the spec's ambiguity rule.
 
-Decided in: pending squash (HOLODEX-568).
+Decided in [`f6d72981`](https://github.com/whoiskevinrich/holodex/commit/f6d72981) (HOLODEX-568).
 
 ## Symlinks followed and deduplicated by canonical path
 
@@ -236,7 +236,7 @@ Hover montages are a separate tier (next section). Nothing in this section reads
 writes montage state.
 
 Decided in [`59798d1b`](https://github.com/whoiskevinrich/holodex/commit/59798d1b); source slots and
-the presenter: pending squash (HOLODEX-599).
+the presenter in [`e50cec16`](https://github.com/whoiskevinrich/holodex/commit/e50cec16) (HOLODEX-599).
 
 ## Hover montages: a silent MP4 tier beside the still pipeline, owner-gated by mode
 
