@@ -31,14 +31,13 @@ missing folders), so this epic is now F95.
 - [x] architecture `architecture` → `docs/architecture/**` — media-ingest.md "Missing videos stamped by the scanner, trashed by the purge pass" + the unreadable-subdirectory guard; updated to the built triggers and owner-work families
 - [x] design `design-handoff` → `docs/design/**` — Trash page rule panel, held-back list, Missing chip; owner approved the mockup 2026-12-07, and re-confirmed the counts wording for held-back rows (option B) the same day
 - [x] backend → `{cmd,internal,providers}/**` — migration 0080 + triggers, scanner unreadable-dir spare, purge trash step and disk rule, `GET /admin/trash/missing`, settings key
-- [/] frontend → `web/src/**` — Trash page A/B/C built and QA'd live; held short of in-review until the owner compares the build with the approved mockup (Up next 1)
+- [x] frontend → `web/src/**` — Trash page A/B/C built and QA'd live; owner compared the build with the approved mockup and said it matches (2026-12-07)
 - [x] testing `testing-strategy` — §48 cases green (Go suite, Vitest 1201 + page test 5); 10/10 mutation checks caught; live QA on the stress fixture: outlook, held back, trash tick, restore re-stamps, Send to Trash, purge run detail
 - [x] security `security-review` — no finding at confidence ≥ 8: new route and key sit in the requireOwner group, SQL is bound, no new path reaches visitors, purge now touches disk less
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built Trash page with the approved mockup (flightplan §3d), then mark PR #625 ready — `docs/design/missing-videos-mockup.svg`
-2. [ ] After deploy: re-run the counts probe (missing total, every missing row stamped, held back ≈ 11) and check 30 days later that the stuck 0-count tags (HOLODEX-657) clear
+1. [ ] After deploy: re-run the counts probe (missing total, every missing row stamped, held back ≈ 11) and check 30 days later that the stuck 0-count tags (HOLODEX-657) clear
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -51,4 +50,5 @@ missing folders), so this epic is now F95.
 - Testing strategy §48 written: 7 repo, 4 scanner, 5 purge, 4 API, 4 frontend cases, a 6-item QA list, 10 mutation checks.
 - Built F95 (032ceaa0): migration 0080 with stamp/clear triggers on `active` (replacing per-call-site writes), scanner spares unreadable/unresolvable subfolders by canonical prefix, purge trash step with ENOENT-only stat and held-back count, purge skips unlink for active = 0, restore re-stamps, `missing_trash_after_days` key, `GET /admin/trash/missing`, Trash page rule panel / Held back / Missing chip. Owner chose counts wording (B) for held-back rows over field names; handoff and SVG updated, sign-off re-pinned at 032ceaa0.
 - code-review high --fix: fixed canonical spare on resolve failure, DeactivateExcept leaves soft-deleted rows (so active = 0 on a trashed row means trashed-while-missing), held-original guard on missing purge, grace_days rounds up; skipped UTC-day outlook grouping and per-file stat failures (pre-existing). security-review: nothing at confidence ≥ 8.
-- handoff: Every gate but frontend is settled; the owner compares the built Trash page with the approved mockup (Up next 1), then PR #625 is marked ready.
+- Owner compared the built Trash page with the mockup: matches. Every gate settled; PR #625 marked ready.
+- handoff: PR #625 is ready for review with every gate settled; after it merges and deploys, run the post-deploy counts probe (Up next 1).
