@@ -317,6 +317,30 @@ is never deleted automatically. This applies however the tag lost its videos (de
 file tag, a purged video), and to a tag created on `/tags` that was never attached. People and studios follow
 the same rule.
 
+A video in Trash, or one the last scan couldn't find on disk, still holds its tags. Its tag counts as
+used, and the 30 days don't start. Trash empties itself, which releases the video's tags. A missing file
+may come back, so its tags stay until the owner removes the video or deletes the tag (below).
+
+### Why a tag shows 0 (HOLODEX-657)
+A tag's video count counts only videos you can watch: none in Trash, none missing from disk. When the
+count is 0 but the tag still has videos in Trash or missing from disk, the owner sees why next to the
+count: "0 · 3 missing", "0 · 2 in trash", or both. "Missing" is in the warning colour, because nothing
+clears it without the owner acting. This appears on every `/tags` view (chips, posters and an owner-only
+"Hidden" table column) and under the name on the tag's page. Visitors see the count as before, with no
+reason.
+
+### Deleting a tag by hand (HOLODEX-657)
+The owner can delete any tag, from its ⋯ menu in Manage mode on `/tags` or from the Manage section at the
+foot of the tag's page. A confirmation names what goes. The tag comes off every video it's on, including
+any in Trash or missing from disk, and its aliases, image, categories, settings, decisions and curation go
+with it. Its child tags move to the top level. Nothing is kept: there is no Trash for tags, and it can't be
+undone. Deleting a tag never edits a file.
+
+If any of those videos carry the tag in their file, the next scan would re-create it. So the confirmation
+offers **Also deny "name"** (deny-list, P0-2), ticked by default in exactly that case and unticked
+otherwise. Denied, the term can't come back from any source, and the next writeback of those videos drops it
+from the file (P0-10). Deleting from the tag's page lands on `/tags`. Visitors never see either control.
+
 ## Data model
 
 ```
@@ -369,7 +393,10 @@ Existing endpoints, behavior extended (no new routes):
   and an add-tag input (autocomplete against existing tags, same collision/near-miss soft-warning F43 already
   gives `/tags`). Denied-term submission shows an inline rejection, not a silent no-op. Input behaviour,
   suggestions, and chip order are refined by P0-8a (HOLODEX-519).
-- **`/tags`**: gains a parent-setter row action (P1-2) alongside F43's existing rename/alias/merge actions.
+- **`/tags`**: gains a parent-setter row action (P1-2) alongside F43's existing rename/alias/merge actions,
+  and **Delete tag…** (HOLODEX-657). The owner sees why a tag shows 0 ("Why a tag shows 0").
+- **Tag page**: the owner sees why it shows 0 under the name, and a **Manage** section with **Delete tag**
+  (HOLODEX-657). Design: [unused-tag-visibility-and-delete-handoff.md](../design/unused-tag-visibility-and-delete-handoff.md).
 - **`/owner`**: a new **Deny-list** tab (P1-1), added to the existing tab row (`owner/+layout.svelte`) next
   to Duplicates.
 - **Writeback modal**: `genres` appears as one more checkable field, no layout change.

@@ -1,0 +1,67 @@
+<svg width="900" height="860" viewBox="0 0 900 860" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Archivo, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Unused-tag visibility and manual delete mockup (HOLODEX-657)</title>
+<desc>Approved option 1. The /tags chips, posters and table say why a tag shows 0 (missing from disk, in trash) for the owner only; Delete tag in the Manage-mode menu and the tag page's Manage section; the delete confirmation with the Also deny checkbox ticked when files carry the tag.</desc>
+<rect width="900" height="860" fill="#0c0a09"/>
+
+<text x="24" y="30" font-size="12" letter-spacing="1" fill="#9b9082">1 · /TAGS CHIPS — OWNER VIEW</text>
+<rect x="24" y="44" width="88" height="32" rx="16" fill="#15110e" stroke="#2a2622"/>
+<text x="38" y="65" font-size="14" fill="#f3ece1">drama</text><text x="86" y="65" font-size="12" fill="#9b9082">12</text>
+<rect x="122" y="44" width="152" height="32" rx="16" fill="#15110e" stroke="#2a2622"/>
+<text x="136" y="65" font-size="14" fill="#f3ece1">heist</text><text x="174" y="65" font-size="12" fill="#9b9082">0 ·</text><text x="196" y="65" font-size="12" fill="#e2603f">3 missing</text>
+<rect x="284" y="44" width="150" height="32" rx="16" fill="#15110e" stroke="#2a2622"/>
+<text x="298" y="65" font-size="14" fill="#f3ece1">noir</text><text x="330" y="65" font-size="12" fill="#9b9082">0 · 2 in trash</text>
+<rect x="444" y="44" width="218" height="32" rx="16" fill="#15110e" stroke="#2a2622"/>
+<text x="458" y="65" font-size="14" fill="#f3ece1">caper</text><text x="502" y="65" font-size="12" fill="#9b9082">0 ·</text><text x="524" y="65" font-size="12" fill="#e2603f">1 missing</text><text x="582" y="65" font-size="12" fill="#9b9082">· 1 in trash</text>
+<rect x="672" y="44" width="96" height="32" rx="16" fill="#15110e" stroke="#2a2622"/>
+<text x="686" y="65" font-size="14" fill="#f3ece1">western</text><text x="744" y="65" font-size="12" fill="#9b9082">0</text>
+<text x="24" y="100" font-size="12" fill="#9b9082">Visitor view: unchanged — "heist", "noir", "caper" show no reason. Manage mode keeps the reason inside the select button.</text>
+
+<text x="24" y="140" font-size="12" letter-spacing="1" fill="#9b9082">2 · POSTERS AND TABLE — SAME TEXT</text>
+<rect x="24" y="154" width="200" height="112" rx="2" fill="#181310" stroke="#2a2622" stroke-opacity=".5"/>
+<text x="24" y="286" font-size="14" font-weight="500" fill="#f3ece1" font-family="Fraunces, Georgia, serif">heist</text>
+<text x="24" y="304" font-size="12" fill="#9b9082">0 videos ·</text><text x="84" y="304" font-size="12" fill="#e2603f">3 missing</text>
+<rect x="240" y="154" width="200" height="112" rx="2" fill="#181310" stroke="#2a2622" stroke-opacity=".5"/>
+<text x="240" y="286" font-size="14" font-weight="500" fill="#f3ece1" font-family="Fraunces, Georgia, serif">noir</text>
+<text x="240" y="304" font-size="12" fill="#9b9082">0 videos · 2 in trash</text>
+
+<text x="480" y="170" font-size="12" fill="#9b9082">Name</text><text x="700" y="170" font-size="12" fill="#9b9082" text-anchor="end">Videos</text><text x="876" y="170" font-size="12" fill="#9b9082" text-anchor="end">Hidden</text>
+<line x1="480" y1="180" x2="876" y2="180" stroke="#2a2622"/>
+<text x="480" y="202" font-size="14" fill="#f3ece1">drama</text><text x="700" y="202" font-size="14" fill="#f3ece1" text-anchor="end">12</text>
+<line x1="480" y1="214" x2="876" y2="214" stroke="#2a2622"/>
+<text x="480" y="236" font-size="14" fill="#f3ece1">heist</text><text x="700" y="236" font-size="14" fill="#f3ece1" text-anchor="end">0</text><text x="876" y="236" font-size="12" fill="#e2603f" text-anchor="end">3 missing</text>
+<line x1="480" y1="248" x2="876" y2="248" stroke="#2a2622"/>
+<text x="480" y="270" font-size="14" fill="#f3ece1">noir</text><text x="700" y="270" font-size="14" fill="#f3ece1" text-anchor="end">0</text><text x="876" y="270" font-size="12" fill="#9b9082" text-anchor="end">2 in trash</text>
+<text x="480" y="300" font-size="12" fill="#9b9082">Hidden is an owner-only column, after Videos.</text>
+
+<text x="24" y="350" font-size="12" letter-spacing="1" fill="#9b9082">3 · MANAGE-MODE ⋯ MENU</text>
+<rect x="24" y="364" width="210" height="224" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="40" y="390" font-size="14" fill="#f3ece1">Rename</text>
+<text x="40" y="420" font-size="14" fill="#f3ece1">Add alias</text>
+<text x="40" y="450" font-size="14" fill="#f3ece1">Set parent…</text>
+<text x="40" y="480" font-size="14" fill="#f3ece1">Merge into…</text>
+<text x="40" y="510" font-size="14" fill="#f3ece1">Add to category…</text>
+<line x1="28" y1="528" x2="230" y2="528" stroke="#2a2622"/>
+<text x="40" y="558" font-size="14" fill="#e2603f">Delete tag…</text>
+
+<text x="290" y="350" font-size="12" letter-spacing="1" fill="#9b9082">4 · TAG PAGE — UNDER THE NAME, AND THE FOOT OF THE RAIL</text>
+<text x="290" y="392" font-size="24" font-weight="600" fill="#f3ece1" font-family="Fraunces, Georgia, serif">heist</text>
+<text x="290" y="416" font-size="14" fill="#9b9082">0 videos ·</text><text x="358" y="416" font-size="14" fill="#e2603f">3 missing</text>
+<rect x="290" y="434" width="300" height="72" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="306" y="476" font-size="14" fill="#9b9082">Image · Aliases · Hierarchy · Details</text>
+<line x1="290" y1="526" x2="590" y2="526" stroke="#2a2622"/>
+<text x="290" y="550" font-size="12" letter-spacing="1" fill="#9b9082">MANAGE</text>
+<rect x="290" y="560" width="92" height="30" rx="2" fill="none" stroke="#e2603f"/>
+<text x="304" y="580" font-size="14" fill="#e2603f">Delete tag</text>
+
+<text x="24" y="640" font-size="12" letter-spacing="1" fill="#9b9082">5 · CONFIRMATION (ConfirmDialog, destructive)</text>
+<rect x="24" y="654" width="852" height="190" rx="2" fill="#000000" fill-opacity=".55"/>
+<rect x="210" y="666" width="480" height="166" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="228" y="694" font-size="18" font-weight="600" fill="#f3ece1" font-family="Fraunces, Georgia, serif">Delete “drama”?</text>
+<text x="228" y="718" font-size="14" fill="#f3ece1">It comes off 12 videos, along with its aliases, image and settings.</text>
+<text x="228" y="736" font-size="14" fill="#f3ece1">Its 2 child tags move to the top level. This can't be undone.</text>
+<rect x="228" y="752" width="14" height="14" rx="2" fill="#e8a33d"/><text x="231" y="764" font-size="12" fill="#1a1206">✓</text>
+<text x="250" y="764" font-size="14" fill="#f3ece1">Also deny “drama” so a rescan doesn't bring it back</text>
+<text x="250" y="782" font-size="12" fill="#9b9082">5 of those videos have it in their files.</text>
+<rect x="526" y="796" width="70" height="28" rx="2" fill="none" stroke="#2a2622"/><text x="540" y="815" font-size="14" fill="#f3ece1">Cancel</text>
+<rect x="606" y="796" width="68" height="28" rx="2" fill="#e2603f"/><text x="620" y="815" font-size="14" font-weight="600" fill="#170e08">Delete</text>
+</svg>
