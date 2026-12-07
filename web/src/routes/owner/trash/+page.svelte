@@ -186,7 +186,7 @@
 
 	// Meta lines are joined in script: Svelte trims whitespace at {#if} edges, which ate the
 	// spaces around ' · ' when these were written inline.
-	const join = (parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' · ');
+	const join = (parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 	const heldMeta = (h: HeldBackEntry) => join([missingFor(h.missing_since), workSummary(h.work)]);
 	const rowMeta = (it: TrashEntry) =>
 		it.missing
