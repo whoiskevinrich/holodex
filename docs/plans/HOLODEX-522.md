@@ -47,8 +47,8 @@ missing folders), so this epic is now F95.
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-07 · re-scope + design phase
-- skills: write-spec, architecture, design-handoff, handoff
+- skills: write-spec, architecture, design-handoff, handoff, implement
 - Found that move detection and the twin heal had already shipped as HOLODEX-568. Prod probe (counts only): schema 79, 84 twins left, 3,532 missing videos (3,529 pre-fingerprint; 3,200 in 69 all-missing folders; 11 with owner work, 81 provider-only); last scans hid 0.
 - Owner decisions: automatic after N days (not a review page); default 30, on; held back if it carries owner work, and provider data alone doesn't count; clock starts at upgrade for existing rows; setting and held-back list on the Trash page; mockup approved as shown.
 - Wrote spec F95, the media-ingest.md section (missing_since stamp, purge-pass trash step, ENOENT-only, no reason column, unreadable-subdir guard), and the design handoff + SVG.
-- handoff: Design phase settled and the mockup approved; next is `/implement` to open the Draft PR, then `/testing-strategy` (Up next 1).
+- handoff: Crossed into build — design signed off at c156e802; draft PR #625 open. Start at Up next 1: `/testing-strategy` for F95.
