@@ -7480,3 +7480,156 @@ the name undenied. `[human]`: run the production backlog (34 missing-file tags) 
 
 - **No component test for `TagDeleteDialog`.** Its copy and default are QA'd live; the default rests on
   `file_tagged_count`, which G1 pins.
+
+## 48. Missing videos go to Trash on their own (F95, HOLODEX-522)
+
+[Spec](specs/missing-videos-to-trash.md) ·
+[architecture](architecture/media-ingest.md#missing-videos-stamped-by-the-scanner-trashed-by-the-purge-pass) ·
+[handoff](design/missing-videos-handoff.md). This extends §26 (F79's move recognition, which
+decides what counts as "found again") and F24's Trash and purge.
+
+The invariant behind every test below: **a video leaves the library on its own only when Holodex
+has positively seen its file gone for the whole set time, it carries none of the owner's work, and
+no file is ever deleted on the way out.** Every failure mode that matters is quiet: rows vanish
+with nothing on screen to say so.
+
+### 48.1 Risks, ranked by how quietly they would fail
+
+1. **A present file's video goes to Trash.** Possible causes: a folder the scan couldn't read, a
+   transient stat error, or a reactivation path that forgets to clear the clock, so an old stamp
+   outlives the return (P0-1, P0-3).
+2. **Purge deletes a file** for a video trashed because it was missing, for example when a file has
+   reappeared at its path while it sat in Trash (P0-8).
+3. **The owner's work is trashed.** The held-back predicate misses a work family, or the trash
+   step and the Trash page's held-back list disagree (P0-4).
+4. **The clock is wrong.** It is unset, so the cleanup never runs; or it is backdated by the
+   migration, so 3,500 rows go to Trash on upgrade day instead of 30 days later; or it isn't
+   re-stamped on restore (P0-1, P0-5, P0-7).
+5. **The setting misbehaves.** 0 doesn't disable the step; a lowered value never takes effect; a
+   negative or non-integer value is accepted (P0-2).
+6. **The Trash page misleads:** a wrong "go to Trash on" count or date, a `Missing` chip on an
+   owner-deleted row, or disk-delete copy on a missing row (P0-6, P0-7).
+
+### 48.2 Fixtures
+
+- **Repo and scanner:** the real SQLite repo plus a `t.TempDir()` media root, as §26 does. A
+  "missing" row is made by deleting its file and running a pass. The clock is moved by the injected
+  `now` the trash step takes, never by sleeping.
+- **An unreadable subdirectory:** `os.Chmod(dir, 0)` on Unix. Windows can't make a directory
+  unreadable this way, so the test is `//go:build !windows`, and a walker unit test with an
+  injected `ReadDir` error covers the rule on every OS.
+- **Owner work:** one fixture video per family: a `metadata_curation` row, a
+  `field_source_decisions` row, a `playlist_videos` row, a `film_videos` row. A provider-only video
+  (`entity_enrichment` only) is the negative.
+- **Purge:** the real repo with `RemoveFiles: true`, and a real temp file recreated at the trashed
+  row's old path, to prove it survives.
+
+### 48.3 Repo and migration (`make test`, real SQLite)
+
+| # | Case | Proves |
+|---|---|---|
+| R1 | **Migration 0080** (the next free number at build time). Up adds `missing_since` and stamps the migration time on every `active = 0 AND deleted_at IS NULL` row only: active rows and trashed rows stay NULL. Down drops the column. The previous migration's test pins its own version. | P0-5 (risk 4) |
+| R2 | **`DeactivateExcept` stamps** `missing_since = now` on exactly the rows it flips, and leaves an already-missing row's older stamp alone (no re-stamp on every pass). | P0-1 (risk 4) |
+| R3 | **Every reactivation path clears the stamp:** the fast-path reactivate, `UpsertVideo`, `RepointVideo`, the fold survivor. This is one table-driven test, with one row per path. The schema-walking guard from §26 is extended so a new path that sets `active = 1` without clearing fails. | P0-1 (risk 1) |
+| R4 | **Unreadable directories are spared.** `DeactivateExcept` given a set of unreadable dirs leaves rows under them `active = 1` with no stamp, including nested paths and a sibling directory whose name shares the prefix (`/a/b` must not spare `/a/bc/x.mp4`). | P0-3 (risk 1) |
+| R5 | **The owner-work predicate.** Each of the four families holds a row back; provider data alone doesn't; a row with work in a family that later empties is released. The trash-candidates query and the held-back list query return complementary sets over the same fixture: one shared predicate, asserted by set equality. | P0-4 (risk 3) |
+| R6 | **Candidates.** Only rows that are `active = 0`, not deleted, and stamped at or before `now - days` are candidates. One second short isn't; trashed rows and active rows never are. | P0-2 |
+| R7 | **Restore re-stamps.** Restoring an `active = 0` trashed row clears `deleted_at` and sets `missing_since = now`. Restoring an owner-trashed `active = 1` row leaves `missing_since` NULL. | P0-7 (risk 4) |
+
+### 48.4 Scanner (`make test`, temp media root over the real repo)
+
+| # | Case | Proves |
+|---|---|---|
+| S1 | Delete a file, then scan: the row is missing and stamped. Put it back, then scan: active, no stamp. Move it to a new path F79 matches: active, no stamp. | P0-1 |
+| S2 | **Unreadable subdirectory** (`!windows`). Make a subdirectory unreadable, then scan: its rows stay active and unstamped, the pass records an error, and files elsewhere are scanned normally. | P0-3 (risk 1) |
+| S3 | **Walker unit, every OS.** An injected `ReadDir` error at depth > 0 adds the directory to the pass's unreadable set; at depth 0 it fails the pass, as today. | P0-3 |
+| S4 | **Empty walk** still deactivates nothing and stamps nothing (existing guard, re-asserted with the new column). | P0-3 |
+
+### 48.5 Purge pass (`make test`, `internal/purge`)
+
+| # | Case | Proves |
+|---|---|---|
+| P1 | **The trash step through the real repo.** Rows past the limit with no work go to Trash, ones with work and rows short of the limit don't, and the job row's `detail` reads "N missing videos sent to Trash; M held back", empty when both are 0. | P0-2, P0-4, P0-9 |
+| P2 | **The stat guard.** A candidate whose path now exists is not trashed. A candidate whose `os.Stat` returns an error other than `ErrNotExist` (injected `statFn`) is not trashed and is retried the next tick. | P0-3 (risk 1) |
+| P3 | **Setting.** 0 trashes nothing and lists nothing as held back. Lowering 30 → 5 trashes a 10-day row on the next sweep. Raising the value never restores anything. | P0-2 (risk 5) |
+| P4 | **Purge never unlinks an `active = 0` row's path.** A trashed missing row whose old path now holds a real file is purged: the row is gone, and the file is still there with the same bytes. Check it with `RemoveFiles` both true and false, by the sweep and by purge-now. An owner-trashed `active = 1` row's file is still removed (F24 unchanged). | P0-8 (risk 2) |
+| P5 | **Order in one sweep.** A row trashed by this sweep's trash step is not purged by the same sweep's expiry step: its `deleted_at` is now, inside the grace period. | P0-2 |
+
+### 48.6 API and settings (`internal/api`, `httptest` over the real repo)
+
+| # | Case | Proves |
+|---|---|---|
+| A1 | **The settings key.** `missing_trash_after_days` round-trips (write, restart, effective); defaults to 30 with no row; refuses -1, `"x"` and `1.5`; is owner-only (a visitor or a missing token gets `401`). | P0-2 (risk 5) |
+| A2 | **The Trash read** carries `missing: true` and the days missing on `active = 0` rows only, plus the rule summary: setting, count due at the next check, and its date. A visitor gets `401`, as today. | P0-6, P0-7 (risk 6) |
+| A3 | **The held-back list** returns exactly R5's held set, with each row's work summary (fields, playlist count, film link), paged. It's empty with the rule at 0. It's owner-only. | P0-4, P0-6 |
+| A4 | **Send to Trash** on a held-back video is the existing owner soft-delete. The video leaves the held-back list and appears in Trash marked missing. | P0-6 |
+
+### 48.7 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Proves |
+|---|---|---|---|
+| W1 | `owner/trash` page test | The rule panel renders the setting and the next-check sentence in all four copy states (some due, counting down, none missing, off). Save is enabled only when the value is dirty. A Save error lands in the warn banner. | P0-6 (risk 6) |
+| W2 | same | Held back is hidden at count 0 or with the rule off. A row shows "missing {d} days · {carries}". Send to Trash opens the confirm dialog with the handoff's copy and the grace period read from the API. | P0-4, P0-6 |
+| W3 | same | A missing Trash row has the dashed `Missing` chip and "the file isn't touched", and its Delete permanently dialog shows no path. An owner-deleted row shows neither. | P0-7, P0-8 (risk 6) |
+| W4 | `format` unit | The day-count wording: `missing today`, `missing 1 day`, `missing 46 days`. | P0-7 |
+
+### 48.8 QA checklist (`[smoke]` / `[agent]` / `[human]`)
+
+On the stress fixture (`backend-stress` + `web`, Cinémathèque), signed in as the owner. Make a few
+videos missing by moving their files out of the media root, then rescan. Backdate their clocks with
+the backend stopped (`UPDATE videos SET missing_since = datetime('now','-40 days') WHERE id IN (…)`
+on the stress data dir only). Give one of them a manual title. Run the handoff's
+[QA checklist](design/missing-videos-handoff.md#cinémathèque-qa-checklist) as well.
+
+1. `[smoke]` `/owner/trash` loads with the rule panel; the next-check line names the backdated count.
+2. `[agent]` Wait for one purge tick, or restart: the work-free missing videos are in Trash with the
+   `Missing` chip, and the manually titled one is under Held back.
+3. `[agent]` Put one trashed missing video's file back at its path, then Delete permanently: the
+   row is gone and the file is still on disk.
+4. `[agent]` Restore a still-missing video: it leaves Trash, and the rule panel's counting-down
+   count includes it again.
+5. `[agent]` `chmod 000` a subfolder (WSL or Docker) and rescan: its videos stay visible, and the
+   scan records an error.
+6. `[human]` **After deploy, on production** (read-only probe, counts only): the missing count is
+   unchanged and the clock is stamped on all ~3,532 rows. 30 days later, missing ≈ held back
+   (~11) plus whatever went missing in between. After the orphan grace period, the 0-count tags
+   held only by missing videos (34 on 2026-12-06) are gone.
+
+### 48.9 Requirement map
+
+| Item | Tests |
+|---|---|
+| P0-1 Missing since | R2, R3, S1 |
+| P0-2 Trash after the set time | R6, P1, P3, P5, A1 |
+| P0-3 Never on doubt | R4, S2, S3, S4, P2, QA 5 |
+| P0-4 Held back | R5, P1, A3, W2, QA 2 |
+| P0-5 Clock from the upgrade | R1, QA 6 |
+| P0-6 Trash page | A2, A3, A4, W1, W2, QA 1 |
+| P0-7 Why it's in Trash; restore | R7, A2, W3, W4, QA 4 |
+| P0-8 Purge never touches disk | P4, W3, QA 3 |
+| P0-9 Activity record | P1 |
+
+### 48.10 Mutation checks (run once the code exists)
+
+| Mutation | Must fail |
+|---|---|
+| Drop the stamp from `DeactivateExcept` | R2, S1 |
+| Re-stamp on every pass (overwrite instead of `COALESCE`) | R2 |
+| Forget to clear the stamp in `RepointVideo` (one path) | R3, S1 |
+| Spare by string prefix without a separator | R4 |
+| Drop `film_videos` from the owner-work predicate | R5, P1 |
+| Treat any `os.Stat` error as gone | P2 |
+| Remove the `active = 0` check from `purgeItem` | P4 |
+| Backdate the migration's stamp to the epoch | R1 |
+| Accept a negative setting | A1 |
+| Run the expiry step before the trash step's rows settle (grace ignored) | P5 |
+
+### 48.11 Standing gaps
+
+- **An unplugged secondary drive** looks the same as deleted files. That's a spec trade-off (P0-3),
+  not a test gap: no test can tell them apart, and the defaults' 37 days are the defence.
+- **Windows can't make a directory unreadable**, so S2 runs only in Linux CI. S3 holds the rule on
+  every OS.
+- **Performance:** the trash step is one indexed range scan plus one `os.Stat` per candidate. The
+  first run after the upgrade stats about 3,500 paths once. Nothing times it; the purge interval
+  (1h) dwarfs it.
