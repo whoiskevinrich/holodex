@@ -414,7 +414,7 @@ pieces carry them: a timestamp the scanner owns, a step in the purge pass, and a
 - **Hard-deleting missing rows directly**, without Trash. That needs a second purge path and loses
   restore. Trash already gives a grace period, an undo and a purge job.
 
-Decided in: pending squash (HOLODEX-522).
+Decided in [`c085acc3`](https://github.com/whoiskevinrich/holodex/commit/c085acc3) (HOLODEX-522).
 
 ## Per-item refresh: forced re-extract plus re-enrich as one `internal/refresh` operation
 
