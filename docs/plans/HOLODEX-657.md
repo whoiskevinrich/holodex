@@ -8,7 +8,7 @@ release_note: On Tags, a tag whose videos are missing from disk or in Trash now 
 approved:
   design:
     on: 2026-12-06
-    at: b3b34019
+    at: a5e2340d
 ---
 
 # HOLODEX-657 · Why a tag shows 0, and deleting a tag by hand
@@ -40,17 +40,17 @@ tied only to videos missing from disk. Those still hold their tags by design. Th
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Re-confirm the handoff's one-line change since b3b34019 (Hidden column hidden below `sm`, like Parent), then re-pin `at:` — `docs/design/unused-tag-visibility-and-delete-handoff.md`
-2. [ ] [—] Mark PR #624 ready once CI is green and the sign-off is current — `gh pr ready`
-3. [ ] [—] After merge: reseed the local stress fixture (QA marked videos missing/trashed and deleted two tags) — `go run ./testdata/stressseed`
-4. [ ] [—] Sweep HOLODEX-657 to Done on merge if CI doesn't — Jira
+1. [ ] [—] CI green and merge PR #624 — `gh pr`
+2. [ ] [—] After merge: reseed the local stress fixture (QA marked videos missing/trashed and deleted two tags) — `go run ./testdata/stressseed`
+3. [ ] [—] Sweep HOLODEX-657 to Done on merge if CI doesn't — Jira
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-06 · session (build)
 - skills: code-review, security-review
 - note: Code review fixed two nits (Manage chip's reason gated on owner view; vocabulary translation recorded) and kept the Hidden column hidden below `sm`, written into the handoff. Security review found nothing (owner gate, bound SQL, integer image path, visitor clearing, SameSite=Strict).
-- handoff: Built and QA'd on the stress fixture; every gate settled. The design sign-off is stale by one handoff line, so re-confirm it before marking PR #624 ready.
+- note: The owner re-confirmed the handoff ("Confirmed, mark ready"), including the Hidden column hidden below `sm`; sign-off re-pinned to a5e2340d.
+- handoff: Built, QA'd and reviewed; every gate settled and PR #624 marked ready. Next: CI green and merge, then reseed the stress fixture.
 
 ### 2026-12-06 · session (design)
 - skills: implement
