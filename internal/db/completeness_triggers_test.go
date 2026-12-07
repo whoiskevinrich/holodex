@@ -69,6 +69,8 @@ func TestMigration0049_EveryCompletenessInputDirtiesItsEntity(t *testing.T) {
 		t.Fatalf("migrate up: %v", err)
 	}
 	seedCompletenessFixture(t, db)
+	// A deny-list add flags only the videos whose indexed genres hold the term (0081).
+	mustExec(t, db, `INSERT INTO resolved_values (video_id, field_key, norm_value, value) VALUES (1, 'genres', 'gnome', 'Gnome')`)
 
 	for _, tc := range completenessInputs {
 		t.Run(tc.table, func(t *testing.T) {

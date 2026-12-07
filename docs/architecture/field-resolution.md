@@ -223,16 +223,31 @@ never a source of truth: the detail page computes live and rewrites a differing 
 - **Invalidation.** `AFTER INSERT/UPDATE/DELETE` triggers on every input table insert the owner
   entity into `completeness_dirty` (`INSERT … WHERE NOT EXISTS`, not `OR IGNORE`); link tables flag
   both sides, film spelling inputs flag every linked video. A test enumerates input tables, so a new
-  input cannot ship without a trigger.
+  input cannot ship without a trigger. A trigger that cannot name the videos it affects flags every
+  video, but only active ones: the drain scores nothing for a missing or trashed video, and
+  reactivation flags it. A tag delete and a deny-list add name theirs (migration 0081): the links'
+  own triggers flag linked videos, and the genre index in `resolved_values` finds a video whose
+  genres name the tag, hold the denied term, or hold the name of a tag the term is an alias of. A tag edit, an un-deny and deleting an ignored tag
+  still flag every active video.
 - **Mark-all** on promotion, claim and hint writes (in SQL), on mapping reload, and at boot when the
   fingerprint below moves.
-- **Drain** on owner-gated reads, under `writeMu`, best-effort. Visitors never drain. Every read
+- **Drain** on owner-gated reads, best-effort. Visitors never drain. Every read
   under the missing-field filter drains first: the list, `/media/ids` and a smart playlist's count.
+  The drain snapshots the dirty set and works through it in chunks of 500. Each chunk holds
+  `writeMu` across its read, recompute and clear, so no input write slips between them, and
+  releases it before the next chunk, so a write waits for one chunk, never the whole drain. A
+  write between chunks re-flags its entities for a later chunk or the next drain. A chunk
+  recomputes only the ids still dirty, so two drains in flight never score an id twice.
 
 **Rejected:** recompute at each Go write site — ~30 sites, no choke point. **Rejected:** recompute
 in the trigger — duplicates the resolver in SQL. **Rejected:** a global generation counter.
+**Rejected:** holding `writeMu` for the whole drain. A whole-library drain on a 7,676-video library
+held it for about 30 s, and every write queued behind it (HOLODEX-658). **Rejected:** recomputing
+outside `writeMu` and clearing under it. That needs a per-row generation to tell a flag set during
+the recompute from the one it read, and a chunk's hold is already short.
 
-Decided in [`e7e765ec`](https://github.com/whoiskevinrich/holodex/commit/e7e765ec).
+Decided in [`e7e765ec`](https://github.com/whoiskevinrich/holodex/commit/e7e765ec); chunked
+holds and the narrowed tag triggers decided in: pending squash (HOLODEX-658).
 
 ## Winning values are indexed in `resolved_values` for queries, on the completeness dirty set
 

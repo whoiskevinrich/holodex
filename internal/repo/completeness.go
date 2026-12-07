@@ -65,28 +65,27 @@ func (r *Repo) DirtyCompleteness(ctx context.Context) (map[string][]int64, error
 	return out, rows.Err()
 }
 
-// DrainCompleteness runs one drain of the dirty set (ADR-099 D4): under
-// writeMu — so no input write can slip between reading the set and clearing
-// it and be lost — it reads every dirty (entity_type, ids), asks compute for
-// the fresh rows, stores them, and deletes the drained ids. Chunked so the
-// "everything is dirty" case (boot, reload) never binds more ids into one
-// IN (...) than SQLite allows, one transaction per chunk. compute must only
-// read (WAL reads never take writeMu); an id it does not return — soft-
-// deleted, inactive, a person with no active video, an entity type nothing
-// scores — ends up with no store rows, the correct "nothing to badge" state.
+// DrainCompleteness runs one drain of the dirty set (ADR-099 D4). It snapshots the
+// dirty (entity_type, ids), then works through them in chunks, so the "everything is
+// dirty" case (boot, reload, a tag delete) never binds more ids into one IN (...)
+// than SQLite allows. Each chunk is one writeMu hold: it keeps the ids still dirty,
+// asks compute for their fresh rows, stores them and deletes their dirty flags, one
+// transaction. Holding writeMu across a chunk's read, compute and clear means no
+// input write can slip between them and be lost. Releasing it between chunks
+// (HOLODEX-658) means a write waits for one chunk, never the whole drain: a
+// whole-library drain held it for ~30 s on a 7,676-video library. A write that lands
+// between chunks re-dirties its ids, which a later chunk or the next drain picks up.
+// A concurrent drain's chunk finds its ids already cleared and skips them, so two
+// drains in flight (the SPA fires /media and /completeness/facets together) never
+// score an id twice.
+//
+// compute must only read (WAL reads never take writeMu); an id it does not return
+// (soft-deleted, inactive, a person with no active video, an entity type nothing
+// scores) ends up with no store rows, the correct "nothing to badge" state.
 //
 // An empty set returns before taking writeMu, so a read that drains first (a visitor's
 // included, F89) waits on no writer when there's nothing to do.
 func (r *Repo) DrainCompleteness(ctx context.Context, compute func(entityType string, ids []int64) ([]CompletenessRow, error)) error {
-	var pending bool
-	if err := r.db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM completeness_dirty)`).Scan(&pending); err != nil {
-		return fmt.Errorf("drain completeness: %w", err)
-	}
-	if !pending {
-		return nil
-	}
-	r.writeMu.Lock()
-	defer r.writeMu.Unlock()
 	dirty, err := r.DirtyCompleteness(ctx)
 	if err != nil {
 		return err
@@ -94,18 +93,47 @@ func (r *Repo) DrainCompleteness(ctx context.Context, compute func(entityType st
 	for entityType, ids := range dirty {
 		for len(ids) > 0 {
 			n := min(len(ids), drainChunk)
-			chunk := ids[:n]
+			if err := r.drainBatch(ctx, entityType, ids[:n], compute); err != nil {
+				return err
+			}
 			ids = ids[n:]
-			rows, err := compute(entityType, chunk)
-			if err != nil {
-				return err
-			}
-			if err := r.writeCompleteness(ctx, entityType, chunk, rows, true); err != nil {
-				return err
-			}
 		}
 	}
 	return nil
+}
+
+// drainBatch is one DrainCompleteness chunk under one writeMu hold: ids still dirty
+// are computed, stored and cleared; ids a concurrent drain already cleared are
+// skipped.
+func (r *Repo) drainBatch(ctx context.Context, entityType string, ids []int64, compute func(entityType string, ids []int64) ([]CompletenessRow, error)) error {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	rows, err := r.db.QueryContext(ctx, `SELECT entity_id FROM completeness_dirty WHERE entity_type = ? AND entity_id IN (`+placeholders(len(ids))+`) ORDER BY entity_id`,
+		append([]any{entityType}, toAnySlice(ids)...)...)
+	if err != nil {
+		return fmt.Errorf("drain completeness: %w", err)
+	}
+	var still []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		still = append(still, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if len(still) == 0 {
+		return nil
+	}
+	scored, err := compute(entityType, still)
+	if err != nil {
+		return err
+	}
+	return r.writeCompleteness(ctx, entityType, still, scored, true)
 }
 
 const drainChunk = 500
