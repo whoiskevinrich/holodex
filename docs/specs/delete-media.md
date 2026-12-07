@@ -61,7 +61,9 @@ the file from disk. The owner can also **purge now**, bypassing the grace period
 - **Bulk delete / multi-select delete** from the browse grid. v1 deletes one item at a time;
   the people-list multi-select (F23) is the pattern to mirror later.
 - **Auto-delete rules** (e.g. "purge anything not played in N months"). There is no play/engagement
-  signal in a personal library; manual curation only.
+  signal in a personal library; manual curation only. The one automatic rule is for videos whose
+  file is missing: [Missing videos go to Trash (F95)](missing-videos-to-trash.md) puts them in this
+  Trash, and their purge never touches disk.
 - **Trashing whole people/tags/folders.** F24 deletes *media items*; entity cleanup is separate.
   Films are the exception: [Delete a film (F78)](delete-film.md) puts trashed films in this same
   Trash, under this same grace period.
