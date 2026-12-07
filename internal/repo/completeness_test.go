@@ -2,8 +2,11 @@ package repo_test
 
 import (
 	"context"
+	"database/sql"
 	"slices"
+	"sync"
 	"testing"
+	"time"
 
 	"holodex/internal/model"
 	"holodex/internal/repo"
@@ -67,6 +70,111 @@ func TestDrainCompleteness_StoresComputedAndClearsUnscored(t *testing.T) {
 	}
 	if dirty, _ := r.DirtyCompleteness(ctx); len(dirty["video"]) != 0 {
 		t.Errorf("dirty after drain = %v, want empty", dirty)
+	}
+}
+
+// seedDirtyVideos flags n video ids (1..n) dirty without creating the videos: the
+// drain handles ids compute doesn't return, so the chunking can be exercised cheaply.
+func seedDirtyVideos(t *testing.T, database *sql.DB, n int) {
+	t.Helper()
+	if _, err := database.Exec(`WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < ?)
+		INSERT OR IGNORE INTO completeness_dirty (entity_type, entity_id) SELECT 'video', i FROM s`, n); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// HOLODEX-658: the drain releases writeMu between chunks, so a write waits for one
+// chunk, never the whole drain. A write started during chunk 1 has finished before
+// chunk 3 is computed, and the id it re-dirtied after chunk 1 was cleared stays dirty
+// for the next drain.
+func TestDrainCompleteness_WritesInterleaveBetweenChunks(t *testing.T) {
+	r, database := newRepoDB(t)
+	ctx := context.Background()
+	seedDirtyVideos(t, database, 1200) // three chunks of ≤500
+
+	writeDone := make(chan struct{})
+	calls := 0
+	err := r.DrainCompleteness(ctx, func(_ string, ids []int64) ([]repo.CompletenessRow, error) {
+		calls++
+		switch calls {
+		case 1:
+			go func() {
+				defer close(writeDone)
+				// StoreCompleteness takes writeMu: it is the stand-in for any write.
+				if err := r.StoreCompleteness(ctx, repo.CompletenessRow{EntityType: "video", EntityID: ids[0]}); err != nil {
+					t.Error(err)
+				}
+				if _, err := database.Exec(`INSERT INTO completeness_dirty (entity_type, entity_id) VALUES ('video', ?)`, ids[0]); err != nil {
+					t.Error(err)
+				}
+			}()
+		case 3:
+			select {
+			case <-writeDone:
+			default:
+				t.Error("a write started during chunk 1 was still waiting at chunk 3: the drain held writeMu across chunks")
+			}
+		}
+		// Hold each chunk long enough that the waiting writer pushes sync.Mutex into
+		// starvation mode, which hands the lock to it at the next Unlock.
+		time.Sleep(20 * time.Millisecond)
+		return nil, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-writeDone
+	if calls != 3 {
+		t.Errorf("compute called %d times, want 3 chunks", calls)
+	}
+	if dirty, _ := r.DirtyCompleteness(ctx); !slices.Equal(dirty["video"], []int64{1}) {
+		t.Errorf("dirty after drain = %v, want video 1 re-dirtied by the interleaved write", dirty["video"])
+	}
+}
+
+// HOLODEX-658: two drains in flight together each skip the ids the other already
+// cleared, so every dirty id is computed once.
+func TestDrainCompleteness_ConcurrentDrainsScoreEachIDOnce(t *testing.T) {
+	r, database := newRepoDB(t)
+	ctx := context.Background()
+	seedDirtyVideos(t, database, 1200)
+
+	var mu sync.Mutex
+	computed := map[int64]int{}
+	var wg sync.WaitGroup
+	var compute func(string, []int64) ([]repo.CompletenessRow, error)
+	drain := func() {
+		defer wg.Done()
+		if err := r.DrainCompleteness(ctx, compute); err != nil {
+			t.Error(err)
+		}
+	}
+	var second sync.Once
+	compute = func(_ string, ids []int64) ([]repo.CompletenessRow, error) {
+		// The second drain starts inside the first one's chunk 1, so its snapshot
+		// holds chunk 1's ids before the first drain clears them.
+		second.Do(func() { wg.Add(1); go drain() })
+		mu.Lock()
+		for _, id := range ids {
+			computed[id]++
+		}
+		mu.Unlock()
+		time.Sleep(20 * time.Millisecond) // time for the second drain to take its snapshot
+		return nil, nil
+	}
+	wg.Add(1)
+	drain()
+	wg.Wait()
+	if len(computed) != 1200 {
+		t.Errorf("computed %d distinct ids, want 1200", len(computed))
+	}
+	for id, n := range computed {
+		if n != 1 {
+			t.Errorf("id %d computed %d times, want once", id, n)
+		}
+	}
+	if dirty, _ := r.DirtyCompleteness(ctx); len(dirty) != 0 {
+		t.Errorf("dirty after drains = %v, want empty", dirty)
 	}
 }
 

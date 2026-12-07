@@ -357,9 +357,11 @@ func wantsCompleteness(sort string, missingFacets []string) bool {
 // input-table write, and the owner-gated store readers (listMedia, listPeople,
 // listStudios, completenessFacets) call this first, so a badge or sort never
 // reflects a stale row. Cost is O(entities mutated since the last owner read);
-// the repo holds writeMu for the whole read, resolve, write, which also
-// serializes two owner requests in flight together (the SPA fires /media and
-// /completeness/facets side by side) — the second finds an empty set.
+// the repo holds writeMu for each chunk's read, resolve, write and releases it
+// between chunks (HOLODEX-658), so a write waits for one chunk, not the whole
+// drain. Two owner requests in flight together (the SPA fires /media and
+// /completeness/facets side by side) share the work: each skips the ids the
+// other already cleared.
 //
 // Best-effort by design: the caches are not the page. A failure is logged and the
 // caller serves the list from whatever the caches hold
