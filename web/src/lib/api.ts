@@ -66,6 +66,7 @@ import type {
 	FilmImageRole,
 	Tag,
 	TrashEntry,
+	TrashMissing,
 	QueuePage,
 	QueuePageOpts,
 	DuplicateLaneCounts,
@@ -1392,6 +1393,8 @@ export const api = {
 	restoreFilm: (id: number) => sendAuthed<{ film: Film }>('POST', `/films/${id}/restore`),
 
 	trash: (opts: QueuePageOpts = {}) => getAuthed<QueuePage<TrashEntry>>(`/admin/trash${queueQuery(opts)}`),
+	// F95: the missing-video rule, its outlook and a page of held-back videos.
+	trashMissing: (opts: QueuePageOpts = {}) => getAuthed<TrashMissing>(`/admin/trash/missing${queueQuery(opts)}`),
 
 	// Metadata writeback — embed curated field values into the media file's tags.
 	// Owner-gated. Returns {job_id, queued} when the durable queue is wired (202,

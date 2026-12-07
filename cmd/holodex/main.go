@@ -346,8 +346,10 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 	handlers.SetMetadataFields(mappings, cacheBackend)
 	handlers.SetMontages(montages, cfg.MontagePath)
 	handlers.SetEnrichment(enrichSvc)
-	// Owner-settable settings (config-and-settings.md); the rename keys are the first (F86).
-	settingsStore := settings.New(repository, rename.SettingKeys(handlers.RenameProviders)...)
+	// Owner-settable settings (config-and-settings.md): the rename keys (F86) and the
+	// missing-video limit (F95).
+	settingsStore := settings.New(repository,
+		append(rename.SettingKeys(handlers.RenameProviders), purge.SettingKeys()...)...)
 	if err := settingsStore.Load(ctx); err != nil {
 		log.Warn("settings: stored values not loaded; defaults apply", "err", err)
 	}
@@ -530,6 +532,8 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 		Interval:     time.Duration(cfg.PurgeIntervalSeconds) * time.Second,
 		RemoveFiles:  cfg.DeleteRemoveFiles,
 		FilmImageDir: cfg.FilmImagePath,
+		// F95: missing videos go to Trash after the owner's limit, read on every pass.
+		MissingAfterDays: purge.MissingAfterDays(settingsStore),
 	}
 	purger := purge.New(repository, purgeCfg, log)
 	handlers.SetDelete(purger, purgeCfg.Grace)

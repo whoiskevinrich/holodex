@@ -688,6 +688,34 @@ export interface TrashEntry {
 	path?: string;
 	deleted_at: string;
 	purge_at: string | null;
+	// F95: the video went to Trash with its file already missing. It has no path, and its
+	// purge never touches disk.
+	missing?: boolean;
+	missing_since?: string;
+}
+
+/** GET /admin/trash/missing (F95): the rule panel and the held-back list. */
+export interface TrashMissing {
+	/** The owner's limit in days; 0 = missing videos never go to Trash on their own. */
+	days: number;
+	/** Trash's grace period in days; 0 = no automatic purge. */
+	grace_days: number;
+	/** Absent when the rule is off. */
+	outlook?: {
+		due: number;
+		counting: number;
+		next?: string;
+		next_count?: number;
+	};
+	held: QueuePage<HeldBackEntry>;
+}
+
+/** A missing video past the limit that carries the owner's work (F95 P0-4). */
+export interface HeldBackEntry {
+	id: number;
+	title: string;
+	missing_since: string;
+	work: VideoWork;
 }
 
 // QueuePage is an owner queue's list envelope (HOLODEX-587), GET /media's shape: one

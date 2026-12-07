@@ -43,7 +43,7 @@ type Config struct {
 type Repository interface {
 	StatByPath(ctx context.Context, path string) (stat repo.VideoStat, ok bool, err error)
 	UpsertVideo(ctx context.Context, v *model.Video, extra []model.ExtraMetadata) (int64, error)
-	DeactivateExcept(ctx context.Context, seenIDs []int64) (int64, error)
+	DeactivateExcept(ctx context.Context, seenIDs []int64, spare []string) (int64, error)
 	Reactivate(ctx context.Context, id int64) error
 	SetContentFingerprint(ctx context.Context, id int64, fp string) error
 	HasSizeTwin(ctx context.Context, size int64) (bool, error)
@@ -214,6 +214,10 @@ type stats struct {
 	// ambiguousIDs are rows matchHeld inserted after declining an ambiguous
 	// match, so foldMoves doesn't count the same file a second time.
 	ambiguousIDs map[int64]bool
+	// unreadable are directories below the root the walk couldn't resolve or read,
+	// each ending in a path separator. Their rows are spared from deactivation, so a
+	// read error never makes a video missing (F95 P0-3). Written only by the walk.
+	unreadable []string
 	// root is the canonical media root, set by the walk before it sends any path
 	// (so workers read it after the channel handoff, without the lock).
 	root string
@@ -356,7 +360,7 @@ func (s *Scanner) scanLocked(ctx context.Context, trigger string) error {
 				activeWhenEmpty = c.VideosActive
 			}
 		}
-	} else if n, err := s.repo.DeactivateExcept(ctx, st.seenIDs); err != nil {
+	} else if n, err := s.repo.DeactivateExcept(ctx, st.seenIDs, st.unreadable); err != nil {
 		s.log.Error("reconcile removed files failed", "err", err)
 	} else {
 		removed = n
@@ -416,6 +420,10 @@ func scanFailure(walkErr error, activeWhenEmpty int, st *stats) string {
 		parts = append(parts, fmt.Sprintf(
 			"media root has no media files while %s active; is it mounted?",
 			plural(activeWhenEmpty, "video is", "videos are")))
+	}
+	if n := len(st.unreadable); n > 0 {
+		parts = append(parts, plural(n, "folder couldn't be read; its videos are kept",
+			"folders couldn't be read; their videos are kept"))
 	}
 	if st.errors > 0 {
 		msg := fmt.Sprintf("%s failed: %s", plural(st.errors, "file", "files"), strings.Join(st.failures, "; "))
@@ -705,6 +713,40 @@ func (s *Scanner) walk(ctx context.Context, jobs chan<- string, st *stats) error
 	return s.walkDir(ctx, s.cfg.MediaPath, 0, visitedDirs, visitedFiles, jobs, st)
 }
 
+// readDir is os.ReadDir, a variable so a test can fail one directory on any OS.
+var readDir = os.ReadDir
+
+// dirPrefix is dir with a trailing separator, so sparing /a/b never spares /a/bc.
+func dirPrefix(dir string) string {
+	if strings.HasSuffix(dir, string(filepath.Separator)) {
+		return dir
+	}
+	return dir + string(filepath.Separator)
+}
+
+// unresolvedPrefixes names, as stored file_path prefixes, a subdirectory whose own path
+// couldn't be resolved. Rows hold canonical paths, so the walk's path is no use: the
+// parent (which did resolve) joined with the name covers a plain folder, and a link's
+// target, read without following it, covers a stitched drive behind it. Best effort:
+// a target that is itself a chain of links is spared only at its first hop.
+func (s *Scanner) unresolvedPrefixes(dir string) []string {
+	var out []string
+	parent := filepath.Dir(dir)
+	if canonParent, err := s.canonical(parent); err == nil {
+		out = append(out, dirPrefix(filepath.Join(canonParent, filepath.Base(dir))))
+		parent = canonParent
+	} else {
+		out = append(out, dirPrefix(filepath.Clean(dir)))
+	}
+	if target, err := os.Readlink(dir); err == nil {
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(parent, target)
+		}
+		out = append(out, dirPrefix(filepath.Clean(target)))
+	}
+	return out
+}
+
 func (s *Scanner) walkDir(ctx context.Context, dir string, depth int, visitedDirs, visitedFiles map[string]struct{}, jobs chan<- string, st *stats) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -720,6 +762,11 @@ func (s *Scanner) walkDir(ctx context.Context, dir string, depth int, visitedDir
 		if depth == 0 {
 			return rootFailure("resolve", err)
 		}
+		// A dangling link (ErrNotExist) is a gone folder; anything else is a folder we
+		// couldn't look into, so its rows must not go missing.
+		if !errors.Is(err, fs.ErrNotExist) {
+			st.unreadable = append(st.unreadable, s.unresolvedPrefixes(dir)...)
+		}
 		return nil
 	}
 	if depth == 0 {
@@ -730,12 +777,13 @@ func (s *Scanner) walkDir(ctx context.Context, dir string, depth int, visitedDir
 	}
 	visitedDirs[canonDir] = struct{}{}
 
-	entries, err := os.ReadDir(dir)
+	entries, err := readDir(dir)
 	if err != nil {
 		s.log.Warn("read dir failed", "path", dir, "err", err)
 		if depth == 0 {
 			return rootFailure("read", err)
 		}
+		st.unreadable = append(st.unreadable, dirPrefix(canonDir))
 		return nil
 	}
 	for _, e := range entries {

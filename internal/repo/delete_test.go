@@ -179,7 +179,7 @@ func TestExpiredSoftDeletedAndHardDelete(t *testing.T) {
 	}
 
 	// PurgePath sees the soft-deleted row (the one read that ignores deleted_at).
-	if p, err := r.PurgePath(ctx, id); err != nil || p != "/m/a.mkv" {
+	if p, _, err := r.PurgePath(ctx, id); err != nil || p != "/m/a.mkv" {
 		t.Errorf("PurgePath = %q,%v", p, err)
 	}
 
@@ -187,7 +187,7 @@ func TestExpiredSoftDeletedAndHardDelete(t *testing.T) {
 	if err := r.HardDelete(ctx, id); err != nil {
 		t.Fatalf("hard delete: %v", err)
 	}
-	if _, err := r.PurgePath(ctx, id); !errors.Is(err, repo.ErrNotFound) {
+	if _, _, err := r.PurgePath(ctx, id); !errors.Is(err, repo.ErrNotFound) {
 		t.Errorf("PurgePath after hard-delete = %v, want ErrNotFound", err)
 	}
 	if exp, _ := r.ExpiredSoftDeleted(ctx, time.Now().Add(time.Hour)); len(exp) != 0 {

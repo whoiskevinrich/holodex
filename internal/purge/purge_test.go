@@ -17,6 +17,7 @@ type fakeRepo struct {
 	expired       []repo.TrashItem
 	paths         map[int64]string
 	missing       map[int64]bool // PurgePath returns ErrNotFound
+	fileGone      map[int64]bool // PurgePath reports the video trashed while missing (F95)
 	hardDeleted   []int64
 	softDeleted   []int64
 	runs          []model.JobRun
@@ -58,12 +59,22 @@ func (f *fakeRepo) ExpiredSoftDeleted(_ context.Context, _ time.Time) ([]repo.Tr
 	f.expiredCalled = true
 	return f.expired, nil
 }
-func (f *fakeRepo) PurgePath(_ context.Context, id int64) (string, error) {
+func (f *fakeRepo) PurgePath(_ context.Context, id int64) (string, bool, error) {
 	if f.missing[id] {
-		return "", repo.ErrNotFound
+		return "", false, repo.ErrNotFound
 	}
-	return f.paths[id], nil
+	return f.paths[id], f.fileGone[id], nil
 }
+
+// The F95 trash step's reads have their own real-repo tests (missing_test.go); the fake
+// reports nothing missing.
+func (f *fakeRepo) MissingDue(context.Context, time.Time) ([]repo.MissingVideo, error) {
+	return nil, nil
+}
+func (f *fakeRepo) MissingHeldBack(context.Context, time.Time, int, int) ([]repo.MissingVideo, int, error) {
+	return nil, 0, nil
+}
+func (f *fakeRepo) TrashMissing(context.Context, int64, time.Time) (bool, error) { return false, nil }
 func (f *fakeRepo) SoftDelete(_ context.Context, id int64) error {
 	f.softDeleted = append(f.softDeleted, id)
 	return nil

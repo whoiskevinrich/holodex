@@ -295,22 +295,31 @@ func replaceAssociations(ctx context.Context, tx *sql.Tx, videoID int64, tags []
 
 // DeactivateExcept marks active=0 for every active video whose id is not in
 // seenIDs, returning the number deactivated (ADR-018 removal reconciliation).
-func (r *Repo) DeactivateExcept(ctx context.Context, seenIDs []int64) (int64, error) {
+// Rows whose file_path starts with any of spare are left alone: spare holds the
+// directories the walk couldn't read, each ending in a path separator, so a read
+// error never makes a video missing (F95 P0-3). The missing_since clock is
+// stamped by a trigger on the 1 -> 0 edge (migration 0080).
+func (r *Repo) DeactivateExcept(ctx context.Context, seenIDs []int64, spare []string) (int64, error) {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
 
 	// A video mid-rename counts as seen: its file may be between names (F86, file-rename.md).
-	const renaming = ` AND id NOT IN (SELECT video_id FROM file_renames WHERE state = 'pending')`
-	if len(seenIDs) == 0 {
-		res, err := r.db.ExecContext(ctx, `UPDATE videos SET active = 0 WHERE active = 1`+renaming)
-		if err != nil {
-			return 0, err
-		}
-		return res.RowsAffected()
+	// A soft-deleted row is the owner's to settle: leaving its active flag alone keeps
+	// active = 0 on a trashed row meaning "trashed while missing" (F95 P0-8), so a file
+	// the owner deleted while present is still removed by purge.
+	q := `UPDATE videos SET active = 0 WHERE active = 1 AND deleted_at IS NULL
+		AND id NOT IN (SELECT video_id FROM file_renames WHERE state = 'pending')`
+	var args []any
+	if len(seenIDs) > 0 {
+		q += ` AND id NOT IN (` + placeholders(len(seenIDs)) + `)`
+		args = append(args, toAnySlice(seenIDs)...)
 	}
-	q := `UPDATE videos SET active = 0 WHERE active = 1` + renaming + ` AND id NOT IN (` +
-		placeholders(len(seenIDs)) + `)`
-	res, err := r.db.ExecContext(ctx, q, toAnySlice(seenIDs)...)
+	// substr/length count characters on both sides, so a multibyte path compares correctly.
+	for _, dir := range spare {
+		q += ` AND substr(file_path, 1, length(?)) <> ?`
+		args = append(args, dir, dir)
+	}
+	res, err := r.db.ExecContext(ctx, q, args...)
 	if err != nil {
 		return 0, fmt.Errorf("deactivate missing: %w", err)
 	}

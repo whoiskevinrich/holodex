@@ -34,6 +34,7 @@ func (h *Handlers) mountDelete(r chi.Router) {
 	r.Delete("/media/{id}", h.deleteMedia)
 	r.Post("/media/{id}/restore", h.restoreMedia)
 	r.Get("/admin/trash", h.listTrash)
+	r.Get("/admin/trash/missing", h.trashMissing) // F95
 }
 
 // deleteMedia soft-deletes a media item (F24.1), or hard-deletes it now when
@@ -107,6 +108,10 @@ type trashItem struct {
 	Path      string     `json:"path,omitempty"` // media only: shown in the owner-only permanent-delete confirm
 	DeletedAt time.Time  `json:"deleted_at"`
 	PurgeAt   *time.Time `json:"purge_at"`
+	// Missing: trashed while its file was gone (F95 P0-7). Such an item has no path: its
+	// purge never touches disk (P0-8), so the confirm doesn't name one.
+	Missing      bool       `json:"missing,omitempty"`
+	MissingSince *time.Time `json:"missing_since,omitempty"`
 }
 
 // listTrash returns the soft-deleted media items and films for the owner's Trash
@@ -129,7 +134,11 @@ func (h *Handlers) listTrash(w http.ResponseWriter, r *http.Request) {
 	window := pageOf(items, p)
 	out := make([]trashItem, 0, len(window))
 	for _, it := range window {
-		t := trashItem{ID: it.ID, Kind: it.Kind, Title: it.Title, Path: it.FilePath, DeletedAt: it.DeletedAt}
+		t := trashItem{ID: it.ID, Kind: it.Kind, Title: it.Title, Path: it.FilePath, DeletedAt: it.DeletedAt,
+			Missing: it.Missing, MissingSince: it.MissingSince}
+		if it.Missing {
+			t.Path = ""
+		}
 		if h.deleteGrace > 0 {
 			pa := it.DeletedAt.Add(h.deleteGrace)
 			t.PurgeAt = &pa

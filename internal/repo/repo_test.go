@@ -359,7 +359,7 @@ func TestDeactivateExcept(t *testing.T) {
 	keep, _ := r.UpsertVideo(ctx, sampleVideo("/m/keep.mkv", "Keep", nil, nil), nil)
 	_, _ = r.UpsertVideo(ctx, sampleVideo("/m/gone.mkv", "Gone", nil, nil), nil)
 
-	n, err := r.DeactivateExcept(ctx, []int64{keep})
+	n, err := r.DeactivateExcept(ctx, []int64{keep}, nil)
 	if err != nil {
 		t.Fatalf("deactivate: %v", err)
 	}
@@ -379,7 +379,7 @@ func TestReactivate(t *testing.T) {
 	ctx := context.Background()
 	id, _ := r.UpsertVideo(ctx, sampleVideo("/m/a.mkv", "A", nil, nil), nil)
 
-	if _, err := r.DeactivateExcept(ctx, nil); err != nil {
+	if _, err := r.DeactivateExcept(ctx, nil, nil); err != nil {
 		t.Fatalf("deactivate: %v", err)
 	}
 	st, ok, err := r.StatByPath(ctx, "/m/a.mkv")

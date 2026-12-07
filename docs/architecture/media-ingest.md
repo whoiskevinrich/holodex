@@ -27,7 +27,8 @@ on every row not seen.
   re-extraction.
 - Per-file failures increment an error count and never abort the pass, but they do record the
   pass's job row as `error`, as do an unresolvable or unreadable media root (only a *subdirectory*
-  is skipped) and an empty walk while active videos exist.
+  is skipped) and an empty walk while active videos exist. A skipped subdirectory's rows count as
+  seen, so a read error never deactivates them (see "Missing videos" below).
 
 **Rejected:** content hashing — a full read of every file per pass is too costly at library scale.
 
@@ -355,6 +356,65 @@ disables automatic purge.
 with scanning off.
 
 Decided in [`6d3cb986`](https://github.com/whoiskevinrich/holodex/commit/6d3cb986).
+
+## Missing videos stamped by the scanner, trashed by the purge pass
+
+The product rules are [missing-videos-to-trash.md](../specs/missing-videos-to-trash.md) (F95). Three
+pieces carry them: a timestamp the scanner owns, a step in the purge pass, and a narrower deactivation.
+
+- **`videos.missing_since`** (nullable ISO-8601 UTC) is the clock. Two triggers on `active`
+  (migration 0080) keep it. The 1 → 0 edge stamps it, and any write that leaves `active = 1` clears
+  it. That covers `Reactivate`, `UpsertVideo`, `RepointVideo`, the fold's survivor and any later
+  path, with no call site to forget. Like `active`, it belongs to the scanner. The migration stamps
+  the upgrade time on every row that is already `active = 0 AND deleted_at IS NULL`, because those
+  rows have no earlier evidence.
+- **Unreadable subdirectories don't deactivate.** `walkDir` records every directory below the root
+  that it fails to read or resolve; a dangling link (`ErrNotExist`) counts as gone, not unreadable.
+  `DeactivateExcept` then also spares rows whose `file_path` starts with one of them plus a
+  separator. A permission error or a dropped network mount therefore never starts a clock, and the
+  pass records "N folders couldn't be read" as an error. This is the subdirectory twin of the
+  empty-walk guard.
+- **The trash step runs in `purge.Purger.Sweep`**, before the expiry sweep, on the purge ticker. It
+  selects `active = 0 AND deleted_at IS NULL AND missing_since <= now - missing_trash_after_days`,
+  minus rows that carry owner work. For each remaining row it calls `os.Stat` on the path, and only
+  `ErrNotExist` lets the row through: any other result leaves it for the next tick, as `matchHeld`
+  does for moves. Surviving rows get `deleted_at = now` under `writeMu`, so from then on they are
+  ordinary Trash rows on F24's clock. The counts (trashed, held back) go into the purge job row's
+  `detail`, the same carrier `moveDetail` uses, so no new column is needed.
+- **Owner work is one SQL predicate** (`videoOwnerWorkSQL`), shared by the trash step and the Trash
+  page's held-back list so the two can never disagree. It covers the families `VideoWorkFor`
+  (duplicate videos) counts: a `field_source_decisions`, `metadata_curation` or
+  `facet_not_applicable` row for the video, a manual `video_tags` row, a `playlist_videos` row or a
+  `film_videos` row. `entity_enrichment` deliberately doesn't count. A held-back row's summary is
+  `VideoWorkFor`'s, worded as on the duplicates page.
+- **The disk rule needs no reason column.** The scanner never reactivates a soft-deleted row (see
+  "Soft-delete" above), so `active = 0` on a trashed row reliably means "trashed while missing".
+  `purgeItem` skips `os.Remove` when the row's `active = 0`, whatever `delete_remove_files` says. The
+  Trash list reads the same flag to label the row as missing. Restore of an `active = 0` row clears
+  `deleted_at` and re-stamps `missing_since = now`.
+- **The setting is `missing_trash_after_days`**, an integer from 0 to 3650 with default 30, where 0
+  disables the step. It is an allowlisted key in the owner settings store
+  ([config-and-settings.md](config-and-settings.md#promoting-a-config-value-to-an-owner-editable-runtime-setting)),
+  declared by `purge.SettingKeys` with no config seed, and read from memory on each tick. The Trash
+  page reads it, the outlook and the held-back list from `GET /admin/trash/missing`.
+
+**Rejected:**
+
+- **Trash at the end of a scan pass.** The scanner already has every missing row at hand. But it
+  would stop the clock whenever scanning is off. It would also break this doc's rule that the
+  scanner never writes `deleted_at` (delete intent).
+- **Deriving the clock from existing columns** (`changed_at`, `indexed_at`, the last scan job row).
+  `changed_at` means a content change (F12), and job rows are pruned. None of them records when a
+  file disappeared.
+- **A `deleted_reason` column** to tell "missing" from "owner deleted". `active` already says it,
+  because nothing reactivates a soft-deleted row. A second field could drift from it.
+- **A stat-only guard, with no subdirectory record.** The `ErrNotExist` stat at trash time is the
+  last line of defence. Without the subdirectory record, a read error would still start clocks and
+  show a false "will go to Trash" count on the Trash page for 30 days.
+- **Hard-deleting missing rows directly**, without Trash. That needs a second purge path and loses
+  restore. Trash already gives a grace period, an undo and a purge job.
+
+Decided in: pending squash (HOLODEX-522).
 
 ## Per-item refresh: forced re-extract plus re-enrich as one `internal/refresh` operation
 

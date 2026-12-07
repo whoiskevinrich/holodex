@@ -152,12 +152,19 @@ func (f *fakeRepo) Reactivate(_ context.Context, id int64) error {
 	return nil
 }
 
-func (f *fakeRepo) DeactivateExcept(_ context.Context, seen []int64) (int64, error) {
+func (f *fakeRepo) DeactivateExcept(_ context.Context, seen []int64, spare []string) (int64, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	keep := map[int64]bool{}
 	for _, id := range seen {
 		keep[id] = true
+	}
+	for path, st := range f.byPath {
+		for _, dir := range spare {
+			if strings.HasPrefix(path, dir) {
+				keep[st.ID] = true
+			}
+		}
 	}
 	var n int64
 	for id, isActive := range f.active {
@@ -518,7 +525,7 @@ func TestReactivatesUnchangedFile(t *testing.T) {
 	}
 
 	// Simulate a prior pass having deactivated the row (e.g. a one-off empty walk).
-	if _, err := fr.DeactivateExcept(ctx, nil); err != nil {
+	if _, err := fr.DeactivateExcept(ctx, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if activeCount(fr) != 0 {

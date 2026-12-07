@@ -18,6 +18,10 @@ type TrashItem struct {
 	Title     string    `json:"title"`
 	FilePath  string    `json:"-"`
 	DeletedAt time.Time `json:"deleted_at"`
+	// Missing: the video went to Trash with its file already gone (F95 P0-7), so its
+	// purge never touches disk (P0-8). MissingSince is when its file went missing.
+	Missing      bool       `json:"missing,omitempty"`
+	MissingSince *time.Time `json:"missing_since,omitempty"`
 }
 
 // The kinds of thing Trash holds: media items (F24) and films (F78).
@@ -61,8 +65,13 @@ func (r *Repo) Restore(ctx context.Context, id int64) error {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
 
+	// A video restored while its file is still missing starts its clock again
+	// today (F95 P0-7); one trashed while present keeps a NULL clock.
 	res, err := r.db.ExecContext(ctx,
-		`UPDATE videos SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL`, id)
+		`UPDATE videos SET deleted_at = NULL,
+		        missing_since = CASE WHEN active = 0 THEN ? ELSE missing_since END
+		  WHERE id = ? AND deleted_at IS NOT NULL`,
+		time.Now().UTC().Format(timeLayout), id)
 	if err != nil {
 		return fmt.Errorf("restore: %w", err)
 	}
@@ -77,7 +86,7 @@ func (r *Repo) Restore(ctx context.Context, id int64) error {
 // it to send.
 func (r *Repo) Trash(ctx context.Context) ([]TrashItem, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, title, file_path, deleted_at FROM videos
+		SELECT id, title, file_path, deleted_at, active = 0, missing_since FROM videos
 		WHERE deleted_at IS NOT NULL`)
 	if err != nil {
 		return nil, fmt.Errorf("trash list: %w", err)
@@ -106,7 +115,7 @@ func (r *Repo) Trash(ctx context.Context) ([]TrashItem, error) {
 // fixed-width RFC3339 UTC string, so the lexical comparison is chronological.
 func (r *Repo) ExpiredSoftDeleted(ctx context.Context, cutoff time.Time) ([]TrashItem, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, title, file_path, deleted_at FROM videos
+		SELECT id, title, file_path, deleted_at, active = 0, missing_since FROM videos
 		WHERE deleted_at IS NOT NULL AND deleted_at <= ?
 		ORDER BY deleted_at ASC, id ASC`, cutoff.UTC().Format(timeLayout))
 	if err != nil {
@@ -120,14 +129,20 @@ func scanTrash(rows *sql.Rows) ([]TrashItem, error) {
 	var out []TrashItem
 	for rows.Next() {
 		var (
-			it     TrashItem
-			delStr string
+			it      TrashItem
+			delStr  string
+			missing sql.NullString
 		)
-		if err := rows.Scan(&it.ID, &it.Title, &it.FilePath, &delStr); err != nil {
+		if err := rows.Scan(&it.ID, &it.Title, &it.FilePath, &delStr, &it.Missing, &missing); err != nil {
 			return nil, err
 		}
 		it.Kind = TrashKindMedia
 		it.DeletedAt, _ = time.Parse(timeLayout, delStr)
+		if it.Missing && missing.Valid {
+			if ts, err := time.Parse(timeLayout, missing.String); err == nil {
+				it.MissingSince = &ts
+			}
+		}
 		out = append(out, it)
 	}
 	return out, rows.Err()
@@ -136,14 +151,16 @@ func scanTrash(rows *sql.Rows) ([]TrashItem, error) {
 // PurgePath returns a video's file path regardless of soft-delete state — the one
 // read that deliberately ignores deleted_at, for the purge job and purge-now
 // (F24.5). Returns ErrNotFound if the row is already gone.
-func (r *Repo) PurgePath(ctx context.Context, id int64) (string, error) {
-	var path string
-	err := r.db.QueryRowContext(ctx,
-		`SELECT file_path FROM videos WHERE id = ?`, id).Scan(&path)
+// missing reports active = 0: the file was already gone, so purge must not touch the
+// path (F95 P0-8). The scanner never reactivates a soft-deleted row, so a file that has
+// since reappeared there still reads as missing and is left alone.
+func (r *Repo) PurgePath(ctx context.Context, id int64) (path string, missing bool, err error) {
+	err = r.db.QueryRowContext(ctx,
+		`SELECT file_path, active = 0 FROM videos WHERE id = ?`, id).Scan(&path, &missing)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrNotFound
+		return "", false, ErrNotFound
 	}
-	return path, err
+	return path, missing, err
 }
 
 // HardDelete removes a video row permanently (F24.4/F24.5). The ON DELETE CASCADE
