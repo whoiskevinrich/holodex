@@ -278,6 +278,13 @@ export interface Tag {
 	// while those are unknown. Drives the owner chip's on-file glyph.
 	written?: boolean;
 	on_file?: boolean;
+	// Owner only (HOLODEX-657): this tag's videos that video_count leaves out — missing from
+	// disk, and in Trash. On the /tags list and the detail read; absent when zero.
+	missing_count?: number;
+	trashed_count?: number;
+	// Owner only, detail read only: videos carrying this tag in their file — the delete
+	// confirmation's "Also deny" default.
+	file_tagged_count?: number;
 }
 
 // Category groups tags for browsing without merging or altering them

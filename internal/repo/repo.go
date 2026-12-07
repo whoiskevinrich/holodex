@@ -1615,7 +1615,48 @@ func (r *Repo) ListTagsFiltered(ctx context.Context, f NamedListFilter) ([]model
 		out[i].WritebackEnabled = writebackEnabled[out[i].ID]
 		out[i].ImageVersion = images[out[i].ID]
 	}
+	hidden, err := r.tagHiddenCounts(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		h := hidden[out[i].ID]
+		out[i].MissingCount, out[i].TrashedCount = h.missing, h.trashed
+	}
 	return out, nil
+}
+
+type tagHidden struct{ missing, trashed int }
+
+// tagHiddenCounts returns, per tag id, its videos the video count leaves out
+// (HOLODEX-657): missing from disk (inactive, not in Trash) and in Trash. A tag with
+// neither is absent from the map.
+func (r *Repo) tagHiddenCounts(ctx context.Context, ids []int64) (map[int64]tagHidden, error) {
+	out := make(map[int64]tagHidden, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT vt.tag_id,
+		        SUM(v.deleted_at IS NULL), SUM(v.deleted_at IS NOT NULL)
+		 FROM video_tags vt JOIN videos v ON v.id = vt.video_id
+		 WHERE vt.tag_id IN (`+placeholders(len(ids))+`)
+		   AND (v.active = 0 OR v.deleted_at IS NOT NULL)
+		 GROUP BY vt.tag_id`,
+		toAnySlice(ids)...)
+	if err != nil {
+		return nil, fmt.Errorf("tag hidden counts: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var h tagHidden
+		if err := rows.Scan(&id, &h.missing, &h.trashed); err != nil {
+			return nil, err
+		}
+		out[id] = h
+	}
+	return out, rows.Err()
 }
 
 type tagParent struct {
@@ -1773,6 +1814,15 @@ func (r *Repo) GetTag(ctx context.Context, id int64) (*model.Tag, error) {
 		return nil, err
 	}
 	t.ImageVersion = images[id]
+	hidden, err := r.tagHiddenCounts(ctx, []int64{id})
+	if err != nil {
+		return nil, err
+	}
+	t.MissingCount, t.TrashedCount = hidden[id].missing, hidden[id].trashed
+	if err := r.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM video_tags WHERE tag_id = ? AND source = 'file'`, id).Scan(&t.FileTaggedCount); err != nil {
+		return nil, fmt.Errorf("tag file-tagged count: %w", err)
+	}
 	return &t, nil
 }
 

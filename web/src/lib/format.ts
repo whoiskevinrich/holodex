@@ -51,6 +51,18 @@ export function videoCount(n: number): string {
 	return `${n} video${n === 1 ? '' : 's'}`;
 }
 
+// hiddenReason is why a tag's count leaves videos out (HOLODEX-657): "N missing" (warn —
+// nothing clears it without the owner) and "N in trash", each only when non-zero.
+export function hiddenReason(t: {
+	missing_count?: number;
+	trashed_count?: number;
+}): { text: string; warn: boolean }[] {
+	const parts: { text: string; warn: boolean }[] = [];
+	if (t.missing_count) parts.push({ text: `${t.missing_count} missing`, warn: true });
+	if (t.trashed_count) parts.push({ text: `${t.trashed_count} in trash`, warn: false });
+	return parts;
+}
+
 // tagCount renders the pluralized "N tag(s)" label — the category pill/detail
 // page's member-tag count badge (HOLODEX-240), parallel to videoCount above.
 export function tagCount(n: number): string {

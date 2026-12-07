@@ -19,7 +19,7 @@ Owner only (`activity.effectiveOwner`). Visitors render exactly what they do tod
 |---|---|---|
 | Chip (`/tags`, both plain and Manage mode) | `name <span class="text-xs text-muted">N</span>` | the count, then ` · ` and the reason, inside the same `text-xs text-muted` span |
 | Poster card | `videoCount(n)` | `videoCount(n)` + ` · ` + reason |
-| Table | Videos column | a new owner-only **Hidden** column after Videos (`align: 'right'`), holding the reason alone |
+| Table | Videos column | a new owner-only **Hidden** column after Videos (`align: 'right'`), holding the reason alone; hidden below `sm` like Parent, where Chips and Posters still carry it |
 | Tag page hero | `<p class="text-sm text-muted">{videoCount(total)}</p>` | the same line + ` · ` + reason |
 
 **The reason** is built from two counts, each shown only when non-zero, joined with ` · `:

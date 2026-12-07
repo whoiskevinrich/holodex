@@ -283,6 +283,14 @@ type Tag struct {
 	// media detail's video.tags; OnFile stays nil while the file's tags are unknown.
 	Written *bool `json:"written,omitempty"`
 	OnFile  *bool `json:"on_file,omitempty"`
+	// MissingCount and TrashedCount are this tag's videos that VideoCount leaves out:
+	// missing from disk (inactive, not in Trash) and in Trash (HOLODEX-657). Owner only;
+	// the api layer clears them for visitors. Set on the /tags list and the detail read.
+	MissingCount int `json:"missing_count,omitempty"`
+	TrashedCount int `json:"trashed_count,omitempty"`
+	// FileTaggedCount is how many videos carry this tag in their file, the delete
+	// confirmation's "Also deny" default (HOLODEX-657). Owner only; detail read only.
+	FileTaggedCount int `json:"file_tagged_count,omitempty"`
 }
 
 // Category groups tags for browsing without merging or altering them

@@ -524,6 +524,8 @@ func (h *Handlers) Mount(r chi.Router) {
 		h.mountTagDenylist(r)
 		// Tag hierarchy — the owner's /tags pill-menu "set parent" action (F50, ADR-075 D1).
 		h.mountTagHierarchy(r)
+		// Manual tag delete — the owner's /tags Manage menu and tag page (HOLODEX-657).
+		h.mountTagDelete(r)
 		// Tag writeback exclusion — per-tag Genre writeback flag + manual sync (HOLODEX-239, ADR-077).
 		h.mountTagWritebackSync(r)
 		// Video↔tag attach/detach — the owner's media-page add/remove tag chips (F50, ADR-075 P0-7).
@@ -1582,8 +1584,12 @@ func (h *Handlers) listTags(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "list tags", err)
 		return
 	}
+	owner := h.auth.authorized(r)
 	for i := range tags {
 		setTagImageURL(&tags[i])
+		if !owner {
+			clearTagOwnerCounts(&tags[i])
+		}
 	}
 	writeJSON(w, http.StatusOK, p.envelope(tags, total, nil))
 }
@@ -1603,6 +1609,9 @@ func (h *Handlers) getTag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setTagImageURL(t)
+	if !h.auth.authorized(r) {
+		clearTagOwnerCounts(t)
+	}
 	// Videos load through GET /media?tag=<id> with paging (ADR-121 D6, HOLODEX-501).
 	writeJSON(w, http.StatusOK, map[string]any{"tag": t})
 }
