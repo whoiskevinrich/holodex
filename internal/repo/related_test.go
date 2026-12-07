@@ -176,7 +176,7 @@ func TestRelatedActiveOnly(t *testing.T) {
 	a2 := up(t, r, "/m/a2.mkv", "A2", []string{"A"}, []string{"T"})
 
 	// Deactivate A2 (keep V and A1 active).
-	if _, err := r.DeactivateExcept(ctx, []int64{v, a1}); err != nil {
+	if _, err := r.DeactivateExcept(ctx, []int64{v, a1}, nil); err != nil {
 		t.Fatalf("deactivate: %v", err)
 	}
 
@@ -203,7 +203,7 @@ func TestRelatedNotFound(t *testing.T) {
 	}
 
 	v := up(t, r, "/m/v.mkv", "V", []string{"A"}, []string{"T"})
-	if _, err := r.DeactivateExcept(ctx, nil); err != nil { // deactivate all
+	if _, err := r.DeactivateExcept(ctx, nil, nil); err != nil { // deactivate all
 		t.Fatalf("deactivate: %v", err)
 	}
 	if _, err := r.Related(ctx, v, 5, false); !errors.Is(err, repo.ErrNotFound) {

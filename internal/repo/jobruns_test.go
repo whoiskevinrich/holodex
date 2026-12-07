@@ -273,7 +273,7 @@ func TestLibraryCounts(t *testing.T) {
 	}
 	linkPeople(t, r, b, "Alice")
 	// Deactivate a (keep only b), so it counts as inactive and its Bob/x drop out.
-	if _, err := r.DeactivateExcept(ctx, []int64{b}); err != nil {
+	if _, err := r.DeactivateExcept(ctx, []int64{b}, nil); err != nil {
 		t.Fatalf("deactivate: %v", err)
 	}
 

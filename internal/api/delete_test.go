@@ -134,7 +134,7 @@ func TestPurgeNowEndpoint(t *testing.T) {
 	if code := sendTok(t, http.MethodDelete, media+"?purge=true", ""); code != http.StatusNoContent {
 		t.Fatalf("purge now = %d, want 204", code)
 	}
-	if _, err := r.PurgePath(context.Background(), id); err != repo.ErrNotFound {
+	if _, _, err := r.PurgePath(context.Background(), id); err != repo.ErrNotFound {
 		t.Errorf("row still present after purge: %v", err)
 	}
 	// A second purge of the now-gone id → 404.

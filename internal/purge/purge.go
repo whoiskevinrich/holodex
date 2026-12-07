@@ -5,13 +5,19 @@
 // their image directory goes, then the row. It is a dedicated ticker — independent
 // of the scanner's clock and able to run even when scanning is disabled — recording
 // each pass in the activity history (ADR-028, kind=purge), exactly like a scan.
+// Before the expiry sweep, each pass also sends videos whose file has been missing for
+// longer than the owner's limit to Trash (F95); a video trashed while missing is purged
+// without touching disk.
 package purge
 
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"holodex/internal/filmimage"
@@ -22,7 +28,7 @@ import (
 // Repo is the slice of the repository the purger needs (kept narrow for testing).
 type Repo interface {
 	ExpiredSoftDeleted(ctx context.Context, cutoff time.Time) ([]repo.TrashItem, error)
-	PurgePath(ctx context.Context, id int64) (string, error)
+	PurgePath(ctx context.Context, id int64) (path string, missing bool, err error)
 	SoftDelete(ctx context.Context, id int64) error
 	HardDelete(ctx context.Context, id int64) error
 
@@ -33,6 +39,10 @@ type Repo interface {
 	RecordJobRun(ctx context.Context, run model.JobRun) error
 	GetHeldOriginal(ctx context.Context, videoID int64) (*repo.HeldOriginal, error)
 	GetVideoMaintenanceStatus(ctx context.Context, videoID int64) (repo.MaintenanceStatus, error)
+
+	MissingDue(ctx context.Context, cutoff time.Time) ([]repo.MissingVideo, error)
+	MissingHeldBack(ctx context.Context, cutoff time.Time, limit, offset int) ([]repo.MissingVideo, int, error)
+	TrashMissing(ctx context.Context, id int64, cutoff time.Time) (bool, error)
 }
 
 // Config carries the purge knobs (from the app config, in seconds upstream).
@@ -41,7 +51,14 @@ type Config struct {
 	Interval     time.Duration // how often the sweep runs
 	RemoveFiles  bool          // whether purge unlinks a media file (false = DB-only)
 	FilmImageDir string        // where film images live; "" skips their removal
+	// MissingAfterDays reads the owner's limit for missing videos (F95,
+	// missing_trash_after_days) on every pass, so a change applies on the next tick.
+	// nil or a value <= 0 turns the trash step off.
+	MissingAfterDays func() int
 }
+
+// stat is os.Stat, a variable so a test can inject an error that isn't "not found".
+var stat = os.Stat
 
 // Purger sweeps expired soft-deletes. Construct with New, then Run on a goroutine.
 type Purger struct {
@@ -77,20 +94,30 @@ func (p *Purger) Run(ctx context.Context) {
 	}
 }
 
-// Sweep hard-deletes every soft-deleted media item and film past the grace window in
-// one pass, recording the outcome in the activity history. With Grace == 0 auto-purge
-// is disabled (items linger in Trash until the owner purges manually), so the sweep
-// no-ops without recording a run.
+// Sweep runs one pass: first the F95 trash step (missing videos past the owner's limit go to
+// Trash), then the grace-period purge of every soft-deleted media item and film. With
+// Grace == 0 auto-purge is disabled (items linger in Trash until the owner purges
+// manually), but the trash step still runs. A pass that did nothing records no run.
 func (p *Purger) Sweep(ctx context.Context) {
-	if p.cfg.Grace <= 0 {
-		return
-	}
 	start := time.Now()
-	cutoff := start.Add(-p.cfg.Grace)
+	trashed, held := p.trashMissing(ctx, start)
+
+	var purged, failed int
+	if p.cfg.Grace > 0 {
+		purged, failed = p.purgeExpired(ctx, start.Add(-p.cfg.Grace))
+	}
+	if trashed == 0 && purged == 0 && failed == 0 {
+		return // nothing done — stay quiet (no empty job_runs noise)
+	}
+	p.record(ctx, start, model.TriggerPeriodic, purged, failed, missingDetail(trashed, held))
+}
+
+// purgeExpired hard-deletes every soft-deleted media item and film at or before cutoff.
+func (p *Purger) purgeExpired(ctx context.Context, cutoff time.Time) (purged, failed int) {
 	items, err := p.repo.ExpiredSoftDeleted(ctx, cutoff)
 	if err != nil {
 		p.log.Warn("purge: list expired failed", "err", err)
-		return
+		return 0, 0
 	}
 	films, err := p.repo.ExpiredSoftDeletedFilms(ctx, cutoff)
 	if err != nil {
@@ -98,11 +125,6 @@ func (p *Purger) Sweep(ctx context.Context) {
 		p.log.Warn("purge: list expired films failed", "err", err)
 		films = nil
 	}
-	if len(items) == 0 && len(films) == 0 {
-		return // nothing due — stay quiet (no empty job_runs noise)
-	}
-
-	var purged, failed int
 	tally := func(kind string, id int64, err error) {
 		if err != nil {
 			failed++
@@ -112,12 +134,72 @@ func (p *Purger) Sweep(ctx context.Context) {
 		}
 	}
 	for _, it := range items {
-		tally(repo.TrashKindMedia, it.ID, p.purgeItem(ctx, it.ID, it.FilePath))
+		tally(repo.TrashKindMedia, it.ID, p.purgeItem(ctx, it.ID, it.FilePath, it.Missing))
 	}
 	for _, f := range films {
 		tally(repo.TrashKindFilm, f.ID, p.purgeFilm(ctx, f.ID))
 	}
-	p.record(ctx, start, model.TriggerPeriodic, purged, failed)
+	return purged, failed
+}
+
+// trashMissing is the F95 trash step: every work-free video missing for longer than the
+// owner's limit goes to Trash, but only after one more look at its path says "no such
+// file" (P0-3). Any other answer, a present file included, leaves the row for a later
+// pass. held counts the videos past the limit that carry owner work and stay (P0-4).
+func (p *Purger) trashMissing(ctx context.Context, now time.Time) (trashed, held int) {
+	if p.cfg.MissingAfterDays == nil {
+		return 0, 0
+	}
+	days := p.cfg.MissingAfterDays()
+	if days <= 0 {
+		return 0, 0
+	}
+	cutoff := now.Add(-time.Duration(days) * 24 * time.Hour)
+	due, err := p.repo.MissingDue(ctx, cutoff)
+	if err != nil {
+		p.log.Warn("purge: list missing failed", "err", err)
+		return 0, 0
+	}
+	for _, m := range due {
+		if _, err := stat(m.FilePath); !errors.Is(err, fs.ErrNotExist) {
+			if err != nil {
+				p.log.Warn("purge: missing video's path unreadable; keeping it", "id", m.ID, "err", err)
+			}
+			continue
+		}
+		ok, err := p.repo.TrashMissing(ctx, m.ID, cutoff)
+		if err != nil {
+			p.log.Warn("purge: trash missing failed", "id", m.ID, "err", err)
+			continue
+		}
+		if ok {
+			trashed++
+		}
+	}
+	if _, held, err = p.repo.MissingHeldBack(ctx, cutoff, 0, 0); err != nil {
+		p.log.Warn("purge: count held back failed", "err", err)
+	}
+	return trashed, held
+}
+
+// missingDetail is the purge row's detail line for the trash step (F95 P0-9). Empty when
+// nothing went to Trash, so a pass that only purged reads as before.
+func missingDetail(trashed, held int) string {
+	if trashed == 0 {
+		return ""
+	}
+	parts := []string{plural(trashed, "missing video sent to Trash", "missing videos sent to Trash")}
+	if held > 0 {
+		parts = append(parts, fmt.Sprintf("%d held back", held))
+	}
+	return strings.Join(parts, "; ")
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }
 
 // PurgeNow hard-deletes a single item immediately, bypassing the grace period
@@ -125,7 +207,7 @@ func (p *Purger) Sweep(ctx context.Context) {
 // disk removal leaves a consistent Trash state to retry. Returns repo.ErrNotFound
 // when the id is already gone; a disk-removal error otherwise (row left intact).
 func (p *Purger) PurgeNow(ctx context.Context, id int64) error {
-	path, err := p.repo.PurgePath(ctx, id)
+	path, missing, err := p.repo.PurgePath(ctx, id)
 	if err != nil {
 		return err // ErrNotFound or a query error
 	}
@@ -135,10 +217,10 @@ func (p *Purger) PurgeNow(ctx context.Context, id int64) error {
 	if err := p.repo.SoftDelete(ctx, id); err != nil {
 		return err
 	}
-	if err := p.purgeItem(ctx, id, path); err != nil {
+	if err := p.purgeItem(ctx, id, path, missing); err != nil {
 		return err
 	}
-	p.record(ctx, time.Now(), model.TriggerManual, 1, 0)
+	p.record(ctx, time.Now(), model.TriggerManual, 1, 0, "")
 	return nil
 }
 
@@ -152,15 +234,35 @@ func (p *Purger) PurgeFilmNow(ctx context.Context, id int64) error {
 	if err := p.purgeFilm(ctx, id); err != nil {
 		return err
 	}
-	p.record(ctx, time.Now(), model.TriggerManual, 1, 0)
+	p.record(ctx, time.Now(), model.TriggerManual, 1, 0, "")
 	return nil
 }
 
 // purgeItem removes one item: the file first (when enabled), then the row. A file
 // that is already gone counts as success (the desired end state is "removed"); a
 // permission/read-only failure aborts before the row delete, leaving the row
-// soft-deleted for retry so disk and DB never desync (F24.8).
-func (p *Purger) purgeItem(ctx context.Context, id int64, path string) error {
+// soft-deleted for retry so disk and DB never desync (F24.8). A video trashed while its
+// file was missing is removed from the library only: nothing at its path is touched,
+// whatever RemoveFiles says, even a file that has since reappeared there (F95 P0-8).
+func (p *Purger) purgeItem(ctx context.Context, id int64, path string, missing bool) error {
+	if missing {
+		// A maintenance job still in its lane holds the id; wait for it, as below.
+		ms, err := p.repo.GetVideoMaintenanceStatus(ctx, id)
+		if err != nil {
+			return err
+		}
+		if ms.Pending {
+			return errHeldUnsettled
+		}
+		// A held original mid-swap, mid-restore or mid-discard is still in flight: wait,
+		// as settleHeldOriginal does. A settled one is left on disk with the file.
+		if h, err := p.repo.GetHeldOriginal(ctx, id); err != nil {
+			return err
+		} else if h != nil && h.State != repo.HeldHeld {
+			return errHeldUnsettled
+		}
+		return p.repo.HardDelete(ctx, id)
+	}
 	if err := p.settleHeldOriginal(ctx, id, path); err != nil {
 		return err // leave the row soft-deleted, retry later
 	}
@@ -228,7 +330,7 @@ func (p *Purger) purgeFilm(ctx context.Context, id int64) error {
 
 // record writes a job_runs row (kind=purge) so a purge pass appears in the activity
 // history beside scans. Best-effort: a recording failure is logged, not fatal.
-func (p *Purger) record(ctx context.Context, start time.Time, trigger string, purged, failed int) {
+func (p *Purger) record(ctx context.Context, start time.Time, trigger string, purged, failed int, detail string) {
 	status, msg := model.JobStatusOK, ""
 	if failed > 0 {
 		status = model.JobStatusErr
@@ -245,6 +347,7 @@ func (p *Purger) record(ctx context.Context, start time.Time, trigger string, pu
 		Removed:      purged, // reuse the "removed" count column for purged items
 		Errors:       failed,
 		ErrorMessage: msg,
+		Detail:       detail,
 	}
 	recCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()

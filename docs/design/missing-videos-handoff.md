@@ -54,7 +54,7 @@ All three sections sit inside the existing `mx-auto max-w-4xl space-y-4` section
    - Heading `text-sm font-semibold text-ink`: `Held back · {n}`.
    - Line `text-xs text-muted`: `These are past {days} days, but they carry your work, so they wait for you.`
    - Each row is a Trash-row box. The title (`text-sm`, truncate, plain text). Beneath it,
-     `text-xs text-muted`: `missing {d} days · {carries}`. On the right, one button, **Send to Trash**
+     `text-xs text-muted`: `missing {d} days · {carries}` (carries: see "Copy"). On the right, one button, **Send to Trash**
      (`border-warn text-warn`, the same treatment as Delete permanently).
 3. **C. Trash list.** Unchanged, except on rows where the video is missing:
    - A `Missing` chip after the `Media` chip: `rounded-theme border border-dashed border-rule px-1.5 text-xs text-muted`.
@@ -71,13 +71,14 @@ like the Trash rows.
 
 | Where | Text |
 |---|---|
-| Next check, some due | `{n} missing videos go to Trash on {date} · {formatUntil}`. Use one video, not videos, when n = 1 |
-| Next check, none due, some counting | `{n} missing videos are counting down. The first goes to Trash on {date}.` |
+| Next check, some due now | `{n} missing videos go to Trash at the next check · within the hour` |
+| Next check, all counting fall due the same day | `{n} missing videos go to Trash on {date} · {formatUntil}` (the mockup's line). Use one video, not videos, when n = 1 |
+| Next check, counting fall due on different days | `{n} missing videos are counting down. The first {m} go to Trash on {date} · {formatUntil}` |
 | Next check, none missing | `No missing videos.` |
 | Rule off (0) | Line 3 reads `Missing videos stay until you remove them.` Section B is hidden |
-| Carries summary | Join the parts with `·`: `your {fields} edits` (up to 2 field labels, then `+n more`), `in {n} playlist(s)`, `scene {s} of a film` or `in a film` |
+| Carries summary | The duplicates page's "Your work" wording (`workSummary`), joined with `·`: `1 playlist · film link · 2 edits · 1 tag you added` (owner decision 2026-12-07: counts, not field names) |
 | Confirm title | `Send to Trash?` |
-| Confirm body | `**{title}** has been missing for {d} days. {carries, as a sentence} go with it when Trash empties.` then muted `You can restore it from Trash for 7 days. No file is touched.` (the grace period is read from the API, never hardcoded) |
+| Confirm body | `**{title}** has been missing for {d} days. Your work on it goes when Trash empties: {carries, comma-joined}.` then muted `You can restore it from Trash for 7 days. No file is touched.` (the grace period is read from the API, never hardcoded) |
 | Confirm button | `Send to Trash`, the dialog's danger action |
 | Save success | No toast. The next-check line recomputes, and that is the feedback |
 | Save error | `toMessage(err)` in the page's existing `rowError` warn banner |
