@@ -533,10 +533,15 @@ func writeMKVWithFFmpeg(ctx context.Context, path string, fields []FieldWrite) e
 // the wrong name instead of the expected COMMENT/ARTIST/… element.
 // "Year" is intentionally left as-is so it lands in a YEAR custom tag rather
 // than being remapped to DATE_RELEASED via ffmpeg's "date" alias.
+// PART_NUMBER is ffmpeg's "track": the demuxer reads the SimpleTag into "track"
+// and the muxer writes "track" back as PART_NUMBER, so a delete must name
+// "track" or the input's value is copied straight through (HOLODEX-659).
 func ffmpegMetadataKey(tagName string) string {
 	switch strings.ToLower(tagName) {
 	case "title", "comment", "artist", "genre", "publisher", "subtitle":
 		return strings.ToLower(tagName)
+	case "part_number":
+		return "track"
 	}
 	return tagName
 }

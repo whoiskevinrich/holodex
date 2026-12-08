@@ -31,11 +31,12 @@
 		isSetRow,
 		isWritable,
 		needsWriteback,
-		resolveSelection,
-		sourceChips,
 		type SourceChip
 	} from '#lib/f36.ts';
 	import {
+		NONE_KEY,
+		cockpitChips,
+		cockpitSelection,
 		isBlankCustom,
 		chipFits,
 		isCockpitRow,
@@ -84,7 +85,8 @@
 		onenqueued: () => void;
 		writeback: (id: number, req: WritebackRequest) => Promise<unknown>;
 		// Creates or replaces the standing decision for one field (HOLODEX-273/400) — DB-only, no reload.
-		decide: (canonical: string, source: DecisionSource, manualValue?: string) => Promise<unknown>;
+		// `clear` stores an explicit clear (ADR-120) — sent only for a staged None (HOLODEX-659).
+		decide: (canonical: string, source: DecisionSource, manualValue?: string, clear?: boolean) => Promise<unknown>;
 	} = $props();
 
 	interface Row {
@@ -107,8 +109,8 @@
 	}
 
 	function seedRow(f: ResolvedField): Row {
-		const chips = isCockpitRow(f) ? sourceChips(f) : [];
-		const selection = isCockpitRow(f) ? resolveSelection(f, chips) : { key: 'file', pending: false };
+		const chips = isCockpitRow(f) ? cockpitChips(f) : [];
+		const selection = isCockpitRow(f) ? cockpitSelection(f, chips) : { key: 'file', pending: false };
 		const stagedKey = isCockpitRow(f) ? selection.key : null;
 		const stagedCustomValue = f.decision?.source === 'manual' ? (f.decision.manual_value ?? '') : '';
 		const seed = isCockpitRow(f)
@@ -260,6 +262,10 @@
 		if (!needsDecision(row.field, row.chips, { key: row.stagedKey, custom: row.stagedCustomValue })) return;
 		const chip = row.chips.find((c) => c.key === row.stagedKey);
 		if (!chip) return;
+		if (chip.key === NONE_KEY) {
+			await decide(row.field.canonical, 'manual', undefined, true);
+			return;
+		}
 		await decide(
 			row.field.canonical,
 			chip.decisionSource,
@@ -446,6 +452,10 @@
 				onstage={() => onStaged(row)}
 			/>
 		</div>
+	{/if}
+	<!-- A staged None that will write (HOLODEX-659 handoff §2) says what Write does to the file. -->
+	{#if row.stagedKey === NONE_KEY && rowWillWrite(row)}
+		<p class="mt-1.5 text-xs text-muted">Removes the {row.field.label} tag from the file.</p>
 	{/if}
 	<!-- ADR-119 D4: a decided read-back gap Holodex has never written names the mapping fix.
 	     Setup guidance, not a warning — text-muted, no icon — and gone once the first write

@@ -13,6 +13,7 @@ import {
 	isSetRow,
 	isWritable,
 	resolveSelection,
+	sourceChips,
 	type SourceChip
 } from './f36';
 import type { ResolvedField, ResolvedValue, WritebackRequest } from './types';
@@ -30,6 +31,32 @@ export interface StagedPick {
 // (isSetRow: tags HOLODEX-401, cast HOLODEX-650 — each set is curated on the page, not here).
 export function isCockpitRow(field: ResolvedField): boolean {
 	return isReplaceField(field);
+}
+
+// The None choice (HOLODEX-659, docs/design/part-edition-edit-remove-handoff.md §2): a chip
+// that removes the field — staged, it decides an explicit clear (ADR-120) and writes a tag
+// delete. Offered on edition and part only; studio's remove is its picker's Linked now ×
+// (studio-clear.md R4), and no other field can be cleared.
+export const NONE_KEY = 'none';
+const NONE_FIELDS = new Set(['edition', 'part']);
+
+export function offersNone(field: ResolvedField): boolean {
+	return isCockpitRow(field) && NONE_FIELDS.has(field.canonical);
+}
+
+// cockpitChips: sourceChips plus, on a None row, the None chip just before Custom.
+export function cockpitChips(field: ResolvedField): SourceChip[] {
+	const chips = sourceChips(field);
+	if (!offersNone(field)) return chips;
+	const none: SourceChip = { key: NONE_KEY, value: '', sources: [NONE_KEY], labels: ['None'], decisionSource: 'manual' };
+	return [...chips.slice(0, -1), none, chips[chips.length - 1]];
+}
+
+// cockpitSelection: resolveSelection, except a None row whose standing decision is a clear
+// selects None (not a blank Custom).
+export function cockpitSelection(field: ResolvedField, chips: SourceChip[]): { key: string; pending: boolean } {
+	if (offersNone(field) && isCleared(field.decision)) return { key: NONE_KEY, pending: false };
+	return resolveSelection(field, chips);
 }
 
 // isImageRow: the cockpit row whose chooser is image tiles.
@@ -156,6 +183,7 @@ export function readbackHint(field: ResolvedField): { tag: string; keys: string[
 // An untouched, already-decided row makes no call.
 export function needsDecision(field: ResolvedField, chips: SourceChip[], staged: StagedPick): boolean {
 	if (!isCockpitRow(field) || staged.key === null) return false;
+	if (staged.key === NONE_KEY) return !isCleared(field.decision);
 	if (!field.decision?.standing) return true;
 	const current = resolveSelection(field, chips).key;
 	if (staged.key !== current) return true;
@@ -204,8 +232,10 @@ export function isBlankCustom(staged: StagedPick): boolean {
 // writesClear: the row writes an owner-cleared field (ADR-120 D4) — its standing decision is
 // cleared and the staged pick is still that decision (the blank Custom it seeds to). Unlike a
 // blank Custom the owner merely opened, this blank IS the decided value, so it writes, as a
-// tag delete ({field, clear: true}), never as values: [].
+// tag delete ({field, clear: true}), never as values: []. A staged None (HOLODEX-659) writes
+// one too — submit() stores the clear first, so the server finds it standing.
 export function writesClear(field: ResolvedField, staged: StagedPick): boolean {
+	if (staged.key === NONE_KEY) return offersNone(field);
 	return isCleared(field.decision) && isBlankCustom(staged);
 }
 

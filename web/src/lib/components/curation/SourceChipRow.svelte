@@ -186,6 +186,25 @@
 					Custom
 				</button>
 			{/if}
+		{:else if chip.key === 'none'}
+			<!-- The None choice (HOLODEX-659, writebackCockpit.cockpitChips): a value-less radio in the
+			     Custom opener's chrome, labelled by what it does rather than by a source. -->
+			<button
+				type="button"
+				role="radio"
+				data-seg="none"
+				aria-checked={stagedKey === 'none'}
+				tabindex={stagedKey === 'none' ? 0 : -1}
+				aria-label={`No ${field.label.toLowerCase()} — remove it`}
+				{disabled}
+				onclick={() => stage(chip)}
+				class="curation-chip inline-flex min-h-6 items-center rounded-full border bg-surface-2 px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent {stagedKey ===
+				'none'
+					? 'border-accent text-accent'
+					: 'border-rule text-muted hover:text-ink'}"
+			>
+				None
+			</button>
 		{:else}
 			<CurationChip
 				item={chipToResolvedValue(chip)}

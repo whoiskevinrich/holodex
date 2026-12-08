@@ -1,0 +1,80 @@
+import { describe, it, expect } from 'vitest';
+import {
+	NONE_KEY,
+	cockpitChips,
+	cockpitSelection,
+	needsDecision,
+	offersNone,
+	rowClass,
+	savesDecisionOnly,
+	willWrite,
+	writeEntry,
+	writesClear
+} from './writebackCockpit';
+import type { ResolvedField } from './types';
+
+// The writeback dialog's None choice on the Edition and Part rows (HOLODEX-659,
+// docs/design/part-edition-edit-remove-handoff.md §2).
+
+function part(over: Partial<ResolvedField> = {}): ResolvedField {
+	return {
+		canonical: 'part',
+		label: 'Part',
+		values: ['2'],
+		write_target: 'PART_NUMBER',
+		in_sync: true,
+		decision: { source: 'file', standing: false },
+		candidates: [{ source: 'file', value: '2' }],
+		...over
+	} as ResolvedField;
+}
+const none = { key: NONE_KEY, custom: '' };
+
+describe('offersNone / cockpitChips', () => {
+	it('offers None on edition and part only — studio keeps its picker ×', () => {
+		expect(offersNone(part())).toBe(true);
+		expect(offersNone(part({ canonical: 'edition' }))).toBe(true);
+		expect(offersNone(part({ canonical: 'studio' }))).toBe(false);
+		expect(offersNone(part({ canonical: 'title' }))).toBe(false);
+		expect(offersNone(part({ multi: true }))).toBe(false);
+	});
+	it('puts None just before Custom', () => {
+		expect(cockpitChips(part()).map((c) => c.key)).toEqual(['file', NONE_KEY, 'custom']);
+		expect(cockpitChips(part({ canonical: 'studio' })).map((c) => c.key)).toEqual(['file', 'custom']);
+	});
+});
+
+describe('cockpitSelection', () => {
+	it('opens a row already removed on the page on None', () => {
+		const f = part({ values: [], in_sync: false, decision: { source: 'manual', standing: true } });
+		expect(cockpitSelection(f, cockpitChips(f))).toEqual({ key: NONE_KEY, pending: false });
+	});
+	it('otherwise selects what resolveSelection does', () => {
+		expect(cockpitSelection(part(), cockpitChips(part())).key).toBe('file');
+	});
+});
+
+describe('a staged None', () => {
+	it('writes a tag delete when the file still carries the part', () => {
+		const f = part();
+		expect(rowClass(f, '')).toBe('write');
+		expect(willWrite(f, '', { staged: none, touched: true })).toBe(true);
+		expect(writesClear(f, none)).toBe(true);
+		expect(writeEntry(f, '', none)).toEqual({ field: 'part', clear: true });
+	});
+	it('needs a clear decision first, unless one already stands', () => {
+		expect(needsDecision(part(), cockpitChips(part()), none)).toBe(true);
+		const removed = part({ values: [], in_sync: false, decision: { source: 'manual', standing: true } });
+		expect(needsDecision(removed, cockpitChips(removed), none)).toBe(false);
+		expect(willWrite(removed, '', { staged: none, touched: false })).toBe(true);
+	});
+	it('matches a file with no part: nothing to write, only the decision is saved', () => {
+		const f = part({ values: [], candidates: [{ source: 'file', value: '' }] });
+		expect(rowClass(f, '')).toBe('matches');
+		expect(willWrite(f, '', { staged: none, touched: true })).toBe(false);
+		expect(savesDecisionOnly(f, cockpitChips(f), '', { staged: none, touched: true })).toBe(true);
+	});
+	it('is no clear on a field that does not offer None', () => {
+		expect(writesClear(part({ canonical: 'studio' }), none)).toBe(false);
+	});
+});

@@ -7634,3 +7634,59 @@ on the stress data dir only). Give one of them a manual title. Run the handoff's
 - **Performance:** the trash step is one indexed range scan plus one `os.Stat` per candidate. The
   first run after the upgrade stats about 3,500 paths once. Nothing times it; the purge interval
   (1h) dwarfs it.
+
+## 49. Edit and remove a video's part and edition (HOLODEX-659)
+
+[Spec](specs/media-parts.md) (RD8a; edition: [entity-identity-card.md](specs/entity-identity-card.md)
+RD6) · [handoff](design/part-edition-edit-remove-handoff.md). No architecture doc: no technology fork
+(part joins the existing clear allowlist).
+
+The invariant: **a removed part or edition stays removed and leaves no tag in the file, and only an
+explicit clear removes one.**
+
+### 49.1 Risks, ranked by how quietly they would fail
+
+1. **The file keeps the part after a "successful" write.** Matroska's `PART_NUMBER` didn't pass the
+   delete-name check, and ffmpeg reads it as its `track` key, so a delete by name copied it straight
+   through. Both were real, and both were found by the delete proof below.
+2. **A removed value comes back** on a re-scan or from the filename marker.
+3. **None leaks** onto another row (studio has its own remove, and other fields can't be cleared).
+4. **The header edit drifts from "+ Set"**: an unchanged Enter that saves, or an emptied input that
+   saves a blank instead of clearing.
+
+### 49.2 Go (`make test`, `make test-image`)
+
+| # | Case | Proves |
+|---|---|---|
+| G1 | **Delete proof.** A Holodex-written part is deleted on MP4 (exiftool), Matroska via mkvpropedit and Matroska via ffmpeg, Title is untouched, and no placeholder reaches the file (`TestPartClear_RealFiles`, `internal/writeback/part_clear_integration_test.go`, run under `make test-image`). | risk 1 |
+| G2 | **Delete names.** Matroska clears `PART_NUMBER`, `PartNumber`, `DiskNumber`; MP4 clears `DiskNumber`, `PartNumber`; an underscore opens nothing else (`_all`, `PART_*`, a foreign name) (`TestClearTagNames_Part`). | risk 1 |
+| G3 | **API lifecycle.** A part clear is 204 and stores a standing empty decision with write target `PART_NUMBER`; a re-scan keeps it removed; the writeback request enqueues three deletes and no value (`TestPartClear_Lifecycle`, `internal/api/part_clear_test.go`). | risks 1–2 |
+| G4 | `TestPartRoundTrip_BothContainers` still passes: the ffmpeg `track` mapping doesn't change a part write. | risk 1 |
+
+### 49.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `partEditionNone.test.ts` | None is offered on edition and part only, just before Custom; a row already removed opens on None; a staged None writes `{field, clear: true}` and needs a clear decision unless one stands; against a file with no part it saves the decision only; on a field without None it's no clear. |
+| W2 | `studioClear.test.ts` | Unchanged: studio still seeds a clear onto the blank Custom and offers no None. |
+
+### 49.4 Mutation checks (run 2026-12-08, each caught)
+
+- `part` dropped from the allowlist → G3 fails.
+- The ffmpeg `part_number` → `track` mapping removed → G1 fails on Matroska/ffmpeg.
+- The underscore dropped from the delete-name pattern → G2 fails.
+- None's `needsDecision` branch removed → W1 fails.
+
+### 49.5 QA (live, stress fixture, 2026-12-08)
+
+`[agent]`: "+ Set edition" then click the pill → the input opens prefilled, and an edit saves; the
+part pill's × removes it, the server holds a standing clear, and focus lands on "+ Set part"; the
+writeback dialog opens Part on None with "Removes the Part tag from the file.", and Edition offers
+None before Custom; with Owner view off the pill is plain text with no buttons. The fixture has no
+media files, so the write itself fails there; G1 covers it. `[human]`: remove a part and an edition
+on a real MKV and MP4, write, and re-scan.
+
+### 49.6 Standing gaps
+
+- **No component test for the header pill.** Its states are QA'd live; the decision calls it makes
+  are pinned by G3 and by studio's clear tests.

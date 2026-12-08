@@ -50,6 +50,15 @@ func (e *clearEnv) drain(t *testing.T) {
 // queue with the clear-sources hook wired as cmd/holodex does, films enabled.
 func studioClearServer(t *testing.T) *clearEnv {
 	t.Helper()
+	return clearServer(t, "fields:\n"+
+		"  - canonical: title\n    label: Title\n    sources: [tmdb:title, file:title]\n"+
+		"  - canonical: studio\n    label: Studio\n    sources: [file:Publisher, file:Label, tmdb:studio]\n"+
+		"  - canonical: overview\n    label: Overview\n    sources: [file:Comment]\n")
+}
+
+// clearServer is studioClearServer over any mapping (part_clear_test.go).
+func clearServer(t *testing.T, yaml string) *clearEnv {
+	t.Helper()
 	dir := t.TempDir()
 	database, err := db.Open(filepath.Join(dir, "test.db"))
 	if err != nil {
@@ -60,10 +69,6 @@ func studioClearServer(t *testing.T) *clearEnv {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
 	mpath := filepath.Join(dir, "metadata-mappings.yaml")
-	yaml := "fields:\n" +
-		"  - canonical: title\n    label: Title\n    sources: [tmdb:title, file:title]\n" +
-		"  - canonical: studio\n    label: Studio\n    sources: [file:Publisher, file:Label, tmdb:studio]\n" +
-		"  - canonical: overview\n    label: Overview\n    sources: [file:Comment]\n"
 	if err := os.WriteFile(mpath, []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}

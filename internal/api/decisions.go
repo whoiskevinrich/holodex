@@ -49,6 +49,7 @@ type decisionBody struct {
 var clearableFields = map[string]bool{
 	"studio":  true,
 	"edition": true, // F76: proven by writeback's edition_clear_integration_test (MP4 XMP-prism, Matroska EDITION)
+	"part":    true, // HOLODEX-659: proven by writeback's part_clear_integration_test (MP4 disk atom, Matroska PART_NUMBER)
 }
 
 // decodeDecisionBody decodes and validates a decisionBody request: JSON shape,
