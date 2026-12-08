@@ -33,8 +33,8 @@ export function isCockpitRow(field: ResolvedField): boolean {
 	return isReplaceField(field);
 }
 
-// The None choice (HOLODEX-659, docs/design/part-edition-edit-remove-handoff.md §2): a chip
-// that removes the field — staged, it decides an explicit clear (ADR-120) and writes a tag
+// The Remove choice (HOLODEX-659, docs/design/part-edition-edit-remove-handoff.md §2; keyed
+// `none` and named offersNone for history — it was labelled None): a chip that removes the field — staged, it decides an explicit clear (ADR-120) and writes a tag
 // delete. Offered on edition and part only; studio's remove is its picker's Linked now ×
 // (studio-clear.md R4), and no other field can be cleared.
 export const NONE_KEY = 'none';
@@ -44,16 +44,17 @@ export function offersNone(field: ResolvedField): boolean {
 	return isCockpitRow(field) && NONE_FIELDS.has(field.canonical);
 }
 
-// cockpitChips: sourceChips plus, on a None row, the None chip just before Custom.
+// cockpitChips: sourceChips plus, on a None row, the Remove chip last — after every value chip,
+// Custom or a saved manual value included, so it never splits the candidates (handoff §2).
 export function cockpitChips(field: ResolvedField): SourceChip[] {
 	const chips = sourceChips(field);
 	if (!offersNone(field)) return chips;
-	const none: SourceChip = { key: NONE_KEY, value: '', sources: [NONE_KEY], labels: ['None'], decisionSource: 'manual' };
-	return [...chips.slice(0, -1), none, chips[chips.length - 1]];
+	const none: SourceChip = { key: NONE_KEY, value: '', sources: [NONE_KEY], labels: ['Remove'], decisionSource: 'manual' };
+	return [...chips, none];
 }
 
 // cockpitSelection: resolveSelection, except a None row whose standing decision is a clear
-// selects None (not a blank Custom).
+// selects Remove (not a blank Custom).
 export function cockpitSelection(field: ResolvedField, chips: SourceChip[]): { key: string; pending: boolean } {
 	if (offersNone(field) && isCleared(field.decision)) return { key: NONE_KEY, pending: false };
 	return resolveSelection(field, chips);

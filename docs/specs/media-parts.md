@@ -127,7 +127,7 @@ the resolver model.
   part. Removing is an explicit clear, like a studio clear ([studio-clear.md](studio-clear.md)):
   the part stays gone after a re-scan, and the filename marker can't bring it back. Enter on an
   emptied input removes it too. Writing the video to file deletes the part tag. The writeback
-  dialog offers the same removal as a **None** choice on the Part row, so the owner can start it
+  dialog offers the same removal as a **Remove** choice on the Part row, so the owner can start it
   there. Undo is re-picking the file value. Visitors still see a plain pill.
 - **RD6a — found in build 2026-09-16, F48 scoring:** `classifySpecificity` rated any non-entity
   value under three runes as *partial*, so a one- or two-digit ordinal scored 0.30 + 0.25 = 0.55

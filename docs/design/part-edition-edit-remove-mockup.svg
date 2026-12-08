@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif">
   <title>HOLODEX-659: edit and remove a video's part and edition</title>
-  <desc>Media header pill states for edition and part (at rest, editing, removing, removed), and the writeback dialog's None chip on the Edition and Part rows. Cinematheque tokens.</desc>
+  <desc>Media header pill states for edition and part (at rest, editing, removing, removed), and the writeback dialog's Remove chip, last after a divider, on the Edition and Part rows. Cinematheque tokens.</desc>
   <rect width="880" height="560" fill="#0c0a09"/>
 
   <text x="24" y="34" fill="#9b9082" font-size="12" letter-spacing="1">1 · MEDIA HEADER — OWNER</text>
@@ -70,14 +70,15 @@
     <text x="10" y="15" fill="#9b9082" font-size="12">Director's cut ·file</text>
   </g>
   <g transform="translate(318,431)">
-    <rect width="54" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
-    <text x="10" y="15" fill="#e8a33d" font-size="12">None</text>
-  </g>
-  <g transform="translate(380,431)">
     <rect width="76" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
     <text x="10" y="15" fill="#9b9082" font-size="12">+ Custom</text>
   </g>
-  <text x="476" y="446" fill="#9b9082" font-size="12">removes the Edition tag from the file</text>
+  <line x1="402" y1="434" x2="402" y2="450" stroke="#2a2622"/>
+  <g transform="translate(410,431)">
+    <rect width="78" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#e8a33d" font-size="12">× Remove</text>
+  </g>
+  <text x="508" y="446" fill="#9b9082" font-size="12">Removes the Edition tag from the file.</text>
 
   <text x="44" y="496" fill="#9b9082" font-size="13">=</text>
   <text x="64" y="496" fill="#f3ece1" font-size="13">Part</text>
@@ -86,13 +87,14 @@
     <text x="10" y="15" fill="#e8a33d" font-size="12">2 ·file</text>
   </g>
   <g transform="translate(230,481)">
-    <rect width="54" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
-    <text x="10" y="15" fill="#9b9082" font-size="12">None</text>
+    <rect width="84" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">3 ·manual</text>
   </g>
-  <g transform="translate(292,481)">
-    <rect width="76" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
-    <text x="10" y="15" fill="#9b9082" font-size="12">+ Custom</text>
+  <line x1="322" y1="484" x2="322" y2="500" stroke="#2a2622"/>
+  <g transform="translate(330,481)">
+    <rect width="78" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">× Remove</text>
   </g>
-  <text x="388" y="496" fill="#9b9082" font-size="12">matches the file · picking None makes it ↧ and a tag delete</text>
-  <text x="44" y="528" fill="#9b9082" font-size="11">None sits before Custom on these two rows only. A row already removed on the page opens on None.</text>
+  <text x="428" y="496" fill="#9b9082" font-size="12">matches the file · picking Remove makes it ↧ and a tag delete</text>
+  <text x="44" y="528" fill="#9b9082" font-size="11">Remove sits last, after a divider, on these two rows only — even after a saved manual value. A row already removed on the page opens on Remove.</text>
 </svg>

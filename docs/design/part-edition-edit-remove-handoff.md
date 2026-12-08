@@ -1,7 +1,8 @@
 # Design handoff — Edit and remove a video's part and edition
 
-**Status:** Option A chosen by the owner 2026-12-07 (header pill edit + `×`, plus None in the
-writeback dialog)
+**Status:** Option A chosen by the owner 2026-12-07 (header pill edit + `×`, plus a Remove chip in the
+writeback dialog). The dialog chip was revised 2026-12-08 after a design critique: it was
+"None", placed before Custom; it is now "× Remove", last in the row.
 **Story:** [HOLODEX-659](https://whoiskevinrich.atlassian.net/browse/HOLODEX-659)
 **Spec:** [media-parts.md](../specs/media-parts.md) RD8a ·
 [entity-identity-card.md](../specs/entity-identity-card.md) RD6
@@ -17,10 +18,10 @@ writeback dialog)
 Once a video has a part or an edition, the owner had no control near it. The header pill was
 display-only, and the Metadata row's chips have no "no value" choice. This change makes the
 **owner's** pill the control. Clicking its label edits the value in place, and its `×` removes
-the value. The writeback dialog gets a **None** chip on the same two rows, so a removal can also
+the value. The writeback dialog gets a **× Remove** chip on the same two rows, so a removal can also
 start there. The visitor's pill doesn't change.
 
-The option the owner passed over: a None chip in the Metadata row only, which kept the header
+The option the owner passed over: a no-value chip in the Metadata row only, which kept the header
 display-only and needed the fold opened first.
 
 ## 1. Media header — `routes/media/[id]/+page.svelte`
@@ -67,18 +68,24 @@ lights up the way it does for any decision.
 
 ## 2. Writeback dialog — `writeback/WritebackFormDialog.svelte` + `curation/SourceChipRow.svelte`
 
-The Edition and Part rows get a **None** chip between the source chips and `+ Custom`. It's a
-`CurationChip` radio like its siblings, labelled `None` with no `·source` suffix. It stages like
-any chip, and Write is the confirm.
+The Edition and Part rows get a **× Remove** chip, always **last** in the row: after every value
+chip, `+ Custom` or a saved `·manual` value included, and set off from them by a hairline divider
+(`h-4 w-px bg-rule`). It's a radio in the chip chrome like its siblings, labelled `× Remove` with no
+`·source` suffix, muted at rest and accent when staged. It stages like any chip, and Write is the
+confirm.
 
-| Row state | None behaviour |
+Why a verb and why last: "None" read as a value the dialog would write, and placed before Custom
+it split the candidates once a manual value was saved. `Remove` and `×` are the header pill's
+words for the same action (1a), so one action reads the same on both surfaces.
+
+| Row state | Remove behaviour |
 |---|---|
-| File has a value, None staged | Row reads `↧` and Write sends a tag delete. The trailing note says "removes the {Edition} tag from the file". |
-| File has no value | None matches the file (`=`), so there's nothing to write. |
-| Already removed on the page (standing clear) | The row opens on None, not on a blank Custom. It leads the dialog and writes on open, as any standing decision the file lags. |
+| File has a value, Remove staged | Row reads `↧` and Write sends a tag delete. The trailing note says "removes the {Edition} tag from the file". |
+| File has no value | Remove matches the file (`=`), so there's nothing to write. |
+| Already removed on the page (standing clear) | The row opens on Remove, not on a blank Custom. It leads the dialog and writes on open, as any standing decision the file lags. |
 | Owner re-picks the file chip | Undo: the decision is re-pointed at the file, as today. |
 
-The None chip appears on these two rows only. Studio keeps its own remove idiom, the picker's
+The Remove chip appears on these two rows only. Studio keeps its own remove idiom, the picker's
 Linked now `×` ([studio-clear.md](../specs/studio-clear.md) R4), and no other field can be
 cleared.
 
@@ -86,7 +93,9 @@ cleared.
 
 - Both pill buttons are in tab order, label first and then `×`. Their accessible names say the
   field and the action.
-- The None chip joins the row's roving radiogroup, and the arrow keys reach it like any chip.
+- The Remove chip joins the row's roving radiogroup, and the arrow keys reach it like any chip.
+  Its accessible name is "Remove {field}", the same as the header pill's `×`. The divider is
+  `aria-hidden`.
 - After a removal from the header, focus lands on the "+ Set …" CTA (1d).
 
 ## 4. QA (Cinémathèque)
@@ -95,10 +104,12 @@ cleared.
    value.
 2. `[agent]` Owner: `×` on the edition. The pill is gone, "+ Set edition" has focus, and Write
    to file is lit.
-3. `[agent]` Owner: open Write to file after (2). The Edition row opens on None. Write, then
+3. `[agent]` Owner: open Write to file after (2). The Edition row opens on Remove. Write, then
    re-scan: no Edition tag remains.
 4. `[agent]` Repeat (1)–(3) for part.
-5. `[agent]` Dialog: on a part that matches the file, pick None. The row turns `↧`, and Write
+5. `[agent]` Dialog: on a part that matches the file, pick Remove. The row turns `↧`, and Write
    deletes the tag.
 6. `[agent]` Visitor: the pills render as plain text, with no `×` and no buttons.
-7. `[human]` The hover and focus states read on the Cinémathèque surface.
+7. `[agent]` Dialog: on a part with a saved manual value, Remove is still the last chip, after
+   the `·manual` chip and the divider.
+8. `[human]` The hover and focus states read on the Cinémathèque surface.

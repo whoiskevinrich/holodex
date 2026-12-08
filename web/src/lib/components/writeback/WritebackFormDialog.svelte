@@ -85,7 +85,7 @@
 		onenqueued: () => void;
 		writeback: (id: number, req: WritebackRequest) => Promise<unknown>;
 		// Creates or replaces the standing decision for one field (HOLODEX-273/400) — DB-only, no reload.
-		// `clear` stores an explicit clear (ADR-120) — sent only for a staged None (HOLODEX-659).
+		// `clear` stores an explicit clear (ADR-120) — sent only for a staged Remove (HOLODEX-659).
 		decide: (canonical: string, source: DecisionSource, manualValue?: string, clear?: boolean) => Promise<unknown>;
 	} = $props();
 
@@ -453,7 +453,7 @@
 			/>
 		</div>
 	{/if}
-	<!-- A staged None that will write (HOLODEX-659 handoff §2) says what Write does to the file. -->
+	<!-- A staged Remove that will write (HOLODEX-659 handoff §2) says what Write does to the file. -->
 	{#if row.stagedKey === NONE_KEY && rowWillWrite(row)}
 		<p class="mt-1.5 text-xs text-muted">Removes the {row.field.label} tag from the file.</p>
 	{/if}

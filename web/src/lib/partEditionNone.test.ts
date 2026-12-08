@@ -13,7 +13,7 @@ import {
 } from './writebackCockpit';
 import type { ResolvedField } from './types';
 
-// The writeback dialog's None choice on the Edition and Part rows (HOLODEX-659,
+// The writeback dialog's Remove choice (keyed `none`) on the Edition and Part rows (HOLODEX-659,
 // docs/design/part-edition-edit-remove-handoff.md §2).
 
 function part(over: Partial<ResolvedField> = {}): ResolvedField {
@@ -38,9 +38,24 @@ describe('offersNone / cockpitChips', () => {
 		expect(offersNone(part({ canonical: 'title' }))).toBe(false);
 		expect(offersNone(part({ multi: true }))).toBe(false);
 	});
-	it('puts None just before Custom', () => {
-		expect(cockpitChips(part()).map((c) => c.key)).toEqual(['file', NONE_KEY, 'custom']);
+	it('puts Remove last, after Custom', () => {
+		expect(cockpitChips(part()).map((c) => c.key)).toEqual(['file', 'custom', NONE_KEY]);
+		expect(cockpitChips(part()).at(-1)?.labels).toEqual(['Remove']);
 		expect(cockpitChips(part({ canonical: 'studio' })).map((c) => c.key)).toEqual(['file', 'custom']);
+	});
+	it('keeps Remove after a saved manual value — never between value chips', () => {
+		const f = part({
+			values: ['3'],
+			in_sync: false,
+			decision: { source: 'manual', standing: true },
+			candidates: [
+				{ source: 'file', value: '2' },
+				{ source: 'manual', value: '3' }
+			]
+		});
+		const chips = cockpitChips(f);
+		// The saved manual value renders on the custom chip, so Remove must follow it.
+		expect(chips.map((c) => c.key)).toEqual(['file', 'custom', NONE_KEY]);
 	});
 });
 

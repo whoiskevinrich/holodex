@@ -7650,7 +7650,7 @@ explicit clear removes one.**
    delete-name check, and ffmpeg reads it as its `track` key, so a delete by name copied it straight
    through. Both were real, and both were found by the delete proof below.
 2. **A removed value comes back** on a re-scan or from the filename marker.
-3. **None leaks** onto another row (studio has its own remove, and other fields can't be cleared).
+3. **Remove leaks** onto another row (studio has its own remove, and other fields can't be cleared).
 4. **The header edit drifts from "+ Set"**: an unchanged Enter that saves, or an emptied input that
    saves a blank instead of clearing.
 
@@ -7667,22 +7667,22 @@ explicit clear removes one.**
 
 | # | File | Case |
 |---|---|---|
-| W1 | `partEditionNone.test.ts` | None is offered on edition and part only, just before Custom; a row already removed opens on None; a staged None writes `{field, clear: true}` and needs a clear decision unless one stands; against a file with no part it saves the decision only; on a field without None it's no clear. |
-| W2 | `studioClear.test.ts` | Unchanged: studio still seeds a clear onto the blank Custom and offers no None. |
+| W1 | `partEditionNone.test.ts` | Remove is offered on edition and part only, last in the row (after Custom, a saved manual value included); a row already removed opens on Remove; a staged Remove writes `{field, clear: true}` and needs a clear decision unless one stands; against a file with no part it saves the decision only; on a field without None it's no clear. |
+| W2 | `studioClear.test.ts` | Unchanged: studio still seeds a clear onto the blank Custom and offers no Remove. |
 
 ### 49.4 Mutation checks (run 2026-12-08, each caught)
 
 - `part` dropped from the allowlist → G3 fails.
 - The ffmpeg `part_number` → `track` mapping removed → G1 fails on Matroska/ffmpeg.
 - The underscore dropped from the delete-name pattern → G2 fails.
-- None's `needsDecision` branch removed → W1 fails.
+- Remove's `needsDecision` branch removed → W1 fails.
 
 ### 49.5 QA (live, stress fixture, 2026-12-08)
 
 `[agent]`: "+ Set edition" then click the pill → the input opens prefilled, and an edit saves; the
 part pill's × removes it, the server holds a standing clear, and focus lands on "+ Set part"; the
-writeback dialog opens Part on None with "Removes the Part tag from the file.", and Edition offers
-None before Custom; with Owner view off the pill is plain text with no buttons. The fixture has no
+writeback dialog opens Part on Remove with "Removes the Part tag from the file.", and Edition offers
+Remove after Custom; with Owner view off the pill is plain text with no buttons. The fixture has no
 media files, so the write itself fails there; G1 covers it. `[human]`: remove a part and an edition
 on a real MKV and MP4, write, and re-scan.
 

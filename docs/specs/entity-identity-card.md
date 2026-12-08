@@ -122,7 +122,7 @@ enrichment — and the film cases produce wrong data, not just awkward data.
   **Change and remove (HOLODEX-659):** a set edition is changed and removed from the media
   header exactly as a part is ([media-parts.md](media-parts.md) RD8a): click the pill to edit,
   `×` to remove. Removal is an explicit clear that survives a re-scan, deletes the tag on
-  writeback, and is offered in the writeback dialog as **None** on the Edition row.
+  writeback, and is offered in the writeback dialog as **Remove** on the Edition row.
 - **RD7 — Filename grammar is strict Plex** in v1: `{edition-<text>}` anywhere in the basename,
   `<text>` trimmed, case preserved. Looser forms (`(Director's Cut)`, `- Final Cut`) are **not**
   parsed; they may be added to the near-miss queue by a later pattern. An exact match is
