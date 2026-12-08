@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="760" viewBox="0 0 880 760" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif">
   <title>HOLODEX-659: edit and remove a video's part and edition</title>
-  <desc>Media header pill states for edition and part (at rest, editing, removing, removed), and the writeback dialog's Remove chip, last after a divider, on the Edition and Part rows. Cinematheque tokens.</desc>
-  <rect width="880" height="560" fill="#0c0a09"/>
+  <desc>Media header pill states for edition and part (at rest, editing, removing, removed), and the writeback dialog's Remove chip, last after a divider, on the Edition and Part rows; and the Collection row (HOLODEX-660), with Remove hidden when the film supplies the value. Cinematheque tokens.</desc>
+  <rect width="880" height="760" fill="#0c0a09"/>
 
   <text x="24" y="34" fill="#9b9082" font-size="12" letter-spacing="1">1 · MEDIA HEADER — OWNER</text>
 
@@ -97,4 +97,45 @@
   </g>
   <text x="428" y="496" fill="#9b9082" font-size="12">matches the file · picking Remove makes it ↧ and a tag delete</text>
   <text x="44" y="528" fill="#9b9082" font-size="11">Remove sits last, after a divider, on these two rows only — even after a saved manual value. A row already removed on the page opens on Remove.</text>
+  <line x1="24" y1="552" x2="856" y2="552" stroke="#2a2622"/>
+
+  <!-- 2a collection row (HOLODEX-660) -->
+  <text x="24" y="580" fill="#9b9082" font-size="12" letter-spacing="1">2a · COLLECTION ROW (HOLODEX-660)</text>
+  <rect x="24" y="594" width="832" height="150" fill="#15110e" stroke="#2a2622" rx="2"/>
+
+  <text x="44" y="624" fill="#e8a33d" font-size="13">↧</text>
+  <text x="64" y="624" fill="#f3ece1" font-size="13">Collection</text>
+  <text x="146" y="624" fill="#9b9082" font-size="11">·file → Album</text>
+  <g transform="translate(64,634)">
+    <rect width="128" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Night Shift ·file</text>
+  </g>
+  <g transform="translate(200,634)">
+    <rect width="76" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">+ Custom</text>
+  </g>
+  <line x1="284" y1="637" x2="284" y2="653" stroke="#2a2622"/>
+  <g transform="translate(292,634)">
+    <rect width="78" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#e8a33d" font-size="12">× Remove</text>
+  </g>
+  <text x="390" y="649" fill="#9b9082" font-size="12">Removes the Collection tag from the file.</text>
+
+  <text x="44" y="686" fill="#e8a33d" font-size="13">↧</text>
+  <text x="64" y="686" fill="#f3ece1" font-size="13">Collection</text>
+  <text x="146" y="686" fill="#9b9082" font-size="11">·film → Album</text>
+  <g transform="translate(64,696)">
+    <rect width="128" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Night Shift ·file</text>
+  </g>
+  <g transform="translate(200,696)">
+    <rect width="136" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#e8a33d" font-size="12">Night Crossing ·film</text>
+  </g>
+  <g transform="translate(344,696)">
+    <rect width="76" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">+ Custom</text>
+  </g>
+  <text x="436" y="711" fill="#9b9082" font-size="11">no Remove: detach the film</text>
+  <text x="44" y="736" fill="#9b9082" font-size="11">Collection now writes to the file. Remove follows Part and Edition, except while the video's film supplies the value.</text>
 </svg>

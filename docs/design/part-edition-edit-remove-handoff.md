@@ -85,9 +85,22 @@ words for the same action (1a), so one action reads the same on both surfaces.
 | Already removed on the page (standing clear) | The row opens on Remove, not on a blank Custom. It leads the dialog and writes on open, as any standing decision the file lags. |
 | Owner re-picks the file chip | Undo: the decision is re-pointed at the file, as today. |
 
-The Remove chip appears on these two rows only. Studio keeps its own remove idiom, the picker's
-Linked now `×` ([studio-clear.md](../specs/studio-clear.md) R4), and no other field can be
-cleared.
+The Remove chip appears on these rows and the Collection row (2a) only. Studio keeps its own
+remove idiom, the picker's Linked now `×` ([studio-clear.md](../specs/studio-clear.md) R4), and no
+other field can be cleared.
+
+### 2a. The Collection row (HOLODEX-660)
+
+Collection is written to the file now ([films-entity.md](../specs/films-entity.md) P0-7), so its
+row is an ordinary `↧`/`=` row with a `→ Album` target, no longer a saved-in-Holodex-only row. It
+gets the same `× Remove` chip, last after the divider, with the same states as the table above and
+the note "Removes the Collection tag from the file." Words in the note follow the field's label.
+
+| Collection comes from | Remove |
+|---|---|
+| The file, or a manual value | Offered |
+| The video's film (its sole film decides by default, or the owner picked the film chip) | **Not offered.** The row ends at `+ Custom` with no divider. The film decides; detaching the film on the page is how to remove it. |
+| Already removed (standing clear), film attached or not | Offered, and the row opens on it |
 
 ## 3. Accessibility
 
