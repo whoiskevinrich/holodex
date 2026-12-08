@@ -5,7 +5,7 @@ key: HOLODEX-660                 # the tracker key; must match the branch key re
 status: in-progress                 # DERIVED from the Gates below — only `done` and `released` are read from here.
 profile: feature             # the gate posture (see flightplan.yaml `postures:`)
 depends-on: []               # [KEY-…] cross-epic deps that must land first
-release_note:                # the ONE user-facing sentence; authored by /handoff
+release_note: Write to file now writes a video's collection into the file, and you can remove it there with × Remove, except while the video's film supplies it.  # the ONE user-facing sentence; authored by /handoff
 approved:
   design:
     on: 2026-12-08
@@ -28,20 +28,18 @@ offers × Remove on the Collection row except for a film-supplied value.
 
 - [x] spec `write-spec` → `docs/specs/**` — films-entity P0-7 amendment; studio-clear follow-up note
 - [x] design `design-handoff` → `docs/design/**` — handoff §2a + mockup section 2a
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**` — collection → Album in the tag table (+ ffmpeg `album` key) and the clear allowlist; write + delete proven on MP4, Matroska mkvpropedit and ffmpeg in the image
+- [x] frontend → `web/src/**` — × Remove on Collection unless `filmSupplied`; owner confirmed the build matches 2026-12-08
+- [x] testing `testing-strategy` — §50; collection_clear integration, api lifecycle + film case, partEditionNone vitest, 5 mutations caught
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] collection → Album in formatMap + clearableFields; prove write and delete on MP4 and Matroska (both writers) — `internal/writeback/tags.go`, `internal/api/decisions.go`
-2. [ ] [frontend] offer × Remove on collection unless a film supplies it — `web/src/lib/writebackCockpit.ts`
-3. [ ] [testing] testing-strategy section + api lifecycle test — `docs/testing-strategy.md`, `internal/api/`
+1. [ ] [—] On ready: In Review is CI's; on merge confirm HOLODEX-660 reaches Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-08 · session
-- skills: implement
-- handoff: Design signed off at 07093487 (spec + handoff §2a); building — start at Up next #1.
+- skills: implement, code-review, handoff
+- handoff: All gates settled — Collection writes to Album and clears from the dialog (hidden for film-supplied values), proven on every writer; build confirmed and PR #629 marked ready, so next is confirming Done on merge.
 
 ## Dropped — newest first (the reason is the point)
