@@ -18,7 +18,7 @@ release_note: You can now change or remove a video's part and edition from its p
 approved:
   design:
     on: 2026-12-08
-    at: dfbd7633
+    at: d5d7ab4f
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -30,7 +30,7 @@ approved:
 
 Bug: once a video has a part or edition, the owner can't change or remove it from the media page
 or the writeback dialog. Done when the owner's header pill edits in place and its `×` removes the
-value, the writeback dialog offers None on both rows, and a removal deletes the file tag.
+value, the writeback dialog offers × Remove on both rows, and a removal deletes the file tag.
 
 **Design package:** [media-parts.md RD8a](../specs/media-parts.md) ·
 [entity-identity-card.md RD6](../specs/entity-identity-card.md) ·
@@ -50,7 +50,7 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 - [x] spec `write-spec` → `docs/specs/**` — media-parts RD8a, entity-identity-card RD6, studio-clear non-goals
 - [x] design `design-handoff` → `docs/design/**` — part-edition-edit-remove-handoff.md + SVG
 - [x] backend → `{cmd,internal,providers}/**` — `part` on the clear allowlist; ffmpeg PART_NUMBER delete names `track`; underscore names on bare-tag containers only
-- [/] frontend → `web/src/**` — built (header pill edit + ×, None chip); owner pushed back at the build-vs-mockup check 2026-12-08
+- [x] frontend → `web/src/**` — header pill edit + ×; dialog × Remove chip, last after a divider (revised after the owner's design critique 2026-12-08; build confirmed matching)
 - [x] testing `testing-strategy` — §49; part_clear integration (MP4, Matroska mkvpropedit + ffmpeg), api lifecycle, partEditionNone vitest
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
@@ -68,8 +68,7 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [frontend] resolve the owner's push-back on build vs mockup (what diverges: ask) — `web/src/routes/media/[id]/+page.svelte`, `writeback/WritebackFormDialog.svelte`
-2. [ ] [—] On ready: move HOLODEX-659 to In Review is CI's; on merge confirm Done
+1. [ ] [—] On ready: move HOLODEX-659 to In Review is CI's; on merge confirm Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,8 +81,8 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 -->
 
 ### 2026-12-08 · session
-- skills: code-review, handoff
-- handoff: Build committed on draft PR #628 (backend + testing settled); held short of ready — owner pushed back at the build-vs-mockup check, so start at Up next #1 by asking what diverges.
+- skills: code-review, handoff, design-critique
+- handoff: All gates settled — dialog chip revised to × Remove (last, after a divider) per the owner's critique, design re-signed at d5d7ab4f and build confirmed; PR #628 marked ready, so next is confirming Done on merge.
 
 ### 2026-12-07 · bug filed, traced, design phase written
 - skills: (none — spec/handoff edited in place), implement
