@@ -216,8 +216,8 @@ Studios-list filters, and in the file.
 ### P2: Future considerations (design for, don't build)
 
 - **More clearable fields.** Keep the allowlist a single set in `decisions.go`, and keep the
-  per-container delete test parameterised by field, so adding `collection` is a one-line change
-  plus proof.
+  per-container delete test parameterised by field. Edition, part (HOLODEX-659) and collection
+  (HOLODEX-660, [films-entity.md](films-entity.md) P0-7) have since joined, each with its proof.
 - **Film-level studio (HOLODEX-496).** Scope the film clear by `studio_id` so that a later "Released
   by" attachment can sit beside the derived "Sourced from" chips without changing this API.
 

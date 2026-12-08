@@ -112,6 +112,7 @@ var formatMap = map[string]map[string]string{
 		"release_date":      "Year",        // year/date → YEAR tag
 		"edition":           "Edition",     // cut → EDITION tag (F60 RD8)
 		"part":              "PART_NUMBER", // ordinal → PART_NUMBER tag, read back as PartNumber (HOLODEX-389 RD5)
+		"collection":        "Album",       // film/collection name → ALBUM tag, read back as Album (HOLODEX-660)
 		"genres":            "Genre",
 		"original_language": "Language",
 		"actors":            "Artist",    // cast → ARTIST tag, comma-delimited
@@ -124,6 +125,7 @@ var formatMap = map[string]map[string]string{
 		"release_date":      "Year",
 		"edition":           "Edition",
 		"part":              "PART_NUMBER",
+		"collection":        "Album",
 		"genres":            "Genre",
 		"original_language": "Language",
 		"actors":            "Artist",
@@ -136,6 +138,7 @@ var formatMap = map[string]map[string]string{
 		"release_date":      "QuickTime:Year",
 		"edition":           "XMP-prism:Edition",    // no writable QuickTime edition atom; exiftool reads the XMP packet back as Edition (F60 RD8)
 		"part":              "QuickTime:DiskNumber", // the iTunes `disk` atom (HOLODEX-389 RD5); a bare ordinal reads back bare
+		"collection":        "QuickTime:Album",      // the iTunes `©alb` atom (HOLODEX-660); the scanner reads it back as Album
 		"genres":            "QuickTime:Genre",
 		"original_language": "XMP-dc:Language", // no writable QuickTime language tag; reads back as Language, like Matroska's (HOLODEX-336)
 		"actors":            "QuickTime:Artist",
@@ -148,6 +151,7 @@ var formatMap = map[string]map[string]string{
 		"release_date": "Year",
 		"actors":       "Artist",
 		"studio":       "Publisher",
+		"collection":   "Album",
 	},
 	"flac": {
 		"title":             "Title",
@@ -157,5 +161,6 @@ var formatMap = map[string]map[string]string{
 		"original_language": "Language",
 		"actors":            "Artist",
 		"studio":            "Publisher",
+		"collection":        "Album",
 	},
 }

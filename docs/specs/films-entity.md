@@ -307,6 +307,15 @@ asserts and the system must remember durably, distinct from anything a rescan ca
   display spelling (HOLODEX-514). So does the completeness score (HOLODEX-515). Search, title sort,
   MCP and the film page's scene list deliberately read the stored file title (HOLODEX-516, won't do). They hide full-film
   videos, and writeback converges the stored title. See ADR-122's consequences.
+  **Amended 2026-12-08 (HOLODEX-660):** `collection` is written to the file. Write to file puts it
+  in the file's Album tag on every container Holodex writes, so a film winner that differs from
+  the file's tag can now be written, not only reported. The owner can also **remove** it from the
+  Write to file dialog's Collection row with **× Remove**, the same choice Part and Edition offer
+  ([media-parts.md](media-parts.md) RD8a). Write then deletes every file tag Collection reads from.
+  A removal is a standing decision: it beats an attached film without detaching it, and
+  re-picking the film or file value undoes it. Remove is **not** offered while the Collection
+  comes from the video's film, because the film decides it there: detaching the film is how to
+  remove it.
 - **P0-8 — Video → film attach (video detail page).** New affordance on `/media/{id}`: search
   films by name (results show name/poster/year, `EntityPickerDialog.svelte`-shaped), select
   one, optionally set a scene number, optionally mark "represents the entire film." Owner-gated.

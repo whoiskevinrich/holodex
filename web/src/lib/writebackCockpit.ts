@@ -34,14 +34,22 @@ export function isCockpitRow(field: ResolvedField): boolean {
 }
 
 // The Remove choice (HOLODEX-659, docs/design/part-edition-edit-remove-handoff.md §2; keyed
-// `none` and named offersNone for history — it was labelled None): a chip that removes the field — staged, it decides an explicit clear (ADR-120) and writes a tag
-// delete. Offered on edition and part only; studio's remove is its picker's Linked now ×
-// (studio-clear.md R4), and no other field can be cleared.
+// `none` and named offersNone for history — it was labelled None): a chip that removes the
+// field — staged, it decides an explicit clear (ADR-120) and writes a tag delete. Offered on
+// edition, part and collection (HOLODEX-660, §2a) only; studio's remove is its picker's Linked
+// now × (studio-clear.md R4), and no other field can be cleared.
 export const NONE_KEY = 'none';
-const NONE_FIELDS = new Set(['edition', 'part']);
+const NONE_FIELDS = new Set(['edition', 'part', 'collection']);
+
+// filmSupplied: the field's value comes from the video's film — its sole film deciding by
+// default, or the owner's film pick. Collection offers no Remove then: the film decides, and
+// detaching it is how to remove the value (§2a).
+function filmSupplied(field: ResolvedField): boolean {
+	return field.decision?.source.startsWith('provider:film:') ?? false;
+}
 
 export function offersNone(field: ResolvedField): boolean {
-	return isCockpitRow(field) && NONE_FIELDS.has(field.canonical);
+	return isCockpitRow(field) && NONE_FIELDS.has(field.canonical) && !filmSupplied(field);
 }
 
 // cockpitChips: sourceChips plus, on a None row, the Remove chip last — after every value chip,

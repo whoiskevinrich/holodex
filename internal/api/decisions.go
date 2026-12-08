@@ -50,6 +50,8 @@ var clearableFields = map[string]bool{
 	"studio":  true,
 	"edition": true, // F76: proven by writeback's edition_clear_integration_test (MP4 XMP-prism, Matroska EDITION)
 	"part":    true, // HOLODEX-659: proven by writeback's part_clear_integration_test (MP4 disk atom, Matroska PART_NUMBER)
+	// HOLODEX-660: proven by writeback's collection_clear_integration_test (MP4 ©alb, Matroska ALBUM)
+	"collection": true,
 }
 
 // decodeDecisionBody decodes and validates a decisionBody request: JSON shape,

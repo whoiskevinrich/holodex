@@ -538,7 +538,7 @@ func writeMKVWithFFmpeg(ctx context.Context, path string, fields []FieldWrite) e
 // "track" or the input's value is copied straight through (HOLODEX-659).
 func ffmpegMetadataKey(tagName string) string {
 	switch strings.ToLower(tagName) {
-	case "title", "comment", "artist", "genre", "publisher", "subtitle":
+	case "title", "comment", "artist", "genre", "publisher", "subtitle", "album":
 		return strings.ToLower(tagName)
 	case "part_number":
 		return "track"
