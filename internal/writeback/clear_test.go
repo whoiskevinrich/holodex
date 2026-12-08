@@ -72,6 +72,21 @@ func TestClearTagNames_Part(t *testing.T) {
 	}
 }
 
+// Collection (HOLODEX-660) writes Album everywhere, so a clear deletes Album plus
+// the live mapping's other sources — bare on every container.
+func TestClearTagNames_Collection(t *testing.T) {
+	sources := []string{"Album", "Collection"}
+	for _, c := range []string{"Matroska", "WebM", "MP4", "mp3", "flac"} {
+		names, rejected := ClearTagNames(c, "collection", sources)
+		if want := []string{"Album", "Collection"}; !slices.Equal(names, want) || len(rejected) != 0 {
+			t.Errorf("%s = %v rejected %v, want %v", c, names, rejected, want)
+		}
+	}
+	if ValidClearTagName("Matroska", "collection", "Title", sources) {
+		t.Error("a tag outside the field passed for collection")
+	}
+}
+
 func TestValidClearTagName_MappingCannotWiden(t *testing.T) {
 	hostile := []string{"all", "*", "-all", "Label=x"}
 	for _, n := range hostile {

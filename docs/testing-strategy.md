@@ -7690,3 +7690,50 @@ on a real MKV and MP4, write, and re-scan.
 
 - **No component test for the header pill.** Its states are QA'd live; the decision calls it makes
   are pinned by G3 and by studio's clear tests.
+
+## 50. Write and remove a video's collection (HOLODEX-660)
+
+[Spec](specs/films-entity.md) (P0-7, HOLODEX-660 amendment) ·
+[handoff](design/part-edition-edit-remove-handoff.md) §2a. No architecture doc: no technology fork
+(collection joins the existing tag table and clear allowlist).
+
+The invariant: **a collection Holodex writes reads back as the same value, a removed collection
+leaves no tag in the file, and the dialog never offers to remove a value the video's film
+supplies.**
+
+### 50.1 Risks, ranked by how quietly they would fail
+
+1. **The write lands somewhere the scanner doesn't read**, so the row never reaches `=` and the
+   owner re-writes forever.
+2. **The file keeps the collection after a "successful" delete**, on one writer but not another.
+3. **A removal is silently undone by the film**: the film default resolving over a standing clear.
+4. **Remove shows on a film-supplied row**, inviting a removal the film will contradict.
+
+### 50.2 Go (`make test`, `make test-image`)
+
+| # | Case | Proves |
+|---|---|---|
+| G1 | **Write and delete proof.** A collection written through each backend reads back as `Album` = the value; clearing it leaves no Album, Title untouched, no placeholder — MP4 (exiftool), Matroska via mkvpropedit, Matroska via ffmpeg (`TestCollectionClear_RealFiles`, `internal/writeback/collection_clear_integration_test.go`; run under `make test-image` 2026-12-08, all three backends). | risks 1–2 |
+| G2 | **Delete names.** Every written container clears `Album` and the mapping's `Collection`, bare; a tag outside the field doesn't pass (`TestClearTagNames_Collection`). | risk 2 |
+| G3 | **API lifecycle.** An MP4 collection carries write target `QuickTime:Album`; a clear is 204 and stores a standing empty decision; a re-scan keeps it removed; the writeback enqueues deletes of `Album`, `Collection` and no value (`TestCollectionClear_Lifecycle`, `internal/api/collection_clear_test.go`). | risks 1–2 |
+| G4 | **A removal beats the film.** On a film-attached video the film decides by default; a clear empties the field and keeps the film candidate; re-picking the film restores it (`TestCollectionClear_BeatsAttachedFilm`). | risk 3 |
+
+### 50.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `partEditionNone.test.ts` | Collection offers Remove for a file or manual value, not while a film decides (default or standing pick), and a cleared collection opens on Remove. |
+
+### 50.4 Mutation checks (run 2026-12-08, each caught)
+
+- `collection` dropped from the allowlist → G3 fails.
+- The MP4 write target dropped → G3 fails; the Matroska write target dropped → G2 fails.
+- The film exclusion dropped, or collection dropped from the Remove rows → W1 fails.
+
+### 50.5 QA (live, stress fixture, 2026-12-08)
+
+`[agent]`: a sole-film video (9012) opens the dialog with the Film row's film chip picked and no
+Remove; after an API clear the row leads the dialog, opens on Remove, and shows `→ QuickTime:Album`;
+deleting the decision restores the film default. The fixture files carry no Album and no media, so
+the write itself fails there; G1 covers it. `[human]`: on a real MKV and MP4, write a collection,
+re-scan, then remove it and re-scan.

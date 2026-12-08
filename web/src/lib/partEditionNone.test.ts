@@ -38,6 +38,18 @@ describe('offersNone / cockpitChips', () => {
 		expect(offersNone(part({ canonical: 'title' }))).toBe(false);
 		expect(offersNone(part({ multi: true }))).toBe(false);
 	});
+	it('offers Remove on collection unless its film supplies the value (HOLODEX-660)', () => {
+		const coll = (over: Partial<ResolvedField> = {}) => part({ canonical: 'collection', label: 'Collection', ...over });
+		expect(offersNone(coll())).toBe(true);
+		expect(offersNone(coll({ decision: { source: 'manual', standing: true } }))).toBe(true);
+		// The sole film deciding by default, and the owner's standing film pick.
+		expect(offersNone(coll({ decision: { source: 'provider:film:7', standing: false } }))).toBe(false);
+		expect(offersNone(coll({ decision: { source: 'provider:film:7', standing: true } }))).toBe(false);
+		// A removal that beat the film still opens on Remove.
+		const cleared = coll({ values: [], in_sync: false, decision: { source: 'manual', standing: true } });
+		expect(cockpitSelection(cleared, cockpitChips(cleared))).toEqual({ key: NONE_KEY, pending: false });
+		expect(cockpitChips(coll({ decision: { source: 'provider:film:7', standing: false } })).map((c) => c.key)).not.toContain(NONE_KEY);
+	});
 	it('puts Remove last, after Custom', () => {
 		expect(cockpitChips(part()).map((c) => c.key)).toEqual(['file', 'custom', NONE_KEY]);
 		expect(cockpitChips(part()).at(-1)?.labels).toEqual(['Remove']);
