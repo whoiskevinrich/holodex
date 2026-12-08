@@ -12,7 +12,7 @@ profile: feature             # the gate posture (see flightplan.yaml `postures:`
                              # epic HAS — a judgment, so no hook sets it. SessionStart prompts every
                              # session until it does, and the Gates rows below are matched to it.
 depends-on: []               # [KEY-…] cross-epic deps that must land first
-release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
+release_note: You can now change or remove a video's part and edition from its page, and remove either tag from the file in the Write to file dialog.  # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
 approved:
@@ -35,7 +35,7 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 **Design package:** [media-parts.md RD8a](../specs/media-parts.md) ·
 [entity-identity-card.md RD6](../specs/entity-identity-card.md) ·
 [part-edition-edit-remove-handoff.md](../design/part-edition-edit-remove-handoff.md) ·
-`docs/testing-strategy.md` (to add)
+`docs/testing-strategy.md` §49
 
 ## Gates — definition of done
 
@@ -49,9 +49,9 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 
 - [x] spec `write-spec` → `docs/specs/**` — media-parts RD8a, entity-identity-card RD6, studio-clear non-goals
 - [x] design `design-handoff` → `docs/design/**` — part-edition-edit-remove-handoff.md + SVG
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**` — `part` on the clear allowlist; ffmpeg PART_NUMBER delete names `track`; underscore names on bare-tag containers only
+- [/] frontend → `web/src/**` — built (header pill edit + ×, None chip); owner pushed back at the build-vs-mockup check 2026-12-08
+- [x] testing `testing-strategy` — §49; part_clear integration (MP4, Matroska mkvpropedit + ffmpeg), api lifecycle, partEditionNone vitest
 
 <!-- Deliberate-skip example — always say why; `until:` records what would reopen the concern later
      (as a fresh up-next item or its own issue — the gate itself stays settled):
@@ -68,10 +68,8 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
      (ADR-008). This queue holds LIVE work only: delete a done item, move a dropped one to
      ## Dropped at the end of this file (ADR-010). The banner counts any settled item left here. -->
 
-1. [ ] [backend] part tag-delete proof + `part` on the clear allowlist — `internal/writeback/part_clear_integration_test.go`, `internal/api/decisions.go`
-2. [ ] [frontend] header pill edit + `×` for edition and part — `web/src/routes/media/[id]/+page.svelte`
-3. [ ] [frontend] None chip on the Edition/Part writeback rows — `web/src/lib/writebackCockpit.ts`, `curation/SourceChipRow.svelte`
-4. [ ] [testing] testing-strategy section + unit tests — `docs/testing-strategy.md`
+1. [ ] [frontend] resolve the owner's push-back on build vs mockup (what diverges: ask) — `web/src/routes/media/[id]/+page.svelte`, `writeback/WritebackFormDialog.svelte`
+2. [ ] [—] On ready: move HOLODEX-659 to In Review is CI's; on merge confirm Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -82,6 +80,10 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 - skills: write-spec, architecture
 - handoff: the sentence the next session should wake up to
 -->
+
+### 2026-12-08 · session
+- skills: code-review, handoff
+- handoff: Build committed on draft PR #628 (backend + testing settled); held short of ready — owner pushed back at the build-vs-mockup check, so start at Up next #1 by asking what diverges.
 
 ### 2026-12-07 · bug filed, traced, design phase written
 - skills: (none — spec/handoff edited in place), implement
