@@ -42,7 +42,8 @@ Studios-list filters, and in the file.
 - **Clearing other fields.** ADR-120 D2's allowlist started at `{studio}`. Each further field needs
   its own per-container delete proof, and identity fields (`title`, `external_provider_id`) and
   images never qualify. Edition has since joined it, through duplicate videos'
-  [label as editions](duplicate-videos.md) (F76 RD9).
+  [label as editions](duplicate-videos.md) (F76 RD9), and part joined it in HOLODEX-659
+  ([media-parts.md](media-parts.md) RD8a), each with its own delete proof.
 - **A film-level studio.** A film's studio stays the union of its videos' (HOLODEX-496 proposes a
   separate "released by" attachment). This spec clears *video* studios, from either page.
 - **What happens to a studio after its last video is cleared.** That belongs to

@@ -332,13 +332,13 @@
 		resolved.filter((f) => !f.auto_registered && !METADATA_ELSEWHERE.includes(f.canonical))
 	);
 	const studioField = $derived(resolved.find((f) => f.canonical === 'studio'));
-	// Edition (F60 RD6) reads next to the title when present — a read-only pill in the header,
-	// visitors included, the same pill the film page's Full film rows carry. The Metadata row
-	// stays the curation mount (SourceBadge, deep-link landing); the header only offers the
-	// empty-slot "+ Set edition" editor below (HOLODEX-491).
+	// Edition (F60 RD6) reads next to the title when present — a pill in the header, visitors
+	// included, the same pill the film page's Full film rows carry. The Metadata row stays the
+	// full curation mount (SourceBadge, deep-link landing); the header offers "+ Set edition"
+	// when empty (HOLODEX-491) and, for the owner, edit-in-place and a × once set (HOLODEX-659).
 	const editionValue = $derived(resolved.find((f) => f.canonical === 'edition')?.values[0]?.trim() ?? '');
-	// Part (HOLODEX-389 RD9) is the same read-only pill, after edition: "which cut", then
-	// "which slice". Changed from the Metadata row's chips; only an empty part is set here.
+	// Part (HOLODEX-389 RD9) is the same pill, after edition: "which cut", then "which slice",
+	// with the same owner controls (media-parts.md RD8a).
 	const partValue = $derived(resolved.find((f) => f.canonical === 'part')?.values[0]?.trim() ?? '');
 	// Inline "+ Set edition" / "+ Set part" editor in the header pill slot (part: RD8
 	// found-in-build, human QA 4.3; edition joined it in HOLODEX-491). Enter commits a manual
@@ -352,32 +352,81 @@
 		!!completeness?.facets.some((f) => f.canonical === field && f.curatable);
 	let slotEditing = $state<HeaderSlot | null>(null);
 	let slotDraft = $state('');
+	// The value the input opened on: '' for "+ Set", the current value when the owner clicked a
+	// set pill to edit it (HOLODEX-659).
+	let slotOriginal = $state('');
 	let slotBusy = $state(false);
 	let slotError = $state('');
-	function startSlot(field: HeaderSlot) {
-		slotDraft = '';
+	// The slot the error belongs to — a failed × leaves the pill (not the input) showing it.
+	let slotErrorField = $state<HeaderSlot | null>(null);
+	function startSlot(field: HeaderSlot, current = '') {
+		slotDraft = current;
+		slotOriginal = current;
 		slotError = '';
+		slotErrorField = null;
 		slotEditing = field;
 	}
 	function cancelSlot() {
 		slotEditing = null;
 		slotError = '';
+		slotErrorField = null;
+	}
+	// An input opened from a set pill hands keyboard focus back to that pill's label when the
+	// keyboard closes it (Enter, Escape), rather than dropping it to <body>. Never on blur: the
+	// owner clicked somewhere else, and focus belongs there.
+	async function refocusPill(field: HeaderSlot) {
+		if (!slotOriginal) return;
+		await tick();
+		document.querySelector<HTMLElement>(`[data-slot-edit="${field}"]`)?.focus();
 	}
 	async function commitSlot() {
 		const field = slotEditing;
 		const v = slotDraft.trim();
-		if (!field || !v) {
+		if (!field) return;
+		// Emptying a set value removes it, the same as its ×; an empty "+ Set" or an unchanged
+		// value saves nothing.
+		if (!v && slotOriginal) {
+			await clearSlot(field);
+			return;
+		}
+		if (!v || v === slotOriginal) {
 			cancelSlot();
+			void refocusPill(field);
 			return;
 		}
 		slotBusy = true;
 		try {
 			await decideField(field, 'manual', v);
 			slotEditing = null;
+			void refocusPill(field);
 		} catch (e) {
 			slotError = toMessage(e); // stays open for a retry
+			slotErrorField = field;
 		} finally {
 			slotBusy = false;
+		}
+	}
+	// The pill's × (HOLODEX-659, media-parts.md RD8a): an explicit clear, like the studio chip's
+	// (ADR-120). Neither field is on the composite key, so no collision can come back. On success
+	// the slot shows "+ Set …" and focus lands on it; on failure the pill stays with the error.
+	let slotClearing = $state<HeaderSlot | null>(null);
+	async function clearSlot(field: HeaderSlot) {
+		slotClearing = field;
+		slotBusy = true;
+		slotError = '';
+		slotErrorField = null;
+		try {
+			await api.setFieldDecision(id, field, { source: 'manual', clear: true });
+			slotEditing = null;
+			await reloadDetail();
+			await tick();
+			document.querySelector<HTMLElement>(`[data-slot-set="${field}"]`)?.focus();
+		} catch (e) {
+			slotError = toMessage(e);
+			slotErrorField = field;
+		} finally {
+			slotBusy = false;
+			slotClearing = null;
 		}
 	}
 	function onSlotKey(e: KeyboardEvent) {
@@ -386,7 +435,9 @@
 			void commitSlot();
 		} else if (e.key === 'Escape') {
 			e.preventDefault();
+			const field = slotEditing;
 			cancelSlot();
+			if (field) void refocusPill(field);
 		}
 	}
 	const overviewField = $derived(resolved.find((f) => f.canonical === 'overview'));
@@ -1923,26 +1974,59 @@
 									}}
 									class="{width} shrink-0 rounded-full border border-accent bg-bg px-2 py-0.5 text-xs text-ink placeholder-muted focus:outline-none focus:ring-1 focus:ring-accent"
 								/>
-								{#if slotError}<span class="text-xs text-warn">{slotError}</span>{/if}
+								{#if slotError && slotErrorField === field}<span class="text-xs text-warn">{slotError}</span>{/if}
 							{:else}
-								<button type="button" class="btn-quiet shrink-0 px-3 py-1.5 text-sm" onclick={() => startSlot(field)}
-									>+ Set {field}</button
+								<button
+									type="button"
+									data-slot-set={field}
+									class="btn-quiet shrink-0 px-3 py-1.5 text-sm"
+									onclick={() => startSlot(field)}>+ Set {field}</button
 								>
 							{/if}
 						{/snippet}
+						<!-- A set value (HOLODEX-659, handoff §1): the visitor's pill is the plain value; the
+						     owner's is the control — its label edits in place through slotEditor, its ×
+						     clears. One chrome for both branches, so the value renders the same either way. -->
+						{#snippet slotPill(field: HeaderSlot, value: string, shown: string, label: string, width: string, numeric: boolean, extra: string)}
+							{#if isOwner && slotSettable(field) && slotEditing === field}
+								{@render slotEditor(field, label, width, numeric)}
+							{:else}
+								{@const owner = isOwner && slotSettable(field)}
+								<span
+									class="{extra} inline-flex max-w-full shrink-0 items-center gap-1 wrap-anywhere rounded-full border border-rule bg-surface px-2 py-0.5 text-xs text-muted"
+									class:pointer-events-none={slotClearing === field}
+								>
+									<!-- One rendering of the value (routes/CLAUDE.md): a button for the owner, text otherwise. -->
+									<svelte:element
+										this={owner ? 'button' : 'span'}
+										type={owner ? 'button' : undefined}
+										role={owner ? 'button' : undefined}
+											data-slot-edit={owner ? field : undefined}
+										class={owner ? 'text-left hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent' : undefined}
+										aria-label={owner ? `Edit ${field}: ${shown}` : undefined}
+										disabled={owner ? slotBusy : undefined}
+										onclick={owner ? () => startSlot(field, value) : undefined}>{shown}</svelte:element
+									>
+									{#if owner}
+										<button
+											type="button"
+											class="shrink-0 leading-none hover:text-warn focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+											aria-label="Remove {field}"
+											disabled={slotBusy}
+											onclick={() => clearSlot(field)}>{slotClearing === field ? '…' : '×'}</button
+										>
+									{/if}
+								</span>
+								{#if slotError && slotErrorField === field}<span class="text-xs text-warn">{slotError}</span>{/if}
+							{/if}
+						{/snippet}
 						{#if editionValue}
-							<span
-								class="inline-block max-w-full shrink-0 wrap-anywhere rounded-full border border-rule bg-surface px-2 py-0.5 text-xs text-muted"
-								>{editionValue}</span
-							>
+							{@render slotPill('edition', editionValue, editionValue, 'Edition', 'w-40', false, '')}
 						{:else if isOwner && slotSettable('edition')}
 							{@render slotEditor('edition', 'Edition', 'w-40', false)}
 						{/if}
 						{#if partValue}
-							<span
-								class="part-pill inline-block max-w-full shrink-0 wrap-anywhere rounded-full border border-rule bg-surface px-2 py-0.5 text-xs text-muted"
-								>{partBadgeLabel(partValue)}</span
-							>
+							{@render slotPill('part', partValue, partBadgeLabel(partValue), 'Part number', 'w-28', true, 'part-pill')}
 						{:else if isOwner && slotSettable('part')}
 							{@render slotEditor('part', 'Part number', 'w-28', true)}
 						{/if}
@@ -3060,11 +3144,15 @@
 			filePath={video.file_path}
 			providers={videoProviders.filter((p) => enrichedByProvider.has(p))}
 			writeback={api.writebackMedia}
-			decide={async (canonical, source, manualValue) => {
-				const res = await api.setFieldDecision(id, canonical, {
-					source,
-					...(source === 'manual' ? { manual_value: manualValue ?? '' } : {})
-				});
+			decide={async (canonical, source, manualValue, clear) => {
+				// `clear`: the dialog's None (HOLODEX-659) — an explicit clear, ADR-120.
+				const res = await api.setFieldDecision(
+					id,
+					canonical,
+					clear
+						? { source: 'manual', clear: true }
+						: { source, ...(source === 'manual' ? { manual_value: manualValue ?? '' } : {}) }
+				);
 				// ensureDecision doesn't inspect this return value — a collision must throw so
 				// submit() aborts before writeback() commits the colliding value to the file
 				// (HOLODEX-270 review fix).

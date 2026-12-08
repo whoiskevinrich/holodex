@@ -97,7 +97,7 @@ Decided in: pending squash (HOLODEX-599).
 unchanged (a standing decision keeps the empty field in `resolved[]`). The decision API writes it only
 on an explicit `clear: true`, only for the `clearableFields` allowlist in `internal/api/decisions.go`
 (replace fields that are neither identity keys nor images, each admitted with a real-file tag-delete
-test per container: `studio`, `edition`). F76's label-as-editions writes the same cleared decision
+test per container: `studio`, `edition`, `part`). F76's label-as-editions writes the same cleared decision
 inside its own transaction. An empty `manual` without `clear` is still
 refused, so `manual` + `''` always means cleared; the SPA tests it through one helper, `isCleared`.
 

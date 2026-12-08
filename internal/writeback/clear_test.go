@@ -47,6 +47,31 @@ func TestValidClearTagName(t *testing.T) {
 
 // A mapping that lists a hostile name can't smuggle it through: membership
 // alone never overrides the shape and "all" checks.
+// TestClearTagNames_Part pins part's delete names (HOLODEX-659): Matroska's
+// write target PART_NUMBER carries an underscore, and the name allowlist must
+// admit it there while an underscore still opens nothing outside the field.
+func TestClearTagNames_Part(t *testing.T) {
+	sources := []string{"PartNumber", "DiskNumber"}
+	names, rejected := ClearTagNames("Matroska", "part", sources)
+	if want := []string{"PART_NUMBER", "PartNumber", "DiskNumber"}; !slices.Equal(names, want) || len(rejected) != 0 {
+		t.Fatalf("Matroska = %v rejected %v, want %v", names, rejected, want)
+	}
+	names, rejected = ClearTagNames("MP4", "part", sources)
+	if want := []string{"DiskNumber", "PartNumber"}; !slices.Equal(names, want) || len(rejected) != 0 {
+		t.Fatalf("MP4 = %v rejected %v, want %v", names, rejected, want)
+	}
+	for _, n := range []string{"_all", "PART_NUMBER=", "PART_*", "Other_Tag"} {
+		if ValidClearTagName("Matroska", "part", n, sources) {
+			t.Errorf("%q passed for part", n)
+		}
+	}
+	// The underscore is a Matroska SimpleTag shape only: an exiftool container refuses it
+	// even when the live mapping lists the name.
+	if ValidClearTagName("MP4", "part", "Disk_Number", append(sources, "Disk_Number")) {
+		t.Error("an underscored name passed on MP4")
+	}
+}
+
 func TestValidClearTagName_MappingCannotWiden(t *testing.T) {
 	hostile := []string{"all", "*", "-all", "Label=x"}
 	for _, n := range hostile {

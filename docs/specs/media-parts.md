@@ -120,7 +120,15 @@ the resolver model.
   itself**: "+ Set part" is a button that turns into an inline number input in that slot —
   type, Enter commits a manual decision through the same call the chip row's Custom makes,
   Escape/blur cancels, the pill takes the slot. The Metadata row remains the full mechanism
-  (file/filename chips, clearing). Visitors see nothing in the slot.
+  (file/filename chips). Visitors see nothing in the slot.
+- **RD8a — The owner can change and remove a set part (HOLODEX-659).** Once a part is set, the
+  owner's header pill is the control as well as the value: clicking it opens the same inline
+  input, prefilled with the current part, and Enter saves the edit. A `×` on the pill removes the
+  part. Removing is an explicit clear, like a studio clear ([studio-clear.md](studio-clear.md)):
+  the part stays gone after a re-scan, and the filename marker can't bring it back. Enter on an
+  emptied input removes it too. Writing the video to file deletes the part tag. The writeback
+  dialog offers the same removal as a **Remove** choice on the Part row, so the owner can start it
+  there. Undo is re-picking the file value. Visitors still see a plain pill.
 - **RD6a — found in build 2026-09-16, F48 scoring:** `classifySpecificity` rated any non-entity
   value under three runes as *partial*, so a one- or two-digit ordinal scored 0.30 + 0.25 = 0.55
   and never cleared TierHigh — every `{part-N}` file queued a review row even though the value

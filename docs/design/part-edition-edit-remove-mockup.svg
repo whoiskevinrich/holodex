@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif">
+  <title>HOLODEX-659: edit and remove a video's part and edition</title>
+  <desc>Media header pill states for edition and part (at rest, editing, removing, removed), and the writeback dialog's Remove chip, last after a divider, on the Edition and Part rows. Cinematheque tokens.</desc>
+  <rect width="880" height="560" fill="#0c0a09"/>
+
+  <text x="24" y="34" fill="#9b9082" font-size="12" letter-spacing="1">1 · MEDIA HEADER — OWNER</text>
+
+  <!-- 1a at rest -->
+  <text x="24" y="64" fill="#9b9082" font-size="12">1a · At rest: the pill is a button; × removes</text>
+  <text x="24" y="98" fill="#f3ece1" font-size="24" font-family="Fraunces, serif">Night Crossing</text>
+  <g transform="translate(212,82)">
+    <rect width="122" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Director's cut</text>
+    <text x="104" y="15.5" fill="#9b9082" font-size="13">×</text>
+  </g>
+  <g transform="translate(342,82)">
+    <rect width="70" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Part 2</text>
+    <text x="52" y="15.5" fill="#9b9082" font-size="13">×</text>
+  </g>
+  <text x="430" y="97" fill="#9b9082" font-size="11">hover: label → ink · × → warn · focus ring accent</text>
+
+  <!-- 1b editing -->
+  <text x="24" y="146" fill="#9b9082" font-size="12">1b · Click the label: the "+ Set" input, prefilled. Enter saves · Esc / blur cancels</text>
+  <text x="24" y="180" fill="#f3ece1" font-size="24" font-family="Fraunces, serif">Night Crossing</text>
+  <g transform="translate(212,164)">
+    <rect width="160" height="22" rx="11" fill="#0c0a09" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#f3ece1" font-size="12">Director's cut</text>
+    <rect x="88" y="5" width="1" height="12" fill="#f3ece1"/>
+  </g>
+  <g transform="translate(380,164)">
+    <rect width="70" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Part 2</text>
+    <text x="52" y="15.5" fill="#9b9082" font-size="13">×</text>
+  </g>
+  <text x="466" y="179" fill="#9b9082" font-size="11">Enter on an emptied input removes, same as ×</text>
+
+  <!-- 1c removing / error -->
+  <text x="24" y="228" fill="#9b9082" font-size="12">1c · × pressed: pill inert, × shows … ; on failure the pill stays with the error</text>
+  <text x="24" y="262" fill="#f3ece1" font-size="24" font-family="Fraunces, serif">Night Crossing</text>
+  <g transform="translate(212,246)">
+    <rect width="126" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Director's cut</text>
+    <text x="104" y="15" fill="#9b9082" font-size="12">…</text>
+  </g>
+  <text x="350" y="261" fill="#e2603f" font-size="12">Couldn't remove the edition. Try again.</text>
+
+  <!-- 1d removed -->
+  <text x="24" y="310" fill="#9b9082" font-size="12">1d · Removed: the slot shows "+ Set edition" (focus lands on it); Write to file lights up</text>
+  <text x="24" y="344" fill="#f3ece1" font-size="24" font-family="Fraunces, serif">Night Crossing</text>
+  <text x="224" y="340" fill="#9b9082" font-size="14">+ Set edition</text>
+  <rect x="214" y="324" width="106" height="24" fill="none" stroke="#e8a33d" stroke-dasharray="2 2"/>
+  <g transform="translate(332,328)">
+    <rect width="70" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Part 2</text>
+    <text x="52" y="15.5" fill="#9b9082" font-size="13">×</text>
+  </g>
+  <text x="420" y="343" fill="#9b9082" font-size="11">visitor: plain pill, no ×, not a button</text>
+
+  <line x1="24" y1="370" x2="856" y2="370" stroke="#2a2622"/>
+
+  <!-- 2 writeback dialog -->
+  <text x="24" y="398" fill="#9b9082" font-size="12" letter-spacing="1">2 · WRITE TO FILE DIALOG — EDITION AND PART ROWS</text>
+  <rect x="24" y="412" width="832" height="128" fill="#15110e" stroke="#2a2622" rx="2"/>
+
+  <text x="44" y="446" fill="#e8a33d" font-size="13">↧</text>
+  <text x="64" y="446" fill="#f3ece1" font-size="13">Edition</text>
+  <g transform="translate(160,431)">
+    <rect width="150" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">Director's cut ·file</text>
+  </g>
+  <g transform="translate(318,431)">
+    <rect width="76" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">+ Custom</text>
+  </g>
+  <line x1="402" y1="434" x2="402" y2="450" stroke="#2a2622"/>
+  <g transform="translate(410,431)">
+    <rect width="78" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#e8a33d" font-size="12">× Remove</text>
+  </g>
+  <text x="508" y="446" fill="#9b9082" font-size="12">Removes the Edition tag from the file.</text>
+
+  <text x="44" y="496" fill="#9b9082" font-size="13">=</text>
+  <text x="64" y="496" fill="#f3ece1" font-size="13">Part</text>
+  <g transform="translate(160,481)">
+    <rect width="62" height="22" rx="11" fill="#15110e" stroke="#e8a33d"/>
+    <text x="10" y="15" fill="#e8a33d" font-size="12">2 ·file</text>
+  </g>
+  <g transform="translate(230,481)">
+    <rect width="84" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">3 ·manual</text>
+  </g>
+  <line x1="322" y1="484" x2="322" y2="500" stroke="#2a2622"/>
+  <g transform="translate(330,481)">
+    <rect width="78" height="22" rx="11" fill="#15110e" stroke="#2a2622"/>
+    <text x="10" y="15" fill="#9b9082" font-size="12">× Remove</text>
+  </g>
+  <text x="428" y="496" fill="#9b9082" font-size="12">matches the file · picking Remove makes it ↧ and a tag delete</text>
+  <text x="44" y="528" fill="#9b9082" font-size="11">Remove sits last, after a divider, on these two rows only — even after a saved manual value. A row already removed on the page opens on Remove.</text>
+</svg>

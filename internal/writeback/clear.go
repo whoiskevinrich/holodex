@@ -18,7 +18,13 @@ import (
 
 // clearTagName is the shape of the name part: letters and digits, starting
 // with a letter. No '-', '=', '<', '>', ':', whitespace or wildcard can pass.
-var clearTagName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*$`)
+// clearSimpleTagName adds the underscore, for bare-tag containers only: a
+// Matroska SimpleTag name such as part's PART_NUMBER has one (HOLODEX-659), and
+// no exiftool tag name does.
+var (
+	clearTagName       = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*$`)
+	clearSimpleTagName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
+)
 
 // ValidClearTagName reports whether tagName may be deleted from a file of the
 // given container when clearing the canonical field. It holds only when:
@@ -37,7 +43,11 @@ func ValidClearTagName(container, canonical, tagName string, sources []string) b
 	if !qualified {
 		name, group = group, ""
 	}
-	if !clearTagName.MatchString(name) || strings.EqualFold(name, "all") {
+	shape := clearTagName
+	if bareTagKeys(container) {
+		shape = clearSimpleTagName
+	}
+	if !shape.MatchString(name) || strings.EqualFold(name, "all") {
 		return false
 	}
 	if qualified && (bareTagKeys(container) || !tagKeyGroup.MatchString(group)) {

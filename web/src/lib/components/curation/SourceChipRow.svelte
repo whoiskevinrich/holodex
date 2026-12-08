@@ -186,6 +186,30 @@
 					Custom
 				</button>
 			{/if}
+		{:else if chip.key === 'none'}
+			<!-- The Remove choice (HOLODEX-659, writebackCockpit.cockpitChips): a value-less radio,
+			     always last and set off from the value chips by a hairline, labelled with the page
+			     pill's verb and × so one action reads the same on both surfaces. -->
+			<span class="mx-0.5 h-4 w-px bg-rule" aria-hidden="true"></span>
+			<button
+				type="button"
+				role="radio"
+				data-seg="none"
+				aria-checked={stagedKey === 'none'}
+				tabindex={stagedKey === 'none' ? 0 : -1}
+				aria-label={`Remove ${field.label.toLowerCase()}`}
+				{disabled}
+				onclick={() => stage(chip)}
+				class="curation-chip inline-flex min-h-6 items-center gap-1 rounded-full border bg-surface-2 px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent {stagedKey ===
+				'none'
+					? 'border-accent text-accent'
+					: 'border-rule text-muted hover:text-ink'}"
+			>
+				<svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+				</svg>
+				Remove
+			</button>
 		{:else}
 			<CurationChip
 				item={chipToResolvedValue(chip)}
