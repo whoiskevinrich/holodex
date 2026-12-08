@@ -15,6 +15,10 @@ depends-on: []               # [KEY-…] cross-epic deps that must land first
 release_note:                # the ONE user-facing sentence; authored once by /handoff, flows to the
                              # Release-Note: git trailer → release notes. An epic can't close with all
                              # gates [x] but this empty.
+approved:
+  design:
+    on: 2026-12-08
+    at: dfbd7633
 # approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the
 #   design:                  # artifact is committed; THIS means the owner looked and said yes. Written
 #     on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);
@@ -80,8 +84,8 @@ value, the writeback dialog offers None on both rows, and a removal deletes the 
 -->
 
 ### 2026-12-07 · bug filed, traced, design phase written
-- skills: (none — spec/handoff edited in place)
-- handoff: owner chose option A (pill edit + ×, None in the dialog); spec + handoff committed, run /implement for the sign-off, then build Up next #1–#4.
+- skills: (none — spec/handoff edited in place), implement
+- handoff: Crossed into build — design signed off at dfbd7633; draft PR to open. Start at Up next #1 (part tag-delete proof).
 
 ## Dropped — newest first (the reason is the point)
 
