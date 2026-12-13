@@ -1,597 +1,470 @@
-# Graph Report - holodex  (2026-12-13)
+# Graph Report - holodex  (2026-10-26)
 
 ## Corpus Check
-- 1897 files · ~2,374,176 words
+- 1556 files · ~1,996,461 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 20 file(s) not represented in the graph (top: (none) 8, .example 6, .toml 2)
 
 ## Summary
-- 15656 nodes · 37658 edges · 773 communities (670 shown, 103 thin omitted)
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 6013 edges (avg confidence: 0.8)
+- 12928 nodes · 68917 edges · 504 communities (411 shown, 93 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 3748 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `208a3dc1`
+- Built from commit: `8e4a8e63`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- go_pkg_context
-- repo/categories_test.go
-- sink_test.go
-- Server
+- Field Claims & Promotion API
+- Repo & Provider Test Harness
+- Write Queue & Film Videos
+- Server Bootstrap & Backfills
 - writeError
-- Service
-- personDecisionServer
-- go_pkg_strings
-- getJSONTok
-- newRepoDB
-- repo.go
-- EnrichmentRow
-- review_queue.go
-- .setCuration
-- routes/tags/+page.svelte
-- refresh/refresh.go
+- Enrichment Service & Assets
+- sendDecision
+- Media Detail Page
+- Playlist & Alias API Tests
+- Film Video Repo Tests
+- Entity Completeness Repo
+- Video
+- Review Queue & Provider Aliases
+- Field Decisions & Studio Cascade
+- Purge & Maintenance
+- ExtraMetadata
 - Complete
-- Scanner
-- Handlers
-- stubField
-- newRepo
-- lib/types.ts
-- scanner_test.go
-- getJSON
-- thumbnail/ffmpeg.go
-- decisionsFromRows
+- Scanner & Watcher
+- Owner Auth & Sessions
+- Resolver Decision Tests
+- Film Detail Page
+- Frontend Types & ADR Refs
+- Scanner Extraction Tests
+- API Handler Tests
+- Thumbnail Manager
+- Person Detail Page
 - Design Handoff: Extract from filename on media detail page (F48.5a)
-- sampleVideo
-- Design handoff - Entity identity card (F60)
-- routes/+page.svelte
+- Frontend API Client
+- Entity Identity Card Design
+- Tags Admin Page
 - resolver.go
 - writeback/writeback.go
-- stubMontages
+- Manager
 - tinyJPEG
-- lib/query.ts
-- NewFake
-- lib/cropGeometry.ts
-- .resolveStudio
-- newRVEnv
+- Tag Category Detail Page
+- Enrichment Gate Tests
+- Person Gallery
+- filters.ts
+- Studio Detail Page
 - People Images Design
-- ref_node_test
+- Playlist Detail Page
 - Project Working Agreements
-- RunJumpPopover.svelte
+- Run Jump Popover
+- Maintenance Swap & Rate Limits
+- ListTable.svelte
 - New
-- Node
-- thumbnail/manager_test.go
-- lib/run.ts
-- imagetools.mjs
+- Lib Run
+- Lib Imagetools
 - scripts/ repo tooling
-- .personResolve
-- mcp.go
-- feature-claims.mjs
-- read
-- generate
+- Routes +page
+- Mcp Mcp
+- Scripts Claims Common
+- Maintenance Swap Test
+- Stressseed Ladder
 - Lib Jira Sync
 - web/package.json
 - Architecture Entity Identity
 - Design Media Detail Stage Layout Handoff
-- hoverCard.svelte.ts
-- generate.mjs
+- Entity Studiopicker
+- Demo Generate
 - Specs Delete Film
-- auth_test.go
-- openAt
-- Design Handoff: Configurable provider search patterns - search box seeding (HOLODEX-254)
-- tmdb_test.go
-- auth.go
-- Worker
-- Process
-- candidates[].detail string[] contract key
-- lib/components/enrichment/EnrichPicker.svelte
-- Phase 1 Spec: MVP Indexer Browse Search
-- montage/manager_test.go
-- tmdb.go
-- status/+page.svelte
-- orchestrate_test.go
-- lib/components/entity/NameEditControl.svelte
-- extractor.go
-- .smartFilterAt
+- authServer
+- database/sql.DB
+- personimage.go
+- Tmdb Tmdb Test
+- Auth
+- Lib F36
+- Extract Process Test
+- Specs Configurable Provider Search Patterns
+- Enrichment Enrichpicker
+- Specs Phase 1 Mvp
+- testManager
+- Tmdb Tmdb
+- Status +page
+- Extract Orchestrate Test
+- Design Claimed Provider Keys Handoff
+- Metadata Extractor
+- Duplicates Queue
 - Design Handoff: Filename metadata extraction tab, preview, revert (F48)
-- PersonPicker (multi-select popover)
+- Spec: Owner-mode video editing (F52)
 - Specs Duplicates Shared External Id
-- .stampTagSetSync
-- lib/format.ts
-- lib/listState.ts
-- stub.js
-- lib/writebackCockpit.ts
+- Entityimage Entityimage
+- enrichment/+page.svelte
+- Lib Format
+- Lib Listcontroller Svelte
+- Enrich Stub Stub
+- Lib Writebackcockpit
 - Design Derived Person Fields Handoff
-- lib/components/duplicates/queue.ts
+- Design Duplicates Pair Evidence Handoff
 - Design Handoff — Chip-row provenance (HOLODEX-144)
 - writeback-cockpit-handoff
-- lib/components/video/MontageStatus.svelte
-- postTok
+- MontageStatus.svelte
+- flip_integration_test.go
 - Lib Worklog
-- Context
+- Playlists +page
 - ref_node_url
-- Design Handoff: Entity name-identity (F43)
-- Tag governance and video enrichment spec
-- routes/+layout.svelte
-- Design Handoff: Missing Videos on the Trash Page (F95)
-- newFSEnv
-- lib/components/film/FilmStudioCascadeDialog.svelte
-- lib/viewPreference.svelte.ts
-- SweepRunner
-- confidence.go
-- Repo
+- Design Entity Identity Handoff
+- F43 tag identity spine (entity-identity.md, resolveOrCreateByName)
+- Routes +layout
+- ProvenanceBadge.svelte
+- Entity Personpicker
+- Film Filmstudiocascadedialog
+- People +page
+- Enrich Sweep
+- Extract Confidence
+- CardMontage
 - Stressseed README
-- assertions.mjs
-- query_compile.go
-- seedPerson
-- itoa
-- lib/components/enrichment/SourceDataDisclosure.svelte
-- Ext
-- Probe
-- genre_writeback_test.go
-- run
-- Component folder layout
-- lib/components/entity/EntityVideos.svelte
-- lib/playlistContext.ts
-- AutoRegisterFields
+- Geometry Assertions
+- [id] +page (7)
+- Design Enrichment Review Workflow Handoff
+- Swapper
+- SourceDataDisclosure.svelte
+- Personimage Personimage Test
+- Maintenance Args Test
+- genreWritebackServer
+- claim_test.go
+- Activity Sweepstatusline
+- Entity Entityvideos
+- Video Nextupstrip
+- Resolver Auto Register Test
 - Queue
-- Metadata Provider Contract spec
-- run.mjs
+- theming
+- Geometry Nav
 - buildEnrichResponse
-- Field
-- trim_integration_test.go
-- lib/writebackJob.ts
-- Design handoff: Film provider enrichment (F59)
-- HOLODEX-182
-- Entity completeness score spec (F55/F65)
+- Tags +page (2)
+- Film Filmbulkattachdialog
+- Lib Writebackjob
+- Design Film Enrichment Handoff
+- Plans HOLODEX 186
+- Plans HOLODEX 421
 - MKV writeback (mkvpropedit / ffmpeg paths)
-- ladder_test.go
-- Spec: Paged lists — every library list scrolls the whole library; the Tags pill cloud loads a page at a time (F80)
-- lib/components/curation/SourceBadge.svelte
-- mustExec
-- navSnapshot.svelte.ts
+- EnrichQueueRow.svelte
+- Spec: Paged entity lists — People, Studios, Tags and Films load a page at a time (F80)
+- Curation Sourcebadge
+- Film Filmattachdialog
+- Lib Navsnapshot Svelte
 - Design Handoff: Per-field source-of-truth decisions (F36)
 - Design People Poster View Handoff
-- lib/components/shared/Modal.svelte
-- go_pkg_testing
-- video_collision.go
-- New
-- tmdbClient
-- trim_test.go
-- Design Handoff: Owner tooling hub + nav split (F35)
-- Context
+- Design Shared Modal Handoff
+- Stressseed Images Test
+- Repo Video Collision
+- Purge Purge Test
+- Tmdb Tmdb (3)
+- Person Personlinkchip
+- Design Owner Tooling Hub Handoff
+- Design Smart Playlists Handoff
 - tag-writeback-exclusion-handoff
 - Spec: List views — a shared Table view, and Posters for Tags (F82)
 - unified-name-edit-handoff
-- query-language.md
+- Spec: Smart playlists and Play all (F75)
 - Spec: People on unified source-of-truth model (F37)
-- film_year_test.go
-- urlParamID
-- Candidate thumbnail slot
-- Hint
-- Design handoff: PeopleGrid reusable People/Cast display (HOLODEX-294)
-- lib/nationality.ts
-- List toolbar spec
-- fakeRepo
-- newRepo
-- lib/components/activity/JobDigest.svelte
-- Spec: Fire-and-forget writeback (HOLODEX-323)
+- Activity Jobdigest
+- net/http.ResponseWriter
+- Design Candidates Detail Handoff
+- Design Configurable Provider Search Patterns Han
+- Design People Grid Handoff
+- Design People Nationality Flag Handoff
+- Specs List Toolbar
+- Design Status Dismiss Failures Handoff
+- playlists/+page.svelte
+- Specs Metadata Extraction
+- Specs Fire And Forget Writeback
 - Enrichment review workflow spec (F47)
-- NewService
-- VerifyTrim
-- breadth.go
-- api/person_images_test.go
-- query/query_test.go
-- matroska.go
-- Extracted
-- Spec: Owner-authored person and studio to media links with writeback (F40)
-- media/[id]/+page.svelte
+- Enrich Resolve Hints Test
+- Maintenance Verify
+- Stressseed Breadth
+- Duplicates Duplicatesbanner
+- Curation Sourceeditmodal
+- Entity Entitypicker
+- Person Aliaspanel
+- Entity Searchresultspanel
+- Extraction +page
+- Lib Sortpreference Svelte
 - Architecture Browse And List State
 - Design handoff: Media detail page reorder
-- Tag categories handoff (HOLODEX-240)
+- Entity Categorypicker
 - Specs Claimed Provider Keys
 - Handoff Spec: Moving thumbnails — hover montage on grid cards (F83)
 - Spec: Moving thumbnails — a hover montage on grid cards (F83)
 - Spec: Collapse provider aliases into canonical alias spine (F58)
-- query_age.go
-- images_test.go
-- NamedListFilter
+- Spec: Studio as a first-class entity (F38)
+- Stressseed Images
+- VideoThumb.svelte
 - VideoCard.svelte
-- New
-- seedVideo
-- Handlers
-- video_pairs.go
-- .requestMontage
+- VideoComparePanel.svelte
+- Extraction Extractionqueuerow
+- Lib Enrichrefresh
+- Repo Video Pairs
+- montager
 - Design Responsive Page Width Handoff
 - entity-list-paging.md
 - QA Checklist: Filename metadata extraction (F48)
 - Specs Age In Media
 - Spec: Metadata Source Plugins (F22) with F27 and F28
-- ClearTagNames
-- Context
-- Films first-class entity spec (F56)
+- Writeback Studio Clear Integration Test
+- Curation Curationfieldrow
+- Duplicates Videopairs
 - entity_enrichment shadow store
 - Design Admin Mode Handoff
-- sendTok
+- Design Delete Media Handoff
 - Design Media Page Restructure Handoff
-- ProviderLinkBadge
-- HOLODEX-69.md
+- PersonHoverCard
+- Handoff: Source choices — Removed (N) and the folded chip
 - Design handoff: Film Studio cascade edit affordance (F57)
 - Enrich Stub README
-- lib/actions/hotkey.svelte.ts
-- .Lookup
-- parse.go
-- HOLODEX-646.md
-- lib/density.svelte.ts
+- Actions Hotkey Svelte
+- Completeness Completenessring
+- Entity Nameeditcontrol
+- TagAddInput.svelte
+- Lib Density Svelte
 - Architecture Observability And Jobs
-- Design Handoff: Delete a Media Item - Move to Trash + Trash view (F24)
-- HOLODEX-655.md
+- Design Delete Film Handoff
+- Design Entity Completeness Handoff
 - Specs Job History Digest And Search
-- pattern.go
-- Context
-- #lib/types.ts
-- lib/rename.ts
-- lib/halo.ts
+- Extract Pattern
+- Curation Promotefieldeditor
+- Entity Studiologobox
+- Duplicates +page
+- Entity Entityimageslot
 - demo/package.json
-- Design handoff: completeness ring badge (F65)
-- template.go
+- Design Completeness Ring Badge Handoff
+- Design Entity Films Row Handoff
 - Design Metadata Curation Handoff
 - Spec: In-app promote/override affordance for auto-registered fields (F44)
 - Person images F25 pattern (people-images.md)
-- tag_writeback_sync_test.go
-- Spec: Provider link badge coverage (F63)
-- metrics.go
-- flip_integration_test.go
-- Geometry assertion harness README
+- ApiError
+- Specs Provider Link Badge Coverage
+- Metrics Metrics
+- Maintenance Flip Mkv Integration Test
+- Navigation harness (HOLODEX-475)
+- list-views.md
+- Lib Extraction
+- studios/+page.svelte
+- [id] +page (8)
+- Api Playlists
 - Handoff Spec: List views — the shared Table view and Tags Posters (F82)
-- lib/extraction.ts
-- PagedList
-- theming
-- .patchPlaylist
-- person_resolved_values_test.go
 - Design Handoff: Entity refresh sweep (F66)
 - Design handoff: Media page tag input (HOLODEX-519)
 - Design Metadata Enrichment Handoff
-- lib/components/entity/SearchResultsPanel.svelte
+- Design Nav Search Live Filter Handoff
 - Design Video Playlists Handoff
-- Spec: Instance skin (F67), retired by ADR-115
-- Spec: Person hover card (F68)
+- Specs Instance Skin
+- Specs Person Hover Card
 - Design handoff: Responsive page width (HOLODEX-331)
 - Session log — append-only (cap: last 8 sessions; older → archive/)
 - Spec: Owner queues load a page at a time (F81)
-- EncoderArgs
-- jarowinkler.go
-- api/completeness_test.go
-- api.test.ts
-- Worker
+- Maintenance Encoders
+- Extract Jarowinkler
+- Api Completeness Test
+- Lib Api Test
+- Maintenance Preflight
 - Per-field source-of-truth spec (F36)
-- rename/worker_test.go
-- Additional details group (auto-registered, display-only)
-- Per-field source-of-truth decision (F36)
+- WritebackBatchDialog.svelte
+- ProviderLinkBadge
+- Films first-class entity spec (F56)
 - queue
-- run
-- queue
-- commit-type-scope-check.mjs
-- manifest.go
-- .UpsertVideo
-- lib/focusTrap.ts
-- providericon.go
-- Context
-- personimage.go
+- Tmdb Main Test
+- @sveltejs/kit
+- Thumbnail Queue
+- Scripts Commit Type Scope Check
+- Stressseed Manifest
+- Entity Entitypickerdialog
+- Sort Filterpanel
+- Api Provider Icon
+- OwnerViewState
+- Holodex Completeness Boot
 - Design Candidates Image Qa Checklist
-- Design Handoff: Undismiss from the Enrich picker (HOLODEX-467)
-- Handoff Spec: Decisions left on a video (F91)
-- Context
+- Design Enrich Picker Undismiss Handoff
+- peopleScroll.svelte.ts (list scroll restoration cache)
+- Curation Sourcevalueclamp
 - Design Video File Maintenance Handoff
 - vite.config.ts
-- Materialized completeness store
-- derive_test.go
-- Context
+- Specs Entity Completeness Score
+- Specs Entity Completeness Score (2)
+- F65.8 ring as refresh button
 - Manual QA Checklist: Extract from filename on media page (F48.5a)
 - Spec: Video Credits - cast/crew People with headshots (F32)
-- HOLODEX-359.md
-- seededBytes
-- ResolveReviewAction
-- api/rename.go
-- extract_review_test.go
-- Confidence-based auto-apply
-- devDependencies
-- SparseList
-- Tag detail hierarchy and categories spec
-- ExpandedFieldState
-- pacer_test.go
-- lib/maintenance.ts
-- maintenance/worker_test.go
+- HOLODEX-359 · Film and category text rungs for the geometry harness
+- montage/ffmpeg.go
+- Extract Resolve Test
+- Writeback Readback
+- Api Extract Review Test
+- Shared Confirmdialog
+- Web Package (2)
+- Entity Alphaindex
+- Curation Autofieldrows
+- Entity Displaynameline
+- activity.test.ts
+- Lib Maintenance
+- Fields +page
 - Architecture Metadata Providers
 - Design Metadata Refresh Handoff
-- decide
-- writeback/writeback_test.go
-- two-tier-field-editing-handoff
+- chipProvenance.ts
+- HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354)
+- Play all run (id list fixed at press)
 - Metadata extraction spec
-- parts_test.go
-- lib/components/entity/CategoryPicker.svelte
-- pacer
-- handler
-- Spec: Decisions left on a video (F91)
+- Specs Showcase Demo Corpus
+- Docs Testing Strategy
+- SourceImageTiles.svelte
+- Tmdb Handler
+- HOLODEX-323 Fire-and-forget writeback
 - HOLODEX-594 · Geometry/nav harness: two checks gone stale since F80 entity paging
-- Tag hierarchy parent pointer
-- compilerOptions
+- Web Tsconfig
 - Scripts Probe Edition Filenames
 - Aliasseed README
-- lib/activity.svelte.ts
-- resolvedByCanonical
-- fakeRepo
-- dates.go
-- repo/tag_hierarchy_test.go
-- Handlers
+- Lib Activity Svelte
+- Curation Curationchip
+- Shared Expandabletext
+- Curation Sourcechiprow
+- StatusLine
+- Api Video Poster
 - dependencies
 - Architecture Field Resolution
-- Session log — append-only (cap: last 8 sessions; older → archive/)
-- Design handoff: Media detail Metadata move, trim, fold (HOLODEX-320)
-- completenessBrowseServerWithRepo
-- template_test.go
-- .ReconcileVideoPeopleLocked
-- lib/components/rename/RenamePlan.svelte
-- Phasing (what lands when, phases 1-3 and feature slices)
-- BatchRunner
+- Design Entity Grid Sort Handoff
+- Design Expandable Text Handoff
+- partBadge.ts
+- parseReleaseFilename
+- PersonImageFrame.svelte
+- Docs Testing Strategy (2)
 - config/config.go
-- Owner-triggered refresh sweep
-- writeback-selection-handoff
-- lib/fieldConditions.ts
-- enrich/enrich.go
-- lib/queuePaging.ts
-- Context
-- lib/components/activity/SessionExpiredBanner.svelte
-- manifest.mjs
-- writeJSON
-- api/query_test.go
-- specs/file-rename.md
-- Name-identity spine (nameKey)
+- api
+- Film Editscenenumberdialog
+- trash/+page.svelte
+- Design Session Expired Banner Handoff
 - Specs Queryable Fields Substrate
-- Spec: Owner-mode video editing (F52)
-- assetHostAllowed
-- trim.go
-- MontageStatus.svelte.test.ts
-- TagForField
-- model.go
-- resolveOrCreateByName
-- .writePlan
-- lib/navSearch.svelte.ts
-- .mergeEntity
-- query_person_test.go
-- Architecture File Maintenance
-- Design handoff: Films entity (F56)
-- Design Handoff: Title Case for a video title (HOLODEX-647)
-- Tag categories spec
-- Design handoff: ? shortcuts sheet and hotkey firing (F62)
-- HOLODEX-472 F73 One list toolbar
+- Video Saveplaylistform
+- vitest
+- Activity Jobhistory
+- Curation Claimfieldeditor
+- Person Personimages
+- Search +page
+- Api Entity Identity
+- Design Duplicates Shared External Id Handoff
+- Specs Hotkeys
 - Specs Runtime Settings
-- nameKeyExpr
-- review_queue_test.go
-- writeAged
-- stressseed/enrichment_test.go
-- Owner tooling hub spec (F35)
-- r1Fixture
-- fieldsource.go
-- IsKnown
-- pathID
-- WritebackJob
-- Context
+- Stressseed Enrichment
+- Extraction Extractionpreviewdialog
+- Sort Pageactions
+- parseEntityType
+- net/http.Request
 - Design Title Edit In Place Handoff
-- rename_scan_test.go
-- Design handoff: header at narrow widths (HOLODEX-356)
+- Plans HOLODEX 331
 - Plans HOLODEX 452
-- Design handoff: whole-list scroll (F80, HOLODEX-601 · HOLODEX-604)
 - Specs Qa Metadata Curation
-- QA: TMDB Provider Sidecar + ADR-039 core changes
-- Spec: Quick Wins batch (search history, More with shelves, fluid Back)
-- Holodex Testing Strategy
-- Handoff: File names — template editor, rename plan, out-of-date queue, name lock and undo (F86)
-- HOLODEX-578.md
-- Handoff Spec: Provider link and field filters, enriched sort, ring retired (F90)
+- Specs Qa Tmdb Provider
+- Specs Quick Wins
+- Docs Testing Strategy (3)
+- Docs Testing Strategy (4)
+- Docs Testing Strategy (5)
 - Actions Popovermenu Svelte
-- HOLODEX-35.md
-- fs.go
-- lib/stageGrid.ts
-- ContentHash
-- .compareVideoDuplicate
-- Context
-- enrich/query_test.go
+- Components CLAUDE
+- Completeness Completenesspanel
+- Video Videogrid
+- pageFromQuery
+- Enrich Query
 - Design Completeness Panel Fold Handoff
-- placeholders
-- Manager
-- SlotPath
-- Handlers
-- Spec: Clear a studio from a video or film (F74)
 - Specs Entity Refresh Sweep (2)
-- Playlist as container (membership + sort), not entity
-- NS1 live tabbed grouped search panel
-- Flightplan — portable session-state plugin
-- fakeRepo
-- Spec: Missing Videos Go to Trash on Their Own (F95)
-- Spec: Studio hover card (F94)
-- lib/candidateDetail.ts
-- fakeRepo
-- display
-- PlanFolder
-- stub.test.mjs
-- .setFilmYear
+- Specs Nav Search Live Filter
+- Imagesink Sink Test
+- Maintenance Snapshot Test
+- Lib Candidatedetail
+- Completeness components
+- Completeness Ring
+- Repo Films
 - Architecture Browse And List State (2)
-- .setFieldDecision
-- derive.go
-- lib/components/curation/CurationFieldRow.svelte
+- Instance skin: Appearance tab and header picker removal (HOLODEX-427)
 - Design Metadata Enrichment Qa Checklist
-- Spec: Person Aliases (F23)
-- Handoff Spec: Smart playlist rules — Edit definition on the playlist page (F89)
-- Entity name-identity spec (F43)
-- HOLODEX-613.md
-- Handoff Spec: Video trimming (F88)
 - Plans HOLODEX 367
-- HOLODEX-601.md
-- Manager
-- .mergePromotions
-- repo/watch_test.go
-- resolvePoster
-- api/writeback_test.go
-- entityKind
-- .resolveFilm
-- Context
-- decisions_left_drain_test.go
+- Api Writeback Test
+- Repo Playlists
 - Web Package (3)
-- Spec: Tag set writeback (F72)
-- HOLODEX-599.md
+- Film Trashedfilmverdict
+- PersonGallery.svelte
 - Lib Searchedcaption
 - Lib Searchhistory Svelte
-- Phase 2 Spec: MCP Server + UI Polish
-- .enqueueTrim
-- Category entity: categories and tag_categories junction
+- Handlers
 - Pure resolver BaselineSource
-- Match
-- refresh/refresh_test.go
-- fs_test.go
-- Design handoff — Edit and remove a video's part and edition
-- Store
-- stressseed/enrichment.go
+- EnrichSourcesSummary.svelte
 - Lib Autoapply
-- Handoff Spec: Query language — nav search query mode and browse query chips (F87)
-- video-owner-mode-editing-handoff
-- HOLODEX-612.md
-- tagStream.test.ts
-- HOLODEX-614.md
-- NameEditControl shared component (docked pencil)
-- aliasseed/main.go
-- Spec: Studio as a first-class entity (F38)
+- Lib Candidateimage
+- Entity CLAUDE
+- Lib Taghierarchy
+- Plans HOLODEX 301
 - Specs Owner Session Persistence
 - Specs People Images
-- resolve_hints_test.go
-- name_test.go
+- Specs People Relationship Picker
 - Specs Windows Uac Manifest
-- Atomic batched writeback per file
-- link_templates_test.go
-- seedCountInto
-- DuplicateComparePanel.svelte
-- lib/components/video/trimPicker.ts
+- Docs Testing Strategy (6)
+- Enrich Link Templates Test
+- Entity Searchresultspanel (2)
+- Person Coreimageeditbutton
 - Lib Filmspeoplelayout
-- WindowVirtualizer
-- Context
-- repo/tag_delete_test.go
-- .enqueueRename
+- [id] +page (10)
+- Lib Navsearch Svelte
+- Design People Poster View Handoff (2)
 - Design People Source Of Truth Handoff (2)
 - Design Provider Render Hints Qa Checklist
 - HOLODEX-173
 - Plans HOLODEX 326
-- Plan
 - Plans HOLODEX 414
-- .resolvedFieldForVideo
-- tag-set-writeback-handoff
 - Specs Film Provider Enrichment Ux (2)
 - Specs Metadata Provider Contract (2)
 - Specs Stress Fixture
-- HOLODEX-186
-- Session log — append-only (cap: last 8 sessions; older → archive/)
-- Manual QA Checklist: Owner tooling hub + nav split (F35)
-- Session log — append-only (cap: last 8 sessions; older → archive/)
-- Spec: Rename media files from a template (F86)
-- Spec: Filter and sort on provider links and field values (F90)
-- Spec: Query language — AND, OR and NOT over Tags, people, studio, duration and provider match (F87)
-- Spec: Smart playlist rules — dates, a cap, playlists in queries, resolved fields, watch history and an on-page editor (F89)
-- Spec: Video Trimming (F88)
-- field_state_drain_test.go
+- Docs Testing Strategy (7)
+- BatchRunner
 - Claude Settings
-- Architecture Observability And Jobs (2)
-- film_studio_cascade_test.go
-- person_derived_test.go
 - Plans HOLODEX 455
 - Plans HOLODEX 464
-- image_fetch_test.go
-- newHTTPClient
-- Handoff Spec: Thumbnail frame picker (F84)
 - Plans HOLODEX 547
-- repo/related_test.go
-- repo/smart_playlists_test.go
 - Specs Delete Media
 - Specs Duplicate Videos
 - Specs Films Entity (3)
 - Specs Metadata Refresh (2)
-- tag_dashed_alias_test.go
 - Specs Video Playlists (2)
-- smart_playlists_internal_test.go
-- Context
+- Api Smart Playlists Internal Test
 - Testdata Gen
-- ADR-0002
-- Context
-- HOLODEX-325 Extract ExpandableText component
-- imageTileGroups.test.ts
-- HOLODEX-620 · Rename media files: On-writeback and Job modes (F86 second slice)
-- fakeVideoLookup
+- Routes +layout (2)
+- [id] +page (12)
+- Plans HOLODEX 190
 - Architecture Config And Settings
-- Architecture Deployment
-- Architecture Stack
 - Architecture Field Resolution (4)
 - Plans HOLODEX 114
 - Plans HOLODEX 218
 - Plans HOLODEX 419
 - Plans HOLODEX 448
 - Plans HOLODEX 490
-- repo/missing_since_test.go
 - Plans HOLODEX 557
-- part canonical field (ordinal-only, file layer)
-- HOLODEX-586 · Pickers and datalists search the server, not whole tables
-- Session log — append-only (cap: last 8 sessions; older → archive/)
-- Spec: Title Case for a video title (F92)
-- go_pkg_golang_org_x_sys_windows
-- Context
-- args_test.go
+- Specs Candidates Detail
+- [id] +page (13)
 - Codeql Codeql Config
-- Path
-- writeback_snapshots_test.go
-- writequeue_lanes_test.go
-- video_clone_test.go
-- repo/video_tags.go
-- Values
-- NewFilmBaseline
-- NewStudioBaseline
-- requireCoverTools
-- tagkeys_test.go
-- clearHarness
-- rename.test.ts
-- Handlers
+- Api Handlers Test (2)
+- writeJSON
 - Api Export Test
-- repo/writequeue_test.go
-- Architecture Images
-- Architecture Images (2)
-- Architecture Images (3)
-- Architecture Observability And Jobs (3)
-- Architecture Stack (2)
-- applyGenreWriteback
+- Api Duplicates Video (2)
 - Design Person Media Linking Handoff
 - Design Promote Override Fields Handoff
 - Design Provider Alias Skipped Line Handoff
-- .getStudioEvidence
 - Plans HOLODEX 212
-- .attachVideoTag
 - Plans HOLODEX 258
-- HOLODEX-578 · Moving thumbnails (F83)
 - Plans HOLODEX 341
 - Plans HOLODEX 383
 - Plans HOLODEX 386
-- HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354)
 - Plans HOLODEX 396
-- HOLODEX-626.md
 - Plans HOLODEX 413
-- Route
 - Plans HOLODEX 424
-- HOLODEX-604 · Whole-list scroll on every library list
 - Plans HOLODEX 449
 - Plans HOLODEX 459
-- refServer
-- enrich/sweep_test.go
-- Context
-- Context
 - Plans HOLODEX 543
 - Plans HOLODEX 545
-- repo/film_delete_test.go
-- Context
 - Specs Candidates Image
 - Specs Duplicates Pair Evidence
 - Specs Entity Identity (4)
@@ -602,207 +475,85 @@
 - Specs People Images (2)
 - Specs Stress Fixture (2)
 - Docs Testing Strategy (8)
-- film_links_test.go
-- HOLODEX-653 · Studio hover card (F94) and one studio logo box everywhere
-- HOLODEX-657 · Why a tag shows 0, and deleting a tag by hand
-- Studio entity pages handoff (F38)
+- Repo Identity Ops
 - Src App
 - Src App D
 - Extraction CLAUDE
-- Numbered ADR retirement into living topic docs
-- HOLODEX-613 · Video trimming (F88)
-- HOLODEX-658 · Tag delete waits behind a whole-library completeness re-score
-- store_test.go
-- extract_test.go
+- [id] +page (15)
+- [id] +page (16)
 - Github Dependabot
 - Workflows Pages
-- Architecture Deployment (2)
 - Screenshots Detail Cinematheque
 - Screenshots Grid Cinematheque
 - Plans HOLODEX 244
 - Plans HOLODEX 255
 - Plans HOLODEX 38
 - Plans HOLODEX 404
-- filmInjectionServer
 - Plans HOLODEX 499
-- genresServer
-- T
 - Plans HOLODEX 519
 - Plans HOLODEX 521
 - Plans HOLODEX 529
 - Plans HOLODEX 530
 - Plans HOLODEX 532
-- fakeStore
-- coverArtManager
 - Plans HOLODEX 549
-- .Present
-- Holodex marketing page (index.html)
 - Plans HOLODEX 561
-- loadFields
 - Plans HOLODEX 564
-- lib/runContext.ts
 - Plans HOLODEX 566
-- .getPersonCard
 - Plans HOLODEX 572
 - Plans HOLODEX 576
-- .runTagWritebackSync
 - Plans HOLODEX 583
-- ServerSearch
 - Workflows Release Candidate
-- UI Vocabulary
-- video-collision-verdict-handoff
-- HOLODEX-357.md
-- HOLODEX-598 · Duplicates: one lane per entity type, Videos-style compare for People and Studios
-- Spec: Choose the video poster in the writeback dialog (F85)
-- trash/page.svelte.test.ts
-- mergePair
-- PlaylistDefinitionEditor.svelte.test.ts
-- activityResponse
-- .cascadeFilmStudioHandler
-- .recordPlay
-- Health
-- stubThumbs
-- File rename
-- HOLODEX-102
-- HOLODEX-589 · Paged-list follow-ups: shared Load more everywhere, Tags manage-mode focus, lighter Tags pages
-- HOLODEX-607.md
-- HOLODEX-608 · Back from a video returns to the top of a list sorted by completeness
-- HOLODEX-610 · Clearing or rematching a person's provider leaves its images, aliases and link
-- HOLODEX-633 · Configurable rename character substitutions (F86 follow-up)
-- recordingSink
-- .enrichQueueForType
-- service_test.go
-- media_brief_test.go
-- NewPatternStore
-- Parse
-- Context
-- fragments_test.go
-- .collapsePersonAliases
-- lib/runJump.ts
-- HOLODEX-621 · Optional rename-template tokens (F86 follow-up)
-- HOLODEX-624 · Trim a Matroska file with FLAC audio
-- HOLODEX-650 · Cast set row: People edits reach the file
-- HOLODEX-654 · Geometry rungs for the studio hover card
-- HOLODEX-35 · Thumbnail frame picker (F84)
-- HOLODEX-611 · F87 Query language — AND/OR/NOT video search over tags, people, studio, duration and provider match
-- HOLODEX-629 · Won't-read-back line blames the wrong token (F86 bug)
-- HOLODEX-636 · Film parts collide as composite-key duplicates (writeback blocked)
-- HOLODEX-639 · Search by promoted fields
-- HOLODEX-641 · Trim carries cover images stored as video tracks
-- HOLODEX-645 · Duplicate videos by matching file facts
-- HOLODEX-647 · Title Case for a video title (F92)
-- Canonical field vocabularies (person, video, studio, film)
-- Spec: Thumbnail frame picker (F84)
-- Spec: Video composite-key collision check (F56.3, HOLODEX-270)
-- repo/decisions_test.go
-- Open
-- Context
-- FileNameRow.svelte.test.ts
-- RenamePlan.svelte.test.ts
-- VirtualRows.svelte.test.ts
-- PlayCounter
-- .appendAutoRegistered
-- maintenance.go
-- .deleteTag
-- Noop
-- HOLODEX-595 · Tag writeback sync dialog progress hangs at "0 of N"
-- HOLODEX-596 · Thumbnail regenerate is not owner-gated
-- HOLODEX-630 · {people} lists a person's alias beside their name (F86 bug)
-- HOLODEX-632 · File rename deletes illegal characters instead of substituting (F86 bug)
-- HOLODEX-635 · File names page crashes when a changed token has no recorded value (F86 bug)
-- HOLODEX-643 · Video page File name row doesn't update after a metadata edit
-- Context
-- .Recorded
-- Context
-- Context
-- GET /admin/activity read-model
-- studioimage_test.go
-- fakeIndex
-- file_cast_test.go
 - Go
 - Assets Tmdb Brand
 - Screenshots Detail Cinematheque (2)
 - Screenshots Grid Cinematheque (2)
-- lib/titleCase.ts
-- .getFilm
-- frontend_prod.go
-- spa.go
-- ConfirmDialog destructive reparent
-- HOLODEX-602 · session log archive
-- HOLODEX-638 · session log archive
-- .WatchedVideos
-- HOLODEX-644 · Duplicate videos skips pairs already labeled apart
-- HOLODEX-649 · Missing-field reads drain before they read
-- dropEchoes
-- sanitizeValue
-- .BuildVideoFromFile
-- fakeCompletenessStore
-- .ProviderMatches
-- Context
-- sweepOrphansOfType
-- .ReplaceProviderLinkTemplates
-- TestScanCountsInPassAmbiguityOnceRealRepo
-- .foldMoves
-- .process
-- RenamingCard.svelte.test.ts
-- repo/facet_not_applicable_test.go
-- workname_test.go
-- gateTestHandlers
-- .ProviderFieldHints
-- .RoundTrip
-- lib/browse.svelte.ts
-- lib/devSilence.ts
-- lib/listScroll.svelte.ts
-- changedSince
-- fakeStills
-- registry_test.go
-- .SeedIdentityReviewQueue
-- .RefreshTarget
-- VirtualVideoGrid.svelte.test.ts
-- lib/filmScenes.ts
-- pagedList.test.ts
-- svelte-check
-- @sveltejs/adapter-static
-- @sveltejs/kit
-- tailwindcss
-- @tailwindcss/vite
-- @types/node
-- svelte
-- rename/CLAUDE.md
-- shortDate
-- Owner merge select-mode List-view-only (RD2)
-- Shared mediaDensity doubled for poster grid (RD8)
-- home_runner_work_holodex_holodex_testdata_enrich_stub_personas_personas
-- ref_app
-- ref_node_assert
-- STUDIO_COLUMNS
+- [id] +page (17)
 
 ## God Nodes (most connected - your core abstractions)
-1. `itoa()` - 306 edges
-2. `newRepo()` - 257 edges
-3. `writeError()` - 172 edges
-4. `sampleVideo()` - 168 edges
-5. `Open()` - 157 edges
-6. `writeJSON()` - 139 edges
-7. `getJSONTok()` - 130 edges
-8. `Router()` - 127 edges
-9. `pathID()` - 123 edges
-10. `Server` - 108 edges
+1. `newRepo()` - 244 edges
+2. `itoa()` - 238 edges
+3. `Repo` - 236 edges
+4. `toMessage()` - 227 edges
+5. `sampleVideo()` - 157 edges
+6. `writeError()` - 154 edges
+7. `New()` - 118 edges
+8. `Open()` - 117 edges
+9. `writeJSON()` - 116 edges
+10. `pathID()` - 110 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Holodex showcase self-report` --semantically_similar_to--> `Holodex README`  [INFERRED] [semantically similar]
-  .showcase.md → README.md
-- `jumpToAnchor()` --indirect_call--> `section()`  [INFERRED]
-  web/src/lib/components/entity/EntityVideos.svelte → scripts/lib/worklog.mjs
-- `Dev docker compose (build from source)` --semantically_similar_to--> `Production self-host compose`  [INFERRED] [semantically similar]
-  docker-compose.yml → docker-compose.prod.yml
-- `hashFile()` --calls--> `Open()`  [INFERRED]
-  cmd/holodex/completeness_boot.go → internal/db/db.go
-- `hashFile()` --calls--> `Write()`  [INFERRED]
-  cmd/holodex/completeness_boot.go → internal/writeback/writeback.go
+- `Media page: the Maintenance rows` --references--> `title()`  [INFERRED]
+  docs/design/moving-thumbnails-handoff.md → testdata/stressseed/generate.go
+- `2. The folded chip` --references--> `sourceChips()`  [INFERRED]
+  docs/design/source-choices-restore-handoff.md → web/src/lib/f36.ts
+- `Gates — definition of done` --references--> `TestRegenerateThumbnailOwnerGated()`  [INFERRED]
+  docs/plans/HOLODEX-596.md → internal/api/thumbnail_test.go
+- `Gates — definition of done` --references--> `StoreVariant()`  [INFERRED]
+  docs/plans/HOLODEX-332.md → internal/entityimage/entityimage.go
+- `Measurements and tokens` --references--> `ProviderIcon`  [INFERRED]
+  docs/design/chip-row-provenance-handoff.md → internal/repo/provider_icons.go
 
 ## Import Cycles
-- None detected.
+- 4-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 4-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 4-file cycle: `internal/api/duplicates_test.go -> internal/api/duplicates_video_test.go -> internal/api/handlers.go -> internal/metadata/people_link_e2e_test.go -> internal/api/duplicates_test.go`
+- 4-file cycle: `internal/api/duplicates_test.go -> internal/api/duplicates_video_test.go -> internal/api/smart_playlists.go -> internal/metadata/people_link_e2e_test.go -> internal/api/duplicates_test.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/activity_dismiss_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/aliases_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/auth_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/categories_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/completeness_browse_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/completeness_detail_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/curation_collision_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/decisions_collision_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/decisions_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart.go -> internal/metadata/people_link_e2e_test.go -> internal/api/delete_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/activity_dismiss_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/aliases_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/auth_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/categories_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/completeness_browse_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
+- 5-file cycle: `internal/api/activity.go -> internal/thumbnail/coverart_integration_test.go -> internal/metadata/people_link_e2e_test.go -> internal/api/completeness_detail_test.go -> internal/api/duplicates_test.go -> internal/api/activity.go`
 
 ## Hyperedges (group relationships)
 - **Entity rename/merge propagation to video files** — docs_plans_holodex_551, docs_plans_holodex_552, docs_plans_holodex_553 [EXTRACTED 0.85]
@@ -816,14 +567,14 @@
 - **List state model (URL, storage, redirect return)** — docs_specs_list_toolbar_list_state_model, docs_specs_list_toolbar_redirect_return, docs_specs_list_toolbar_adr_114, docs_specs_list_toolbar_listScroll_snapshot [EXTRACTED 0.95]
 - **Owner session cookie lifecycle** — docs_specs_owner_session_persistence_os1_token_exchange, docs_specs_owner_session_persistence_os2_require_owner_cookie_or_header, docs_specs_owner_session_persistence_os3_signout, docs_specs_owner_session_persistence_os7_sliding_expiry [EXTRACTED 0.95]
 - **Enrichment image ingest guards (suppression, lock, dedup)** — docs_specs_people_images_enrichment_suppression, docs_specs_people_images_manual_image_precedence, docs_specs_people_images_content_hash_dedup, docs_specs_people_images_gallery_cap [EXTRACTED 0.95]
-- **People poster view component set** — docs_design_people_poster_view_handoff_personviewtoggle, docs_design_people_poster_view_handoff_personpostergrid, docs_design_people_poster_view_handoff_personpostercard, web_src_lib_viewpreference_svelte [EXTRACTED 0.95]
+- **People poster view component set** — docs_design_people_poster_view_handoff_personviewtoggle, docs_design_people_poster_view_handoff_personpostergrid, docs_design_people_poster_view_handoff_personpostercard, docs_design_people_poster_view_handoff_viewpreference [EXTRACTED 0.95]
 - **Person hero header work (302, 303, 305)** — docs_plans_holodex_302, docs_plans_holodex_303, docs_plans_holodex_305 [EXTRACTED 0.95]
 - **Person hover card chain (431 card, 435 ring button, 439 harness, 444 placement fix)** — docs_plans_holodex_431, docs_plans_holodex_435, docs_plans_holodex_439, docs_plans_holodex_444 [EXTRACTED 0.95]
 - **Additive /describe manifest extensions** — docs_specs_metadata_provider_contract_field_hints, docs_specs_metadata_provider_contract_brand_icon, docs_specs_metadata_provider_contract_preferred_search_pattern, docs_specs_metadata_provider_contract_resolve_hints, docs_specs_metadata_provider_contract_link_templates, docs_specs_metadata_provider_contract_rate_limit [EXTRACTED 0.95]
 - **Release pipeline (image build, release-please, promote by retag, scan)** — _github_workflows_image_image_workflow, _github_workflows_release_please_release_please_workflow, _github_workflows_release_release_workflow, _github_workflows_scan_scan_workflow, _github_workflows_provider_tmdb_provider_tmdb_workflow [EXTRACTED 0.95]
 - **Responsive width layout system** — docs_design_responsive_page_width_handoff_stage, docs_design_responsive_page_width_handoff_stage_grid, docs_design_responsive_page_width_handoff_field_grid, docs_design_responsive_page_width_handoff_density_ladder, docs_design_responsive_page_width_handoff_stage_aligned [EXTRACTED 0.95]
 - **Studio logo rendering family** — web_src_lib_components_entity_studiolinkcard, docs_design_studio_logo_link_card_handoff_studiolinkcard, web_src_lib_components_entity_studiologobox, web_src_lib_components_entity_studiolistrow [EXTRACTED 0.95]
-- **Tier-2 staged-select-then-Confirm decision flow** — docs_specs_two_tier_field_editing_tier2_fields, web_src_lib_components_curation_curationchip, web_src_lib_components_enrichment_provenancebadge, docs_specs_two_tier_field_editing_decision_api, docs_specs_two_tier_field_editing_explicit_confirm [EXTRACTED 0.95]
+- **Tier-2 staged-select-then-Confirm decision flow** — docs_specs_two_tier_field_editing_tier2_fields, docs_specs_two_tier_field_editing_curation_chip, web_src_lib_components_enrichment_provenancebadge, docs_specs_two_tier_field_editing_decision_api, docs_specs_two_tier_field_editing_explicit_confirm [EXTRACTED 0.95]
 - **Provider people[] to Person identity and headshot pipeline** — docs_specs_video_credits_people_people_array, docs_specs_video_credits_people_resolve_or_create_person, docs_specs_video_credits_people_person_external_ids, docs_specs_video_credits_people_download_assets, docs_specs_video_credits_people_relink_video_people [EXTRACTED 0.95]
 - **Media page writeback poll fixes (419 uncapped wait, 420 refusal settle)** — docs_plans_holodex_419, docs_plans_holodex_420, docs_plans_holodex_419_wait_for_video_writeback [EXTRACTED 0.95]
 - **ADR to topic doc consolidation batches** — docs_plans_holodex_531, docs_plans_holodex_533, docs_plans_holodex_534, docs_plans_holodex_537 [EXTRACTED 1.00]
@@ -842,6 +593,7 @@
 - **Surfaces rendering the part fact via partBadgeLabel** — docs_design_media_parts_handoff_card_badge_bottom_left, docs_design_media_parts_handoff_media_header_part_pill, docs_design_media_parts_handoff_film_full_film_row_pill, docs_design_media_parts_handoff_owner_queue_rows_pill [EXTRACTED 1.00]
 - **Provider traffic safety stack (bucket, 429 pause, breaker)** — docs_specs_entity_refresh_sweep_per_provider_token_bucket, docs_specs_entity_refresh_sweep_429_retry_after_back_pressure, docs_specs_entity_refresh_sweep_per_provider_circuit_breaker, docs_specs_entity_refresh_sweep_rate_limit_describe_declaration [EXTRACTED 1.00]
 - **Relationship pickers share AttachedChip idiom** — web_src_lib_components_entity_personpicker, web_src_lib_components_entity_studiopicker, web_src_lib_components_film_filmstudiocascadedialog, web_src_lib_components_entity_attachedchip [EXTRACTED 1.00]
+- **Ring badge mount surfaces** — docs_design_completeness_ring_badge_handoff_video_card_chip, docs_design_completeness_ring_badge_handoff_people_studio_rows, docs_design_completeness_ring_badge_handoff_person_poster_card, web_src_lib_components_completeness_completenessring [EXTRACTED 1.00]
 - **Shared external id detection producers** — docs_specs_duplicates_shared_external_id_spine_backfill, docs_specs_duplicates_shared_external_id_write_guard, docs_specs_duplicates_shared_external_id_boot_sweep, docs_specs_duplicates_shared_external_id_queue_writer [EXTRACTED 1.00]
 - **Staged source selection with Confirm** — docs_design_two_tier_field_editing_handoff_sourcebadge, docs_design_two_tier_field_editing_handoff_curationchip_radio_mode, docs_design_two_tier_field_editing_handoff_f36_ts_sourcechips_resolveselection, docs_design_two_tier_field_editing_handoff_staged_selection_with_explicit_confirm_cancel, docs_design_two_tier_field_editing_handoff_f36_decision_api_put_delete_decision [EXTRACTED 1.00]
 - **Stage layout decisions: File regroup, shelf band, overview in rail** — docs_design_media_detail_stage_layout_handoff_file_joins_enrichment_group, docs_design_media_detail_stage_layout_handoff_shelf_breaks_width_cap, docs_design_media_detail_stage_layout_handoff_overview_moves_to_rail [EXTRACTED 1.00]
@@ -859,7 +611,7 @@
 - **Bare image plus halo pattern across entity images** — docs_design_image_plate_handoff_option_b_bare_image_plus_halo, docs_design_image_plate_handoff_studiologobox_component, docs_design_image_plate_handoff_entityimageslot_component, docs_design_film_enrichment_handoff_entityimageslot_fit_cover_prop [INFERRED 0.75]
 - **Writeback sync and status cluster (323, 335, 336)** — docs_plans_holodex_323, docs_plans_holodex_335, docs_plans_holodex_336 [INFERRED 0.75]
 - **Long-text field parity across media, film and person pages** — docs_plans_holodex_361, docs_plans_holodex_364, docs_plans_holodex_365 [INFERRED 0.85]
-- **Browser-driven harnesses for layout and navigation (geometry, nav, component)** — docs_testing_strategy_geometry_harness, web_geometry_nav, docs_testing_strategy_component_test_harness [INFERRED 0.85]
+- **Browser-driven harnesses for layout and navigation (geometry, nav, component)** — docs_testing_strategy_geometry_harness, docs_testing_strategy_nav_harness, docs_testing_strategy_component_test_harness [INFERRED 0.85]
 - **List place-restore behaviours on Back, reload and link arrival** — docs_testing_strategy_list_scroll_reload, docs_testing_strategy_snapshot_write_staleness, docs_testing_strategy_restore_only_on_return, docs_testing_strategy_hash_anchor_landing, docs_testing_strategy_list_state_model [INFERRED 0.85]
 - **Enrich picker candidate row features** — docs_design_candidates_detail_handoff_candidate_details_toggle, docs_design_candidates_image_handoff_candidate_thumbnail_slot, docs_design_candidates_image_per_kind_handoff_kind_shaped_slot_box, docs_design_candidates_detail_handoff_enrichpicker [INFERRED 0.85]
 - **Film-derived value propagation** — docs_plans_holodex_513, docs_plans_holodex_514, docs_plans_holodex_515 [INFERRED 0.85]
@@ -874,703 +626,812 @@
 - **Tag writeback contract: exclusion, file tag contract, set writeback, genre writeback source** — docs_specs_tag_writeback_exclusion, docs_specs_tag_set_writeback, docs_specs_tag_governance_and_video_enrichment_genre_writeback, docs_specs_tag_writeback_exclusion_file_tag_contract [INFERRED 0.85]
 - **Writeback dialog cockpit, tag set and poster chooser** — docs_plans_holodex_400, docs_plans_holodex_401, docs_plans_holodex_403 [INFERRED 0.85]
 
-## Communities (773 total, 103 thin omitted)
+## Communities (504 total, 93 thin omitted)
 
-### Community 0 - "go_pkg_context"
+### Community 0 - "Field Claims & Promotion API"
+Cohesion: 0.29
+Nodes (18): categoryTagIDsBody, claimBody, claimView, enrichRoute, mediaBrief, promotionBody, promotionView, readbackGapView (+10 more)
+
+### Community 1 - "Repo & Provider Test Harness"
+Cohesion: 0.02
+Nodes (354): getBody(), TestListItemsCarryRef(), TestModelMarshalRef(), TestNestedEntitiesCarryRef(), TestNestedRouteAcceptsRef(), TestNonEntityRouteRejectsRef(), TestFieldsFromRowsHidesInternal(), TestManifest_DecodeBackwardCompat() (+346 more)
+
+### Community 2 - "Write Queue & Film Videos"
+Cohesion: 0.01
+Nodes (55): Noop, recordingSink, storedAsset, fakeResolver, fakeCompletenessStore, fakeFilmRepo, fakePersonRepo, fakeStudioRepo (+47 more)
+
+### Community 3 - "Server Bootstrap & Backfills"
 Cohesion: 0.05
-Nodes (20): trashItem, go_pkg_context, go_pkg_crypto_rand, go_pkg_database_sql, go_pkg_errors, go_pkg_fmt, go_pkg_github_com_fsnotify_fsnotify, go_pkg_golang_org_x_time_rate (+12 more)
-
-### Community 1 - "repo/categories_test.go"
-Cohesion: 0.27
-Nodes (12): Context, Repo, T, mustVideoID(), TestCategoriesForTag(), TestCategoryCrossTableCollision(), TestCategoryCRUD(), TestCategoryTagAssignment() (+4 more)
-
-### Community 2 - "sink_test.go"
-Cohesion: 0.05
-Nodes (44): PortraitBannerError, fakeFilmRepo, fakePersonRepo, fakeStudioRepo, FilmRepo, personRepo, Sink, StudioRepo (+36 more)
-
-### Community 3 - "Server"
-Cohesion: 0.09
-Nodes (56): actorsItem, filmPut(), Response, T, TestFilmPeopleRolesCRUD(), filmDelete(), filmPatch(), filmPost() (+48 more)
+Nodes (176): clearEnv, iconEnv, partsFixture, backfillDashedTagAliases(), backfillPersonLinks(), backfillStudioLinks(), main(), newLogger() (+168 more)
 
 ### Community 4 - "writeError"
-Cohesion: 0.07
-Nodes (33): curationBody, Handlers, Request, ResponseWriter, validateCurationBody(), validCurationAction(), decodeJSON(), Handlers (+25 more)
-
-### Community 5 - "Service"
 Cohesion: 0.06
-Nodes (40): assetFetcher, ImageSink, Manifest, ProviderClient, SourceInfo, assetRoleFor(), T, TestSanitizeImageURL() (+32 more)
+Nodes (14): Handlers, decodeJSON(), Handlers, Handlers, rateLimitedLine(), Handlers, Handlers, pathID() (+6 more)
 
-### Community 6 - "personDecisionServer"
-Cohesion: 0.16
-Nodes (38): claimServer(), claimURL(), getJSONList(), Repo, T, TestClaim_ClearRestoresRow(), TestClaim_ClearsPromotionAndDoesNotRestoreIt(), TestClaim_DanglingTargetIsInert() (+30 more)
+### Community 5 - "Enrichment Service & Assets"
+Cohesion: 0.02
+Nodes (94): refreshAllResult, resolveCounter, Asset, AssetClient, assetFetcher, Candidate, EnrichRepo, EnrichResult (+86 more)
 
-### Community 7 - "go_pkg_strings"
+### Community 6 - "sendDecision"
+Cohesion: 0.05
+Nodes (71): actorsItem, peopleDecisionServer(), TestCurationAPI_NonPersonFieldSkipsCollisionGate(), TestCurationAPI_PeopleCollision(), TestCurationAPI_PeopleCollision_Suppress(), TestCurationAPI_PersonFieldNotMapped(), putDecisionRaw(), rawRequest() (+63 more)
+
+### Community 7 - "Media Detail Page"
+Cohesion: 0.01
+Nodes (128): cameFromInApp, canonicalResolved, canWriteback, completeness, confirmMode, deepLinkedMissing, deleteBusy, deleteError (+120 more)
+
+### Community 8 - "Playlist & Alias API Tests"
 Cohesion: 0.03
-Nodes (46): categoryTagIDsBody, claimBody, claimView, enrichRoute, filmVideoCandidate, heldBackItem, mediaBrief, promotionBody (+38 more)
+Nodes (204): briefRow, mediaIDsBody, TestDismissJobRuns_OwnerGatedAndIdempotent(), aliasList(), sendTok(), TestAddAliasConflict409(), TestAliasEndpointsGatedAndValidated(), TestGetPersonIncludesAliases() (+196 more)
 
-### Community 8 - "getJSONTok"
+### Community 9 - "Film Video Repo Tests"
 Cohesion: 0.06
-Nodes (109): mediaIDsBody, go_pkg_path, T, TestCategoryEndpoints(), TestResolveOrCreateTagEndpoint(), TestListPeople_OwnerSortAndFilterGated(), TestListStudios_OwnerSortAndFilterGated(), TestVisitorDecisionsRefusedAtEveryEntryPoint() (+101 more)
+Nodes (87): newRepoDB(), contentFP(), TestSetContentFingerprintTouchesNothingElse(), TestUpsertVideoStoresContentFingerprint(), TestFileTags_RecordedAtUpsert(), TestTagIdentityKeys(), TestHardDeleteFilmCleansUp(), filmAliases() (+79 more)
 
-### Community 9 - "newRepoDB"
-Cohesion: 0.10
-Nodes (59): DB, newRepoDB(), contentFP(), DB, NullString, T, TestSetContentFingerprintTouchesNothingElse(), TestUpsertVideoStoresContentFingerprint() (+51 more)
+### Community 10 - "Entity Completeness Repo"
+Cohesion: 0.03
+Nodes (52): FacetSummary, PersonCard, Gates — definition of done, facetSummaries(), missingKey(), sameCompletenessRow(), sameIntPtr(), decodeFilmItems() (+44 more)
 
-### Community 10 - "repo.go"
-Cohesion: 0.14
-Nodes (17): shownClause(), ftsPrefixQuery(), Film, Studio, labelExpr(), missingFacetClause(), namedBaseQuery(), personLabelExpr() (+9 more)
+### Community 11 - "Video"
+Cohesion: 0.03
+Nodes (67): entityCompletenessBatch, ExternalLink, FilmBilledCredit, filmVideoCandidate, PersonCompleteness, relinkContext, StudioCompleteness, VideoCompleteness (+59 more)
 
-### Community 11 - "EnrichmentRow"
+### Community 12 - "Review Queue & Provider Aliases"
+Cohesion: 0.03
+Nodes (69): Category, EntityRef, Tag, PersonCredit, resolveOrCreatePerson(), nameCollidesInTable(), curationNorm(), tagNorm() (+61 more)
+
+### Community 13 - "Field Decisions & Studio Cascade"
+Cohesion: 0.04
+Nodes (26): curationBody, decisionBody, filmStudioCascadeResult, Handlers, validateCurationBody(), validCurationAction(), decodeDecisionBody(), Handlers (+18 more)
+
+### Community 14 - "Purge & Maintenance"
+Cohesion: 0.04
+Nodes (33): heldView, maintenanceView, trashItem, redactWritebackStatusForVisitor(), JobRun, TrashItem, scanTrash(), FilmLabel() (+25 more)
+
+### Community 15 - "ExtraMetadata"
 Cohesion: 0.09
-Nodes (22): ExternalLink, FilmBilledCredit, Handlers, Context, ResolvedField, Handlers, Context, Person (+14 more)
-
-### Community 12 - "review_queue.go"
-Cohesion: 0.20
-Nodes (17): looseKeyExpr(), sqlStringLit(), dropReviewPairsFor(), entityNamesUnion(), FlagNearMiss(), flagNearMissForName(), fuzzyVariationList(), Context (+9 more)
-
-### Community 13 - ".setCuration"
-Cohesion: 0.43
-Nodes (4): Handlers, Context, Request, ResponseWriter
-
-### Community 14 - "routes/tags/+page.svelte"
-Cohesion: 0.07
-Nodes (21): applyParent(), bulkAddToCategory(), bulkRemoveFromCategory(), categoryPickerApplied(), closeCreate(), confirmDeleteCategory(), fillCategories(), keepCreateBoth() (+13 more)
-
-### Community 15 - "refresh/refresh.go"
-Cohesion: 0.15
-Nodes (19): extraPairs(), fileLayerChanged(), Context, ExtraMetadata, Logger, Person, Tag, Time (+11 more)
+Nodes (16): stubFileExtractor, ExtraMetadata, extraPairs(), fileLayerChanged(), Report, Service, SourceResult, personNames() (+8 more)
 
 ### Community 16 - "Complete"
-Cohesion: 0.25
-Nodes (17): actionableCandidate(), classifyTier(), Complete(), ResolvedField, fld(), T, TestComplete_ComputedFieldNeverScored(), TestComplete_CuratableIsPlainTextReplaceOnly() (+9 more)
+Cohesion: 0.09
+Nodes (26): 2026-10-20 · session, Dropped — newest first (the reason is the point), HOLODEX-589 · Paged-list follow-ups: shared Load more everywhere, Tags manage-mode focus, lighter Tags pages, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority), ForNamespace(), ForProvider(), TestForNamespace() (+18 more)
 
-### Community 17 - "Scanner"
-Cohesion: 0.07
-Nodes (23): DirEntry, buildVideo(), dirPrefix(), Context, Duration, ExtraMetadata, FileInfo, Mutex (+15 more)
+### Community 17 - "Scanner & Watcher"
+Cohesion: 0.05
+Nodes (23): Extracted, ScanStatus, ScanSummary, TestMoveDetail(), buildVideo(), isMedia(), moveDetail(), plural() (+15 more)
 
-### Community 18 - "Handlers"
+### Community 18 - "Owner Auth & Sessions"
+Cohesion: 0.05
+Nodes (15): Health, rescanner, scanStatusSource, staleRef, thumbnailer, WriteBatchFunc, wantsCompleteness(), Handlers (+7 more)
+
+### Community 19 - "Resolver Decision Tests"
 Cohesion: 0.06
-Nodes (35): rescanner, scanStatusSource, searchMetrics, thumbnailer, Cache, FacetValue, fileExists(), Handlers (+27 more)
+Nodes (97): decide(), providerCandidate(), TestResolve_CandidatesListFileAndMatchedProviders(), TestResolve_DecisionAdoptProvider(), TestResolve_DecisionKeepFileOverridesMappingOrder(), TestResolve_DecisionManualLiteral(), TestResolve_DeclaredBaseline_StaysKnowable(), TestResolve_Edition_TagBeatsFilename() (+89 more)
 
-### Community 19 - "stubField"
-Cohesion: 0.13
-Nodes (38): T, suppressed(), TestRemoved_EveryValueRemovedKeepsFieldForOwnerOnly(), TestRemoved_ListsStoredSpellingAndNotSent(), TestRemoved_ManualAddCountsAsSent(), TestRemoved_NotOnReplaceFieldsOrOtherActions(), TestRemoved_OptionOffIsUnchanged(), TestRemoved_PersonBaseline() (+30 more)
+### Community 20 - "Film Detail Page"
+Cohesion: 0.03
+Nodes (77): FilmBilledCredit, FilmVideo, actionError, aliases, applyDetail(), attachedVideoCount, attachOpen, billedAbsent (+69 more)
 
-### Community 20 - "newRepo"
+### Community 21 - "Frontend Types & ADR Refs"
+Cohesion: 0.03
+Nodes (70): ADR-0006, ADR-0028, ADR-0036, ADR-0056, ADR-0080, ADR-0099, ADR-0108, RFC-3339 (+62 more)
+
+### Community 22 - "Scanner Extraction Tests"
+Cohesion: 0.08
+Nodes (53): TestBuildVideoFromFileForcesExtractWithoutPersisting(), TestExtractionHook(), TestExtractionHook_ErrorDoesNotFailScan(), contentFingerprint(), TestBuildVideoFromFileCarriesFingerprint(), TestScanBackfillsFingerprintWithoutReextract(), TestScanRefreshesFingerprintOnInPlaceChange(), TestScanStoresFingerprintOnInsert() (+45 more)
+
+### Community 23 - "API Handler Tests"
+Cohesion: 0.06
+Nodes (66): externalLinksEnv, TestEnrichQueue_IncludesFilms(), seedPeople(), TestCategoriesPagedOnlyWithLimit(), TestPeopleLetterOffsets(), TestPeopleListPaging(), TestPeopleRandomPagingTiles(), walkPages() (+58 more)
+
+### Community 24 - "Thumbnail Manager"
 Cohesion: 0.04
-Nodes (90): T, TestClaims_SetClearsPromotionInSameWrite(), TestClaims_SetListClear(), T, TestCurationForEntities_Batch(), T, TestExpiredSoftDeletedAndHardDelete(), TestRestore() (+82 more)
+Nodes (17): stubThumbs, ThumbnailCandidate, writeAtomic(), absPath(), lastLine(), scaleArgs(), seekSeconds(), TestScaleArgs() (+9 more)
 
-### Community 21 - "lib/types.ts"
-Cohesion: 0.01
-Nodes (207): ADR-0006, ADR-0028, ADR-0036, ADR-0056, ADR-0073, ADR-0080, ADR-0081, ADR-0108 (+199 more)
-
-### Community 22 - "scanner_test.go"
-Cohesion: 0.17
-Nodes (36): T, TestBuildVideoFromFileForcesExtractWithoutPersisting(), T, TestExtractionHook(), TestExtractionHook_ErrorDoesNotFailScan(), Logger, New(), activeCount() (+28 more)
-
-### Community 23 - "getJSON"
-Cohesion: 0.06
-Nodes (84): externalLinksEnv, aliasServer(), Repo, T, TestAddAliasConflict409(), TestAliasEndpointsGatedAndValidated(), TestGetPersonIncludesAliases(), TestMergeEndpoint() (+76 more)
-
-### Community 24 - "thumbnail/ffmpeg.go"
-Cohesion: 0.13
-Nodes (18): go_pkg_runtime, absPath(), buildArgs(), Context, Manager, lastLine(), wrapNice(), Context (+10 more)
-
-### Community 25 - "decisionsFromRows"
-Cohesion: 0.11
-Nodes (27): PersonCompleteness, StudioCompleteness, VideoCompleteness, attachEnriched(), completenessRow(), Handlers, Completeness, Context (+19 more)
+### Community 25 - "Person Detail Page"
+Cohesion: 0.04
+Nodes (63): PersonDetailResponse, actionError, aliases, applyPersonDetail(), bioEditOpen, bioField, busy, clearProvider() (+55 more)
 
 ### Community 26 - "Design Handoff: Extract from filename on media detail page (F48.5a)"
 Cohesion: 0.15
-Nodes (24): Auto-apply defaults off, Design Handoff: Extract from filename on media detail page (F48.5a), Dry-run preview non-goal, EntityPickerDialog, Extract from filename ghost button, ExtractionPreviewDialog component, ExtractionQueueRow component, filename namespace in entity_enrichment shadow store (+16 more)
+Nodes (20): Design Handoff: Extract from filename on media detail page (F48.5a), EntityPickerDialog, Extract from filename ghost button, ExtractionPreviewDialog component, ExtractionQueueRow component, filename namespace in entity_enrichment shadow store, HOLODEX-194, Inline From filename review panel (five states) (+12 more)
 
-### Community 27 - "sampleVideo"
+### Community 27 - "Frontend API Client"
+Cohesion: 0.04
+Nodes (55): ADR-0073, ADR-0081, ENTITY_BASE, EntityListOpts, EntityListPage, entityListQuery(), PersonImageURLOpts, queueQuery() (+47 more)
+
+### Community 28 - "Entity Identity Card Design"
 Cohesion: 0.06
-Nodes (90): countPeople(), Person, Repo, T, Video, hasVideoTitle(), personIDByName(), TestAliasesSurviveRescan() (+82 more)
+Nodes (49): ADR-096 entity identity card, AliasPanel, Display as (HOLODEX-378), DisplayNameLine owner-only, Design handoff - Entity identity card (F60), edition canonical field (HOLODEX-377), Edition pill and + Set edition on film page, entity-identity-handoff (F43) (+41 more)
 
-### Community 28 - "Design handoff - Entity identity card (F60)"
-Cohesion: 0.06
-Nodes (58): ADR-096 entity identity card, AliasPanel, OQ1 deep link to media page, Display as (HOLODEX-378), DisplayNameLine owner-only, Design handoff - Entity identity card (F60), edition canonical field (HOLODEX-377), Edition pill and + Set edition on film page (+50 more)
-
-### Community 29 - "routes/+page.svelte"
-Cohesion: 0.02
-Nodes (82): web_src_app, clickHeader(), #each(), sort(), closeJump(), onJumpFocusOut(), busy, chipCount (+74 more)
+### Community 29 - "Tags Admin Page"
+Cohesion: 0.03
+Nodes (81): actionConflict, actionInput, actionNearMiss, activeView, baseColumns, bulkAddToCategory(), bulkBusy, bulkError (+73 more)
 
 ### Community 30 - "resolver.go"
-Cohesion: 0.11
-Nodes (55): FieldDecision, SplitMulti(), applyCasing(), baselineValue(), BrowseTitle(), decidedItem(), fieldGather(), fileCoverItem() (+47 more)
+Cohesion: 0.04
+Nodes (94): filmField(), filmFieldByCanonical(), filmFields(), TestFilmFields_NameSourcesAreBaselineThenProviderTitle(), applyGenreWriteback(), genreWritebackFieldValues(), personField(), personFieldByCanonical() (+86 more)
 
 ### Community 31 - "writeback/writeback.go"
-Cohesion: 0.12
-Nodes (40): go_pkg_encoding_xml, Context, imageFile(), T, TestWriteMKV_TitleAndTagsReadBackEverywhere(), T, TestWriteBatchRefusesTooLongName(), TestWriteBatchWritesNameAtLimit() (+32 more)
+Cohesion: 0.03
+Nodes (149): NewExtractor(), requireCoverTools(), testReplacesOtherFormatCover(), TestWriteMKVWithFFmpeg_ReplacesOtherFormatCoverKeepsFont(), TestWriteMKVWithMkvpropedit_ReplacesOtherFormatCoverKeepsFont(), TestEditionRoundTrip_BothContainers(), checkNotFragmented(), ffmpegArg() (+141 more)
 
-### Community 32 - "stubMontages"
-Cohesion: 0.18
-Nodes (7): stubMontages, Context, ParseMode(), Config, Mode, Stats, Status
+### Community 32 - "Manager"
+Cohesion: 0.05
+Nodes (18): activityResponse, activitySystem, stubMontages, extractionGroups(), TestExtractionGroups(), SplitJoined(), Mode, Stats (+10 more)
 
 ### Community 33 - "tinyJPEG"
+Cohesion: 0.12
+Nodes (31): tagImageEnv, filmImageServer(), solidJPEG(), TestFilmImage_BannerRequiresLandscape(), TestFilmImage_InvalidRole(), TestFilmImage_MutationsRequireOwner(), TestFilmImage_ReplaceAdvancesVersion(), TestFilmImage_UploadServeDelete() (+23 more)
+
+### Community 34 - "Tag Category Detail Page"
+Cohesion: 0.05
+Nodes (54): aliasHint(), toMessage(), openFlip(), aliases, applyParent(), attachChild(), catError, catPickerOpen (+46 more)
+
+### Community 35 - "Enrichment Gate Tests"
 Cohesion: 0.09
-Nodes (53): iconEnv, tagImageEnv, filmImageServer(), Repo, T, solidJPEG(), TestFilmImage_BannerRequiresLandscape(), TestFilmImage_DeleteClearsProviderRow() (+45 more)
+Nodes (36): gateTestHandlers(), TestGateImageURL_MergedField(), TestServiceRecordSearched_AppliedDetail(), TestServiceResolveGatesImageURL(), newSvc(), TestDownloadAssetsFirstSuccessPerRole(), TestEnrichAssetFailureIsNonFatal(), TestEnrichDownloadsAssets() (+28 more)
 
-### Community 34 - "lib/query.ts"
-Cohesion: 0.04
-Nodes (80): ApiError, buildQuery(), filtersToParams(), toMessage(), parsedExpr(), allChips(), capReadout(), chipAtFault() (+72 more)
+### Community 36 - "Person Gallery"
+Cohesion: 0.10
+Nodes (21): busy, dragging, error, frameClass, frameEl, imgEl, offsetX, offsetY (+13 more)
 
-### Community 35 - "NewFake"
-Cohesion: 0.09
-Nodes (67): passthroughFetcher, rvEnv, withTwoProviders(), TestServiceRecordSearched_AppliedDetail(), TestServiceResolveGatesImageURL(), NewStore(), Repo, Service (+59 more)
-
-### Community 36 - "lib/cropGeometry.ts"
-Cohesion: 0.43
-Nodes (5): CORE_ROLE_ASPECT, cropAffine, CropInput, cropTargetSize(), CoreRole
-
-### Community 37 - ".resolveStudio"
+### Community 37 - "filters.ts"
 Cohesion: 0.15
-Nodes (12): relinkContext, Handlers, Context, ExtraMetadata, Video, Handlers, Context, Request (+4 more)
+Nodes (13): buildQuery(), OWNER, PUBLIC, {
+		sort = $bindable(),
+		owner = false,
+		extra = [],
+		options = MEDIA_SORTS as unknown as readonly SortOption<T>[],
+		compact = false,
+		onchange
+	}, DEFAULT_SORT, filtersToParams(), MEDIA_SORTS, paramsToFilters() (+5 more)
 
-### Community 38 - "newRVEnv"
-Cohesion: 0.16
-Nodes (32): reqTokBody(), rvEnv, DB, ExtraMetadata, Handlers, Repo, Store, T (+24 more)
+### Community 38 - "Studio Detail Page"
+Cohesion: 0.05
+Nodes (48): SkippedAlias, StudioDetailResponse, StudioImageRole, actionError, aliases, apply(), busy, clearProvider() (+40 more)
 
 ### Community 39 - "People Images Design"
 Cohesion: 0.09
-Nodes (35): ADR-038 person images, CropEditor, Design System: People Images (F25) pattern extension, Flourishes attach to hook class in app.css, Gallery uniform 1x1 thumbnails with lightbox, Image states loading/empty/ready/error, ImageUploader, People Images spec F25 (+27 more)
+Nodes (30): ADR-038 person images, CropEditor, Design System: People Images (F25) pattern extension, Image states loading/empty/ready/error, ImageUploader, People Images spec F25, PersonAvatar, PersonBanner (+22 more)
 
-### Community 40 - "ref_node_test"
-Cohesion: 0.10
-Nodes (17): ADR-0001, ref_node_child_process, ref_node_test, config, tracked, cmp(), parseRelease(), promotionTags() (+9 more)
+### Community 40 - "Playlist Detail Page"
+Cohesion: 0.04
+Nodes (52): FilterLabel, filterLabels(), loadScopeNames(), scopeIds(), SCOPES, MediaQuery, mediaSchema, PlaylistStaleRef (+44 more)
 
 ### Community 41 - "Project Working Agreements"
 Cohesion: 0.05
-Nodes (56): Adoption vs precedence metadata UX layers, Change-routing rules (gates), Core model: baseline file layer + enrichment shadow + pure resolver, Design phase pushes, does not open a PR, Graphify committed snapshot policy, Branch to Jira linkage and transitions, Pre-commit checklist, Holodex Project Working Agreements (+48 more)
+Nodes (44): Holodex Project Working Agreements, Flightplan config (gates, postures, phases), Seven flightplan gates, Jira tracker HOLODEX config, Design to build phase boundary, Gate postures (full, feature, backend, ui, infra, chore), Worklog docs/plans configuration, Doc types rule: spec, architecture, design (+36 more)
 
-### Community 42 - "RunJumpPopover.svelte"
-Cohesion: 0.06
-Nodes (40): use:dismissable action, Whole-run details fetch and loading placeholders, NextUpStrip run strip, Query input with live caption, Roving tabindex keyboard model, n of N trigger button, Typing rules (number vs title search), Virtualised fixed-height run list (+32 more)
+### Community 42 - "Run Jump Popover"
+Cohesion: 0.07
+Nodes (42): use:dismissable action, Whole-run details fetch and loading placeholders, Query input with live caption, Roving tabindex keyboard model, Typing rules (number vs title search), Virtualised fixed-height run list, active, caption (+34 more)
 
-### Community 43 - "New"
-Cohesion: 0.16
-Nodes (15): Context, Duration, Logger, Time, New(), Context, JobRun, T (+7 more)
+### Community 43 - "Maintenance Swap & Rate Limits"
+Cohesion: 0.07
+Nodes (18): ErrProviderPaused, errRateLimited, fakeClock, parseRetryAfter(), sleepCtx(), newFakeClock(), TestPacerPauseReturnsImmediately(), TestParseRetryAfter() (+10 more)
 
-### Community 44 - "Node"
-Cohesion: 0.09
-Nodes (39): EntityIDs(), RewriteID(), T, isCode(), TestHiddenFieldIsOwnerOnly(), TestMappedFieldsParse(), TestNeedsIndex(), TestNormValue() (+31 more)
-
-### Community 45 - "thumbnail/manager_test.go"
-Cohesion: 0.23
-Nodes (23): Manager, T, newFakeRepo(), readString(), TestDisabledManagerNoops(), TestExtractEmbedded(), testManager(), TestProcessGeneratesAndMarks() (+15 more)
-
-### Community 46 - "lib/run.ts"
-Cohesion: 0.12
-Nodes (21): ENTITY_KEYS, loadRun(), mulberry32(), neighbours, nextPass(), parseRunParam(), queryLabel(), Run (+13 more)
-
-### Community 47 - "imagetools.mjs"
+### Community 44 - "ListTable.svelte"
 Cohesion: 0.11
-Nodes (31): ADR-0035, execDetailed(), execFileAsync, IMAGES, inspectDigest(), inspectImageConfig(), isAbsent(), ADR-0070 (+23 more)
+Nodes (25): clickHeader(), Column, {
+		columns,
+		items,
+		key,
+		href,
+		sort,
+		sorts,
+		owner,
+		onsort
+	}, shown, sortLabel, completeness, MEDIA_COLUMNS, PEOPLE_COLUMNS (+17 more)
+
+### Community 45 - "New"
+Cohesion: 0.17
+Nodes (16): TestExtractCoverArt_ReadsCoverRelocatedByMkvpropedit(), assertDecodedWidth(), coverArtManager(), pngOfWidth(), TestWriteCoverArtTiersScaling(), TestWriteCoverArtTiersWithinBothCaps(), TestGenerateFrameRealFfmpeg(), New() (+8 more)
+
+### Community 46 - "Lib Run"
+Cohesion: 0.09
+Nodes (41): toggle(), sortScenes(), forgetPlaylist(), loadPlaylist(), ENTITY_KEYS, loadRun(), mulberry32(), neighbours (+33 more)
+
+### Community 47 - "Lib Imagetools"
+Cohesion: 0.10
+Nodes (34): ADR-0035, execDetailed(), execFileAsync, IMAGES, inspectDigest(), inspectImageConfig(), isAbsent(), ADR-0070 (+26 more)
 
 ### Community 48 - "scripts/ repo tooling"
 Cohesion: 0.40
-Nodes (6): Film keys on (nameKey, year), Never publish external id bytes, Probe anonymization rule, Probes are read-only, scripts/ repo tooling, Verify probe against throwaway migrated database
+Nodes (4): Film keys on (nameKey, year), Probes are read-only, scripts/ repo tooling, Verify probe against throwaway migrated database
 
-### Community 49 - ".personResolve"
-Cohesion: 0.09
-Nodes (29): filmField(), filmFields(), Source, T, TestFilmFields_NameSourcesAreBaselineThenProviderTitle(), TestFilmReleaseYear(), Handlers, Person (+21 more)
-
-### Community 50 - "mcp.go"
+### Community 49 - "Routes +page"
 Cohesion: 0.06
-Nodes (44): RefKindError, go_pkg_github_com_mark3labs_mcp_go_server, Request, ParseRef(), routeKind(), TestParseRef(), filterNamed(), CallToolRequest (+36 more)
+Nodes (41): actions, activeChips, activeParams, activeQs, activeView, clearAll(), currentFilters(), editBusy (+33 more)
 
-### Community 51 - "feature-claims.mjs"
+### Community 50 - "Mcp Mcp"
+Cohesion: 0.07
+Nodes (30): RefKindError, Handlers, ParseRef(), routeKind(), TestEntityRoutesAcceptRef(), TestParseRef(), filterNamed(), isOwner() (+22 more)
+
+### Community 51 - "Scripts Claims Common"
 Cohesion: 0.16
-Nodes (34): HOLODEX-407 worklog: F-number claims, scripts/adr-claims.mjs (ADR number claims), ref_node_path, daysSince(), describeRivals(), git(), mainWorktreeRoot(), nextFree() (+26 more)
+Nodes (33): HOLODEX-407 worklog: F-number claims, scripts/adr-claims.mjs (ADR number claims), daysSince(), describeRivals(), git(), mainWorktreeRoot(), nextFree(), parseReservations() (+25 more)
 
-### Community 52 - "read"
-Cohesion: 0.12
-Nodes (52): refuseSymlink(), TestRebuild_ToolFailureLeavesNoCandidate(), exists(), Context, Duration, Time, HeldPath(), NewPath() (+44 more)
+### Community 52 - "Maintenance Swap Test"
+Cohesion: 0.14
+Nodes (38): TestRebuild_ToolFailureLeavesNoCandidate(), TestProbeWritable_LeavesNoTrace(), HeldPath(), NewPath(), NewSwapper(), failNth(), newMemStore(), newRig() (+30 more)
 
-### Community 53 - "generate"
-Cohesion: 0.20
-Nodes (35): dimension, fixtureFields, ladderDemands, links, rung, spec, bindNamedEntity(), generate() (+27 more)
+### Community 53 - "Stressseed Ladder"
+Cohesion: 0.09
+Nodes (49): dimension, entityKind, fixtureFields, ladderDemands, links, rung, spec, textVariant (+41 more)
 
 ### Community 54 - "Lib Jira Sync"
 Cohesion: 0.09
 Nodes (30): docsOnlyExemptKeys(), log, main(), missing, ADR-0058, ADR-0069, readIfPresent(), bailSoft() (+22 more)
 
 ### Community 55 - "web/package.json"
-Cohesion: 0.22
-Nodes (8): imports, #lib/*, name, overrides, cookie, private, type, version
+Cohesion: 0.12
+Nodes (16): flag-icons, @fontsource-variable/archivo, @fontsource-variable/fraunces, svelte-check, tailwindcss, @types/node, typescript, vite (+8 more)
 
 ### Community 56 - "Architecture Entity Identity"
 Cohesion: 0.11
-Nodes (24): Duplicate videos computed on demand, entity_alias_suppressions, entity_enrichment external_id memo, entity_keep_separate, FlagNearMiss, identity_review_queue, KeepOneVideo, Merge registers loser name as alias (+16 more)
+Nodes (13): entity_alias_suppressions, entity_enrichment external_id memo, entity_keep_separate, FlagNearMiss, identity_review_queue, KeepOneVideo, resolveOrCreateByName, content_fp fingerprint (+5 more)
 
 ### Community 57 - "Design Media Detail Stage Layout Handoff"
 Cohesion: 0.14
-Nodes (25): Design handoff: Media detail stage layout (HOLODEX-363), ExpandableText wrap-anywhere fix, field-grid auto-fit minmax(320px), File joins the enrichment audit group, Film page divergence resolved in HOLODEX-364, DOM moves keep focus order matching visual order, Geometry harness checks (field-overview-renders-once, overview-fits-the-rail), HOLODEX-12 Video detail page epic (+17 more)
+Nodes (24): Design handoff: Media detail stage layout (HOLODEX-363), ExpandableText wrap-anywhere fix, field-grid auto-fit minmax(320px), File joins the enrichment audit group, Film page divergence resolved in HOLODEX-364, DOM moves keep focus order matching visual order, Geometry harness checks (field-overview-renders-once, overview-fits-the-rail), HOLODEX-12 Video detail page epic (+16 more)
 
-### Community 58 - "hoverCard.svelte.ts"
-Cohesion: 0.13
-Nodes (14): card, lease(), link(), mount(), cache, CardLease, Flight, hoverCard (+6 more)
+### Community 58 - "Entity Studiopicker"
+Cohesion: 0.06
+Nodes (38): + Add studio CTA when empty, CollisionOfferCard verdict slot, EntityPickerDialog search body, NameEditControl state machine, PickerShell chrome, save(), {
+		video,
+		proposedTitle,
+		busy = false,
+		error = '',
+		onviewexisting,
+		onsaveanyway,
+		oncancel
+	}, decide() (+30 more)
 
-### Community 59 - "generate.mjs"
+### Community 59 - "Demo Generate"
 Cohesion: 0.11
-Nodes (22): ADR-0004, ADR-0017, ref_node_util, buildItem(), ensureFfmpeg(), here, hms(), main() (+14 more)
+Nodes (21): ADR-0004, ADR-0017, buildItem(), ensureFfmpeg(), here, hms(), main(), ADR-0009 (+13 more)
 
 ### Community 60 - "Specs Delete Film"
 Cohesion: 0.06
-Nodes (37): Auto-reveal on owner-only routes, Effective gate isOwner && ownerView.enabled, Admin Mode (F29) spec, Header toggle switch (owner-only), Complete faithful hide set (controls and data), Owner tooling hub F35 (follow-up), ownerView store (mirrors theme.svelte.ts), Per-device localStorage persistence, default ON (+29 more)
+Nodes (30): Effective gate isOwner && ownerView.enabled, Admin Mode (F29) spec, Header toggle switch (owner-only), Complete faithful hide set (controls and data), Owner tooling hub F35 (follow-up), ownerView store (mirrors theme.svelte.ts), Per-device localStorage persistence, default ON, Server-side requireOwner gate (+22 more)
 
-### Community 61 - "auth_test.go"
+### Community 61 - "authServer"
 Cohesion: 0.07
-Nodes (69): fakeMaint, kickCounter, authServer(), exchange(), findCookie(), getCookie(), getTok(), Cookie (+61 more)
+Nodes (43): authServer(), exchange(), findCookie(), getCookie(), getTok(), TestCapabilities(), TestControlsUnauthenticatedFlag(), TestCookieAuthorizesGatedRoute() (+35 more)
 
-### Community 62 - "openAt"
-Cohesion: 0.07
-Nodes (64): DB, T, seedAliasCollapse(), TestMigration0044Down(), TestMigration0044PromotesAliasCuration(), TestMigration0044SuppressionsDieWithTheirEntity(), TestMigration0045ReviewQueueDetail(), T (+56 more)
+### Community 62 - "database/sql.DB"
+Cohesion: 0.05
+Nodes (87): filmVideoRow, readFilmVideos(), seedFilmVideo(), TestFilmVideosSurviveFullRelinkCycle(), storedQuery(), seedAliasCollapse(), TestMigration0044Down(), TestMigration0044PromotesAliasCuration() (+79 more)
 
-### Community 63 - "Design Handoff: Configurable provider search patterns - search box seeding (HOLODEX-254)"
-Cohesion: 0.12
-Nodes (22): ADR-080, Design Handoff: Configurable provider search patterns - search box seeding (HOLODEX-254), Empty-sanitization fallback to raw title, enrich_queries on getMedia, entityName seed value, P1 'Pre-filled from' caption (never built), Person/Studio picker seeding unchanged, sanitizeTitle (+14 more)
-
-### Community 64 - "tmdb_test.go"
-Cohesion: 0.12
-Nodes (48): Logger, newHandler(), newTMDBClient(), clientWith(), fakeTMDB(), Logger, T, newDiscardLogger() (+40 more)
-
-### Community 65 - "auth.go"
-Cohesion: 0.10
-Nodes (20): Auth, sessionClaims, go_pkg_crypto_hmac, go_pkg_crypto_subtle, go_pkg_encoding_base64, deriveSessionSecret(), Handlers, Duration (+12 more)
-
-### Community 66 - "Worker"
-Cohesion: 0.14
-Nodes (11): ExpectedChapters(), checkedCut(), Context, Worker, parseFrameTimes(), frameWindow, Payload, SkippedCheck (+3 more)
-
-### Community 67 - "Process"
-Cohesion: 0.17
-Nodes (24): Decision, Deps, Enqueuer, FieldExtraction, ManualSourceChecker, Outcome, Resolver, ReviewStore (+16 more)
-
-### Community 68 - "candidates[].detail string[] contract key"
-Cohesion: 0.06
-Nodes (39): Activity log applied segment (RecordSearched), candidates[].detail string[] contract key, Candidate detail reveal (F61) spec, detail never stored or written back, Lines not typed schema (provider-agnostic), profile_url view source link, Metadata provider contract sections 2.3 and 5, sanitizeDetail caps (8 entries, 256 chars) (+31 more)
-
-### Community 69 - "lib/components/enrichment/EnrichPicker.svelte"
-Cohesion: 0.02
-Nodes (92): ADR-074 claimed provider keys, Attach to... verb (not Claim/Merge), Attached keys list /owner/fields (DD8), Attach and Promote peer pills, claimed-provider-keys QA checklist, Confirmation strip with Undo (DD5), Design handoff: Claimed provider keys - the claim action (F49), provider-render-hints-handoff (+84 more)
-
-### Community 70 - "Phase 1 Spec: MVP Indexer Browse Search"
-Cohesion: 0.16
-Nodes (21): HOLODEX-567 Separate Date added from Updated sort pair, Config precedence ADR-014, Phase 1 data model (Video, Person, Tag, junctions), F1 File Scanner, F2 Metadata Extraction, F3 Browse view, F4 Search and Filter, F5 People navigation (+13 more)
-
-### Community 71 - "montage/manager_test.go"
-Cohesion: 0.24
-Nodes (21): Manager, Repository, T, newFakeRepo(), TestAutomatic_EnqueueVisibleSkipsAttempted(), TestBuildArgs(), TestClipStarts(), TestInvalidate() (+13 more)
-
-### Community 72 - "tmdb.go"
-Cohesion: 0.09
-Nodes (33): go_pkg_golang_org_x_text_runes, go_pkg_golang_org_x_text_transform, disambiguate(), fieldHint, movieAliases(), movieDisambiguate(), movieYear(), parseReleaseFilename() (+25 more)
-
-### Community 73 - "status/+page.svelte"
-Cohesion: 0.12
-Nodes (15): a, batch, doReload(), doRescan(), doSweep(), i(), isOwner, loadDigest() (+7 more)
-
-### Community 74 - "orchestrate_test.go"
-Cohesion: 0.14
-Nodes (23): countingResolver, fakeEnrichmentCall, fakeEnrichmentWriter, fakeVideoLister, recordingJobRecorder, Context, JobRun, Mutex (+15 more)
-
-### Community 75 - "lib/components/entity/NameEditControl.svelte"
+### Community 63 - "personimage.go"
 Cohesion: 0.13
-Nodes (15): NameEditControl trailing slot never wraps, busy, cancelEdit(), canUndo, closeEdit(), commit(), error, focusPencil() (+7 more)
+Nodes (25): Gates — definition of done, TestVariantPath(), VariantPath(), discardLog(), TestBackfillHashesAndRemoves(), downscale(), encode(), generateVariant() (+17 more)
 
-### Community 76 - "extractor.go"
-Cohesion: 0.10
-Nodes (32): CastFromExtra(), dedupe(), ExtraMetadata, isBinaryValue(), leadingOrdinal(), mapExiftool(), mapFfprobe(), newKeySet() (+24 more)
+### Community 64 - "Tmdb Tmdb Test"
+Cohesion: 0.13
+Nodes (36): newHandler(), newTMDBClient(), clientWith(), fakeTMDB(), newDiscardLogger(), TestBuildMovieEnrichResponse_FilmAliases(), TestBuildPeopleCreditsCapsAt20(), TestDescribe() (+28 more)
 
-### Community 77 - ".smartFilterAt"
+### Community 65 - "Auth"
+Cohesion: 0.11
+Nodes (11): sessionClaims, 2026-10-25 · owner-gate thumbnail regenerate, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-596 · Thumbnail regenerate is not owner-gated, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority), deriveSessionSecret() (+3 more)
+
+### Community 66 - "Lib F36"
+Cohesion: 0.12
+Nodes (30): Gates — definition of done, offer, baselineCandidateValue(), decidedSource(), fileCandidateValue(), foldKey(), isPendingSelection(), isProviderSource() (+22 more)
+
+### Community 67 - "Extract Process Test"
 Cohesion: 0.08
-Nodes (29): QueryResolver, refExpansion, refusalProblem, staleRef, wantsCompleteness(), parseIDs(), Handlers, Context (+21 more)
+Nodes (29): cachingResolver, countingResolver, Deps, Enqueuer, ExtractionReviewCall, fakeManualSource, fakeReviewStore, FieldExtraction (+21 more)
+
+### Community 68 - "Specs Configurable Provider Search Patterns"
+Cohesion: 0.07
+Nodes (30): Activity log applied segment (RecordSearched), candidates[].detail string[] contract key, Candidate detail reveal (F61) spec, profile_url view source link, Metadata provider contract sections 2.3 and 5, sanitizeDetail caps (8 entries, 256 chars), searched[] caption, details / hide details toggle (.btn-quiet) (+22 more)
+
+### Community 69 - "Enrichment Enrichpicker"
+Cohesion: 0.08
+Nodes (28): EnrichPicker.svelte thumb slot, provider(), SLOT_CLASS / slotShape (candidateImage), active, applying, candidates, caption, confirm() (+20 more)
+
+### Community 70 - "Specs Phase 1 Mvp"
+Cohesion: 0.08
+Nodes (46): Handoff Spec: the Updated sort pair (HOLODEX-567), HOLODEX-567, MEDIA_SORTS list, Playlist header names sort, RecentlyAddedShelf, updated_desc / updated_asc keys, SortDropdown, Stable order inside ties (+38 more)
+
+### Community 71 - "testManager"
+Cohesion: 0.13
+Nodes (19): TestMontage_RealFFmpeg(), New(), newFakeRepo(), TestAutomatic_EnqueueVisibleSkipsAttempted(), TestClipStarts(), TestInvalidate(), testManager(), TestManual_OnlyRequestEnqueues() (+11 more)
+
+### Community 72 - "Tmdb Tmdb"
+Cohesion: 0.09
+Nodes (34): buildCompanyEnrichResponse(), buildMovieEnrichResponse(), buildPeopleCredits(), headshotFor(), movieAliases(), movieDisambiguate(), movieYear(), slugify() (+26 more)
+
+### Community 73 - "Status +page"
+Cohesion: 0.07
+Nodes (33): formatUptime(), a, batch, busy, confirmingRescan, confirmingSweep, digest, digestError (+25 more)
+
+### Community 74 - "Extract Orchestrate Test"
+Cohesion: 0.16
+Nodes (16): fakeEnrichmentCall, fakeEnrichmentWriter, fakeVideoLister, recordingJobRecorder, recordingReviewStore, newRecordingJobRecorder(), TestBatchRunner_TriggerAll_DedupsConcurrentTriggers(), TestBatchRunner_TriggerAll_ProcessesEveryVideoAndRecords() (+8 more)
+
+### Community 75 - "Design Claimed Provider Keys Handoff"
+Cohesion: 0.08
+Nodes (33): ADR-074 claimed provider keys, Attached keys list /owner/fields (DD8), api.ts claim calls, Attach and Promote peer pills, claimed-provider-keys QA checklist, Confirmation strip with Undo (DD5), Design handoff: Claimed provider keys - the claim action (F49), provider-render-hints-handoff (+25 more)
+
+### Community 76 - "Metadata Extractor"
+Cohesion: 0.07
+Nodes (57): canonicalKey(), dedupe(), isBinaryValue(), leadingOrdinal(), mapExiftool(), mapFfprobe(), MatroskaSeekArgs(), newKeySet() (+49 more)
+
+### Community 77 - "Duplicates Queue"
+Cohesion: 0.09
+Nodes (32): ADR-0107, components/duplicates folder, Duplicates components, busy, chip, choosing, comparable, disclosure (+24 more)
 
 ### Community 78 - "Design Handoff: Filename metadata extraction tab, preview, revert (F48)"
 Cohesion: 0.19
-Nodes (20): ADR-067 confidence and rollback, Confidence tier label Strong/Weak/Conflict, Design Handoff: Filename metadata extraction tab, preview, revert (F48), DuplicatePairRow / EnrichQueueRow dense row rhythm, EnrichPicker chrome reuse, Entity field chips per parsed name (HOLODEX-196, ADR-068), Extract all (F48.5b) background batch, Extract from filename single-video (F48.5a) (+12 more)
+Nodes (17): ADR-067 confidence and rollback, Confidence tier label Strong/Weak/Conflict, Design Handoff: Filename metadata extraction tab, preview, revert (F48), DuplicatePairRow / EnrichQueueRow dense row rhythm, EnrichPicker chrome reuse, Entity field chips per parsed name (HOLODEX-196, ADR-068), Extract all (F48.5b) background batch, Extract from filename single-video (F48.5a) (+9 more)
 
-### Community 79 - "PersonPicker (multi-select popover)"
-Cohesion: 0.12
-Nodes (18): Add person tile (owner empty-section fix), CollisionOfferCard verdict slot (409 handoff), PersonPicker (multi-select popover), PickerShell (dialog chrome), Hover-reveal remove control on PersonPoster grid card, Inline per-row role choice (Option B, default Actor), StudioPicker (structural precedent), Merge cleanup drops decisions and curation (RD5) (+10 more)
+### Community 79 - "Spec: Owner-mode video editing (F52)"
+Cohesion: 0.04
+Nodes (55): Add person tile (owner empty-section fix), CollisionOfferCard verdict slot (409 handoff), PersonPicker (multi-select popover), PickerShell (dialog chrome), Hover-reveal remove control on PersonPoster grid card, StudioPicker (structural precedent), Merge cleanup drops decisions and curation (RD5), Alias collision prompt (never silent merge) (+47 more)
 
 ### Community 80 - "Specs Duplicates Shared External Id"
 Cohesion: 0.07
-Nodes (33): Side-by-side compare, facts not verdicts, Pairs computed fresh, keep-both remembered, Duplicate videos (F76) spec, Frame strips (P1), Scene model HOLODEX-520, Detection: two live files with same provider match, Co-appearance marker (P1-0), DuplicateComparePanel two-column panel (+25 more)
+Nodes (26): Side-by-side compare, facts not verdicts, Duplicate videos (F76) spec, Frame strips (P1), Scene model HOLODEX-520, Detection: two live files with same provider match, Co-appearance marker (P1-0), DuplicateComparePanel two-column panel, DuplicatePairRow disclosure (+18 more)
 
-### Community 81 - ".stampTagSetSync"
-Cohesion: 0.14
-Nodes (16): Handlers, Context, ExtraMetadata, ResolvedField, Video, applySetSync(), applyTagSetSync(), Handlers (+8 more)
+### Community 81 - "Entityimage Entityimage"
+Cohesion: 0.10
+Nodes (36): PortraitBannerError, TestFilmImage_DeleteClearsProviderRow(), entityDir(), Find(), Move(), Path(), Remove(), RemoveAll() (+28 more)
 
-### Community 83 - "lib/format.ts"
-Cohesion: 0.06
-Nodes (31): Key, provenanceKey(), rowProvenance, sameKey(), calculatedFrom(), filterByName(), formatDuration(), formatUntil() (+23 more)
+### Community 82 - "enrichment/+page.svelte"
+Cohesion: 0.11
+Nodes (19): groupByKind(), counts, ENRICH_OPS, error, groupLabel, groupOrder, groups, inQueue() (+11 more)
 
-### Community 84 - "lib/listState.ts"
-Cohesion: 0.03
-Nodes (82): FilterLabel, filterLabels(), loadScopeNames(), scopeIds(), SCOPES, mappedFromParams(), MEDIA_SORTS, paramsToFilters() (+74 more)
+### Community 83 - "Lib Format"
+Cohesion: 0.08
+Nodes (32): branded, {
+		values,
+		hostname = false,
+		provider = ''
+	}, imgStyle, label, monoStyle, {
+		name,
+		iconUrl = '',
+		size = 16,
+		title = '',
+		decorative = false
+	}, { link, entityName }, compactFields (+24 more)
 
-### Community 85 - "stub.js"
-Cohesion: 0.09
-Nodes (26): ADR-0039, ADR-0082, ref_http, ref_zlib, testdata_enrich_stub_personas, ALL_ENTITY_TYPES, BY_SLUG, candidate() (+18 more)
+### Community 84 - "Lib Listcontroller Svelte"
+Cohesion: 0.07
+Nodes (40): listController, ADR-0032, ADR-0114, AfterNav, at(), listeners, make(), nav (+32 more)
 
-### Community 86 - "lib/writebackCockpit.ts"
-Cohesion: 0.06
-Nodes (74): ADR-0101, HOLODEX-433 worklog: poster picker undecided tile never writes, pick, baselineCandidateValue(), decidedSource(), fileCandidateValue(), foldKey(), isCastSetRow() (+66 more)
+### Community 85 - "Enrich Stub Stub"
+Cohesion: 0.08
+Nodes (22): ADR-0039, ADR-0082, ALL_ENTITY_TYPES, BY_SLUG, candidate(), candidatesFor(), crc32(), CRC_TABLE (+14 more)
+
+### Community 86 - "Lib Writebackcockpit"
+Cohesion: 0.08
+Nodes (56): ADR-0101, HOLODEX-433 worklog: poster picker undecided tile never writes, writebackCockpit.ts rowClass standing-decision gate, HOLODEX-434 worklog: writeback dialog always-open choosers, busy, chooserPx, decided, decisionOnlyCount (+48 more)
 
 ### Community 87 - "Design Derived Person Fields Handoff"
 Cohesion: 0.09
-Nodes (32): ADR-063 derived computed fields, Age at death replaces Age, Age row under Birthdate, Backend positions age after birthdate (FR5), calculatedFrom(labels) helper, D5 revised: tooltip-only provenance, Derived/computed field genre, derived-person-fields QA checklist (+24 more)
+Nodes (31): ADR-063 derived computed fields, Age at death replaces Age, Age row under Birthdate, Backend positions age after birthdate (FR5), calculatedFrom(labels) helper, Derived/computed field genre, derived-person-fields QA checklist, Design handoff: Derived person fields - Age & Age at death (F45) (+23 more)
 
-### Community 88 - "lib/components/duplicates/queue.ts"
-Cohesion: 0.06
-Nodes (53): ADR-0107, Confirm lists only what moves, ConfirmDialog (reused), Handoff: Duplicate videos (F76), duplicate-videos-mockup.svg, F70 person pair evidence, One fact table with column per file, focusLandingIds ladder (+45 more)
+### Community 88 - "Design Duplicates Pair Evidence Handoff"
+Cohesion: 0.09
+Nodes (26): api.getPersonImages, app.css btn-ghost/btn-accent comments, CompletenessPanel disclosure recipe, Disclosure chevron button, Duplicates pair evidence - compare panel design handoff (F70), Escape and focus-after-resolve, field-grid utility, Five 44px image strip (+18 more)
 
 ### Community 89 - "Design Handoff — Chip-row provenance (HOLODEX-144)"
-Cohesion: 0.10
-Nodes (19): Accessibility, Components, Design Handoff — Chip-row provenance (HOLODEX-144), Edge cases, Measurements and tokens, Overview, QA (Cinémathèque), States and interactions (+11 more)
+Cohesion: 0.12
+Nodes (15): Accessibility, Components, Design Handoff — Chip-row provenance (HOLODEX-144), Edge cases, Measurements and tokens, Overview, QA (Cinémathèque), States and interactions (+7 more)
 
 ### Community 90 - "writeback-cockpit-handoff"
-Cohesion: 0.08
-Nodes (44): writeback-cockpit-handoff, Applied vs on file model, Atomic write over everything decided, Blank Custom pick is nothing chosen, Chooser: chip row vs stacked radio rows, ensureDecision generalized, Golden record has two destinations, Gutter glyphs (write arrow, cylinder, hollow circle, =, no-entry) (+36 more)
+Cohesion: 0.03
+Nodes (79): Handoff: Person detail bio in header row (HOLODEX-303), Three-column hero row with CSS line-clamp bio, two-tier-field-editing-handoff, CurationChip radio mode, Expanded chip row a11y (roving tabindex radiogroup), F36 decision API (PUT/DELETE decision), f36.ts sourceChips / resolveSelection, ProvenanceBadge (+71 more)
 
-### Community 91 - "lib/components/video/MontageStatus.svelte"
+### Community 91 - "MontageStatus.svelte"
+Cohesion: 0.17
+Nodes (15): act(), busy, failedToLoad, load(), MONTAGE_POLL_MS, MontageAction, montageActionLabel, montageStatusView() (+7 more)
+
+### Community 92 - "flip_integration_test.go"
 Cohesion: 0.25
-Nodes (7): act(), load(), MontageAction, montageActionLabel, montageStatusView(), shouldPollMontage(), view
-
-### Community 92 - "postTok"
-Cohesion: 0.11
-Nodes (46): aliasList(), T, TestVideoDuplicates_SameFactsReasonAndMatches(), ExtraMetadata, Repo, T, seedMatchedPair(), seedTaggedPair() (+38 more)
+Nodes (13): buildM1(), clearCompressorName(), countCovers(), exifTagDiff(), psnrMirror(), sh(), TestFlip_RealFiles_MP4(), TestFlip_RealFiles_MP4_DuplicateCovers() (+5 more)
 
 ### Community 93 - "Lib Worklog"
 Cohesion: 0.14
-Nodes (28): emptyWorklog(), flipGate(), frontmatter(), logSkillRun(), maskComments(), ADR-0064, ADR-0092, parseGates() (+20 more)
+Nodes (24): emptyWorklog(), flipGate(), frontmatter(), logSkillRun(), maskComments(), ADR-0064, ADR-0092, parseGates() (+16 more)
 
-### Community 94 - "Context"
-Cohesion: 0.10
-Nodes (22): filmSceneOccupant(), Context, Film, Person, Repo, Rows, Studio, T (+14 more)
+### Community 94 - "Playlists +page"
+Cohesion: 0.12
+Nodes (14): addBusy, addInput, addOpen, addValue, busyId, error, loading, memberIds (+6 more)
 
 ### Community 95 - "ref_node_url"
-Cohesion: 0.12
-Nodes (14): ref_node_fs, ref_node_url, BOUNDARIES, contextFor(), decideWrite(), docTypeOfSkill(), main(), readStdin() (+6 more)
-
-### Community 96 - "Design Handoff: Entity name-identity (F43)"
-Cohesion: 0.12
-Nodes (31): AliasPanel component, ConfirmDialog (merge confirm), Design Handoff: Entity name-identity (F43), DuplicatePairRow component, Editor near-miss soft-warning, EntityPicker (generalized PersonPicker), Exact-collision card, F23 person-alias surfaces (chips, input, picker, collision card) (+23 more)
-
-### Community 97 - "Tag governance and video enrichment spec"
-Cohesion: 0.09
-Nodes (26): Ancestor breadcrumb on tags/[id], CurationChip idiom, owner/tags Deny-list page, Tag governance and video enrichment handoff (F50), Near-miss nudge reuse, Provenance suffix, hidden for manual, Set/Change/Clear parent menu entry, Media-page removable tag chips (+18 more)
-
-### Community 98 - "routes/+layout.svelte"
 Cohesion: 0.05
-Nodes (26): base, owner, ownerFields, visitorFields, members, q(), applySuggestion(), assistUpdate() (+18 more)
+Nodes (36): ADR-0001, config, tracked, BOUNDARIES, contextFor(), decideWrite(), docTypeOfSkill(), main() (+28 more)
 
-### Community 99 - "Design Handoff: Missing Videos on the Trash Page (F95)"
-Cohesion: 0.11
-Nodes (16): Accessibility, Cinémathèque QA checklist, Copy, Design Handoff: Missing Videos on the Trash Page (F95), Edge cases, Layout, Overview, Responsive (+8 more)
+### Community 96 - "Design Entity Identity Handoff"
+Cohesion: 0.07
+Nodes (42): AliasPanel component, ConfirmDialog (merge confirm), Design Handoff: Entity name-identity (F43), DuplicatePairRow component, Editor near-miss soft-warning, EntityPicker (generalized PersonPicker), Exact-collision card, F23 person-alias surfaces (chips, input, picker, collision card) (+34 more)
 
-### Community 100 - "newFSEnv"
-Cohesion: 0.10
-Nodes (36): namedEnv, enrichedOf(), fieldStateCount(), rvEnv, DB, T, TestBootDrainFillsFieldStateAfterUpgrade(), TestEnrichedCountCountsFieldsNotProviders() (+28 more)
+### Community 97 - "F43 tag identity spine (entity-identity.md, resolveOrCreateByName)"
+Cohesion: 0.02
+Nodes (93): Add-tag input (`entity/TagAddInput.svelte`), Category picker (`entity/CategoryPicker.svelte`, tag page "+ Add category"), Design handoff: bounded picker search (HOLODEX-586), Merge picker (`entity/EntityPicker.svelte`), States to QA (Cinémathèque), Tag page parent field (`routes/tags/[id]`), A–Z restart (People, Studios), Accessibility (+85 more)
 
-### Community 101 - "lib/components/film/FilmStudioCascadeDialog.svelte"
-Cohesion: 0.12
-Nodes (19): active, batchId, collisions, commit(), enqueued, errors, focusOption(), onInput() (+11 more)
+### Community 98 - "Routes +layout"
+Cohesion: 0.09
+Nodes (22): EVENTS, silence(), silenceMediaInDev(), trackEdits(), activeIdx, boxOpen, { children }, closeBox() (+14 more)
 
-### Community 102 - "lib/viewPreference.svelte.ts"
-Cohesion: 0.18
-Nodes (12): Design Handoff: Poster View for People list (F55), List view flush avatar padding (RD7), Merge button auto-switches to List view (Q1), PersonViewToggle (List/Poster 2-segment control), AnyView, key(), PAGE_VIEWS, PageView (+4 more)
+### Community 99 - "ProvenanceBadge.svelte"
+Cohesion: 0.13
+Nodes (12): components/enrichment folder, Enrichment components, { provider = '', label = '', manual = false }, text, label, {
+		provider,
+		state,
+		reviewed = false
+	}, TONE, providers (+4 more)
 
-### Community 103 - "SweepRunner"
-Cohesion: 0.16
-Nodes (16): SkippedProvider, SweepCounts, sweepEntity, SweepLister, SweepRunner, SweepStatus, SweepSummary, Context (+8 more)
-
-### Community 104 - "confidence.go"
-Cohesion: 0.21
-Nodes (18): Agreement, EntityMatch, Specificity, Tier, AutoApplyThreshold(), IsEntityField(), IsMultiValueField(), scoreAgreement() (+10 more)
-
-### Community 105 - "Repo"
+### Community 100 - "Entity Personpicker"
 Cohesion: 0.08
-Nodes (15): matchesDisplayQuery(), Context, DB, ExtraMetadata, Mutex, Person, Pointer, Repo (+7 more)
+Nodes (30): attach(), active, availableRoles(), candidates, closePicker(), commitAttach(), commitDetach(), commitError (+22 more)
+
+### Community 101 - "Film Filmstudiocascadedialog"
+Cohesion: 0.08
+Nodes (28): active, batchId, busyKey, candidates, collisions, commit(), commitError, dialogEl (+20 more)
+
+### Community 102 - "People +page"
+Cohesion: 0.09
+Nodes (22): key(), PAGE_VIEWS, PageView, PersonView, readView(), ViewPage, writeView(), activeView (+14 more)
+
+### Community 103 - "Enrich Sweep"
+Cohesion: 0.09
+Nodes (24): PairOutcome, PairStatus, providerState, RefreshOpts, SkippedProvider, SweepCounts, sweepEntity, SweepLister (+16 more)
+
+### Community 104 - "Extract Confidence"
+Cohesion: 0.14
+Nodes (25): Agreement, Decision, EntityMatch, Specificity, Tier, AutoApplyThreshold(), IsEntityField(), scoreAgreement() (+17 more)
+
+### Community 105 - "CardMontage"
+Cohesion: 0.16
+Nodes (4): ARM_DELAY_MS, CardMontage, FADE_MS, montageController
 
 ### Community 106 - "Stressseed README"
 Cohesion: 0.08
 Nodes (29): actors multi field, edition field, file: source first rule, part field, Provider namespaces on tagline and original_language, Replace-studio variant of mapping, studio as replace field with Publisher and Label, Stress fixture field mapping (mappings.yaml) (+21 more)
 
-### Community 107 - "assertions.mjs"
-Cohesion: 0.11
-Nodes (25): ASSERTIONS, LIST_PAGES, LIST_WORST, ADR-0095, ADR-0114, openPersonCard, openStudioCard, stressedPicker (+17 more)
-
-### Community 108 - "query_compile.go"
-Cohesion: 0.10
-Nodes (35): categoryClause(), compileCond(), compileExpr(), decisionsClause(), durationClause(), Person, Time, hasClause() (+27 more)
-
-### Community 109 - "seedPerson"
-Cohesion: 0.13
-Nodes (43): Person, Repo, T, headshotVersionOf(), posterVersionOf(), seedPerson(), TestCollapseDuplicateGalleryExtras(), TestCoreSlotReplace() (+35 more)
-
-### Community 110 - "itoa"
-Cohesion: 0.07
-Nodes (77): clearEnv, T, TestCollectionClear_BeatsAttachedFilm(), TestCollectionClear_Lifecycle(), Repo, T, peopleDecisionServer(), TestCurationAPI_NonPersonFieldSkipsCollisionGate() (+69 more)
-
-### Community 112 - "Ext"
-Cohesion: 0.06
-Nodes (72): providerInfo, Handlers, Context, Request, ResponseWriter, providerIconURL(), ContentType(), entityDir() (+64 more)
-
-### Community 113 - "Probe"
+### Community 107 - "Geometry Assertions"
 Cohesion: 0.08
-Nodes (67): flag(), hasTrackStatistics(), inputArgs(), isQTChapterTrack(), MKVEncodeArgs(), MKVMergeArgs(), mkvTrackID(), MP4Args() (+59 more)
+Nodes (33): Geometry-assertion harness (HOLODEX-349), ASSERTIONS, LIST_PAGES, LIST_WORST, ADR-0095, ADR-0114, openPersonCard, stressedPicker (+25 more)
 
-### Community 114 - "genre_writeback_test.go"
+### Community 108 - "[id] +page (7)"
+Cohesion: 0.09
+Nodes (27): category, closeRename(), closeTagAdd(), error, id, isOwner, load(), loading (+19 more)
+
+### Community 109 - "Design Enrichment Review Workflow Handoff"
+Cohesion: 0.11
+Nodes (23): ADR-066 auto-apply and dismissal, Design Handoff: Enrichment review workflow (F47), Duplicates tab idiom (F43), GET /owner/enrich-queue, /owner/enrichment review queue tab, None of these match action (RD4), owner/+layout.svelte tabs, Person Refresh scope open question (HOLODEX-125) (+15 more)
+
+### Community 110 - "Swapper"
+Cohesion: 0.26
+Nodes (5): refuseSymlink(), exists(), HeldStore, rig, Swapper
+
+### Community 111 - "SourceDataDisclosure.svelte"
+Cohesion: 0.13
+Nodes (14): current, {
+		file,
+		providers
+	}, keyCount, open, panelId, providerValue(), Row, selected (+6 more)
+
+### Community 112 - "Personimage Personimage Test"
 Cohesion: 0.14
-Nodes (33): castRow, tagSetMedia, castSetServer(), curateActor(), fetchCastRow(), DB, Repo, T (+25 more)
+Nodes (25): Ext(), Normalize(), forgePNGDims(), jpegBytes(), pngBytes(), TestGenderBucket(), TestNormalizeAcceptsWebP(), TestNormalizeDownscales() (+17 more)
 
-### Community 115 - "run"
-Cohesion: 0.21
-Nodes (22): claim, Context, DB, inspect(), markOwned(), tableNames(), DB, T (+14 more)
+### Community 113 - "Maintenance Args Test"
+Cohesion: 0.10
+Nodes (38): flag(), hasTrackStatistics(), inputArgs(), isQTChapterTrack(), MKVEncodeArgs(), MKVMergeArgs(), mkvTrackID(), MP4Args() (+30 more)
 
-### Community 116 - "Component folder layout"
-Cohesion: 0.04
-Nodes (48): ADR-081 entity completeness score, Browse Completeness sort + Missing facet filter (F55.5/6), Candidate-ready vs Needs research subsections, CompletenessPanel breakdown card, completeness/CLAUDE.md, owner/completeness remediation queue, Design Handoff: Entity Completeness Score - Remediation Queue & Breakdown Panel (HOLODEX-260), FacetFilter.svelte (+40 more)
+### Community 114 - "genreWritebackServer"
+Cohesion: 0.15
+Nodes (15): tagSetMedia, genreWritebackServer(), TestGenreWritebackEndpoint(), TestGenreWritebackValues(), TestGenreWritebackValues_AliasCollapsesIntoCanonicalTag(), TestGenreWritebackValues_AliasOfUnattachedTagWrittenCanonically(), TestGenreWritebackValues_IgnoredTagDroppedFromRawSide(), TestGetMedia_EmptyGenresRow_WriteTarget() (+7 more)
 
-### Community 117 - "lib/components/entity/EntityVideos.svelte"
-Cohesion: 0.04
-Nodes (42): Handoff Spec: Sort on entity video grids (HOLODEX-38), entity-grid-sort-mockup.svg, Layout A: browse toolbar row above count line, ListToolbar (sort slot only), F73 list-toolbar-handoff, One sort preference for all entity grids, Owner-only sorts (Completeness), Play all/Shuffle/Save playlist carry sort+seed (+34 more)
+### Community 115 - "claim_test.go"
+Cohesion: 0.09
+Nodes (41): claim, inspect(), markOwned(), tableNames(), newDatabase(), TestInspect_ContentRowsAreForeign(), TestInspect_EmptyDatabaseIsClaimable(), TestInspect_MarkerClaimsTheDatabase() (+33 more)
 
-### Community 118 - "lib/playlistContext.ts"
-Cohesion: 0.24
-Nodes (6): cache, PlaylistParam, setPlayIntent(), takePlayIntent(), ADR-0104, ADR-0121
+### Community 116 - "Activity Sweepstatusline"
+Cohesion: 0.10
+Nodes (21): doneLineFor(), skippedText(), SweepEdge, sweepFinished(), zero, batchHref, dismissedBatch, done (+13 more)
 
-### Community 119 - "AutoRegisterFields"
-Cohesion: 0.22
-Nodes (22): AutoRegisterFields(), ClaimedKeys(), ResolvedField, newAutoAcc(), claimField(), T, hintLookup(), TestAutoRegisterFields_ClaimedKeysSuppressed() (+14 more)
+### Community 117 - "Entity Entityvideos"
+Cohesion: 0.09
+Nodes (26): anchor, applyCount(), {
+		backHref,
+		backLabel,
+		name,
+		facet,
+		refreshKey = 0,
+		total = $bindable(null),
+		empty,
+		scrollKey,
+		hero,
+		detail,
+		footer
+	}, emptyMessage, error, filters, gridQuery, isOwner (+18 more)
+
+### Community 118 - "Video Nextupstrip"
+Cohesion: 0.09
+Nodes (25): announce, closeJump(), count, first, go(), jumpOpen, jumpTrigger, label (+17 more)
+
+### Community 119 - "Resolver Auto Register Test"
+Cohesion: 0.07
+Nodes (38): Handlers, hasNonEmpty(), lookupHint(), normalizeGroupOrEmpty(), ForComputed(), GroupRank(), NormalizeDisplay(), NormalizeGroup() (+30 more)
 
 ### Community 120 - "Queue"
-Cohesion: 0.09
-Nodes (24): ResolvedField, isClearedField(), IsCleared(), FilterTagKeys(), ValidTagKeyName(), ImageTagForField(), IsSetField(), ResolveForContainer() (+16 more)
+Cohesion: 0.06
+Nodes (27): 2026-10-25 · fixed the tag-sync progress hang, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-595 · Tag writeback sync dialog progress hangs at "0 of N", Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority), fakeEnqueuer, Handlers (+19 more)
 
-### Community 121 - "Metadata Provider Contract spec"
-Cohesion: 0.07
-Nodes (34): Design Handoff: Revealable candidate detail (HOLODEX-380), QA Checklist: Revealable candidate detail (HOLODEX-380), Design Handoff: Candidate thumbnail (HOLODEX-406), Design Handoff: Candidate slot shape per entity kind (HOLODEX-414), QA Checklist: Candidate slot shape per entity kind (HOLODEX-414), aria-live status line, Batch path job_runs detail searched string, Enrich picker Searched caption handoff (HOLODEX-369) (+26 more)
+### Community 121 - "theming"
+Cohesion: 0.03
+Nodes (79): Design Handoff: Admin Mode toggle (F29), Manual QA Checklist: Admin Mode (F29), Design Handoff: Revealable candidate detail (HOLODEX-380), QA Checklist: Revealable candidate detail (HOLODEX-380), Design Handoff: Candidate thumbnail (HOLODEX-406), Design Handoff: Candidate slot shape per entity kind (HOLODEX-414), QA Checklist: Candidate slot shape per entity kind (HOLODEX-414), Manual QA Checklist: People Images (F25) (+71 more)
 
-### Community 122 - "run.mjs"
-Cohesion: 0.07
-Nodes (38): E2E flows (Playwright against docker compose), Entity pages land on #videos / #films anchors (HOLODEX-459), List scroll survives full reload (ADR-118, HOLODEX-477), A list restores place only on Back or reload (HOLODEX-573), List restored on Back reflects writes since save (HOLODEX-190), goto(), launch(), matrix() (+30 more)
+### Community 122 - "Geometry Nav"
+Cohesion: 0.06
+Nodes (41): playwright, goto(), launch(), matrix(), ADR-0030, ADR-0095, ADR-0115, open() (+33 more)
 
 ### Community 123 - "buildEnrichResponse"
-Cohesion: 0.28
-Nodes (12): buildCompanyEnrichResponse(), buildEnrichResponse(), buildMovieEnrichResponse(), buildPeopleCredits(), headshotFor(), splitID(), TestDescribeAssetKindsCoverEveryEmittedKind(), tmdbImageURL() (+4 more)
-
-### Community 124 - "Field"
-Cohesion: 0.10
-Nodes (27): fileTagValues(), T, TestFileTagSources(), Dedupe(), Empty(), ExtraMetadata, Pointer, Load() (+19 more)
-
-### Community 125 - "trim_integration_test.go"
-Cohesion: 0.16
-Nodes (42): CheckFlip(), checkOp(), Context, Context, RunProbe(), buildFLACMKV(), buildStillMKV(), chapterMeta() (+34 more)
-
-### Community 126 - "lib/writebackJob.ts"
 Cohesion: 0.18
-Nodes (14): BatchStatus, pollUntilSettled(), fast, ADR-0091, ADR-0041, ADR-0048, ADR-0077, ADR-0091 (+6 more)
+Nodes (11): buildEnrichResponse(), TestBuildEnrichResponseCapsAt20(), TestBuildEnrichResponseFallsBackToProfilePath(), TestBuildEnrichResponseMultiplePhotos(), TestBuildEnrichResponseSkipsEmptyFilePath(), TestEnrichNilAssetWhenNoProfilePath(), personDetails, personImagesResult (+3 more)
 
-### Community 127 - "Design handoff: Film provider enrichment (F59)"
+### Community 124 - "Tags +page (2)"
+Cohesion: 0.15
+Nodes (13): DeniedTag, addError, adding, addTerm(), error, existingTagCaveats, load(), loading (+5 more)
+
+### Community 125 - "Film Filmbulkattachdialog"
 Cohesion: 0.09
-Nodes (37): Activity-log line naming refusal dimensions, Film banner landscape guard handoff (HOLODEX-386), Film banner role (aspect 8/3 cover), Frame follows source aspect rule, Option A fix sidecar only (rejected), Option B remove band (rejected), Option C refuse portrait image at ingest, Film Details equals studio Details section (+29 more)
+Nodes (25): active, allVideos, castFilter, commitError, committing, dialogEl, {
+		filmId,
+		filmName,
+		filmStudios,
+		filmCast,
+		onclose,
+		onattached
+	}, focusOption() (+17 more)
 
-### Community 128 - "HOLODEX-182"
-Cohesion: 0.27
-Nodes (13): Media page restructure handoff, HOLODEX-182, Batch-1 retro verdict, Extraction to standalone repo (ADR-092), Flightplan portable session-state plugin, /handoff skill, PostToolUse Skill hook, SessionStart hook (+5 more)
+### Community 126 - "Lib Writebackjob"
+Cohesion: 0.12
+Nodes (19): BatchStatus, JOB_POLL_TIMEOUT_MS, pollUntilSettled(), fast, ADR-0091, ADR-0041, ADR-0048, ADR-0077 (+11 more)
 
-### Community 129 - "Entity completeness score spec (F55/F65)"
-Cohesion: 0.07
-Nodes (33): HOLODEX-412 worklog: Completeness score v2 (F65), Completeness score: required band plus separate extras overfill, CompletenessRing component, entity_completeness materialized store with trigger-fed dirty set, HOLODEX-416 worklog: dismiss addressed failures, job_run_dismissals table with FK cascade, HOLODEX-431 worklog: Person hover card (F68), PersonLinkChip and PersonHoverCard (+25 more)
+### Community 127 - "Design Film Enrichment Handoff"
+Cohesion: 0.08
+Nodes (36): Activity-log line naming refusal dimensions, Film banner landscape guard handoff (HOLODEX-386), Film banner role (aspect 8/3 cover), Frame follows source aspect rule, Option A fix sidecar only (rejected), Option B remove band (rejected), Film Details equals studio Details section, Handoff: Film Details parity (HOLODEX-95) (+28 more)
+
+### Community 128 - "Plans HOLODEX 186"
+Cohesion: 0.08
+Nodes (38): Media page restructure handoff, Field source-of-truth rollout plan (F36), BaselineSource seam (entity-generic resolver), ADR-058 (Jira transitions via REST API) — cited as evidence, Flightplan — portable session-state plugin, /handoff skill (gate ticking, release_note promotion), HOLODEX-182 tracking issue, Never let durable state depend on agent discipline (+30 more)
+
+### Community 129 - "Plans HOLODEX 421"
+Cohesion: 0.09
+Nodes (26): Person hover card design handoff (HOLODEX-431, F68), HOLODEX-260 Entity completeness score (F55), HOLODEX-412 worklog: Completeness score v2 (F65), CompletenessRing component, entity_completeness materialized store with trigger-fed dirty set, HOLODEX-416 worklog: dismiss addressed failures, JobDigest.svelte Recent failures callout, job_run_dismissals table with FK cascade (+18 more)
 
 ### Community 130 - "MKV writeback (mkvpropedit / ffmpeg paths)"
-Cohesion: 0.13
-Nodes (20): Design Handoff: Read-back gap (HOLODEX-489), Writeback cockpit handoff (HOLODEX-400), Hint line under chooser (muted, names key to add), isUnverifiable / in_sync tri-state (ADR-093), Ledger witness for read-back gaps (ADR-119), Mapping checks block on /owner/status, GET /api/v1/owner/readback-gaps and reload-config readback_gaps, WritebackFormDialog (+12 more)
+Cohesion: 0.12
+Nodes (20): Design Handoff: Read-back gap (HOLODEX-489), Writeback cockpit handoff (HOLODEX-400), Hint line under chooser (muted, names key to add), isUnverifiable / in_sync tri-state (ADR-093), Mapping checks block on /owner/status, GET /api/v1/owner/readback-gaps and reload-config readback_gaps, WritebackFormDialog, HOLODEX-484 MKV cover writeback fails when existing cover has a different filename (+12 more)
 
-### Community 131 - "ladder_test.go"
+### Community 131 - "EnrichQueueRow.svelte"
 Cohesion: 0.14
-Nodes (39): addressable(), countRows(), DB, T, overviewRows(), paletteValue(), seed(), seedInto() (+31 more)
+Nodes (11): Single strong match auto-apply (RD1), allNotMatched, busy, error, outstanding, pickerProvider, reviewed, {
+		row,
+		href,
+		resolve,
+		apply,
+		dismiss,
+		undismiss,
+		onchange
+	} (+3 more)
 
-### Community 132 - "Spec: Paged lists — every library list scrolls the whole library; the Tags pill cloud loads a page at a time (F80)"
+### Community 132 - "Spec: Paged entity lists — People, Studios, Tags and Films load a page at a time (F80)"
 Cohesion: 0.14
 Nodes (14): Amendments to other specs, Goals, Non-Goals, Open Questions, P0: Must-have, P1: Nice-to-have, P2: Future considerations (design for, don't build), Problem Statement (+6 more)
 
-### Community 133 - "lib/components/curation/SourceBadge.svelte"
-Cohesion: 0.05
-Nodes (33): HOLODEX-434 worklog: writeback dialog always-open choosers, components/writeback folder, badgeProvider, busy, cancelCustomEdit(), close(), commitCustomDraft(), confirm() (+25 more)
+### Community 133 - "Curation Sourcebadge"
+Cohesion: 0.11
+Nodes (24): badgeEl, badgeProvider, busy, cancelCustomEdit(), chips, close(), commitCustomDraft(), confirm() (+16 more)
 
-### Community 134 - "mustExec"
-Cohesion: 0.15
-Nodes (37): DB, reviewPair, T, hasPair(), mustExec(), readReviewQueue(), rowCount(), TestIdentityBackfill() (+29 more)
+### Community 134 - "Film Filmattachdialog"
+Cohesion: 0.09
+Nodes (24): active, attachError, attaching, candidates, choose(), chosen, createError, createNew() (+16 more)
 
-### Community 135 - "navSnapshot.svelte.ts"
-Cohesion: 0.21
-Nodes (9): ADR-0118, lastNavigation, returningArrival(), createNavSnapshot(), createNavSnapshotRegistry(), Keyed, markDataChanged(), ADR-0032 (+1 more)
+### Community 135 - "Lib Navsnapshot Svelte"
+Cohesion: 0.13
+Nodes (16): ADR-0118, browseCache, BrowseSnapshot, ADR-0032, lastNavigation, returningArrival(), listScroll, ListScrollSnapshot (+8 more)
 
 ### Community 136 - "Design Handoff: Per-field source-of-truth decisions (F36)"
-Cohesion: 0.09
-Nodes (37): Combined-provenance dedup (f36.ts sourceChips), CurationChip radio mode, CurationFieldRow merge chips, Design Handoff: Per-field source-of-truth decisions (F36), EnrichPicker per provider, Out-of-sync pill, Per-provider match/enrich UI (HOLODEX-119), RD1 revised shared chip vocabulary (+29 more)
+Cohesion: 0.06
+Nodes (50): Combined-provenance dedup (f36.ts sourceChips), CurationChip radio mode, CurationFieldRow merge chips, Design Handoff: Per-field source-of-truth decisions (F36), EnrichPicker per provider, Out-of-sync pill, Per-provider match/enrich UI (HOLODEX-119), Source-of-truth chip radiogroup (+42 more)
 
 ### Community 137 - "Design People Poster View Handoff"
 Cohesion: 0.09
-Nodes (23): Density slider (poster view only, shared mediaDensity), PersonPosterCard, PersonPosterGrid (doubled density columns), poster-card-frame CSS (conditional border, hover lift), poster_version backend field (P0-6), reel-rise stagger animation reuse, --banner-shift rAF scroll parallax (JS not CSS view timeline), crop-frame--banner kept in lockstep with portrait-frame--banner (+15 more)
+Nodes (19): Density slider (poster view only, shared mediaDensity), PersonPosterCard, PersonPosterGrid (doubled density columns), poster-card-frame CSS (conditional border, hover lift), poster_version backend field (P0-6), reel-rise stagger animation reuse, crop-frame--banner kept in lockstep with portrait-frame--banner, PersonBanner (5:2 parallax) (+11 more)
 
-### Community 138 - "lib/components/shared/Modal.svelte"
-Cohesion: 0.05
-Nodes (34): Shared modal design handoff, Two positions top/center, busy prop, Eleven adopting dialogs, ConfirmDialog, Shared Modal primitive handoff (HOLODEX-215), Focus open/close and focusable selector, HotkeySheet (+26 more)
-
-### Community 139 - "go_pkg_testing"
-Cohesion: 0.07
-Nodes (25): fakeRescanner, go_pkg_bufio, go_pkg_bytes, go_pkg_encoding_json, go_pkg_image, go_pkg_image_color, go_pkg_image_jpeg, go_pkg_image_png (+17 more)
-
-### Community 140 - "video_collision.go"
-Cohesion: 0.35
-Nodes (9): Context, NullString, Repo, idKeyOf(), nameKeyOf(), normalizedNameKey(), compositeKeyCandidate, PartLookup (+1 more)
-
-### Community 141 - "New"
+### Community 138 - "Design Shared Modal Handoff"
 Cohesion: 0.08
-Nodes (48): fakeRepo, T, heldRig(), readOr(), TestPurge_HeldOriginal_MismatchedRowWaits(), TestPurge_HeldOriginal_RemoveFilesOffPutsTheOriginalBack(), TestPurge_HeldOriginal_RemoveFilesOnDeletesBoth(), TestPurge_HeldOriginal_SymlinkNotFollowed() (+40 more)
+Nodes (26): Shared modal design handoff, Two positions top/center, busy prop, Eleven adopting dialogs, ConfirmDialog, Shared Modal primitive handoff (HOLODEX-215), Focus open/close and focusable selector, HotkeySheet (+18 more)
 
-### Community 142 - "tmdbClient"
-Cohesion: 0.24
-Nodes (12): Client, Context, movieThumbURL(), rankConfidence(), tmdbEntityURL(), tmdbMovieURL(), tmdbPersonURL(), tmdbThumbURL() (+4 more)
+### Community 139 - "Stressseed Images Test"
+Cohesion: 0.15
+Nodes (13): getImage(), HasThumbnailImage(), storedImage, imageConfig(), imageRungs(), storedFiles(), TestAlphaFlattensToBlack(), TestAlphaRungActuallyStartsTransparent() (+5 more)
 
-### Community 143 - "trim_test.go"
-Cohesion: 0.10
-Nodes (47): cutOffset(), mad(), ncc(), screenOffset(), screenSkipReason(), ffmetadataChapters(), hmsTime(), matroskaChapters() (+39 more)
+### Community 140 - "Repo Video Collision"
+Cohesion: 0.22
+Nodes (6): VideoCollision, idKeyOf(), nameKeyOf(), normalizedNameKey(), compositeKeyCandidate, storedRow
 
-### Community 144 - "Design Handoff: Owner tooling hub + nav split (F35)"
-Cohesion: 0.23
-Nodes (15): Gear active = text-accent, not fill, Admin Mode F29, ADR-030 access control gating seam, Auto-reveal at /owner layout (P0-6), Content nav reduced to Media/People/Tags, Design Handoff: Owner tooling hub + nav split (F35), activity.effectiveOwner gate, Redirects /status /keys /trash to /owner/* (+7 more)
+### Community 141 - "Purge Purge Test"
+Cohesion: 0.12
+Nodes (24): heldRig(), readOr(), TestPurge_HeldOriginal_MismatchedRowWaits(), TestPurge_HeldOriginal_RemoveFilesOffPutsTheOriginalBack(), TestPurge_HeldOriginal_RemoveFilesOnDeletesBoth(), TestPurge_HeldOriginal_SymlinkNotFollowed(), TestPurge_HeldOriginal_UnsettledWaits(), TestPurge_WaitsForAMaintenanceJob() (+16 more)
 
-### Community 145 - "Context"
-Cohesion: 0.18
-Nodes (4): Context, Repo, FileRename, RenameEnqueue
+### Community 142 - "Tmdb Tmdb (3)"
+Cohesion: 0.17
+Nodes (15): disambiguate(), movieThumbURL(), rankConfidence(), splitID(), TestSlugifyConcurrent(), TestTMDBMovieURL(), tmdbEntityURL(), tmdbMovieURL() (+7 more)
+
+### Community 143 - "Person Personlinkchip"
+Cohesion: 0.08
+Nodes (35): cache, cannotHover(), CARD_GAP_PX, CardLease, CLOSE_GRACE_MS, Flight, hoverCard, invalidatePersonCard() (+27 more)
+
+### Community 144 - "Design Owner Tooling Hub Handoff"
+Cohesion: 0.13
+Nodes (20): Admin Mode F29, ADR-030 access control gating seam, Auto-reveal at /owner layout (P0-6), Content nav reduced to Media/People/Tags, Design Handoff: Owner tooling hub + nav split (F35), activity.effectiveOwner gate, Redirects /status /keys /trash to /owner/*, Owner gear entry in header chrome (+12 more)
+
+### Community 145 - "Design Smart Playlists Handoff"
+Cohesion: 0.11
+Nodes (22): NextUpStrip run strip, n of N trigger button, Always shuffle switch, Browse edit mode (edit_playlist), Count line on query-backed grids, Smart playlists, Play all and Shuffle handoff (F75), Freeze into a fixed playlist, NextUpStrip source label and toggles (+14 more)
 
 ### Community 146 - "tag-writeback-exclusion-handoff"
-Cohesion: 0.14
-Nodes (24): tag-writeback-exclusion-handoff, Activity-dot ambient indicator (deferred), Batch dialog phases (confirm/starting/progress/done/partial/zero/error), Bulk preview-union endpoint (deferred), Design-system fit: zero new tokens, Exclusion is flat (no parent/child inheritance), Manage-mode bulk bar actions, No-dimming disabled rule (+16 more)
+Cohesion: 0.05
+Nodes (51): Manage-bar Add/Remove from category, Browse Categories FacetFilter, /categories/{id} page, Category pill variant, Tag categories handoff (HOLODEX-240), nameKeyExpr collision fold, TagChipList extraction suggestion, All/Tags/Categories type filter + search (+43 more)
 
 ### Community 147 - "Spec: List views — a shared Table view, and Posters for Tags (F82)"
 Cohesion: 0.14
 Nodes (14): Future considerations (P2), Gate status, Goals, Must-have (P0), Non-Goals, Open Questions, Problem Statement, Requirements (+6 more)
 
 ### Community 148 - "unified-name-edit-handoff"
-Cohesion: 0.23
-Nodes (16): unified-name-edit-handoff, AliasPanel, allowRename prop removed from AliasPanel, Conflict hands off to MergeOfferCard inline, Docked pencil hover/focus reveal (.name-edit-row), Extract MergeOfferCard from AliasPanel, Focus returns to pencil after commit, Four mounting contexts (Person, Studio, Tag, Video Title) (+8 more)
+Cohesion: 0.05
+Nodes (48): unified-name-edit-handoff, AliasPanel, allowRename prop removed from AliasPanel, Conflict hands off to MergeOfferCard inline, Docked pencil hover/focus reveal (.name-edit-row), Focus returns to pencil after commit, Four mounting contexts (Person, Studio, Tag, Video Title), MergeOfferCard (+40 more)
 
-### Community 149 - "query-language.md"
-Cohesion: 0.09
-Nodes (20): Browse and list state architecture doc, Plays are rows, with a per-video summary written in the same transaction, Watch history, Run position jump handoff (HOLODEX-564), HOLODEX-190 Restored list stale data, App-wide markDataChanged write counter for nav snapshot staleness, HOLODEX-58 smart playlists and Play all, Flightplan worklog — one epic, one worklog, one definition of done. (+12 more)
+### Community 149 - "Spec: Smart playlists and Play all (F75)"
+Cohesion: 0.14
+Nodes (10): Run position jump handoff (HOLODEX-564), HOLODEX-58 smart playlists and Play all, Spec: Smart playlists and Play all (F75), F69 video playlists container (video-playlists.md), web/src/lib/filters.ts browse filter URL, Freeze smart playlist into snapshot, Visibility: private 404, public evaluated under visitor posture, SP2 Random sort with session seed and re-roll (+2 more)
 
 ### Community 150 - "Spec: People on unified source-of-truth model (F37)"
-Cohesion: 0.12
-Nodes (28): Design Handoff: People on unified source-of-truth model (F37), No writeback button / out-of-sync pill on person pages, QA Checklist: People source-of-truth (F37), backend-films + provider-tmdb preview testbed, Bio long-text treatment (P1-1), CurationFieldRow merge field, F32 video credits, F36 per-field source decision model (+20 more)
+Cohesion: 0.07
+Nodes (52): Design Handoff: People on unified source-of-truth model (F37), No writeback button / out-of-sync pill on person pages, QA Checklist: People source-of-truth (F37), backend-films + provider-tmdb preview testbed, HOLODEX-408 worklog: embedded person tags link on first import, Person-typed fields forced multi:true in mapping loader, Bio long-text treatment (P1-1), CurationFieldRow merge field (+44 more)
 
-### Community 151 - "film_year_test.go"
-Cohesion: 0.26
-Nodes (21): billedCast(), Repo, T, seedBilled(), TestFilmBilledCast_DegenerateShapes(), TestFilmBilledCast_LinksKnownPeopleAndCreatesNone(), TestFilmBilledCast_MatchesByIdentityNotString(), TestFilmBilledCast_OnlyTheComplement() (+13 more)
+### Community 151 - "Activity Jobdigest"
+Cohesion: 0.14
+Nodes (20): digest(), run(), ADR-0100, totalFailures(), ADR-0100, withoutFailures(), withoutRun(), {
+		digest,
+		isOwner = false,
+		onchange,
+		onerror
+	} (+12 more)
 
-### Community 152 - "urlParamID"
-Cohesion: 0.22
-Nodes (9): FilmSceneCollision, Handlers, Request, ResponseWriter, Handlers, Request, ResponseWriter, writeSceneCollisionConflict() (+1 more)
-
-### Community 153 - "Candidate thumbnail slot"
+### Community 152 - "net/http.ResponseWriter"
 Cohesion: 0.08
-Nodes (27): Core-rendered hint.query, Opt-in resolve hints and searched, Frontend components one sibling per data shape, Semantic CSS tokens Tailwind v4, Reuse header shell and accent tokens, Candidate details toggle, collisionOpen helper, EnrichPicker (+19 more)
+Nodes (8): Handlers, parseCategoryName(), Handlers, Handlers, writeSceneCollisionConflict(), urlParamID(), writeStatus(), Handlers
 
-### Community 154 - "Hint"
+### Community 153 - "Design Candidates Detail Handoff"
+Cohesion: 0.09
+Nodes (14): Candidate details toggle, collisionOpen helper, EnrichPicker, Per-row expansion map, Candidate fake provider fixtures, Row geometry assertion, Candidate thumbnail slot, FilmsRow plate idiom (+6 more)
+
+### Community 154 - "Design Configurable Provider Search Patterns Han"
 Cohesion: 0.11
-Nodes (25): resolveCounter, Asset, EnrichResult, failingClient, Fake, FakePerson, gatedClient, Hint (+17 more)
+Nodes (22): ADR-080, Design Handoff: Configurable provider search patterns - search box seeding (HOLODEX-254), enrich_queries on getMedia, entityName seed value, P1 'Pre-filled from' caption (never built), Person/Studio picker seeding unchanged, sanitizeTitle, Search pattern precedence tiers (ADR-080 D2/D3) (+14 more)
 
-### Community 155 - "Design handoff: PeopleGrid reusable People/Cast display (HOLODEX-294)"
-Cohesion: 0.07
-Nodes (38): attach-only/detach-only footgun, Film Cast section read-only via PeopleGrid, Design handoff: PeopleGrid reusable People/Cast display (HOLODEX-294), Dual-role person two grid entries, editable = isOwner && attach && detach, Empty state bare + Add person text CTA, films/[id]/+page.svelte Cast call site, HOLODEX-294 (+30 more)
-
-### Community 156 - "lib/nationality.ts"
-Cohesion: 0.07
-Nodes (30): Design Handoff: Nationality flag beside the person name (HOLODEX-139), flag-icons MIT self-hosted SVGs, Flag right of h1 name, h-4, Known, multiple (+N), unknown renders nothing, HOLODEX-139, people/[id]/+page.svelte hero, border-rule hairline for light flags, QA Checklist: Nationality flag on the person page (HOLODEX-139) (+22 more)
-
-### Community 157 - "List toolbar spec"
-Cohesion: 0.12
-Nodes (20): HOLODEX-25 Persist selected filters, filterPreference.ts localStorage filter memory, HOLODEX-260 Entity completeness score (F55), HOLODEX-262 Completeness sort and missing-facet chip cleanup, List toolbar spec, ADR-114 list-state model, R9 Mobile A-Z index rail, CompletenessSortToggle (replaced by sort entry) (+12 more)
-
-### Community 158 - "fakeRepo"
-Cohesion: 0.10
-Nodes (13): Time, Context, ExtraMetadata, JobRun, LibraryCounts, Mutex, fakeRecorder, fakeRepo (+5 more)
-
-### Community 159 - "newRepo"
-Cohesion: 0.17
-Nodes (42): T, TestQueue_RenameBatchSummary(), batchIDFromDetail(), T, newMinimalMKV(), requireExiftool(), requireFFmpeg(), TestQueue_EnqueueBatch_SharedBatchIDGroupsMultipleVideos() (+34 more)
-
-### Community 160 - "lib/components/activity/JobDigest.svelte"
+### Community 155 - "Design People Grid Handoff"
 Cohesion: 0.15
-Nodes (15): Locked decisions D1-D5, Dismiss all N, Dismiss API endpoints, Dismiss addressed failures handoff (HOLODEX-416), JobStatusBadge muted prop, Muted error badge + dismissed marker (D5), Per-row Dismiss, digest() (+7 more)
+Nodes (20): attach-only/detach-only footgun, Film Cast section read-only via PeopleGrid, Design handoff: PeopleGrid reusable People/Cast display (HOLODEX-294), Dual-role person two grid entries, editable = isOwner && attach && detach, films/[id]/+page.svelte Cast call site, HOLODEX-294, media/[id]/+page.svelte call site (+12 more)
 
-### Community 161 - "Spec: Fire-and-forget writeback (HOLODEX-323)"
-Cohesion: 0.08
-Nodes (30): HOLODEX-323 Fire-and-forget writeback, Page-level pending/failed writeback signals, HOLODEX-335 Writeback read-back tri-state in_sync, Tri-state in_sync with baseline source pairing, HOLODEX-336 MP4 writeback original_language and tagline, XMP-dc:Language MP4 write target, HOLODEX-479 Writeback refuses fragmented MP4 with remux hint, writeback_unsupported_container refusal for fragmented MP4 (+22 more)
+### Community 156 - "Design People Nationality Flag Handoff"
+Cohesion: 0.07
+Nodes (36): Design Handoff: Nationality flag beside the person name (HOLODEX-139), flag-icons MIT self-hosted SVGs, Flag right of h1 name, h-4, Known, multiple (+N), unknown renders nothing, flags.ts ISO to bundled flag-icons SVG, HOLODEX-139, nationality.ts value to ISO country, people/[id]/+page.svelte hero (+28 more)
+
+### Community 157 - "Specs List Toolbar"
+Cohesion: 0.16
+Nodes (15): List toolbar spec, ADR-114 list-state model, R9 Mobile A-Z index rail, CompletenessSortToggle (replaced by sort entry), R3 Filters sheet and active-filter chips, Legacy holodex:filters:* keys ignored/deleted (HOLODEX-474), listScroll snapshot (scroll restore keyed on URL query), R7 List-state model (URL vs localStorage vs session) (+7 more)
+
+### Community 158 - "Design Status Dismiss Failures Handoff"
+Cohesion: 0.10
+Nodes (22): Dismiss all N, Dismiss API endpoints, Dismiss addressed failures handoff (HOLODEX-416), job_run_dismissals table, JobDigest.svelte failures callout, JobHistory Log tab, JobStatusBadge muted prop, Muted error badge + dismissed marker (D5) (+14 more)
+
+### Community 159 - "playlists/+page.svelte"
+Cohesion: 0.14
+Nodes (11): addBusy, addError, addInput, addOpen, addValue, count, isOwner, loadError (+3 more)
+
+### Community 160 - "Specs Metadata Extraction"
+Cohesion: 0.17
+Nodes (11): ADR-093 tri-state in_sync, formatMap writeback tag table, Writeback keys PART_NUMBER (MKV) / disk atom (MP4) (RD5), writeback.WriteBatch (one tool invocation per file), Crash-safe boot recovery (orphan temp cleanup), F30.4 Durable bounded-concurrency writeback queue, WRITEBACK_CONCURRENCY env (default 1), F48.8 Merge/rename to writeback propagation (+3 more)
+
+### Community 161 - "Specs Fire And Forget Writeback"
+Cohesion: 0.10
+Nodes (15): HOLODEX-479 Writeback refuses fragmented MP4 with remux hint, HOLODEX-480 Remux fragmented MP4 on write, Spec: Fire-and-forget writeback (HOLODEX-323), ADR-073 post-write baseline resync (D1/D4), ADR-091 fire-and-forget writeback status, R1 Dialog closes on enqueue 202, R3 Failed jobs persist, Retry and Dismiss, Fragmented MP4 refusal and remux on write (R3.7/R3.7a) (+7 more)
 
 ### Community 162 - "Enrichment review workflow spec (F47)"
-Cohesion: 0.14
-Nodes (16): HOLODEX-467 Enrich picker dead-ends on dismissed provider, Search again retry clears dismissal only on candidates, Enrichment review queue, Enrichment review workflow spec (F47), GET /owner/enrich-queue, Lazy per-row resolve, Per-provider status chips, Queue grouping People Studios Media (+8 more)
+Cohesion: 0.03
+Nodes (65): HOLODEX-467 Enrich picker dead-ends on dismissed provider, HOLODEX-573 list scroll snapshot restores on Back only, navSnapshot take (popstate/enter only), HOLODEX-574 nav harness back-after-write test fix, HOLODEX-59 rename adminMode to ownerView, Admin Mode F29 spec, Confidence-based auto-apply, Dismiss / undismiss / refresh endpoints (+57 more)
 
-### Community 163 - "NewService"
-Cohesion: 0.36
-Nodes (11): EnrichRepo, Store, T, newTestStore(), TestFetchAllowedImage_AllowedViaBaseHost(), TestFetchAllowedImage_AssetHostsExtendTheAllowlist(), TestFetchAllowedImage_IgnoresDisabledProvider(), TestFetchAllowedImage_RefusesUnlistedHost() (+3 more)
+### Community 163 - "Enrich Resolve Hints Test"
+Cohesion: 0.15
+Nodes (13): TestServiceResolve_DetailIngest(), newHTTPClient(), TestHTTPClientContract(), TestHTTPClientNoCrossHostRedirect(), newTestStore(), TestFetchAllowedImage_AllowedViaBaseHost(), TestFetchAllowedImage_AssetHostsExtendTheAllowlist(), TestFetchAllowedImage_IgnoresDisabledProvider() (+5 more)
 
-### Community 164 - "VerifyTrim"
-Cohesion: 0.13
-Nodes (34): parseStreamHash(), parseXMP(), T, TestParseMkvIdentity_KeepsFullTrackUID(), TestParseStreamHash_MapsOutputToInputIndexes(), TestParseStreamHash_RefusesShortOrGarbledOutput(), TestParseXMP_DropsSourceFileKeepsJSONValues(), TestTrackTagsXML_CarriesOnlyTheTracksOwnNonStatTags() (+26 more)
-
-### Community 165 - "breadth.go"
+### Community 164 - "Maintenance Verify"
 Cohesion: 0.20
-Nodes (22): breadthPool, entry, idRange, manifest, manifestDimension, assertPooled(), breadthCeiling(), bulkName() (+14 more)
+Nodes (18): diffInts(), diffTags(), fail(), hasTagBase(), isEncodedStat(), isMuxStamp(), baseSnapshot(), candidate() (+10 more)
 
-### Community 166 - "api/person_images_test.go"
-Cohesion: 0.15
-Nodes (32): fieldState, Header, rvEnv, T, pageShows(), TestFieldStateCacheEqualsThePage(), T, TestFieldStateFreshAfterEachWrite() (+24 more)
+### Community 165 - "Stressseed Breadth"
+Cohesion: 0.17
+Nodes (17): breadthPool, idRange, assertPooled(), breadthCeiling(), bulkName(), newBreadthPool(), recordBulkDerived(), seedBreadthCategories() (+9 more)
 
-### Community 167 - "query/query_test.go"
+### Community 166 - "Duplicates Duplicatesbanner"
+Cohesion: 0.11
+Nodes (17): activity, ADR-0030, ADR-0046, d, count, { entityType, inline = false }, isOwner, noun (+9 more)
+
+### Community 167 - "Curation Sourceeditmodal"
+Cohesion: 0.14
+Nodes (12): busy, chips, customEl, error, {
+		field,
+		decide,
+		baselineKey = 'file',
+		onclose
+	}, openOnCustom, stagedCustomValue, stagedKey (+4 more)
+
+### Community 168 - "Entity Entitypicker"
+Cohesion: 0.09
+Nodes (20): active, dialogEl, doMerge(), {
+		entityType,
+		canonicalId,
+		canonicalName,
+		onclose,
+		onmerged
+	}, error, focusOption(), GROUP, input (+12 more)
+
+### Community 169 - "Person Aliaspanel"
+Cohesion: 0.07
+Nodes (30): meta(), canonical, canonicalId, confirmMerge(), {
+		kind,
+		items,
+		onclose,
+		onmerged
+	}, mergeError, merging, noun (+22 more)
+
+### Community 170 - "Entity Searchresultspanel"
+Cohesion: 0.11
+Nodes (20): activeRowIndex, activeTabIndex, announcement, buildGroup(), filmRow(), flatCount, Group, GROUP_LABELS (+12 more)
+
+### Community 171 - "Extraction +page"
+Cohesion: 0.08
+Nodes (28): stagePick(), accept(), dropRow(), error, extractAll(), extractError, extracting, extractRunning (+20 more)
+
+### Community 172 - "Lib Sortpreference Svelte"
 Cohesion: 0.12
-Nodes (26): F, canonicalPeople(), Person, asErr(), FuzzParse(), Candidate, Context, Query (+18 more)
-
-### Community 168 - "matroska.go"
-Cohesion: 0.10
-Nodes (40): canonicalKey(), Context, MatroskaSeekArgs(), children(), firstChild(), T, TestExtract_MatroskaTargetLevels(), isMatroska() (+32 more)
-
-### Community 169 - "Extracted"
-Cohesion: 0.12
-Nodes (12): Time, Context, Context, Context, Int64, exifExtractor, Extracted, fixedExtractor (+4 more)
-
-### Community 170 - "Spec: Owner-authored person and studio to media links with writeback (F40)"
-Cohesion: 0.15
-Nodes (24): HOLODEX-408 worklog: embedded person tags link on first import, Person-typed fields forced multi:true in mapping loader, ADR-072 person link resolved derivation, One-time backfill with loss guard, Link = curation add on person-typed field (F30), entity: person field marker, F32 video credits rebased onto this, Orphan sweep job and authored-identity guard (+16 more)
-
-### Community 171 - "media/[id]/+page.svelte"
-Cohesion: 0.04
-Nodes (12): resolve(), c(), openPicker(), { api, activity }, thumbnailButtonLabel(), groupTotal, loadingMore, previewItems (+4 more)
+Nodes (16): count, {
+		left,
+		loading,
+		disabled,
+		noun = '',
+		announce = '',
+		class: cls = 'pt-4',
+		onclick
+	}, FILM_SORTS, filmsSchema, keyFor(), loadSeed(), newSeed(), readSort() (+8 more)
 
 ### Community 173 - "Architecture Browse And List State"
 Cohesion: 0.18
-Nodes (13): canonicalPlaylistQuery, ListVideoIDs, mediaFilterFor, Playlists as containers, playlists table, Related media seedless RANDOM, Resolution buckets from width, Runs client-held state (+5 more)
+Nodes (5): canonicalPlaylistQuery, ListVideoIDs, mediaFilterFor, playlists table, seededShuffle client PRNG
 
 ### Community 174 - "Design handoff: Media detail page reorder"
 Cohesion: 0.27
-Nodes (13): Design handoff: Media detail page reorder, Holodex Mockup.drawio wireframe, Films max-w-[50%] safety cap, Films + People single flex row, FilmsRow shrink-wrap convention, Final page order (player, title, studio, tags, films+people, shelves, manage, metadata, file, completeness, enrichment), 24px between sides, 12px between tiles, Linked Film badge beside Studio (rejected) (+5 more)
+Nodes (11): Design handoff: Media detail page reorder, Holodex Mockup.drawio wireframe, Films max-w-[50%] safety cap, Films + People single flex row, FilmsRow shrink-wrap convention, Final page order (player, title, studio, tags, films+people, shelves, manage, metadata, file, completeness, enrichment), 24px between sides, 12px between tiles, PeopleGrid component (+3 more)
 
-### Community 175 - "Tag categories handoff (HOLODEX-240)"
-Cohesion: 0.15
-Nodes (14): Manage-bar Add/Remove from category, Browse Categories FacetFilter, /categories/{id} page, Category pill variant, Tag categories handoff (HOLODEX-240), nameKeyExpr collision fold, TagChipList extraction suggestion, All/Tags/Categories type filter + search (+6 more)
+### Community 175 - "Entity Categorypicker"
+Cohesion: 0.10
+Nodes (24): EntityPicker, active, applying, createAndAssign(), current, dialogEl, error, exactMatch (+16 more)
 
 ### Community 176 - "Specs Claimed Provider Keys"
 Cohesion: 0.10
-Nodes (22): Attached keys list at /owner/fields, Bare source key claims nothing, Behaviour change: sources keys stop auto-registering, Claims persist in YAML sources and DB (RD1), Owner-gated /admin/field-claims API, Claim vs promote vs do-nothing decision, claimedKeys derivation over effective field set, Scenario cookbook S1-S6 (+14 more)
+Nodes (18): Attached keys list at /owner/fields, Bare source key claims nothing, Behaviour change: sources keys stop auto-registering, Owner-gated /admin/field-claims API, Claim vs promote vs do-nothing decision, claimedKeys derivation over effective field set, Scenario cookbook S1-S6, F36 per-field source decision chip (+10 more)
 
 ### Community 177 - "Handoff Spec: Moving thumbnails — hover montage on grid cards (F83)"
 Cohesion: 0.15
@@ -1581,52 +1442,48 @@ Cohesion: 0.15
 Nodes (13): Future considerations (P2), Goals, Must-have (P0), Non-Goals, Open Questions, Problem Statement, Requirements, Resolved Decisions (+5 more)
 
 ### Community 179 - "Spec: Collapse provider aliases into canonical alias spine (F58)"
-Cohesion: 0.09
-Nodes (34): Design handoff: alias collapse (HOLODEX-306), Two alias systems kept visually apart (RD2), ADR-036 person alias search indexing, Alias chip (rounded-full, owner remove X in accent not warn), Aliases panel (chips + add field), Search-by-alias end-to-end QA (Ziggy), Design handoff: Aliases panel skipped line names its holder (HOLODEX-453), AliasPanel skipped line (+26 more)
+Cohesion: 0.05
+Nodes (60): Design handoff: alias collapse (HOLODEX-306), Design Handoff: Person Aliases / Also known as (F23), ADR-036 person alias search indexing, Alias chip (rounded-full, owner remove X in accent not warn), Aliases panel (chips + add field), Manual QA Checklist: Person Aliases (F23), Search-by-alias end-to-end QA (Ziggy), Token-discipline rg guard (+52 more)
 
-### Community 180 - "query_age.go"
-Cohesion: 0.18
-Nodes (16): Context, Repo, Time, ageExpr(), daySQL(), Time, monthDaySQL(), monthSQL() (+8 more)
+### Community 180 - "Spec: Studio as a first-class entity (F38)"
+Cohesion: 0.04
+Nodes (59): Design Handoff: People attach/detach + relationship picker (HOLODEX-272), Attached chip with x detach, Owner-cleared field decision (ADR-120), Detach a video's studio handoff (HOLODEX-493), FilmStudioCascadeDialog, Linked now section, PersonPicker attached chips, Studio relationship-edit popover handoff (HOLODEX-271) (+51 more)
 
-### Community 181 - "images_test.go"
-Cohesion: 0.09
-Nodes (39): go_pkg_golang_org_x_image_font, go_pkg_golang_org_x_image_font_basicfont, go_pkg_golang_org_x_image_math_fixed, go_pkg_image_draw, T, TestRenameKeepsIdentityThroughRescan(), ThumbPath(), NRGBA (+31 more)
+### Community 181 - "Stressseed Images"
+Cohesion: 0.17
+Nodes (15): aspect, imageSlot, imageTargets, imageVariant, imageWriter, clearImages(), drawLabel(), monogram() (+7 more)
 
-### Community 182 - "NamedListFilter"
-Cohesion: 0.23
-Nodes (7): countSortFilter(), IndexLetter(), namedCountQuery(), Context, Repo, Studio, NamedListFilter
+### Community 182 - "VideoThumb.svelte"
+Cohesion: 0.22
+Nodes (6): MAX_RETRIES, retryDelay(), ThumbnailLoad, ADR-0009, thumb, { video }
 
 ### Community 183 - "VideoCard.svelte"
+Cohesion: 0.09
+Nodes (14): HOLODEX-363 Media detail stage layout, components/video folder, stage-aligned CSS and stageGrid maths, Video components, recent, { videos }, { title, href, items, personId }, bucket (+6 more)
+
+### Community 184 - "VideoComparePanel.svelte"
 Cohesion: 0.05
-Nodes (34): Container-query sizing from grid columns, Design handoff: Entity Films row - card-height match + hover lift (HOLODEX-384), effectiveDensity(), Caption block copied from VideoCard, Film tile is a video card's sibling, not a chip, films-entity-handoff, entity-films-row-mockup.svg, Lift slack padding and gutter cap (+26 more)
+Nodes (44): Confirm lists only what moves, ConfirmDialog (reused), Handoff: Duplicate videos (F76), duplicate-videos-mockup.svg, F70 person pair evidence, focusLandingIds ladder, format.ts helpers (formatDuration, resolutionBucket, formatBytes, formatBitrate), Keep this one accent pill (+36 more)
 
-### Community 184 - "New"
-Cohesion: 0.12
-Nodes (30): containsVideoID(), T, Video, TestAttachFilmVideoCollisions(), TestBulkAttachFilmVideos(), TestBulkAttachFilmVideosUnnumbered(), TestCountFilmsForStudio(), TestCreateFilm() (+22 more)
+### Community 185 - "Extraction Extractionqueuerow"
+Cohesion: 0.09
+Nodes (17): acceptTag(), busy, castValue, Chip, chips, doDismiss(), editing, editingChip (+9 more)
 
-### Community 185 - "seedVideo"
-Cohesion: 0.18
-Nodes (34): T, TestVideoLinkStates(), seedVideo(), DB, T, setFacts(), TestVideoMatches(), TestVideoPairs_KeepOneSkipsDecisionsAcrossDisagreeingMatches() (+26 more)
+### Community 186 - "Lib Enrichrefresh"
+Cohesion: 0.16
+Nodes (15): enrichedLine(), rateLimitedLine(), refreshAllLine(), runEnrichRefresh(), runEnrichRefreshAll(), ADR-0089, ADR-0103, RefreshAllResult (+7 more)
 
-### Community 186 - "Handlers"
-Cohesion: 0.25
-Nodes (8): refreshAllResult, Handlers, Context, EnrichedField, HandlerFunc, Request, ResponseWriter, rateLimitedLine()
-
-### Community 187 - "video_pairs.go"
-Cohesion: 0.12
-Nodes (26): videoCompareSide, CarryPreview, VideoWork, orderPair(), foldWinningFields(), Context, Repo, Tx (+18 more)
-
-### Community 188 - ".requestMontage"
-Cohesion: 0.29
-Nodes (6): montager, Handlers, Context, Request, ResponseWriter, Video
+### Community 187 - "Repo Video Pairs"
+Cohesion: 0.17
+Nodes (12): videoCompareSide, pairIDs(), filmLinks(), CarryPreview, VideoFileFacts, VideoPair, VideoWork, listVideoPairs() (+4 more)
 
 ### Community 189 - "Design Responsive Page Width Handoff"
 Cohesion: 0.17
-Nodes (12): Long-text bio: prose above, chips beneath (P1-1), ConfirmDialog (modal shell reused), Edit bio modal (radio rows + Custom textarea), Pencil+modal pattern for long_text tier-2 fields, SourceBadge inline chip-expand (compact fields), Video overview adoption (open question), Design handoff: Person Details fold (HOLODEX-539), Clipped-not-unmounted fold mechanic (max-height + inert) (+4 more)
+Nodes (9): Long-text bio: prose above, chips beneath (P1-1), ConfirmDialog (modal shell reused), Edit bio modal (radio rows + Custom textarea), SourceBadge inline chip-expand (compact fields), Video overview adoption (open question), Design handoff: Person Details fold (HOLODEX-539), #field-* deep link opens fold (D6), Details fold (label is the toggle, closed by default) (+1 more)
 
 ### Community 190 - "entity-list-paging.md"
-Cohesion: 0.07
-Nodes (27): A–Z (People, Studios), Accessibility, Back, Design handoff: paged entity lists (F80, HOLODEX-354), Edge cases, Load more (Tags and Films), Search and Random, Tags All tab (+19 more)
+Cohesion: 0.23
+Nodes (9): HOLODEX-25 Persist selected filters, filterPreference.ts localStorage filter memory, HOLODEX-262 Completeness sort and missing-facet chip cleanup, People Poster View spec (F55), View toggle persisted in holodex:view:people (RD1), Sort persistence spec (SP1..SP5), F73 list toolbar spec (list-toolbar.md), SP1 per-page sticky sort in localStorage (URL wins) (+1 more)
 
 ### Community 191 - "QA Checklist: Filename metadata extraction (F48)"
 Cohesion: 0.22
@@ -1634,1007 +1491,942 @@ Nodes (11): QA Checklist: Filename metadata extraction (F48), backend-amv testbe
 
 ### Community 192 - "Specs Age In Media"
 Cohesion: 0.10
-Nodes (21): Absent when uncomputable (no placeholder), Bespoke API-layer cross-entity join, Age-in-media spec, ageInMedia(birthdate, releaseDate) helper, HOLODEX-176 F46 queryable-field substrate, No deathdate gating, No schema change, compute on the fly, PersonPoster cast card (+13 more)
+Nodes (16): Absent when uncomputable (no placeholder), Bespoke API-layer cross-entity join, Age-in-media spec, ageInMedia(birthdate, releaseDate) helper, HOLODEX-176 F46 queryable-field substrate, PersonPoster cast card, personResolved resolved birthdate, age_in_media per-credit response field (+8 more)
 
 ### Community 193 - "Spec: Metadata Source Plugins (F22) with F27 and F28"
-Cohesion: 0.10
-Nodes (28): Spec: WebP support for provider images (F42), Enrichment asset perimeter (SSRF allowlist, 16 MiB cap), FR3 Fail-safe on animated/corrupt WebP, FR2 Re-encode to JPEG q85 via same Normalize gauntlet, internal/personimage Normalize, FR1 Register WebP decoder (golang.org/x/image/webp), Security review required (new accepted input format), Problem: WebP downloaded then silently dropped (+20 more)
+Cohesion: 0.06
+Nodes (38): HOLODEX-373 F60 Entity identity card, Edition as a resolved video field, entity_external_ids unification, HOLODEX-389 Media parts field, Spec: WebP support for provider images (F42), Enrichment asset perimeter (SSRF allowlist, 16 MiB cap), FR3 Fail-safe on animated/corrupt WebP, FR2 Re-encode to JPEG q85 via same Normalize gauntlet (+30 more)
 
-### Community 194 - "ClearTagNames"
-Cohesion: 0.16
-Nodes (25): ClearTagNames(), tagPart(), T, TestClearTagNames(), TestClearTagNames_Collection(), TestClearTagNames_Part(), TestValidClearTagName(), TestValidClearTagName_MappingCannotWiden() (+17 more)
+### Community 194 - "Writeback Studio Clear Integration Test"
+Cohesion: 0.24
+Nodes (12): ClearTagNames(), tagPart(), TestClearTagNames(), TestValidClearTagName(), TestValidClearTagName_MappingCannotWiden(), ValidClearTagName(), TestEditionClear_RealFiles(), clearAndCheck() (+4 more)
 
-### Community 196 - "Films first-class entity spec (F56)"
-Cohesion: 0.08
-Nodes (32): HOLODEX-279 Films entity epic, Films entity (F56), HOLODEX-280 Film poster/thumbnail asset pipeline, HOLODEX-281 film_people_roles CRUD, HOLODEX-283 Films backend search integration, HOLODEX-284 Film provider enrichment, HOLODEX-286 Generalize entity-image pipeline, entityimage package (+24 more)
+### Community 195 - "Curation Curationfieldrow"
+Cohesion: 0.11
+Nodes (28): add(), adding, addValue(), announce, busy, curationKey(), doClear(), doCurate() (+20 more)
+
+### Community 196 - "Duplicates Videopairs"
+Cohesion: 0.15
+Nodes (22): carryLines(), FactRow, factRows(), labelError(), plural(), sideSummary(), noWork, videoDisclosureId() (+14 more)
 
 ### Community 197 - "entity_enrichment shadow store"
 Cohesion: 0.11
-Nodes (18): DATA_PATH single data root, Film cast tags studios read-time unions, film_people_roles, Films enrich as own entity type, Orphan stamp and shared sweep, orphaned_at, SweepOrphans, Post-swap read-back and thumbnail reset (+10 more)
+Nodes (4): film_people_roles, orphaned_at, SweepOrphans, Internal underscore-prefixed keys
 
 ### Community 198 - "Design Admin Mode Handoff"
 Cohesion: 0.10
-Nodes (21): Promoting config to runtime setting, settings key/value table, Settings ownership boundary, Boot completeness fingerprint, Completeness criticality, Completeness materialized cache, facet_not_applicable, ADMIN_TOKEN (+13 more)
+Nodes (8): facet_not_applicable, ADMIN_TOKEN, controls_unauthenticated signal, activity.isOwner, Admin Mode toggle control, ownerView store, Owner-only hide-set, Smoke Agent Human verifier sections
 
-### Community 199 - "sendTok"
-Cohesion: 0.15
-Nodes (31): sendTok(), deleteServer(), Repo, T, TestDeleteEndpointsGated(), TestDeleteNotFoundPaths(), TestPurgeNowEndpoint(), TestSoftDeleteRestoreFlow() (+23 more)
+### Community 199 - "Design Delete Media Handoff"
+Cohesion: 0.17
+Nodes (18): activity.isOwner gate, ADR-021 theming, ADR-037 soft delete and purge, api.deleteMedia / restoreMedia / trash, ConfirmDialog.svelte (new), Design Handoff: Delete a Media Item - Move to Trash + Trash view (F24), DELETE_GRACE_PERIOD_SECONDS = 0 edge, Header Trash link (+10 more)
 
 ### Community 200 - "Design Media Page Restructure Handoff"
 Cohesion: 0.18
-Nodes (20): Cast section fed by resolved actors (blocked on HOLODEX-114), Merge fields keep CurationFieldRow, Design Handoff: Media page one sync verb, render-once fields (F36/F39, HOLODEX-220), Duplicated value rendering (poster, cast, tags, title, year), EnrichProviderChips, FieldRow disclosure wrapper (new component), file differs pill, HOLODEX-114 (F40) RelinkVideoEntity dependency (+12 more)
+Nodes (17): Cast section fed by resolved actors (blocked on HOLODEX-114), Merge fields keep CurationFieldRow, Design Handoff: Media page one sync verb, render-once fields (F36/F39, HOLODEX-220), Duplicated value rendering (poster, cast, tags, title, year), EnrichProviderChips, FieldRow disclosure wrapper (new component), file differs pill, HOLODEX-114 (F40) RelinkVideoEntity dependency (+9 more)
 
-### Community 201 - "ProviderLinkBadge"
-Cohesion: 0.09
-Nodes (23): GET /people/{id}/card (one fetch per person per session), Chip wraps consumer link, never restyles it (OQ2), Touch (pointer: coarse) mounts nothing, CompletenessRing (owner refresh action in card), Flip and clamp positioning (no portal, no library), 250ms intent / 150ms grace interaction timing, PersonHoverCard, PersonLinkChip (transparent wrapper) (+15 more)
+### Community 201 - "PersonHoverCard"
+Cohesion: 0.14
+Nodes (12): GET /people/{id}/card (one fetch per person per session), Touch (pointer: coarse) mounts nothing, CompletenessRing (owner refresh action in card), Flip and clamp positioning (no portal, no library), 250ms intent / 150ms grace interaction timing, PersonHoverCard, PersonLinkChip (transparent wrapper), ProviderLinkBadge (link row in card) (+4 more)
 
-### Community 202 - "HOLODEX-69.md"
-Cohesion: 0.08
-Nodes (24): 1. Removed (N), 2. The folded chip, Accessibility, Anatomy, Edge cases, Handoff: Source choices — Removed (N) and the folded chip, Interactions, QA (`[smoke]` / `[agent]` / `[human]`) (+16 more)
+### Community 202 - "Handoff: Source choices — Removed (N) and the folded chip"
+Cohesion: 0.18
+Nodes (11): 1. Removed (N), 2. The folded chip, Accessibility, Anatomy, Edge cases, Handoff: Source choices — Removed (N) and the folded chip, Interactions, QA (`[smoke]` / `[agent]` / `[human]`) (+3 more)
 
 ### Community 203 - "Design handoff: Film Studio cascade edit affordance (F57)"
-Cohesion: 0.06
-Nodes (40): ADR-087 best-effort cascade (D2), Cascade Results step (enqueued, collision, error groups), CollisionOfferCard, Design handoff: Film Studio cascade edit affordance (F57), Film Studios docked pencil, FilmStudioCascadeDialog, PickerShell popover, RD4 unconditional overwrite of studio decisions (+32 more)
+Cohesion: 0.04
+Nodes (61): ADR-087 best-effort cascade (D2), Cascade Results step (enqueued, collision, error groups), CollisionOfferCard, Design handoff: Film Studio cascade edit affordance (F57), Film Studios docked pencil, FilmStudioCascadeDialog, PickerShell popover, StudioPicker reference implementation (+53 more)
 
 ### Community 204 - "Enrich Stub README"
 Cohesion: 0.11
 Nodes (20): 40-char long-name persona, Adoption personas (layer 1), alpha link_templates persona, Bare routes original fake provider, bravo _source_url persona, charlie no brand_icon persona, DELAY_MS / SLOW_MS, Enrich stub - fake providers (+12 more)
 
-### Community 205 - "lib/actions/hotkey.svelte.ts"
-Cohesion: 0.16
-Nodes (8): fire(), guardKeydown(), HotkeyEntry, HotkeyParam, HotkeyRegistry, hotkeys, KeyLike, TYPING
-
-### Community 206 - ".Lookup"
+### Community 205 - "Actions Hotkey Svelte"
 Cohesion: 0.11
-Nodes (27): filterField, Handlers, Context, Request, ResponseWriter, T, TestPersonQueryFields(), TestPersonResolvedValueRowsKeepsAgeInputs() (+19 more)
+Nodes (17): fire(), guardKeydown(), hotkey(), apply(), HotkeyEntry, HotkeyParam, HotkeyRegistry, hotkeys (+9 more)
 
-### Community 207 - "parse.go"
-Cohesion: 0.15
-Nodes (14): exprErrorText(), Query, newError(), utf16Offset(), isSpace(), join(), lex(), parseComparison() (+6 more)
+### Community 206 - "Completeness Completenessring"
+Cohesion: 0.21
+Nodes (12): bands, busy, key, reading, {
+		required,
+		extras,
+		size = 'card',
+		entity,
+		onrefreshed
+	}, shared, currentBands(), ringKey() (+4 more)
 
-### Community 208 - "HOLODEX-646.md"
-Cohesion: 0.12
-Nodes (16): 2026-07-10 · what happened this session, 2026-12-03 · session, 2026-12-04 · F90 merged; architecture + cross-spec edits, 2026-12-04 · merged as 4d0d780e, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written (+8 more)
+### Community 207 - "Entity Nameeditcontrol"
+Cohesion: 0.14
+Nodes (18): busy, cancelEdit(), closeEdit(), commit(), conflict, editing, error, focusPencil() (+10 more)
 
-### Community 209 - "lib/density.svelte.ts"
-Cohesion: 0.20
-Nodes (10): capForWidth(), clamp(), DENSITY_MAX, effectiveDensity(), invertDensity(), load(), MediaDensity, posterColumns() (+2 more)
+### Community 208 - "TagAddInput.svelte"
+Cohesion: 0.07
+Nodes (31): Static x glyph with page-level busy, Provenance gated on onremove, 2026-10-24 · session, Session log — append-only (cap: last 8 sessions; older → archive/), active, add(), addTyped(), announcement (+23 more)
+
+### Community 209 - "Lib Density Svelte"
+Cohesion: 0.18
+Nodes (13): cap, effective, { label }, capForWidth(), clamp(), DENSITY_MAX, DENSITY_MIN, effectiveDensity() (+5 more)
 
 ### Community 210 - "Architecture Observability And Jobs"
 Cohesion: 0.12
-Nodes (19): FTS prefix queries ftsPrefixQuery, Noop Cache interface, Film membership film_videos, Film studio cascade, Film synthetic resolver namespace, Sole linked film wins undecided, Maintenance kind lane and per-file single job, Attribution entity pair and batch_id (+11 more)
+Nodes (3): job_run_dismissals, Single writer writeMu, formatMap write-tag table
 
-### Community 211 - "Design Handoff: Delete a Media Item - Move to Trash + Trash view (F24)"
-Cohesion: 0.08
-Nodes (36): ConfirmDialog (shared), delete-film-mockup.svg, delete-media-handoff, Delete permanently dialog (C), Design Handoff: Delete a film (F78), exitAfterRemoval helper, FilmAttachDialog, Linked videos stay in library (+28 more)
+### Community 211 - "Design Delete Film Handoff"
+Cohesion: 0.14
+Nodes (18): ConfirmDialog (shared), delete-film-mockup.svg, delete-media-handoff, Delete permanently dialog (C), Design Handoff: Delete a film (F78), exitAfterRemoval helper, FilmAttachDialog, Linked videos stay in library (+10 more)
 
-### Community 212 - "HOLODEX-655.md"
-Cohesion: 0.12
-Nodes (15): 2026-07-10 · what happened this session, 2026-12-06 · session, 2026-12-06 · session (build), approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point) (+7 more)
+### Community 212 - "Design Entity Completeness Handoff"
+Cohesion: 0.16
+Nodes (16): ADR-081 entity completeness score, Browse Completeness sort + Missing facet filter (F55.5/6), Candidate-ready vs Needs research subsections, CompletenessPanel breakdown card, completeness/CLAUDE.md, owner/completeness remediation queue, Design Handoff: Entity Completeness Score - Remediation Queue & Breakdown Panel (HOLODEX-260), FacetFilter.svelte (+8 more)
 
 ### Community 213 - "Specs Job History Digest And Search"
 Cohesion: 0.15
-Nodes (16): HOLODEX-203 Job history digest and search, HOLODEX-223 Frontend component-test harness, Vitest browser mode for component tests, Job history digest and search spec, JobHistory.svelte / JobDigest.svelte, P0-6 Adjacency rollup (dropped), ADR-028 activity surface and job history, ADR-071 job-run attribution and paginated history (+8 more)
+Nodes (13): HOLODEX-203 Job history digest and search, HOLODEX-223 Frontend component-test harness, Job history digest and search spec, JobHistory.svelte / JobDigest.svelte, P0-6 Adjacency rollup (dropped), ADR-028 activity surface and job history, ADR-071 job-run attribution and paginated history, P0-2 batch_id column (Revert handle) (+5 more)
 
-### Community 214 - "pattern.go"
-Cohesion: 0.21
-Nodes (16): Pattern, Compile(), CompileAll(), Regexp, isNonPersonValue(), liftMarkers(), MatchFirst(), splitValues() (+8 more)
+### Community 214 - "Extract Pattern"
+Cohesion: 0.15
+Nodes (18): compiledPatterns, Pattern, patternFile, PatternStore, loadPatterns(), Compile(), CompileAll(), isNonPersonValue() (+10 more)
 
-### Community 215 - "Context"
-Cohesion: 0.14
-Nodes (14): Film, Studio, tagNorm(), Context, Repo, Tx, mergeEntityLookupErr(), renameEntityTx() (+6 more)
+### Community 215 - "Curation Promotefieldeditor"
+Cohesion: 0.12
+Nodes (16): {
+		field,
+		entityType,
+		entityNoun,
+		isOwner,
+		onchanged
+	}, open, busy, {
+		entityType,
+		fieldKey,
+		mode,
+		label = '',
+		render = '',
+		group = 'extended',
+		order = 0,
+		inheritedLabel = '',
+		entityNoun,
+		onchanged,
+		onclose
+	}, error, groupDraft, labelDraft, labelEl (+8 more)
 
-### Community 216 - "#lib/types.ts"
-Cohesion: 0.03
-Nodes (71): Relationship picker anti-divergence rule, Attached chip with x detach, Owner-cleared field decision (ADR-120), Detach a video's studio handoff (HOLODEX-493), FilmStudioCascadeDialog, Linked now section, PersonPicker attached chips, Rejected options A, B, C (+63 more)
+### Community 216 - "Entity Studiologobox"
+Cohesion: 0.10
+Nodes (24): StudiosForVideos / FilmStudios query extension, films/[id] call site, media/[id] call site, monogram() fallback, videoCount() format helper, HOLODEX-411 worklog: studio logo bare on page background, HOLODEX-415 worklog: stale person poster on Cast grids, Image ?v= cache-busting token from file mtime (+16 more)
 
-### Community 217 - "lib/rename.ts"
-Cohesion: 0.07
-Nodes (24): BAD_NAME_CHIPS, CharacterDraftRow, CharacterTable, failureLine(), FILTERS, LockSource, MODE_LINES, MODE_RANK (+16 more)
+### Community 217 - "Duplicates +page"
+Cohesion: 0.09
+Nodes (25): acceptEntities(), counts, entityType, error, groupLabel, groupOrder, groups, load() (+17 more)
 
-### Community 218 - "lib/halo.ts"
-Cohesion: 0.50
-Nodes (3): haloClass(), ADR-0109, ADR-0115
+### Community 218 - "Entity Entityimageslot"
+Cohesion: 0.09
+Nodes (22): confirmingRemove, dashedEmptyPoster, {
+		entityId,
+		entityName,
+		role,
+		label,
+		url,
+		isOwner,
+		upload,
+		remove: removeImage,
+		onchanged,
+		variant = 'row',
+		frameClass: frameClassProp,
+		fit = 'contain',
+		halo,
+		onhalo,
+		uploadButton = false
+	}, error, fileInput, frameClass, haloOn, imgHalo (+14 more)
 
 ### Community 219 - "demo/package.json"
 Cohesion: 0.18
 Nodes (10): sharp, dependencies, sharp, description, name, private, scripts, generate (+2 more)
 
-### Community 220 - "Design handoff: completeness ring badge (F65)"
-Cohesion: 0.12
-Nodes (18): ADR-099 completeness score required band, bandsAfterRefresh, required / extras bands, Design handoff: completeness ring badge (F65), F65.8 ring as refresh button, Hoisting rule: button not nested in link, Overfill second lap gated on required==100, Owner-only by payload not prop (+10 more)
+### Community 220 - "Design Completeness Ring Badge Handoff"
+Cohesion: 0.22
+Nodes (8): ADR-099 completeness score required band, required / extras bands, Design handoff: completeness ring badge (F65), People/studio row trailing ring, PersonPosterCard ring on caption count line, completeness-ring-badge-mockup.svg, entity-completeness-score spec, VideoCard bottom-left ring chip + part badge
 
-### Community 221 - "template.go"
-Cohesion: 0.14
-Nodes (21): IdentityLifter, Regexp, LiftMarkers(), NewIdentityLifter(), checkLiteral(), compileVariant(), delimiterOr(), dropOptional() (+13 more)
+### Community 221 - "Design Entity Films Row Handoff"
+Cohesion: 0.17
+Nodes (13): Design handoff: Entity Films row - card-height match + hover lift (HOLODEX-384), effectiveDensity(), Caption block copied from VideoCard, films-entity-handoff, entity-films-row-mockup.svg, Lift slack padding and gutter cap, media-detail-films-people-handoff, .media-lift hover class (+5 more)
 
 ### Community 222 - "Design Metadata Curation Handoff"
 Cohesion: 0.21
-Nodes (18): AddValueInput, ADR-048 curation and write queue, Container with no tag mapping flagged per field, CurationChip, CurationFieldRow, Deduplicated union of sources, Design Handoff: Granular Metadata Curation (F30), EnrichPicker roving tabindex source (+10 more)
+Nodes (17): AddValueInput, ADR-048 curation and write queue, Container with no tag mapping flagged per field, CurationChip, CurationFieldRow, Deduplicated union of sources, Design Handoff: Granular Metadata Curation (F30), EnrichPicker roving tabindex source (+9 more)
 
 ### Community 223 - "Spec: In-app promote/override affordance for auto-registered fields (F44)"
-Cohesion: 0.11
-Nodes (35): Design handoff: In-app promote/override for auto-registered fields (F44), QA Checklist: Promote/override fields (F44), Design handoff: Provider render hints (F39), QA Checklist: Provider render hints (F39), ADR-056 s D2 (superseded ladder), ADR-062 in-app field promotion, AutoRegisterFields (yields to promotion), Candidate sources derived from shadow provenance (+27 more)
+Cohesion: 0.06
+Nodes (55): Entity-generic baselineKey (record vs file) in f36.ts, Empty baseline blank-pin chip (RD3), CurationChip (record added to muted baseline set), F36 SourceSelect chip radiogroup (inherited), RD6 additivity snapshot (undecided equals raw enrichment), Design handoff: In-app promote/override for auto-registered fields (F44), Partition move auto-registered to curatable, Promote pill on AutoFieldRows (owner-only) (+47 more)
 
 ### Community 224 - "Person images F25 pattern (people-images.md)"
-Cohesion: 0.07
-Nodes (37): Studio image halo toggle handoff (HOLODEX-463), EntityImageSlot row variant, Halo QA items, Halo switch (role=switch), image_halo per-role data, --logo-halo token, StudioLogoBox halo consumption, Studio image roles handoff (F51) (+29 more)
+Cohesion: 0.04
+Nodes (59): CompletenessQueueRow icon well, Design handoff: no plate under an image (HOLODEX-437), EntityImageSlot component, .logo-halo drop-shadow hook, Monogram keeps logo-plate, StudioLogoBox component, Transparent inset p-1 for halo room, Details section SourceSelect chips (+51 more)
 
-### Community 225 - "tag_writeback_sync_test.go"
-Cohesion: 0.17
-Nodes (31): tagID(), firstStale(), T, refChain(), setVisibility(), TestOwnConditionKeepsAPlaylistPrivate(), TestRefConditionLimit(), TestRefDepthLimit() (+23 more)
+### Community 225 - "ApiError"
+Cohesion: 0.27
+Nodes (10): ApiError, checkRedirect(), get(), getAuthed(), sendAuthed(), sendConflictable(), sendMaintenance(), startSession() (+2 more)
 
-### Community 226 - "Spec: Provider link badge coverage (F63)"
-Cohesion: 0.17
-Nodes (22): Design Handoff: Provider Link Badge multi-badge states (HOLODEX-266), HOLODEX-266 Provider link badge for person/studio, HOLODEX-390 F63 Provider link badge coverage, _source_url per-pill fallback (ADR-098), ADR-082 external_provider_id namespace-qualified, ADR-083 provider link badge person/studio, ADR-098 provider source URL fallback, entity_external_ids table (ADR-096) (+14 more)
+### Community 226 - "Specs Provider Link Badge Coverage"
+Cohesion: 0.16
+Nodes (23): Design Handoff: Provider Link Badge multi-badge states (HOLODEX-266), HOLODEX-266 Provider link badge for person/studio, HOLODEX-390 F63 Provider link badge coverage, _source_url per-pill fallback (ADR-098), ProviderLinkBadge, ADR-082 external_provider_id namespace-qualified, ADR-083 provider link badge person/studio, ADR-098 provider source URL fallback (+15 more)
 
-### Community 227 - "metrics.go"
+### Community 227 - "Metrics Metrics"
 Cohesion: 0.13
-Nodes (18): formatFloat(), Builder, Duration, HandlerFunc, Int64, Mutex, New(), newHistogram() (+10 more)
+Nodes (13): formatFloat(), New(), newHistogram(), findLine(), scrape(), TestExposition(), TestHistogramBucketing(), writeCounter() (+5 more)
 
-### Community 228 - "flip_integration_test.go"
-Cohesion: 0.16
-Nodes (33): buildM1(), clearCompressorName(), countCovers(), exifTagDiff(), T, psnrMirror(), sh(), TestFlip_RealFiles_MP4() (+25 more)
+### Community 228 - "Maintenance Flip Mkv Integration Test"
+Cohesion: 0.29
+Nodes (17): buildK1(), dirNames(), flipMKV(), mkvFixture(), requireMKVTools(), statTag(), TestFlip_RealFiles_MKV_AV1(), TestFlip_RealFiles_MKV_K1() (+9 more)
 
-### Community 229 - "Geometry assertion harness README"
-Cohesion: 0.09
-Nodes (23): Spec: Dev-time stress fixture for UX and layout QA, D4 reserved ID blocks, encoded names, manifest.json, D5 isolated DATA_PATH and backend-stress profile, D6 measurable geometry invariants, not screenshot diffs, testdata/stressseed Go seeder, Geometry-assertion harness (HOLODEX-349), blockedBy / NEWS stale marker, Geometry assertion harness README (+15 more)
+### Community 229 - "Navigation harness (HOLODEX-475)"
+Cohesion: 0.22
+Nodes (9): Nav scenario back-after-reload-restores-scroll, Nav scenario back-restores-filter-sort-scroll, Nav scenario hash-anchor-lands, Nav scenario link-arrival-starts-fresh, Nav scenario removal-exit scenarios, Nav scenario same-route-nav-clears-filters, Nav scenario shared-link-writes-nothing, Nav scenario two-tabs-independent (+1 more)
 
-### Community 230 - "Handoff Spec: List views — the shared Table view and Tags Posters (F82)"
-Cohesion: 0.06
-Nodes (29): Accessibility, At 375px, Columns, Edge cases, Handoff Spec: List views — the shared Table view and Tags Posters (F82), Mockups, Motion, Overview (+21 more)
+### Community 230 - "list-views.md"
+Cohesion: 0.22
+Nodes (7): 2026-07-10 · what happened this session, 2026-10-24 · Epic 4 started; spec, handoff and test plan landed, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-32 · List views — a shared Table view, and Posters for Tags (F82), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
 
-### Community 231 - "lib/extraction.ts"
-Cohesion: 0.19
-Nodes (14): buildPreviewItems(), FIELD_LABEL_ALIASES, FIELD_ORDER, fieldRank(), groupByVideo(), isEntityField(), makeFieldLabel(), sortRows() (+6 more)
+### Community 231 - "Lib Extraction"
+Cohesion: 0.20
+Nodes (13): buildPreviewItems(), FIELD_LABEL_ALIASES, FIELD_ORDER, fieldRank(), groupByVideo(), isEntityField(), makeFieldLabel(), sortRows() (+5 more)
 
-### Community 232 - "PagedList"
-Cohesion: 0.18
-Nodes (4): PagedList, pagedListPage(), PageFetcher, PageResult
+### Community 232 - "studios/+page.svelte"
+Cohesion: 0.08
+Nodes (17): Gates — definition of done, ENTITY_SORTS, PagedList, pagedListPage(), PageFetcher, PageResult, settledQuery(), ALL (+9 more)
 
-### Community 233 - "theming"
-Cohesion: 0.06
-Nodes (42): Design Handoff: Admin Mode toggle (F29), Manual QA Checklist: Admin Mode (F29), Manual QA Checklist: People Images (F25), Core-slot replace and uniqueness, Enrichment asset download through SSRF guards, 20-extra gallery cap, Hostile bytes rejected, bomb rejected before decode, Human look checks 4.1-4.12 (+34 more)
+### Community 233 - "[id] +page (8)"
+Cohesion: 0.12
+Nodes (21): submit(), addTag(), clearProvider(), clearStudio(), commitTitle(), decideStudio(), dismissTagNearMiss(), onPosterFileChosen() (+13 more)
 
-### Community 234 - ".patchPlaylist"
-Cohesion: 0.16
-Nodes (17): optionalInt, playlistBody, capPatch(), Handlers, Context, Playlist, Request, ResponseWriter (+9 more)
+### Community 234 - "Api Playlists"
+Cohesion: 0.14
+Nodes (10): playlistBody, checkSmartPlaylistState(), Handlers, validatePlaylistFields(), validPlaylistSort(), validVisibility(), parseQueryString(), usesOwnerOnlyInputs() (+2 more)
 
-### Community 235 - "person_resolved_values_test.go"
-Cohesion: 0.43
-Nodes (7): rvEnv, T, TestPersonIndexEqualsResolver(), TestPersonIndexFollowsEachWrite(), TestPersonIndexFollowsVideoRestore(), TestPersonIndexKeepsAgeInputsRaw(), TestPersonIndexMarkAllEvents()
+### Community 235 - "Handoff Spec: List views — the shared Table view and Tags Posters (F82)"
+Cohesion: 0.20
+Nodes (10): Accessibility, Edge cases, Handoff Spec: List views — the shared Table view and Tags Posters (F82), Mockups, Motion, Overview, States, Tag page: the poster control (+2 more)
 
 ### Community 236 - "Design Handoff: Entity refresh sweep (F66)"
-Cohesion: 0.10
-Nodes (36): Activity read-model sweep block, Activity store 3s poll, Deferred /resolve/batch sidecar endpoint (HOLODEX-422), Design Handoff: Entity refresh sweep (F66), EnrichProviderChips Refresh all, Entity refresh sweep job, Inline sweep confirm row, JobHistory batch filter (+28 more)
+Cohesion: 0.07
+Nodes (39): Activity read-model sweep block, Activity store 3s poll, Deferred /resolve/batch sidecar endpoint (HOLODEX-422), Design Handoff: Entity refresh sweep (F66), EnrichProviderChips Refresh all, Entity refresh sweep job, Inline sweep confirm row, JobHistory batch filter (+31 more)
 
 ### Community 237 - "Design handoff: Media page tag input (HOLODEX-519)"
-Cohesion: 0.20
-Nodes (17): D5 alias matching out of scope, api.listTags(), D3 combobox aria-activedescendant exception, Autocomplete listbox (8 matches + Add as new), Design handoff: Media page tag input (HOLODEX-519), D2 Cancel renamed Done, EnrichPicker, D1 Enter adds, clears, keeps focus (+9 more)
+Cohesion: 0.09
+Nodes (30): api.listTags(), Autocomplete listbox (8 matches + Add as new), Design handoff: Media page tag input (HOLODEX-519), D2 Cancel renamed Done, EnrichPicker, D1 Enter adds, clears, keeps focus, HOLODEX-519, Near-miss nudge stays open (+22 more)
 
 ### Community 238 - "Design Metadata Enrichment Handoff"
 Cohesion: 0.20
-Nodes (17): ADR-033 metadata source plugins, AsyncState wrapper, Clear TMDB data control, Combobox listbox mirrors search-history pattern, Confidence labels Strong/Possible/Weak, Design Handoff: Metadata Enrichment UI for People (F22), Enrich from TMDB owner-only action, Inline enrich success line (+9 more)
+Nodes (16): ADR-033 metadata source plugins, AsyncState wrapper, Clear TMDB data control, Combobox listbox mirrors search-history pattern, Confidence labels Strong/Possible/Weak, Design Handoff: Metadata Enrichment UI for People (F22), Enrich from TMDB owner-only action, Inline enrich success line (+8 more)
 
-### Community 239 - "lib/components/entity/SearchResultsPanel.svelte"
-Cohesion: 0.09
-Nodes (29): Design Handoff: Unified nav search live tabbed in-place filtering panel (HOLODEX-249), EnrichPicker, EntityVideos, filterByName shared client-side filter, HOLODEX-249, Live region announces result counts, Mobile fixed full-width sheet, nav-search-live-filter spec (+21 more)
+### Community 239 - "Design Nav Search Live Filter Handoff"
+Cohesion: 0.17
+Nodes (16): Design Handoff: Unified nav search live tabbed in-place filtering panel (HOLODEX-249), EnrichPicker, EntityVideos, filterByName shared client-side filter, HOLODEX-249, Live region announces result counts, Mobile fixed full-width sheet, nav-search-live-filter spec (+8 more)
 
 ### Community 240 - "Design Video Playlists Handoff"
 Cohesion: 0.19
-Nodes (17): video-playlists-handoff, Autoplay intent never in URL, Detail rail PLAYLISTS row and picker, Manual order sort entry, Media Session prev/next handlers, Next-up strip under the player, Play all action, Playlist page /playlists/[id] (+9 more)
+Nodes (12): video-playlists-handoff, Detail rail PLAYLISTS row and picker, Manual order sort entry, Media Session prev/next handlers, Next-up strip under the player, Play all action, Playlist page /playlists/[id], Playlists list page /playlists (+4 more)
 
-### Community 241 - "Spec: Instance skin (F67), retired by ADR-115"
-Cohesion: 0.08
-Nodes (34): ADR-102 skin as instance identity, Custom palette card (three states), Header skin picker removal, Instance skin: Appearance tab and header picker removal (HOLODEX-427), Option B miniature browse preview cards, Owner Appearance tab, Skin radiogroup cards, Theme store optimistic apply with PUT /admin/theme (+26 more)
+### Community 241 - "Specs Instance Skin"
+Cohesion: 0.14
+Nodes (13): Spec: Instance skin (F67), retired by ADR-115, ADR-021 frontend theming and skins, ADR-102 instance skin and settings store, ADR-112 completeness fingerprint (uses settings store), ADR-115 Cinematheque-only skin, Appearance tab on /owner (removed), /capabilities bootstrap payload (theme key removed), Custom palette (five primaries + derived tokens) (+5 more)
 
-### Community 242 - "Spec: Person hover card (F68)"
+### Community 242 - "Specs Person Hover Card"
 Cohesion: 0.24
-Nodes (17): ADR-099 owner-only completeness reads, CompletenessRing (F65), RD5 resolver-derived age, use:dismissable action, GET /people/{id}/card endpoint, HOLODEX-435 F65.8 ring becomes button, NationalityFlags, PersonHoverCard component (+9 more)
+Nodes (16): ADR-099 owner-only completeness reads, CompletenessRing (F65), RD5 resolver-derived age, use:dismissable action, GET /people/{id}/card endpoint, HOLODEX-435 F65.8 ring becomes button, NationalityFlags, PersonHoverCard component (+8 more)
 
 ### Community 243 - "Design handoff: Responsive page width (HOLODEX-331)"
 Cohesion: 0.20
-Nodes (10): Media metadata fold precedent (HOLODEX-320/398), Design handoff: Responsive page width (HOLODEX-331), field-grid auto-fit utility with min(320px,100%) guard, Owner pages: status takes stage, keys/trash keep max-w-4xl, Rail stacks on mobile instead of collapsing/tabs, Stage cap (--container-stage 2600px, max-w-stage), stage-grid two-zone utility (1.4fr + rail), Width is spent on more information, never bigger information (+2 more)
+Nodes (8): Media metadata fold precedent (HOLODEX-320/398), Design handoff: Responsive page width (HOLODEX-331), field-grid auto-fit utility with min(320px,100%) guard, Owner pages: status takes stage, keys/trash keep max-w-4xl, Stage cap (--container-stage 2600px, max-w-stage), stage-grid two-zone utility (1.4fr + rail), QA checklist: Responsive page width (HOLODEX-331), Metadata fold 6000px max-height magic ceiling
 
 ### Community 244 - "Session log — append-only (cap: last 8 sessions; older → archive/)"
-Cohesion: 0.15
-Nodes (12): 2026-10-18 · session, 2026-10-18 · session (design), 2026-10-19 · session (backend), 2026-10-19 · session (frontend), 2026-10-19 · session (testing), Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done (+4 more)
+Cohesion: 0.20
+Nodes (9): 2026-10-18 · session, 2026-10-18 · session (design), 2026-10-19 · session (backend), 2026-10-19 · session (frontend), 2026-10-19 · session (testing), Dropped — newest first (the reason is the point), HOLODEX-354 · Paged entity lists — People, Studios, Tags and Films load a page at a time, Session log — append-only (cap: last 8 sessions; older → archive/) (+1 more)
 
 ### Community 245 - "Spec: Owner queues load a page at a time (F81)"
 Cohesion: 0.20
 Nodes (10): Goals, Non-Goals, Open Questions, P0: Must-have, P1: Nice-to-have, Problem Statement, Requirements, Resolved Decisions (+2 more)
 
-### Community 246 - "EncoderArgs"
+### Community 246 - "Maintenance Encoders"
+Cohesion: 0.15
+Nodes (12): EncoderArgs(), refuse(), scaled(), TestEncoderArgs_HDR10ParamsFromSideData(), TestEncoderArgs_Refusals(), TestEncoderArgs_TableRowsAndColourPins(), TestEncoderArgs_UnknownColourIsNotPinned(), x265HDRParams() (+4 more)
+
+### Community 247 - "Extract Jarowinkler"
 Cohesion: 0.21
-Nodes (11): EncoderArgs(), scaled(), T, TestEncoderArgs_HDR10ParamsFromSideData(), TestEncoderArgs_Refusals(), TestEncoderArgs_TableRowsAndColourPins(), TestEncoderArgs_UnknownColourIsNotPinned(), x265HDRParams() (+3 more)
+Nodes (14): BestFuzzyMatch(), classifyAgreement(), classifySpecificity(), commonPrefixLen(), isDigits(), jaro(), JaroWinkler(), approxEqual() (+6 more)
 
-### Community 247 - "jarowinkler.go"
-Cohesion: 0.22
-Nodes (15): BestFuzzyMatch(), classifyAgreement(), classifySpecificity(), commonPrefixLen(), isDigits(), jaro(), JaroWinkler(), approxEqual() (+7 more)
+### Community 248 - "Api Completeness Test"
+Cohesion: 0.24
+Nodes (16): facetGroupByCanonical(), TestRemediationQueue_ActionableSplit(), TestRemediationQueue_GroupsByFacet(), TestRemediationQueue_VideoRowThumbnailURL(), bandsOf(), facetByCanonical(), linkPeopleT(), newCompletenessHandlers() (+8 more)
 
-### Community 248 - "api/completeness_test.go"
-Cohesion: 0.13
-Nodes (33): FacetGroup, QueueRow, Handlers, Context, Request, ResponseWriter, sortFacetGroups(), sortRowsByName() (+25 more)
+### Community 249 - "Lib Api Test"
+Cohesion: 0.17
+Nodes (10): ENRICH_ENTITY_BASE, fresh(), freshApi(), stubWindow(), ADR-0038, ADR-0086, ADR-0088, ADR-0089 (+2 more)
 
-### Community 249 - "api.test.ts"
-Cohesion: 0.07
-Nodes (25): collisionMessage(), ENRICH_ENTITY_BASE, fresh(), freshApi(), stubWindow(), ADR-0038, ADR-0086, ADR-0088 (+17 more)
-
-### Community 250 - "Worker"
-Cohesion: 0.14
-Nodes (15): Context, refused(), editionRefusal(), EditionTarget(), SanitizeEditionName(), TestEditionTargetRefusesWithNoRoom(), Context, Duration (+7 more)
+### Community 250 - "Maintenance Preflight"
+Cohesion: 0.23
+Nodes (8): fakeMaint, preflightView, CheckFlip(), Preflight, probeWritable(), refused(), familyOf(), TestFamilyOf()
 
 ### Community 251 - "Per-field source-of-truth spec (F36)"
-Cohesion: 0.08
-Nodes (51): Browse and list state, Configuration and settings, Deployment, Entity identity, Entity relationships, Field resolution, File maintenance, Images (+43 more)
+Cohesion: 0.03
+Nodes (88): Browse and list state, Configuration and settings, Deployment, Entity identity, Entity relationships, Field resolution, File maintenance, Images (+80 more)
 
-### Community 252 - "rename/worker_test.go"
-Cohesion: 0.27
-Nodes (21): T, TestNameReaderOrder(), Context, DB, Repo, Row, T, newLib() (+13 more)
+### Community 252 - "WritebackBatchDialog.svelte"
+Cohesion: 0.22
+Nodes (9): enqueued, errorMsg, Phase, progressed, progressPct, {
+		scopeLabel,
+		videoCountHint,
+		trigger,
+		batchStatus,
+		onclose,
+		onapplied,
+		initialBatch
+	}, start(), status (+1 more)
 
-### Community 253 - "Additional details group (auto-registered, display-only)"
-Cohesion: 0.09
-Nodes (22): Entity-generic baselineKey (record vs file) in f36.ts, Empty baseline blank-pin chip (RD3), CurationChip (record added to muted baseline set), F36 SourceSelect chip radiogroup (inherited), RD6 additivity snapshot (undecided equals raw enrichment), DD1 inline expander over popover, Partition move auto-registered to curatable, Promote pill on AutoFieldRows (owner-only) (+14 more)
+### Community 253 - "ProviderLinkBadge"
+Cohesion: 0.22
+Nodes (8): ADR-083 provider link badge for person/studio, DD3 alphabetical badge order by label, Degraded badge: id present, no link template (span not anchor), externalLinksForVideo folds match id into pills (DD6), Film pills via NameEditControl trailing snippet (DD4), Manifest.LinkTemplates and external_links projection, ProviderIcon monogram fallback, ProviderLinkBadge
 
-### Community 254 - "Per-field source-of-truth decision (F36)"
-Cohesion: 0.05
-Nodes (46): HOLODEX-307 Film detail poster as header image, Film header poster upload control, HOLODEX-308 F59 Film provider enrichment, Film provider enrichment F59, Display name as source decision, Edition canonical video field, Edition filename grammar {edition-X}, Edition not a Release entity (+38 more)
+### Community 254 - "Films first-class entity spec (F56)"
+Cohesion: 0.03
+Nodes (90): HOLODEX-279 Films entity epic, Films entity (F56), HOLODEX-280 Film poster/thumbnail asset pipeline, HOLODEX-281 film_people_roles CRUD, HOLODEX-283 Films backend search integration, HOLODEX-284 Film provider enrichment, HOLODEX-286 Generalize entity-image pipeline, entityimage package (+82 more)
 
-### Community 255 - "queue"
-Cohesion: 0.24
-Nodes (3): Mutex, newQueue(), queue
+### Community 256 - "Tmdb Main Test"
+Cohesion: 0.22
+Nodes (12): classifyCredential(), main(), resolvePort(), runHealthcheck(), hexKey(), jwt(), portOf(), TestClassifyCredential() (+4 more)
 
-### Community 256 - "run"
-Cohesion: 0.10
-Nodes (39): backfillDashedTagAliases(), backfillPersonLinks(), backfillStudioLinks(), Context, Logger, Repo, Writer, main() (+31 more)
+### Community 258 - "Thumbnail Queue"
+Cohesion: 0.19
+Nodes (6): newQueue(), drain(), TestQueueDedupAndDepth(), TestQueueDedupWhileInFlight(), TestQueueHighPriorityFirst(), queue
 
-### Community 258 - "queue"
+### Community 259 - "Scripts Commit Type Scope Check"
+Cohesion: 0.25
+Nodes (13): ADVISORY_TYPES, classify(), COMMENT_MARKER, main(), ADR-0076, NON_DOC_GLOBS, parseCommitType(), renderComment() (+5 more)
+
+### Community 260 - "Stressseed Manifest"
+Cohesion: 0.26
+Nodes (14): axes, entry, filmAxes, imageAxes, imageSlotAxes, manifest, manifestDimension, nameAxes (+6 more)
+
+### Community 261 - "Entity Entitypickerdialog"
 Cohesion: 0.17
-Nodes (9): Mutex, newQueue(), drain(), queue, T, TestQueueDedupAndDepth(), TestQueueDedupWhileInFlight(), TestQueueHighPriorityFirst() (+1 more)
+Nodes (15): active, candidates, confirm(), dialogEl, error, focusOption(), input, {
+		kind,
+		seedQuery,
+		onclose,
+		onselect
+	} (+7 more)
 
-### Community 259 - "commit-type-scope-check.mjs"
-Cohesion: 0.30
-Nodes (12): ADVISORY_TYPES, classify(), main(), ADR-0076, NON_DOC_GLOBS, parseCommitType(), renderComment(), renderResolvedComment() (+4 more)
+### Community 262 - "Sort Filterpanel"
+Cohesion: 0.21
+Nodes (12): close(), {
+		count,
+		resultLabel = '',
+		onclear,
+		children
+	}, onfocusout(), open, panel, show(), trigger, uid (+4 more)
 
-### Community 260 - "manifest.go"
-Cohesion: 0.46
-Nodes (7): axes, filmAxes, imageAxes, imageSlotAxes, nameAxes, videoAxes, imageAxesOf()
+### Community 263 - "Api Provider Icon"
+Cohesion: 0.26
+Nodes (9): providerInfo, Handlers, providerIconURL(), Find(), Path(), Remove(), Store(), TestStorePNG_ExtensionFollowsBytes() (+1 more)
 
-### Community 261 - ".UpsertVideo"
-Cohesion: 0.11
-Nodes (17): fileLayerArgs(), fileLayerList(), fileLayerSet(), Video, T, TestFileLayerArgsMatchColumns(), Context, Repo (+9 more)
-
-### Community 262 - "lib/focusTrap.ts"
-Cohesion: 0.83
-Nodes (3): firstFocusable(), focusables(), trapTab()
-
-### Community 263 - "providericon.go"
-Cohesion: 0.50
-Nodes (7): Find(), Path(), Remove(), Store(), T, TestStorePNG_ExtensionFollowsBytes(), TestStoreRoundTrip()
-
-### Community 264 - "Context"
-Cohesion: 0.13
-Nodes (19): Duration, Repo, T, kindDigest(), recordRun(), TestDismissJobFailures_WindowAtRequestTime(), TestDismissJobRun_DigestAndHistory(), TestPruneJobRuns_CascadesDismissal() (+11 more)
-
-### Community 265 - "personimage.go"
-Cohesion: 0.08
-Nodes (30): completenessInputsFingerprint(), Context, Logger, Writer, hashFile(), markCompletenessDirtyIfInputsChanged(), T, TestMarkCompletenessDirtyIfInputsChanged() (+22 more)
+### Community 265 - "Holodex Completeness Boot"
+Cohesion: 0.10
+Nodes (9): completenessInputsFingerprint(), hashFile(), markCompletenessDirtyIfInputsChanged(), TestMarkCompletenessDirtyIfInputsChanged(), TestMarkCompletenessDirtyIfInputsChanged_FailuresReScore(), frontendFS(), frontendFS(), completenessStore (+1 more)
 
 ### Community 266 - "Design Candidates Image Qa Checklist"
 Cohesion: 0.16
-Nodes (15): candidates-image handoff, candidates-image spec, Cinemathèque QA, QA Checklist: Candidate thumbnail in Enrich picker (HOLODEX-406), Candidate thumbnail slot (40x60), enrich-stub personas (twins, flood, hostile), F61 collapsed-detail row assertions, Service.ImageURLAllowed gate (+7 more)
+Nodes (14): candidates-image handoff, candidates-image spec, Cinemathèque QA, QA Checklist: Candidate thumbnail in Enrich picker (HOLODEX-406), Candidate thumbnail slot (40x60), enrich-stub personas (twins, flood, hostile), F61 collapsed-detail row assertions, Service.ImageURLAllowed gate (+6 more)
 
-### Community 267 - "Design Handoff: Undismiss from the Enrich picker (HOLODEX-467)"
+### Community 267 - "Design Enrich Picker Undismiss Handoff"
 Cohesion: 0.22
-Nodes (14): Clear dismissal on match only, Dismissed picker state (409 as state), Design Handoff: Undismiss from the Enrich picker (HOLODEX-467), EnrichProviderChips lacks dismissal state, Retry never auto-applies (RD1 off), None of these match dismissal (RD4), Option B inline link rejected, Queue row Try again (+6 more)
+Nodes (12): Dismissed picker state (409 as state), Design Handoff: Undismiss from the Enrich picker (HOLODEX-467), EnrichProviderChips lacks dismissal state, api.ts enrich*Resolve methods, None of these match dismissal (RD4), Queue row Try again, Four /resolve handlers, retry: true on resolve (+4 more)
 
-### Community 268 - "Handoff Spec: Decisions left on a video (F91)"
-Cohesion: 0.13
-Nodes (15): 1. Card chip, 2. Media Table view column, 3. Sort menu, 4. Query chips, Accessibility notes, Animation / motion, Cinémathèque QA checklist, Components (+7 more)
+### Community 268 - "peopleScroll.svelte.ts (list scroll restoration cache)"
+Cohesion: 0.33
+Nodes (5): ADR-032 browse-state preservation, peopleScroll.svelte.ts (list scroll restoration cache), Scroll restore QA (260px exact), Fluid Back navigation (QW4, browse.svelte.ts), Zero GET /api/v1/media on Back
 
-### Community 269 - "Context"
-Cohesion: 0.26
-Nodes (7): Context, Repo, Time, scanRename(), setNameLock(), FileNameState, VideoPath
+### Community 269 - "Curation Sourcevalueclamp"
+Cohesion: 0.15
+Nodes (12): ConfirmDialog bound-and-scroll shell, SourceEditModal overflow handoff (HOLODEX-417), EnrichPicker shell pattern, SourceEditModal, HOLODEX-417 worklog: Edit Description modal overflow, SourceEditModal and bounded ConfirmDialog, clamps, el (+4 more)
 
 ### Community 270 - "Design Video File Maintenance Handoff"
 Cohesion: 0.21
-Nodes (15): video-file-maintenance-handoff, Cache-busting thumbnail and player reload, ConfirmDialog, Flip horizontally operation, Maintenance rail section, Never show raw stderr, No part picker for multi-part videos, Optimistic move to running state (+7 more)
+Nodes (12): video-file-maintenance-handoff, Cache-busting thumbnail and player reload, ConfirmDialog, Flip horizontally operation, Maintenance rail section, No part picker for multi-part videos, Original held with expiry, Output contract failure reasons in plain words (+4 more)
 
 ### Community 271 - "vite.config.ts"
-Cohesion: 0.50
-Nodes (3): ADR-0025, ADR-0002, ADR-0007
+Cohesion: 0.25
+Nodes (7): ADR-0025, @sveltejs/adapter-static, @sveltejs/vite-plugin-svelte, @tailwindcss/vite, @vitest/browser-playwright, ADR-0002, ADR-0007
 
-### Community 272 - "Materialized completeness store"
+### Community 272 - "Specs Entity Completeness Score"
 Cohesion: 0.11
 Nodes (18): Actionability metric, Bulk-apply deferral, Completeness ring badge, Completeness sort, external_provider_id facet, Materialized completeness store, Missing facet filter, Namespace-qualified external id (+10 more)
 
-### Community 273 - "derive_test.go"
-Cohesion: 0.24
-Nodes (14): fieldByKey(), ResolvedField, date(), T, Time, TestDerive_AppendsAgeUnderBirthdate(), TestDerive_DeceasedShowsAgeAtDeathOnly(), TestDerive_MissingBirthdateNoRow() (+6 more)
+### Community 273 - "Specs Entity Completeness Score (2)"
+Cohesion: 0.22
+Nodes (9): Excluded fields, Mute lever is the registry, Optional facets, Person facet table, Registry criticality, Studio branding_image composite facet, Studio facet table, Video facet table (+1 more)
 
-### Community 274 - "Context"
-Cohesion: 0.15
-Nodes (9): Context, DB, Repo, Time, statusCounts(), laneStatus, MaintenanceStatus, VideoWritebackStatus (+1 more)
+### Community 274 - "F65.8 ring as refresh button"
+Cohesion: 0.25
+Nodes (8): bandsAfterRefresh, F65.8 ring as refresh button, Hoisting rule: button not nested in link, F68 person hover card, ring-busy-spin quarter arc, Stretched-link idiom, POST .../enrich/refresh-all (F66 sweep step), .video-frame-overlay sibling
 
 ### Community 275 - "Manual QA Checklist: Extract from filename on media page (F48.5a)"
 Cohesion: 0.39
 Nodes (8): Manual QA Checklist: Extract from filename on media page (F48.5a), Agent cases 3.x (network, DB, visitor absence), Failed write must not report as written, Human cases 4.x (look and feel), Provider value never in review row, Smoke cases 2.x (extract, stage, write, dismiss), Visitor sees no extract button or panel, 2.5a written value badged file after readback
 
 ### Community 276 - "Spec: Video Credits - cast/crew People with headshots (F32)"
-Cohesion: 0.07
-Nodes (31): Metadata Provider Contract spec, Provider-owned auth and rate-limit handling, GET /describe capability manifest, POST /enrich field fetch, testdata/enrich-stub reference stub, Supported entity types person/video/film/studio, Film vs video entity_type overload (poster as asset vs field), Provider HTTP contract (healthz/describe/resolve/enrich, protocol v1) (+23 more)
+Cohesion: 0.06
+Nodes (37): HOLODEX-102, Credits to People and headshots (F32), Headshot download via SSRF-guarded asset pipeline, HOLODEX-258 sibling studio external ids gap, People[] cast/crew credits in TMDB enrich, person_external_ids migration and dedup, PR #219, RelinkVideoPeople sole writer of video_people (+29 more)
 
-### Community 277 - "HOLODEX-359.md"
+### Community 277 - "HOLODEX-359 · Film and category text rungs for the geometry harness"
+Cohesion: 0.25
+Nodes (7): 2026-07-10 · what happened this session, 2026-10-21 · session, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-359 · Film and category text rungs for the geometry harness, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
+
+### Community 278 - "montage/ffmpeg.go"
+Cohesion: 0.36
+Nodes (5): absPath(), buildArgs(), lastLine(), wrapNice(), TestBuildArgs()
+
+### Community 279 - "Extract Resolve Test"
+Cohesion: 0.24
+Nodes (13): ResolvedWrite, ReviewAction, IsMultiValueField(), ResolveReviewAction(), TestResolveReviewAction_Filename(), TestResolveReviewAction_FilenameRequiresValue(), TestResolveReviewAction_Manual(), TestResolveReviewAction_ManualMultiValue() (+5 more)
+
+### Community 280 - "Writeback Readback"
+Cohesion: 0.23
+Nodes (11): markReadbackGaps(), TestExampleMappingCoversWriteTargets(), ReadbackGap, newReadbackGap(), ReadbackGaps(), readKey(), TagDisplayName(), TestReadbackGaps_DetectsWrongTag() (+3 more)
+
+### Community 281 - "Api Extract Review Test"
+Cohesion: 0.23
+Nodes (15): extractReviewGET(), extractReviewPOST(), extractReviewServer(), TestDismissExtractionReview(), TestExtractionQueue_Empty(), TestExtractionQueue_ListsPendingRowsVideoJoined(), TestExtractionQueue_RejectsMalformedVideoID(), TestExtractionQueue_VideoIDFilter() (+7 more)
+
+### Community 282 - "Shared Confirmdialog"
+Cohesion: 0.11
+Nodes (13): svelte, { title, children }, facets, { mapped = $bindable(), onfacets }, {
+		href,
+		name,
+		poster,
+		onRemove,
+		busy = false,
+		removeSide = 'right',
+		personId,
+		children
+	}, cancelBtn, dialogEl, {
+		title,
+		confirmLabel,
+		cancelLabel = 'Cancel',
+		body,
+		busy = false,
+		error = '',
+		variant = 'destructive',
+		onconfirm,
+		oncancel
+	} (+5 more)
+
+### Community 283 - "Web Package (2)"
 Cohesion: 0.13
-Nodes (14): 2026-07-10 · what happened this session, 2026-10-21 · session, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done. (+6 more)
+Nodes (15): devDependencies, playwright, svelte, svelte-check, @sveltejs/adapter-static, @sveltejs/kit, @sveltejs/vite-plugin-svelte, tailwindcss (+7 more)
 
-### Community 278 - "seededBytes"
-Cohesion: 0.30
-Nodes (14): seededBytes(), fakeRepo, Scanner, T, newMoveFixture(), TestScanAmbiguousTwoMissingRows(), TestScanAmbiguousTwoNewFiles(), TestScanCopyIsNotAMove() (+6 more)
+### Community 284 - "Entity Alphaindex"
+Cohesion: 0.14
+Nodes (10): components/sort folder, ALPHABET, {
+		anchors,
+		active = '',
+		onjump
+	}, Sort components, {
+		label,
+		kind = 'filter',
+		onremove
+	}, {
+		count,
+		expanded,
+		controls,
+		onclick,
+		el = $bindable(null)
+	}, menu, {
+		sort,
+		reroll,
+		filters,
+		view,
+		actions = [],
+		chips,
+		chipCount = 0,
+		onclear,
+		count,
+		mode
+	} (+2 more)
 
-### Community 279 - "ResolveReviewAction"
-Cohesion: 0.31
-Nodes (13): ResolvedWrite, ReviewAction, ResolveReviewAction(), T, TestResolveReviewAction_Filename(), TestResolveReviewAction_FilenameRequiresValue(), TestResolveReviewAction_Manual(), TestResolveReviewAction_ManualMultiValue() (+5 more)
+### Community 285 - "Curation Autofieldrows"
+Cohesion: 0.15
+Nodes (11): canEdit, claimingKey, entries, {
+		fields,
+		isOwner = false,
+		entityType,
+		entityNoun = '',
+		onchanged
+	}, promotingKey, providersOf(), recordStrip(), Strip (+3 more)
 
-### Community 280 - "api/rename.go"
-Cohesion: 0.10
-Nodes (27): nameLockWrite, planPreview, planRowView, planView, renameHistoryView, templateCount, go_pkg_maps, Time (+19 more)
+### Community 286 - "Entity Displaynameline"
+Cohesion: 0.14
+Nodes (9): differs, display, {
+		field,
+		canonical,
+		isOwner,
+		decide,
+		onRename,
+		renameLabel = 'Rename',
+		prefix = 'In files as'
+	}, lineEl, linkEl, linkLabel, open, expandedField (+1 more)
 
-### Community 281 - "extract_review_test.go"
-Cohesion: 0.33
-Nodes (18): extractReviewGET(), extractReviewPOST(), extractReviewServer(), Queue, Repo, T, TestDismissExtractionReview(), TestExtractionQueue_Empty() (+10 more)
+### Community 287 - "activity.test.ts"
+Cohesion: 0.25
+Nodes (5): GOOD, ADR-0046, ReauthError, Activity, Capabilities
 
-### Community 282 - "Confidence-based auto-apply"
-Cohesion: 0.10
-Nodes (25): Confidence-based auto-apply, Dismiss / undismiss / refresh endpoints, enrichment_dismissals table, Enrichment unique-key invariant dependency, EnrichPicker, EnrichProviderChips, Not matched dismissal, profile_url view-source link (+17 more)
+### Community 288 - "Lib Maintenance"
+Cohesion: 0.14
+Nodes (18): At 375px, Columns, Structure, The Table view, Tokens and classes, clockTime(), failureCopy(), fileName() (+10 more)
 
-### Community 283 - "devDependencies"
-Cohesion: 0.13
-Nodes (15): playwright, @sveltejs/vite-plugin-svelte, typescript, vite, vitest, @vitest/browser-playwright, vitest-browser-svelte, devDependencies (+7 more)
-
-### Community 284 - "SparseList"
-Cohesion: 0.13
-Nodes (5): letterAt(), PageState, retryRow(), SparseList, SparseSnapshot
-
-### Community 285 - "Tag detail hierarchy and categories spec"
-Cohesion: 0.12
-Nodes (16): Add-tag input (`entity/TagAddInput.svelte`), Category picker (`entity/CategoryPicker.svelte`, tag page "+ Add category"), Design handoff: bounded picker search (HOLODEX-586), Merge picker (`entity/EntityPicker.svelte`), States to QA (Cinémathèque), Tag page parent field (`routes/tags/[id]`), Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., Flightplan worklog — one epic, one worklog, one definition of done. (+8 more)
-
-### Community 287 - "pacer_test.go"
-Cohesion: 0.17
-Nodes (21): fakeClock, stubClient, Context, Duration, T, Time, newFakeClock(), TestHTTPClient429IsTyped() (+13 more)
-
-### Community 288 - "lib/maintenance.ts"
-Cohesion: 0.13
-Nodes (23): formatBytes(), clockTime(), editionOutcomeCopy(), failureCopy(), fileName(), FLIP, frameCheckCopy(), framesOff() (+15 more)
-
-### Community 289 - "maintenance/worker_test.go"
-Cohesion: 0.22
-Nodes (23): Context, JobRun, workerRig, Repo, T, VideoWritebackStatus, Worker, mustRuns() (+15 more)
+### Community 289 - "Fields +page"
+Cohesion: 0.14
+Nodes (13): FieldClaim, FieldTarget, error, Group, groups, load(), loading, order (+5 more)
 
 ### Community 290 - "Architecture Metadata Providers"
 Cohesion: 0.19
-Nodes (14): metadata-sources.yaml, Provider sidecars in-repo separate image, Sidecar distroless nonroot runtime, Entity-generic asset orchestration, Normalization spine, personimage.Normalize, Additive contract evolution under protocol v1, Asset objects on enrich (+6 more)
+Nodes (4): metadata-sources.yaml, personimage.Normalize, metadata-sources.yaml registry, movieThumbURL
 
 ### Community 291 - "Design Metadata Refresh Handoff"
 Cohesion: 0.26
-Nodes (14): ADR-047 per-item metadata refresh, Section header renders for owner even when empty, api.refreshMedia POST /media/{id}/refresh, Per-field disagreement UI deferred (F31.11), Design Handoff: Refresh Metadata per-item re-extract + re-enrich (F31), onApplied refetch idiom, Placement Option A: Metadata header cluster, Refresh ghost button (+6 more)
+Nodes (11): ADR-047 per-item metadata refresh, Section header renders for owner even when empty, api.refreshMedia POST /media/{id}/refresh, Design Handoff: Refresh Metadata per-item re-extract + re-enrich (F31), onApplied refetch idiom, Refresh ghost button, Single inline status line with copy table, Regenerate thumbnail spinner and icon reuse (+3 more)
 
-### Community 292 - "decide"
-Cohesion: 0.16
-Nodes (24): decide(), Options, ResolvedField, T, providerCandidate(), TestResolve_CandidatesListFileAndMatchedProviders(), TestResolve_DecisionAdoptProvider(), TestResolve_DecisionKeepFileOverridesMappingOrder() (+16 more)
+### Community 292 - "chipProvenance.ts"
+Cohesion: 0.43
+Nodes (5): Key, provenanceKey(), rowProvenance, sameKey(), ResolvedValue
 
-### Community 293 - "writeback/writeback_test.go"
-Cohesion: 0.14
-Nodes (31): Context, ReadCurrentValues(), T, TestReadCurrentValues_AbsentTagIsEmpty(), TestReadCurrentValues_RoundTrips(), TestReadCurrentValues_SkipsImageFields(), buildFFmpegArgs(), ffmpegMetadataKey() (+23 more)
+### Community 293 - "HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354)"
+Cohesion: 0.29
+Nodes (7): 2026-10-18 · owner queue paging, 2026-10-19 · crossing into build, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
 
-### Community 294 - "two-tier-field-editing-handoff"
-Cohesion: 0.13
-Nodes (26): two-tier-field-editing-handoff, CurationChip radio mode, Expanded chip row a11y (roving tabindex radiogroup), F36 decision API (PUT/DELETE decision), f36.ts sourceChips / resolveSelection, Hover-only badge discoverability decision, ProvenanceBadge, RD6 pending-chip no-op bug fix (+18 more)
+### Community 294 - "Play all run (id list fixed at press)"
+Cohesion: 0.29
+Nodes (7): Always shuffle playlist property (play_shuffled), Entity grids via /media (HOLODEX-501, no 500 cap), Jump to run position (RD14, HOLODEX-564), Play all run (id list fixed at press), Run context in session storage (run id in URL), Shuffle as playback mode, mid-run toggle and repeat, SP6 sort on entity video grids (HOLODEX-38)
 
 ### Community 295 - "Metadata extraction spec"
+Cohesion: 0.16
+Nodes (15): HOLODEX-193 Metadata extraction from filenames (F48), HOLODEX-194 Extract from filename on media page (F48.5a), classifySpecificity bare-integer fix (RD6a), Metadata extraction spec, ADR-061 unified entity name identity (F43 loose-key), ADR-066 enrichment auto-apply and dismissal (F47), ADR-067 filename extraction confidence and rollback, Weighted confidence model (entity vs non-entity rubrics) (+7 more)
+
+### Community 296 - "Specs Showcase Demo Corpus"
 Cohesion: 0.09
-Nodes (28): HOLODEX-193 Metadata extraction from filenames (F48), HOLODEX-194 Extract from filename on media page (F48.5a), ADR-093 tri-state in_sync, classifySpecificity bare-integer fix (RD6a), formatMap writeback tag table, Writeback keys PART_NUMBER (MKV) / disk atom (MP4) (RD5), writeback.WriteBatch (one tool invocation per file), Crash-safe boot recovery (orphan temp cleanup) (+20 more)
+Nodes (22): Spec: Showcase Demo Corpus, Content requirements R1-R7 (resolution buckets, fictional IP, multi-part media), testdata/demo generator (items.mjs, poster.mjs, generate.mjs), Landing page site/ and README screenshots, Deterministic SVG poster key-art rasterized by sharp, Near-zero-bitrate static MP4 with attached_pic cover (Tier 1), testdata/gen.sh adversarial fixture corpus, Spec: Dev-time stress fixture for UX and layout QA (+14 more)
 
-### Community 296 - "parts_test.go"
-Cohesion: 0.42
-Nodes (13): partsFixture, assertTriplet(), Repo, T, partsByID(), partsServer(), TestCollision_PartsAreNotDuplicates(), TestEnrichment_NeverWritesPart() (+5 more)
+### Community 297 - "Docs Testing Strategy"
+Cohesion: 0.18
+Nodes (11): Completeness score v2: required/extras bands and materialized store (F65, ADR-099), Completeness trigger set mirrors input-table list (migration 0049), Component-test harness (Vitest browser mode, HOLODEX-223), Derived/computed person fields: Age, compute-on-read (F45, ADR-063), Films entity: asserted links, scene numbering, suspended resolver source (F56, ADR-085), Fire-and-forget writeback: absence means silence (ADR-091), Frontend strategy (SvelteKit, section 5), Known gaps and open questions (section 11) (+3 more)
 
-### Community 297 - "lib/components/entity/CategoryPicker.svelte"
-Cohesion: 0.21
-Nodes (13): EntityPicker, createAndAssign(), current, exactMatch, focusOption(), onKey(), onOptionKey(), optionCount (+5 more)
+### Community 298 - "SourceImageTiles.svelte"
+Cohesion: 0.38
+Nodes (5): {
+		field,
+		chips,
+		selection,
+		stagedKey = $bindable(),
+		disabled = false,
+		baselineKey = 'file',
+		baselineImage,
+		baselinePlaceholder,
+		onstage
+	}, focusTile(), groupEl, onGroupKey(), stage()
 
-### Community 298 - "pacer"
-Cohesion: 0.13
-Nodes (13): ErrProviderPaused, errRateLimited, pacedClient, pacer, RateLimit, Context, Duration, Mutex (+5 more)
+### Community 299 - "Tmdb Handler"
+Cohesion: 0.28
+Nodes (6): decode(), isSupportedEntity(), writeJSON(), writeRateLimited(), enrichRequest, handler
 
-### Community 299 - "handler"
-Cohesion: 0.36
-Nodes (8): decode(), Request, ResponseWriter, isSupportedEntity(), writeJSON(), writeRateLimited(), ReadCloser, handler
-
-### Community 300 - "Spec: Decisions left on a video (F91)"
-Cohesion: 0.14
-Nodes (14): Concepts, Decisions, Future Considerations (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions (+6 more)
+### Community 300 - "HOLODEX-323 Fire-and-forget writeback"
+Cohesion: 0.33
+Nodes (6): HOLODEX-323 Fire-and-forget writeback, Page-level pending/failed writeback signals, HOLODEX-335 Writeback read-back tri-state in_sync, Tri-state in_sync with baseline source pairing, HOLODEX-336 MP4 writeback original_language and tagline, XMP-dc:Language MP4 write target
 
 ### Community 301 - "HOLODEX-594 · Geometry/nav harness: two checks gone stale since F80 entity paging"
-Cohesion: 0.25
-Nodes (7): 2026-10-24 · Repointed the three stale harness checks, Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-594 · Geometry/nav harness: two checks gone stale since F80 entity paging, Schema: ../README.md · design: ../../docs/architecture/archive/ADR-064-flightplan-plugin.md, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
+Cohesion: 0.33
+Nodes (5): 2026-10-24 · Repointed the three stale harness checks, Gates — definition of done, HOLODEX-594 · Geometry/nav harness: two checks gone stale since F80 entity paging, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
 
-### Community 302 - "Tag hierarchy parent pointer"
-Cohesion: 0.40
-Nodes (5): Categories outside identity spine, Tag deny-list denied_tags, Tag hierarchy parent pointer, Tag provenance video_tags.source, Tag file contract genres write
-
-### Community 303 - "compilerOptions"
-Cohesion: 0.12
-Nodes (15): *, $app/tsconfig, src, compilerOptions, allowJs, checkJs, esModuleInterop, forceConsistentCasingInFileNames (+7 more)
+### Community 303 - "Web Tsconfig"
+Cohesion: 0.14
+Nodes (13): $app/tsconfig, compilerOptions, allowJs, checkJs, esModuleInterop, forceConsistentCasingInFileNames, moduleResolution, resolveJsonModule (+5 more)
 
 ### Community 304 - "Scripts Probe Edition Filenames"
-Cohesion: 0.29
+Cohesion: 0.26
 Nodes (12): classify(), hasKeyword(), KEYWORD_RE, KEYWORDS, keywordsIn(), main(), ADR-0096, printReport() (+4 more)
 
 ### Community 305 - "Aliasseed README"
 Cohesion: 0.15
-Nodes (14): Alias state seed (F58 / ADR-088), ApplyProviderAliases / AddEntityAlias / DeleteEntityAlias, Collision review line, Entity-generic alias (RD8), Invisible to CI (testdata dir), Owner-typed alias state, Provider-sourced alias state, RD6 near-duplicate drop (+6 more)
+Nodes (13): Alias state seed (F58 / ADR-088), ApplyProviderAliases / AddEntityAlias / DeleteEntityAlias, Collision review line, Entity-generic alias (RD8), Invisible to CI (testdata dir), Owner-typed alias state, Provider-sourced alias state, RD6 near-duplicate drop (+5 more)
 
-### Community 306 - "lib/activity.svelte.ts"
-Cohesion: 0.04
-Nodes (33): job_run_dismissals table, JobHistory Log tab, ActivityIndicator header pill, Rescan/Reload controls inline confirm, System Activity handoff (F21), JobHistory table, activity-pulse reduced-motion gating, /status page (+25 more)
+### Community 307 - "Curation Curationchip"
+Cohesion: 0.16
+Nodes (10): components/curation folder, { values }, Curation components, commitEdit(), draft, editing, isProvider, {
+		item,
+		isOwner,
+		showRemove = true,
+		showWriteToggle = true,
+		person,
+		mark = '',
+		radio,
+		removed,
+		onedit,
+		onremove,
+		ontogglewrite
+	} (+2 more)
 
-### Community 307 - "resolvedByCanonical"
-Cohesion: 0.13
-Nodes (37): collectionField(), T, TestReplaceMarkers_FilmSourceOffersCandidateNamedAfterFilm(), TestResolveDecided_FileDecisionBeatsSoleFilm(), TestResolveDecided_FilmSourceSuspendedDropsField(), TestResolveDecided_FilmSourceWins(), TestResolveDecided_MultiFilmDisambiguatesByNamespace(), TestResolveDecided_RealProviderNamedFilmIsNotMisreadAsFilmNamespace() (+29 more)
-
-### Community 308 - "fakeRepo"
+### Community 308 - "Shared Expandabletext"
 Cohesion: 0.15
-Nodes (9): ForLocal(), Context, Repo, Context, Mutex, PosterSource, ThumbnailCandidate, ThumbnailStateRow (+1 more)
+Nodes (10): components/shared folder, Shared components, CLAMP, clamps, expanded, prose, proseWidth, {
+		text,
+		lines = 5,
+		chevronLabel
+	} (+2 more)
 
-### Community 309 - "dates.go"
-Cohesion: 0.29
-Nodes (14): addClamped(), Bounds(), DateLabel(), daysIn(), Time, NormValue(), parseAbsDate(), parseDateCond() (+6 more)
+### Community 309 - "Curation Sourcechiprow"
+Cohesion: 0.26
+Nodes (13): cancelCustomEdit(), commitCustomDraft(), draft, editing, {
+		field,
+		chips,
+		selection,
+		stagedKey = $bindable(),
+		stagedCustomValue = $bindable(''),
+		disabled = false,
+		baselineKey = 'file',
+		baselinePlaceholder,
+		onstage
+	}, focusChip(), groupEl, onCustomKey() (+5 more)
 
-### Community 310 - "repo/tag_hierarchy_test.go"
-Cohesion: 0.22
-Nodes (24): assertTagParent(), Context, Repo, T, ptr(), seedTagTree(), TestAncestorNamesForTag(), TestChildrenForTag() (+16 more)
-
-### Community 311 - "Handlers"
-Cohesion: 0.17
-Nodes (9): imageVersion(), Handlers, Context, Options, Request, ResolvedField, ResponseWriter, posterOptions() (+1 more)
+### Community 311 - "Api Video Poster"
+Cohesion: 0.39
+Nodes (3): Handlers, PosterPath(), ThumbPath()
 
 ### Community 312 - "dependencies"
-Cohesion: 0.22
-Nodes (9): flag-icons, @fontsource-variable/archivo, @fontsource-variable/fraunces, @tanstack/virtual-core, dependencies, flag-icons, @fontsource-variable/archivo, @fontsource-variable/fraunces (+1 more)
+Cohesion: 0.50
+Nodes (4): dependencies, flag-icons, @fontsource-variable/archivo, @fontsource-variable/fraunces
 
 ### Community 313 - "Architecture Field Resolution"
 Cohesion: 0.15
-Nodes (13): metadata-mappings.yaml, metadata-patterns.yaml, Parallel YAML files, Derived person and studio links, People curation relink inside lock, RelinkVideoEntity, Computed fields Derive pass, Field mapping metadata-mappings.yaml (+5 more)
+Nodes (5): metadata-mappings.yaml, metadata-patterns.yaml, RelinkVideoEntity, registry.FieldDef, video_metadata table
 
-### Community 314 - "Session log — append-only (cap: last 8 sessions; older → archive/)"
-Cohesion: 0.08
-Nodes (24): 2026-07-10 · what happened this session, 2026-11-06 · brainstorm and spec, 2026-11-07 · F89 merged; architecture, 2026-11-08 · crossed into build, 2026-11-09 · testing strategy, 2026-11-10 · design-stage security review, 2026-11-11 · field-state cache and has:, 2026-11-12 · has:studio allowed (+16 more)
+### Community 314 - "Design Entity Grid Sort Handoff"
+Cohesion: 0.24
+Nodes (11): Handoff Spec: Sort on entity video grids (HOLODEX-38), entity-grid-sort-mockup.svg, ListToolbar (sort slot only), F73 list-toolbar-handoff, Owner-only sorts (Completeness), Play all/Shuffle/Save playlist carry sort+seed, Random sort with session seed, Scroll snapshot keyed by sort (+3 more)
 
-### Community 315 - "Design handoff: Media detail Metadata move, trim, fold (HOLODEX-320)"
+### Community 315 - "Design Expandable Text Handoff"
 Cohesion: 0.28
-Nodes (13): Accepted deltas from pre-diff markup, CompletenessPanel chevron, Design handoff: ExpandableText shared component, ExpandableText component, ExpandableText props (text, lines, tone, chevronLabel), Option A clamp in place, SourceBadge unclamped (deferred), CompletenessPanel fold pattern (+5 more)
+Nodes (12): Accepted deltas from pre-diff markup, CompletenessPanel chevron, Design handoff: ExpandableText shared component, ExpandableText component, ExpandableText props (text, lines, tone, chevronLabel), SourceBadge unclamped (deferred), CompletenessPanel fold pattern, Deep-link anchors moved (#field-genres, #field-actors, #field-overview) (+4 more)
 
-### Community 316 - "completenessBrowseServerWithRepo"
-Cohesion: 0.21
-Nodes (20): T, TestDrainCompletenessInBackground_FillsStoreBeforeFirstRead(), TestListMedia_SkipsDrainWhileBootDrainRuns(), completenessBrowseServer(), completenessBrowseServerWithRepo(), Repo, T, mediaTitles() (+12 more)
-
-### Community 317 - "template_test.go"
-Cohesion: 0.27
-Nodes (23): Build(), ReadBack(), fixtureList(), T, mustList(), TestBuildChecksWholeName(), TestBuildEarlierTemplateRefuses(), TestBuildFilmMarker() (+15 more)
-
-### Community 318 - ".ReconcileVideoPeopleLocked"
-Cohesion: 0.26
-Nodes (8): extIDFor(), foldedExtIDIndex(), foldNameKey(), Context, Repo, Tx, resolveOrCreateStudio(), PersonRoleName
-
-### Community 319 - "lib/components/rename/RenamePlan.svelte"
-Cohesion: 0.04
-Nodes (21): v(), i(), mode(), CardMontage, MontageController, discard(), canUse, pct (+13 more)
-
-### Community 320 - "Phasing (what lands when, phases 1-3 and feature slices)"
+### Community 319 - "PersonImageFrame.svelte"
 Cohesion: 0.07
-Nodes (37): Writeback: one atomic WriteBatch per file (non-negotiable), Completeness score v2: required/extras bands and materialized store (F65, ADR-099), Completeness trigger set mirrors input-table list (migration 0049), Component-test harness (Vitest browser mode, HOLODEX-223), Derived/computed person fields: Age, compute-on-read (F45, ADR-063), Derived links via RelinkVideoEntity (F40, ADR-072) single writer of video_people, Duplicate videos keep-one carry-over (F76, HOLODEX-521), Duplicates pair evidence compare panel (F70, HOLODEX-451) (+29 more)
+Nodes (26): Hover lift and focus-visible ring (RD4), Owner merge select-mode List-view-only (RD2), Shared mediaDensity doubled for poster grid (RD8), components/person folder, Person components, {
+		personId,
+		name,
+		version,
+		size = 'md',
+		eager = false
+	}, widths, aliases (+18 more)
 
-### Community 321 - "BatchRunner"
-Cohesion: 0.11
-Nodes (16): BatchRunner, cachingResolver, JobRecorder, Orchestrator, VideoLister, VideoLookup, Context, Logger (+8 more)
+### Community 320 - "Docs Testing Strategy (2)"
+Cohesion: 0.19
+Nodes (12): Derived links via RelinkVideoEntity (F40, ADR-072) single writer of video_people, Duplicates pair evidence compare panel (F70, HOLODEX-451), Enrichment review workflow: dismissal, auto-apply, refresh (F47, ADR-066), On-demand metadata extraction and rollback (F48, ADR-067), Unified entity name-identity spine (F43, ADR-061, nameKey), People images ingest normalization and gallery cap (F25, ADR-038), Phasing (what lands when, phases 1-3 and feature slices), Provider sidecar container tests (HOLODEX-448, ADR-105) (+4 more)
 
 ### Community 322 - "config/config.go"
-Cohesion: 0.17
-Nodes (21): Config, applyEnv(), Defaults(), envBool(), envInt(), envInt64(), envStr(), Load() (+13 more)
-
-### Community 323 - "Owner-triggered refresh sweep"
 Cohesion: 0.14
-Nodes (14): Attempt marker for unlinked pairs, enrich-sweep JobRun, Films sweep deferral, Job history batch filter, Owner-triggered refresh sweep, Refresh everything force flag, Single flight across kinds, Staleness skip 24h (+6 more)
+Nodes (21): applyEnv(), Defaults(), envBool(), envInt(), envInt64(), envStr(), Config, Overrides (+13 more)
 
-### Community 324 - "writeback-selection-handoff"
+### Community 325 - "api"
 Cohesion: 0.09
-Nodes (34): writeback-poster-and-decision-legibility-handoff, Enrichment never writes a decision, EnrichPicker apply, needsWriteback predicate, Option 1 reconcile display (chosen) vs enrichment decides, RD5 DB-only decision boundary, RD6 pending chip variant, Real API decision standing false shape lesson (+26 more)
+Nodes (22): api, busy, candidateReady, detailHref, doApply(), error, FACET_ANCHOR, {
+		row,
+		facetCanonical,
+		facetLabel,
+		apply,
+		onhandled
+	} (+14 more)
 
-### Community 325 - "lib/fieldConditions.ts"
-Cohesion: 0.09
-Nodes (26): decisionsLabel(), decisionsTail, EntityFilterChip, EntityFilters, entityConds(), entityFilterCount(), EntityFilterQuery, entityFiltersToParams() (+18 more)
+### Community 326 - "Film Editscenenumberdialog"
+Cohesion: 0.21
+Nodes (10): busy, {
+		contextLabel,
+		currentScene,
+		onsave,
+		onclose
+	}, error, save(), value, confirm(), commit(), parseSceneNumberInput() (+2 more)
 
-### Community 326 - "enrich/enrich.go"
-Cohesion: 0.10
-Nodes (27): Candidate, FieldHint, fileConfig, IconRef, Registry, Store, Empty(), entityTypesSupport() (+19 more)
-
-### Community 327 - "lib/queuePaging.ts"
-Cohesion: 0.70
-Nodes (3): appendUnique(), nextPage(), windowLimit()
-
-### Community 328 - "Context"
+### Community 327 - "trash/+page.svelte"
 Cohesion: 0.13
-Nodes (11): CorePersonImageRole(), ValidPersonImageRole(), Context, carryMergedPersonImages(), Context, PersonImage, PersonImageSet, Repo (+3 more)
+Nodes (23): formatUntil(), appendUnique(), nextPage(), QUEUE_PAGE, windowLimit(), TrashEntry, loadMoreVideos(), loadMore() (+15 more)
 
-### Community 329 - "lib/components/activity/SessionExpiredBanner.svelte"
+### Community 329 - "Design Session Expired Banner Handoff"
 Cohesion: 0.14
-Nodes (14): Session-expired banner handoff (HOLODEX-502), edit state, Hold the reload while editing (option B), An owed change stays owed, reauth.svelte held state, resubmit state, Sign in again new-tab action, Unsaved input definition (+6 more)
-
-### Community 330 - "manifest.mjs"
-Cohesion: 0.33
-Nodes (8): DEFAULT_MANIFEST, describe(), entries(), here, load(), select(), m, plan()
-
-### Community 331 - "writeJSON"
-Cohesion: 0.09
-Nodes (22): WriteBatchFunc, Handlers, Request, ResponseWriter, Handlers, Request, ResponseWriter, atoiDefault() (+14 more)
-
-### Community 332 - "api/query_test.go"
-Cohesion: 0.29
-Nodes (16): queryFixture, DB, Repo, T, newQueryFixture(), TestQueryBareWords(), TestQueryExistingPlaylistsUnchanged(), TestQueryExprEquivalence() (+8 more)
-
-### Community 333 - "specs/file-rename.md"
-Cohesion: 0.11
-Nodes (16): approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Flightplan worklog — one epic, one worklog, one definition of done., on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing). (+8 more)
-
-### Community 334 - "Name-identity spine (nameKey)"
-Cohesion: 0.10
-Nodes (22): Alias collapse in genre writeback, AliasPanel, Tag excluded from display name, Tags always lowercase policy, Case collision fix (fox vs Fox), Dashed tag alias (RD13), entity_aliases_fts, entity_aliases polymorphic table (+14 more)
+Nodes (13): edit state, An owed change stays owed, reauth.svelte held state, resubmit state, Sign in again new-tab action, Unsaved input definition, write state, triggerReauth() (+5 more)
 
 ### Community 335 - "Specs Queryable Fields Substrate"
 Cohesion: 0.30
 Nodes (12): ADR-065 typed registry + relationship compute, Age in Media relationship-scoped computed field, Cast poster age display, D1 release_date only (recorded_at rejected), D3 compute-on-read, no index, F45 Derive pass, DeriveRelationship two-entity pass, Operator model equals/contains/range (+4 more)
 
-### Community 336 - "Spec: Owner-mode video editing (F52)"
-Cohesion: 0.07
-Nodes (30): Explicit Confirm staged-selection commit, f36.ts resolveSelection/standing/isPendingSelection/outOfSync, RD6 pending-chip no-op bug (SourceSelect activate guard), SourceSelect.svelte, Aspect-ratio operations (P2 future), Flip horizontally maintenance operation, Library continuity (same item identity after flip), Owner-only Maintenance list on Media Details (+22 more)
+### Community 338 - "Video Saveplaylistform"
+Cohesion: 0.14
+Nodes (12): segmentedToggleClass(), segmentedToggleWrapperClass, LABELS, {
+		options,
+		view = $bindable(),
+		onchange
+	}, busy, error, input, name (+4 more)
 
-### Community 337 - "assetHostAllowed"
+### Community 339 - "vitest"
+Cohesion: 0.09
+Nodes (15): vitest, vitest-browser-svelte, field(), owned(), Req, row(), montageStatus, requestMontage (+7 more)
+
+### Community 340 - "Activity Jobhistory"
+Cohesion: 0.18
+Nodes (9): batchId(), confirmRevert, revert(), reverts, RevertStatus, {
+		runs,
+		batch = '',
+		onclearbatch
+	}, { status, dismissed = false }, formatAgo() (+1 more)
+
+### Community 341 - "Curation Claimfieldeditor"
+Cohesion: 0.17
+Nodes (9): busy, chosen, {
+		entityType,
+		fieldKey,
+		label,
+		providers,
+		providerValues,
+		entityNoun,
+		onclaimed,
+		onchanged,
+		onclose
+	}, error, formEl, picked, promoted, target (+1 more)
+
+### Community 342 - "Person Personimages"
 Cohesion: 0.27
-Nodes (7): AssetClient, assetHostAllowed(), Client, Context, Source, newAssetClient(), URL
+Nodes (6): load(), cache, loadPersonImages(), STRIP_GALLERY_SLOTS, stripGallery(), PersonImageSet
 
-### Community 338 - "trim.go"
-Cohesion: 0.07
-Nodes (32): FacetSummary, FieldOutcome, NameReader, Result, go_pkg_golang_org_x_text_unicode_norm, go_pkg_math, go_pkg_regexp, go_pkg_sort (+24 more)
-
-### Community 339 - "MontageStatus.svelte.test.ts"
-Cohesion: 0.40
-Nodes (3): montageStatus, requestMontage, statuses
-
-### Community 340 - "TagForField"
-Cohesion: 0.17
-Nodes (23): NewExtractor(), fileCast(), T, TestCastRoundTrip_WriteThenClear(), T, TestEditionRoundTrip_BothContainers(), T, requireTools() (+15 more)
-
-### Community 341 - "model.go"
-Cohesion: 0.15
-Nodes (19): Person, Playlist, Tag, Video, Person, Tag, Time, ValidHaloMode() (+11 more)
-
-### Community 342 - "resolveOrCreateByName"
+### Community 344 - "Search +page"
 Cohesion: 0.21
-Nodes (10): attachExternalID(), Context, Repo, Tx, lookupByNameKey(), resolveOrCreateByName(), providerOf(), sharedExternalIDKind() (+2 more)
+Nodes (9): pageScopeFor(), SEARCH_TABS, SearchTab, SearchResponse, activeTab, error, loading, q (+1 more)
 
-### Community 343 - ".writePlan"
-Cohesion: 0.12
-Nodes (20): Renamer, firstResolvedValue(), ResolvedField, Video, queryFieldsFrom(), resolvedValues(), searchFieldValues(), videoHint() (+12 more)
-
-### Community 344 - "lib/navSearch.svelte.ts"
-Cohesion: 0.21
-Nodes (7): Shared 200ms debounce, NavSearch, pageScopeFor(), SEARCH_TABS, SearchTab, isQueryMode(), SearchResponse
-
-### Community 345 - ".mergeEntity"
-Cohesion: 0.45
-Nodes (6): identityRoutes, Handlers, Context, Request, ResponseWriter, mergeBatchID()
-
-### Community 346 - "query_person_test.go"
-Cohesion: 0.20
-Nodes (19): helpField, personFixture, rvEnv, T, TestQueryFieldsDrainsForOwnerOnly(), TestQueryFieldsListsWhatTheParserTakes(), TestQueryFieldsPersonCoverage(), TestQueryFieldsSorted() (+11 more)
-
-### Community 347 - "Architecture File Maintenance"
-Cohesion: 0.12
-Nodes (17): Bundled media tools ffmpeg exiftool MKVToolNix, Multi-stage Debian trixie-slim image, Tool presence selects MKV backend, Fixed encoder table, Held original expiry and purge, Maintenance separate from writeback, Preflight computed on request, Re-encode ffmpeg plus container tool (+9 more)
-
-### Community 348 - "Design handoff: Films entity (F56)"
-Cohesion: 0.17
-Nodes (21): Asserted not derived film membership, Design handoff: Films entity (F56), Film detail page (full-film section vs scenes), Film to video bulk attach picker, FilmAttachDialog (video to film), films_enabled is subtractive while on, Films list poster grid, Films row on person/studio/tag pages (+13 more)
-
-### Community 349 - "Design Handoff: Title Case for a video title (HOLODEX-647)"
-Cohesion: 0.10
-Nodes (18): Accessibility, Components, Decision (C, approved 2026-12-03), Design Handoff: Title Case for a video title (HOLODEX-647), Edge cases, Layout, Motion, QA (Cinémathèque) (+10 more)
-
-### Community 350 - "Tag categories spec"
-Cohesion: 0.16
-Nodes (14): HOLODEX-239 Tag writeback exclusion, HOLODEX-240 Tag categories, HOLODEX-259 Tag detail hierarchy and categories, Tag categories spec, Bulk category assignment via Manage mode and EntityPicker, Browse-page Categories facet expanding to member tag IDs, /tags unified list with All/Tags/Categories filter and search, Tag writeback exclusion spec (+6 more)
-
-### Community 351 - "Design handoff: ? shortcuts sheet and hotkey firing (F62)"
-Cohesion: 0.12
-Nodes (21): aria-keyshortcuts on bound buttons, ConfirmDialog surface and trapTab reuse, Design handoff: ? shortcuts sheet and hotkey firing (F62), Hotkey firing via focus then click, Keyboard shortcuts sheet, RD6 dialog guard silences hotkeys, Static Navigation shortcuts group, Stressed two-column layout (more than 6 entries) (+13 more)
-
-### Community 352 - "HOLODEX-472 F73 One list toolbar"
+### Community 348 - "Design Duplicates Shared External Id Handoff"
 Cohesion: 0.25
-Nodes (11): HOLODEX-472 F73 One list toolbar, ADR-114 URL holds what you see, storage holds preferences, Shared ListToolbar for sort, filter, view (F73), HOLODEX-474 Delete filterPreference.ts and purge legacy filter keys, purgeLegacyFilters clears holodex:filters:* keys, HOLODEX-475 Navigation behaviour harness, Playwright nav harness with planted mutants, HOLODEX-477 List scroll position lost across full reload (+3 more)
+Nodes (10): ADR-107 shared external id duplicate detection, Chip lookup keyed on variation, Design handoff: shared provider external id in Duplicates queue (F71), ExtractionQueueRow staged chips, labelPlacement routing, MATCH_KIND_LABEL, Not-doing list (no row bg, no own section, no id shown), variation shared-external-id (+2 more)
+
+### Community 351 - "Specs Hotkeys"
+Cohesion: 0.14
+Nodes (19): aria-keyshortcuts on bound buttons, ConfirmDialog surface and trapTab reuse, Design handoff: ? shortcuts sheet and hotkey firing (F62), Hotkey firing via focus then click, Keyboard shortcuts sheet, RD6 dialog guard silences hotkeys, Static Navigation shortcuts group, Stressed two-column layout (more than 6 entries) (+11 more)
 
 ### Community 353 - "Specs Runtime Settings"
 Cohesion: 0.35
 Nodes (11): Admin settings API GET/PUT/DELETE, ADR-043 gallery cap, ADR-060 runtime owner settings, Hot-reload in-memory field (galleryCap), Precedence DB override > config seed > default, /owner/settings tab, person_gallery_max setting, Typed settings registry (allowlist) (+3 more)
 
-### Community 354 - "nameKeyExpr"
-Cohesion: 0.11
-Nodes (21): canonicalTable(), nameKeyExpr(), entityConflict(), aliasFold(), aliasSuppressed(), Context, Repo, Tx (+13 more)
+### Community 357 - "Stressseed Enrichment"
+Cohesion: 0.39
+Nodes (7): enrichPlan, persona, dedupe(), enrichableFields(), loadEnrichPlan(), namesOf(), seedEnrichment()
 
-### Community 355 - "review_queue_test.go"
-Cohesion: 0.21
-Nodes (20): T, TestReviewPairsLane(), Repo, T, seedTwoTags(), tagPairsOnly(), TestAddEntityAlias_FlagsNearMissImmediately(), TestFlagNearMiss_CatchesExistingAlias() (+12 more)
-
-### Community 356 - "writeAged"
-Cohesion: 0.19
-Nodes (21): go_pkg_math_rand, contentFingerprint(), Duration, T, Time, TestBuildVideoFromFileCarriesFingerprint(), TestScanBackfillsFingerprintWithoutReextract(), TestScanRefreshesFingerprintOnInPlaceChange() (+13 more)
-
-### Community 357 - "stressseed/enrichment_test.go"
-Cohesion: 0.28
-Nodes (15): T, loadShippedPersonas(), loadTestMapping(), TestEncodedNamesDistinguishRungsWithinADimension(), TestEnrichPlanRefusesAMappingWithNoProviderSources(), TestEnrichPlanRefusesAMultiField(), TestEnrichPlanRefusesTooFewPersonas(), TestEnrichRungsSeedTheirNamespaces() (+7 more)
-
-### Community 358 - "Owner tooling hub spec (F35)"
+### Community 358 - "Extraction Extractionpreviewdialog"
 Cohesion: 0.18
-Nodes (11): HOLODEX-573 list scroll snapshot restores on Back only, navSnapshot take (popstate/enter only), HOLODEX-574 nav harness back-after-write test fix, HOLODEX-59 rename adminMode to ownerView, Admin Mode F29 spec, Owner tooling hub spec (F35), Auto-reveal at /owner gate, Owner gear header entry point (+3 more)
+Nodes (10): busy, checkedCount, dialogEl, hasErrors, {
+		items,
+		onclose,
+		onsubmitted,
+		resolve
+	}, Row, rows, RowStatus (+2 more)
 
-### Community 359 - "r1Fixture"
-Cohesion: 0.33
-Nodes (10): drainFails(), Buffer, Context, DB, Handlers, T, names(), r1Fixture() (+2 more)
+### Community 359 - "Sort Pageactions"
+Cohesion: 0.24
+Nodes (10): close(), {
+		items,
+		label = 'Page actions',
+		face,
+		triggerClass = 'inline-flex h-8 w-8 items-center justify-center rounded-theme border border-rule bg-surface text-muted hover:text-ink'
+	}, menu, menuItems(), onfocusout(), onkeydown(), open, show() (+2 more)
 
-### Community 360 - "fieldsource.go"
-Cohesion: 0.15
-Nodes (19): T, TestMarkUndecided(), TestMarkUndecidedSkipsFieldsTheCacheDoesNotHold(), FileCoverToken(), ForNamespace(), ForProvider(), isSHA256Hex(), Local() (+11 more)
-
-### Community 361 - "IsKnown"
+### Community 361 - "parseEntityType"
 Cohesion: 0.13
-Nodes (15): Handlers, Request, ResponseWriter, Handlers, Context, Request, ResponseWriter, Handlers (+7 more)
+Nodes (5): Handlers, Handlers, Handlers, parseEntityType(), IsKnown()
 
-### Community 362 - "pathID"
-Cohesion: 0.09
-Nodes (25): Handlers, Context, Request, ResponseWriter, serveEntityImageFile(), filmImageRole(), Handlers, Request (+17 more)
-
-### Community 363 - "WritebackJob"
-Cohesion: 0.15
-Nodes (15): unsupported(), ViaName(), FoldKey(), ModeAtLeast(), Context, Repo, recoverOne(), RecoverPending() (+7 more)
-
-### Community 364 - "Context"
-Cohesion: 0.25
-Nodes (7): Category, Context, EntityRef, Repo, Tag, nameCollidesInTable(), CategoryFilter
+### Community 362 - "net/http.Request"
+Cohesion: 0.07
+Nodes (17): ttlForClass(), Handlers, serveEntityImageFile(), filmImageRole(), Handlers, Handlers, parseImageID(), readAllLimited() (+9 more)
 
 ### Community 365 - "Design Title Edit In Place Handoff"
 Cohesion: 0.33
-Nodes (11): title-edit-in-place-handoff, Edit media title in place (multiline), Enter / Shift+Enter saves, never newline, Full-row wrapper while editing (has-[form]:basis-full), Heading type on edit field (headingClass), NameEditControl multiline textarea, Opt-in multiline scope (Person/Studio/Tag unchanged), Pasted newlines collapse to a space (+3 more)
+Nodes (8): title-edit-in-place-handoff, Edit media title in place (multiline), Enter / Shift+Enter saves, never newline, Full-row wrapper while editing (has-[form]:basis-full), Heading type on edit field (headingClass), NameEditControl multiline textarea, Pasted newlines collapse to a space, HOLODEX-512 Media title rename input clipped for long titles
 
-### Community 366 - "rename_scan_test.go"
-Cohesion: 0.29
-Nodes (12): Context, DB, Repo, Scanner, T, newRenameScan(), TestScanDuringRename(), TestScanHandEditLocks() (+4 more)
-
-### Community 367 - "Design handoff: header at narrow widths (HOLODEX-356)"
+### Community 367 - "Plans HOLODEX 331"
 Cohesion: 0.16
-Nodes (18): Collapse nav into menu (declined), Design handoff: header at narrow widths (HOLODEX-356), HOLODEX-355 minmax(0) overflow defect (distinct), Let the header wrap (flex-wrap), no-horizontal-page-overflow geometry assertion, Search form flex-1 shrink problem, HOLODEX-331 Responsive page width and density, Intrinsic grid density and metadata rail (+10 more)
+Nodes (15): Collapse nav into menu (declined), Design handoff: header at narrow widths (HOLODEX-356), HOLODEX-355 minmax(0) overflow defect (distinct), no-horizontal-page-overflow geometry assertion, Search form flex-1 shrink problem, HOLODEX-331 Responsive page width and density, Intrinsic grid density and metadata rail, HOLODEX-342 Dev-time stress fixture (+7 more)
 
 ### Community 368 - "Plans HOLODEX 452"
 Cohesion: 0.33
-Nodes (10): HOLODEX-451 Duplicates queue side-by-side evidence, Expand-to-compare two-column duplicate panel (F70), Positive evidence can be decisive, negative never, HOLODEX-452 Detect duplicates by shared provider external id, Pair over claimant set (spine owner and memo holders), Migration 0052 backfill of entity_external_ids, Detector queues pairs, never auto-merges, Shared provider external id duplicate detection (F71, ADR-107) (+2 more)
-
-### Community 369 - "Design handoff: whole-list scroll (F80, HOLODEX-601 · HOLODEX-604)"
-Cohesion: 0.11
-Nodes (19): A page that fails, A–Z index, Accessibility, Count line, select mode, Back, Design handoff: whole-list scroll (F80, HOLODEX-601 · HOLODEX-604), Edge cases, Edge cases, continued, Fixed row heights, continued (+11 more)
+Nodes (4): HOLODEX-451 Duplicates queue side-by-side evidence, HOLODEX-452 Detect duplicates by shared provider external id, Migration 0052 backfill of entity_external_ids, HOLODEX-453 Provider-alias pairs leave the Duplicates queue
 
 ### Community 370 - "Specs Qa Metadata Curation"
 Cohesion: 0.17
 Nodes (19): Accessibility checks, ADR-048 curation and write queue, Curation API /media/{id}/curation, Curation chips UI (add/edit/suppress/nowrite), Deferred person-entity curation, Cross-source merge union / dedup / casing, QA: Granular Metadata Curation and Merge (F30), Suppression survives re-enrich (+11 more)
 
-### Community 371 - "QA: TMDB Provider Sidecar + ADR-039 core changes"
-Cohesion: 0.33
-Nodes (10): ADR-040 TMDB provider repo placement, End-to-end person enrichment, Film/Video enrichment (F26), metadata-sources.yaml, Provider contract smoke (describe/resolve/enrich), Provider distroless image (ADR-105), Provider security checks, QA: TMDB Provider Sidecar + ADR-039 core changes (+2 more)
+### Community 371 - "Specs Qa Tmdb Provider"
+Cohesion: 0.29
+Nodes (11): ADR-040 TMDB provider repo placement, asset_hosts allowlist, End-to-end person enrichment, Film/Video enrichment (F26), metadata-sources.yaml, Provider contract smoke (describe/resolve/enrich), Provider distroless image (ADR-105), Provider security checks (+3 more)
 
-### Community 372 - "Spec: Quick Wins batch (search history, More with shelves, fluid Back)"
-Cohesion: 0.13
-Nodes (21): ADR-032 browse-state preservation, peopleScroll.svelte.ts (list scroll restoration cache), One-shot sort-keyed scroll cache, Scroll restore QA (260px exact), Design Handoff: Quick Wins (overlay, search history, More with, fluid Back), Atmosphere overlay suppressed via body.is-playing, Fluid Back navigation (QW4, browse.svelte.ts), History hides on typing, not filter-as-you-type (+13 more)
+### Community 372 - "Specs Quick Wins"
+Cohesion: 0.20
+Nodes (14): Design Handoff: Quick Wins (overlay, search history, More with, fluid Back), Atmosphere overlay suppressed via body.is-playing, Search-history dropdown (QW1, searchHistory.ts), QA Checklist: Quick Wins batch, ADR-031 related-media endpoint, ADR-032 browse-state preservation, QA atmosphere overlay bug, Distinctive tag selection (+6 more)
 
-### Community 373 - "Holodex Testing Strategy"
-Cohesion: 0.09
-Nodes (25): Backend strategy by component (section 4 table), Tooling and CI pipeline stages, Instance skin and custom palette retired (ADR-115, Cinematheque only), Critical invariants (adversarial tests), Example test cases (Given/When/Then), Synthetic fixture corpus (gen.sh + goldens), Verification gate and output contract for flip (Verify), Harness status codes VOID / ERR / NEWS and blockedBy (+17 more)
+### Community 373 - "Docs Testing Strategy (3)"
+Cohesion: 0.24
+Nodes (9): Backend strategy by component (section 4 table), Tooling and CI pipeline stages, Critical invariants (adversarial tests), E2E flows (Playwright against docker compose), Example test cases (Given/When/Then), Holodex Testing Strategy, Mutation-check practice (a rule that cannot fail is not pinned), Non-functional testing (perf and resilience) (+1 more)
 
-### Community 374 - "Handoff: File names — template editor, rename plan, out-of-date queue, name lock and undo (F86)"
-Cohesion: 0.11
-Nodes (19): Accessibility, Build checklist, Characters (HOLODEX-633), Cinémathèque QA, Components, Decision, Design calls made here (not in the spec), Design tokens used (+11 more)
+### Community 374 - "Docs Testing Strategy (4)"
+Cohesion: 0.29
+Nodes (10): Instance skin and custom palette retired (ADR-115, Cinematheque only), Harness status codes VOID / ERR / NEWS and blockedBy, Geometry assertion harness (section 12, HOLODEX-349), Entity pages land on #videos / #films anchors (HOLODEX-459), List scroll survives full reload (ADR-118, HOLODEX-477), One list toolbar and list-state model (F73, ADR-114), Navigation harness (nav.mjs, HOLODEX-475), A list restores place only on Back or reload (HOLODEX-573) (+2 more)
 
-### Community 375 - "HOLODEX-578.md"
-Cohesion: 0.18
-Nodes (9): HOLODEX-253 Two-tier video poster (F53), approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Flightplan worklog — one epic, one worklog, one definition of done., on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo). (+1 more)
+### Community 375 - "Docs Testing Strategy (5)"
+Cohesion: 0.20
+Nodes (7): Duplicate videos keep-one carry-over (F76, HOLODEX-521), Owner-offered empty fields (ADR-113, OfferWhenEmpty), Provider-alias collisions leave Duplicates queue (ADR-108), Sampled content-hash fingerprint (size + start/middle/end), Duplicates by shared provider external id (F71, ADR-107), Clearing a studio from a video or film (F74, ADR-120), Keep a video's identity when its file moves (F79, HOLODEX-568)
 
-### Community 376 - "Handoff Spec: Provider link and field filters, enriched sort, ring retired (F90)"
-Cohesion: 0.11
-Nodes (19): 1. Filters button (all three lists), 2. Filters panel, 3. Add a field, 4. Chips row, 5. Sort menu, 6. Table view, 7. Ring removal, Accessibility notes (+11 more)
+### Community 378 - "Components CLAUDE"
+Cohesion: 0.27
+Nodes (8): Activity components, Component folder layout, components/activity folder, components/extraction folder, components/film folder, components/writeback folder, Film components, Writeback components
 
-### Community 378 - "HOLODEX-35.md"
-Cohesion: 0.16
-Nodes (7): approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Flightplan worklog — one epic, one worklog, one definition of done., on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo).
+### Community 379 - "Completeness Completenesspanel"
+Cohesion: 0.20
+Nodes (9): busy, {
+		completeness,
+		videoId,
+		onchanged
+	}, error, expanded, GROUPS, headline, showExtras, toggleNotApplicable() (+1 more)
 
-### Community 379 - "fs.go"
-Cohesion: 0.16
-Nodes (9): go_pkg_golang_org_x_sys_unix, go_pkg_syscall, canonicalRoot(), FileInfo, inside(), OpenFolder(), OpenFolder(), Folder (+1 more)
+### Community 380 - "Video Videogrid"
+Cohesion: 0.27
+Nodes (7): avail, cols, gridStyle, tracks, {
+		videos,
+		empty = 'No videos.',
+		sceneNumbers,
+		onEditScene,
+		onRemove,
+		stageAligned = false
+	}, stageGridTracks, stageGridWidth()
 
-### Community 381 - "ContentHash"
-Cohesion: 0.32
-Nodes (18): LocalToken(), ContentHash(), exiftoolBinary(), ffmpegFixture(), T, TestLocalPosterEmbedsInMKV(), TestLocalPosterEmbedsInMP4(), writeLocalPoster() (+10 more)
+### Community 382 - "pageFromQuery"
+Cohesion: 0.06
+Nodes (18): FacetGroup, page, purger, QueueRow, Handlers, sortFacetGroups(), sortRowsByName(), TestSortFacetGroups_CriticalFirstThenCountDesc() (+10 more)
 
-### Community 382 - ".compareVideoDuplicate"
-Cohesion: 0.28
-Nodes (7): Handlers, Context, Request, ResponseWriter, labelsDiffer(), pairIDs(), splitFilePath()
-
-### Community 383 - "Context"
-Cohesion: 0.18
-Nodes (8): Context, Person, Repo, Studio, Tag, Tx, resolveOrCreatePerson(), PersonCredit
-
-### Community 384 - "enrich/query_test.go"
-Cohesion: 0.14
-Nodes (26): QueryFields, queryToken, Source, parseQueryPattern(), renderPattern(), sanitizeTitle(), T, TestSanitizeTitle() (+18 more)
+### Community 384 - "Enrich Query"
+Cohesion: 0.35
+Nodes (9): queryToken, QueryFields, parseQueryPattern(), renderPattern(), sanitizeTitle(), titleIsRedundant(), tokenValue(), ValidatePattern() (+1 more)
 
 ### Community 385 - "Design Completeness Panel Fold Handoff"
 Cohesion: 0.36
-Nodes (9): .btn-quiet, Icon-only chevron toggle, Design handoff: Completeness panel collapsible facet fold, entity-completeness-handoff, Collapsible facet fold (collapsed by default), completeness-panel-fold-mockup.svg, inert on collapsed facet wrapper, max-height 0 to 2000px transition (+1 more)
-
-### Community 386 - "placeholders"
-Cohesion: 0.11
-Nodes (24): missingKey(), Context, Repo, ResolvedValue, cachesFieldState(), decisionsOrder(), enrichedOrder(), Context (+16 more)
-
-### Community 387 - "Manager"
-Cohesion: 0.14
-Nodes (9): Context, Int64, Logger, Mutex, queue, Manager, New(), Config (+1 more)
-
-### Community 388 - "SlotPath"
-Cohesion: 0.36
-Nodes (11): chooser, candidates(), chooserServer(), Reader, Repo, T, TestPosterChooser_FileCoverIsUndecidedWinner(), TestPosterChooser_FrameAndUploadStageTheirSlots() (+3 more)
-
-### Community 389 - "Handlers"
-Cohesion: 0.31
-Nodes (6): Handlers, Category, Context, Request, ResponseWriter, parseCategoryName()
-
-### Community 390 - "Spec: Clear a studio from a video or film (F74)"
-Cohesion: 0.07
-Nodes (36): Design Handoff: People attach/detach + relationship picker (HOLODEX-272), Studio relationship-edit popover handoff (HOLODEX-271), HOLODEX-270 Video composite-key collision check, Repo.SetDecisionChecked, HOLODEX-271 Studio relationship-edit popover, StudioPicker, HOLODEX-272 People attach/detach and relationship picker, PersonPicker (+28 more)
+Nodes (7): .btn-quiet, Icon-only chevron toggle, Design handoff: Completeness panel collapsible facet fold, entity-completeness-handoff, Collapsible facet fold (collapsed by default), completeness-panel-fold-mockup.svg, prefers-reduced-motion handling
 
 ### Community 391 - "Specs Entity Refresh Sweep (2)"
 Cohesion: 0.25
 Nodes (9): 429 Retry-After back-pressure, Interactive calls fail fast on pause, Per-provider circuit breaker, Per-provider token bucket, Provider traffic contract, rate_limit /describe declaration, Sidecar-owned batching (HOLODEX-422), Static bucket rationale (+1 more)
 
-### Community 392 - "Playlist as container (membership + sort), not entity"
-Cohesion: 0.11
-Nodes (18): Smart playlists spec (F75), Held original (7-day window, restore/keep/expiry), Time-boxed hold instead of atomic replace or keep-until-confirmed, Ambiguous matches declined (arrive as new), Content-based same-video match (sampled hash, not size+duration), False match worse than missed move (no undo of fold), Folding rules (most recent owner edit wins, union of playlists), Healing past moves by folding newer video into older (+10 more)
+### Community 393 - "Specs Nav Search Live Filter"
+Cohesion: 0.22
+Nodes (9): Nav search live filter spec, navSearch.svelte.ts shared module, NS1 live tabbed grouped search panel, NS2 scope-matched in-place filtering, NS3 per-page filter mechanics (client-side filterByName), NS4 remove standalone duplicate inputs, NS5 roving tabindex keyboard parity, NS6 detail-page embedded video list filtering (+1 more)
 
-### Community 393 - "NS1 live tabbed grouped search panel"
-Cohesion: 0.29
-Nodes (7): Nav search live filter spec, NS1 live tabbed grouped search panel, NS2 scope-matched in-place filtering, NS3 per-page filter mechanics (client-side filterByName), NS4 remove standalone duplicate inputs, NS5 roving tabindex keyboard parity, NS6 detail-page embedded video list filtering
-
-### Community 394 - "Flightplan — portable session-state plugin"
-Cohesion: 0.18
-Nodes (13): Field source-of-truth rollout plan (F36), BaselineSource seam (entity-generic resolver), ADR-058 (Jira transitions via REST API) — cited as evidence, Flightplan — portable session-state plugin, /handoff skill (gate ticking, release_note promotion), HOLODEX-182 tracking issue, Never let durable state depend on agent discipline, SessionStart hook (fires In Progress, prints orientation) (+5 more)
-
-### Community 395 - "fakeRepo"
-Cohesion: 0.05
-Nodes (30): Context, Time, Context, JobRun, Time, Context, Repo, Rows (+22 more)
-
-### Community 396 - "Spec: Missing Videos Go to Trash on Their Own (F95)"
-Cohesion: 0.15
-Nodes (13): Edge Cases, Future Considerations (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions, Problem Statement (+5 more)
-
-### Community 397 - "Spec: Studio hover card (F94)"
-Cohesion: 0.15
-Nodes (13): Future Considerations (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions, Problem Statement, Requirements (+5 more)
-
-### Community 398 - "lib/candidateDetail.ts"
-Cohesion: 0.33
-Nodes (8): Auto-expand on normalized label collision, Duplicate-release-per-outlet case, collisionOpen(), DetailCandidate, detailLabel(), hasDetail(), normalizeLabel(), lines
-
-### Community 399 - "fakeRepo"
+### Community 396 - "Imagesink Sink Test"
 Cohesion: 0.21
-Nodes (7): Context, Mutex, Context, Repo, fakeRepo, MontageCandidate, MontageRow
+Nodes (16): NewPatternStore(), TestNewPatternStore_EmptyPathIsEmpty(), TestNewPatternStore_InvalidPatternFails(), TestNewPatternStore_LoadsAndCompiles(), TestNewPatternStore_MissingFileIsEmpty(), TestPatternStore_Reload(), writePatternFile(), New() (+8 more)
 
-### Community 400 - "display"
-Cohesion: 0.20
-Nodes (13): display(), Context, Query, playsLabel(), comparison(), condValue(), Builder, Query (+5 more)
+### Community 397 - "Maintenance Snapshot Test"
+Cohesion: 0.24
+Nodes (9): parseStreamHash(), parseXMP(), TestParseMkvIdentity_KeepsFullTrackUID(), TestParseStreamHash_MapsOutputToInputIndexes(), TestParseStreamHash_RefusesShortOrGarbledOutput(), TestParseXMP_DropsSourceFileKeepsJSONValues(), TestTrackTagsXML_CarriesOnlyTheTracksOwnNonStatTags(), TestTrackTagsXML_NothingToCarry() (+1 more)
 
-### Community 401 - "PlanFolder"
-Cohesion: 0.31
-Nodes (16): Disambiguate(), PlanFolder(), planPass(), folder(), T, TestPlanFolderCaseOnly(), TestPlanFolderDisambiguatorTooLong(), TestPlanFolderIdempotent() (+8 more)
+### Community 398 - "Lib Candidatedetail"
+Cohesion: 0.39
+Nodes (7): collisionOpen(), DetailCandidate, detailLabel(), hasDetail(), normalizeLabel(), c(), lines
 
-### Community 402 - "stub.test.mjs"
-Cohesion: 0.17
-Nodes (10): ref_node_module, everyPersona, ADR-0095, ADR-0098, require, stub, countries, entries (+2 more)
+### Community 399 - "Completeness components"
+Cohesion: 0.25
+Nodes (3): components/completeness folder, Completeness components, facets curatable and optional criticality
 
-### Community 403 - ".setFilmYear"
+### Community 400 - "Completeness Ring"
+Cohesion: 0.39
+Nodes (7): refresh(), arc(), bandsAfterRefresh(), RING_BUSY_ARC, RING_CIRCUMFERENCE, ringButtonLabel(), ringReading
+
+### Community 403 - "Repo Films"
 Cohesion: 0.29
-Nodes (6): filmReleaseYear(), Handlers, Context, FilmYearCollision, Request, ResponseWriter
+Nodes (5): filmReleaseYear(), Handlers, TestFilmReleaseYear(), FilmYearCollision, nullableYear()
 
 ### Community 404 - "Architecture Browse And List State (2)"
 Cohesion: 0.25
-Nodes (8): App-wide write count staleness check, browseCache, lastNavigation, List state in URL listState.ts, listScroll, markDataChanged, Returning-arrival restore gate, Snapshots keyed by canonical query
+Nodes (4): browseCache, lastNavigation, listScroll, markDataChanged
 
-### Community 405 - ".setFieldDecision"
-Cohesion: 0.30
-Nodes (7): decisionBody, decodeDecisionBody(), Handlers, Context, Request, ResponseWriter, writeCollisionConflict()
-
-### Community 406 - "derive.go"
-Cohesion: 0.32
-Nodes (12): ForComputed(), dependencyLabels(), Derive(), deriveAge(), deriveAgeAtDeath(), firstValues(), ResolvedField, Time (+4 more)
-
-### Community 407 - "lib/components/curation/CurationFieldRow.svelte"
-Cohesion: 0.21
-Nodes (6): add(), onAddKey(), field(), owned(), Req, row()
+### Community 406 - "Instance skin: Appearance tab and header picker removal (HOLODEX-427)"
+Cohesion: 0.16
+Nodes (16): ADR-102 skin as instance identity, Custom palette card (three states), Header skin picker removal, Instance skin: Appearance tab and header picker removal (HOLODEX-427), Owner Appearance tab, Skin radiogroup cards, Theme store optimistic apply with PUT /admin/theme, HOLODEX-421 worklog: Entity refresh sweep (F66) (+8 more)
 
 ### Community 408 - "Design Metadata Enrichment Qa Checklist"
 Cohesion: 0.25
 Nodes (11): Manual QA Checklist: Metadata Enrichment for People (F22), enrich-stub fake provider (preview_start enrich-stub), Agent drive-the-app checks (owner gating, picker, a11y), Human eyeball checks (appearance, CJK, motion), Smoke automated tests (shadow store, SSRF, token guard), Re-enrich skips picker (deferred), security-review sign-off 2026-06-15, SSRF allowlist and no cross-host redirect (+3 more)
 
-### Community 409 - "Spec: Person Aliases (F23)"
-Cohesion: 0.12
-Nodes (28): Design Handoff: Person Aliases / Also known as (F23), Manual QA Checklist: Person Aliases (F23), Token-discipline rg guard, Verifier-grouped QA sections (smoke/agent/human), auto vs eye verification legend, ADR-036 person alias search indexing, Global search matches aliases and returns media, Also known as panel / PersonPicker UX (+20 more)
-
-### Community 410 - "Handoff Spec: Smart playlist rules — Edit definition on the playlist page (F89)"
-Cohesion: 0.12
-Nodes (17): Accessibility notes, Animation / motion, Chip labels for the new conditions (states mockup, panel 1), Cinémathèque QA checklist, Components, Design tokens used, Divergences from shipped F75 / F87 (approved 2026-11-01), Edge cases (+9 more)
-
-### Community 411 - "Entity name-identity spec (F43)"
-Cohesion: 0.16
-Nodes (17): Alias-aware search no UI change, AliasPanel reuse for tags, Tag aliases on tag detail handoff (HOLODEX-507), Lowercase alias chips (RD12), No provenance badge on tag aliases, tags/[id] page, HOLODEX-507 Tag aliases: tag page panel, alias search, lowercase alias text, HOLODEX-508 Global search matches studio aliases (+9 more)
-
-### Community 412 - "HOLODEX-613.md"
-Cohesion: 0.25
-Nodes (7): approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Flightplan worklog — one epic, one worklog, one definition of done., on: 2026-09-20         # only by /implement (which asks) or /handoff (for a yes given this session);, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo).
-
-### Community 413 - "Handoff Spec: Video trimming (F88)"
-Cohesion: 0.12
-Nodes (17): Accessibility, Components, Copy, Edge cases, Handoff Spec: Video trimming (F88), Interactions, Mockup, Out of scope here (+9 more)
-
 ### Community 414 - "Plans HOLODEX 367"
 Cohesion: 0.25
-Nodes (8): HOLODEX-367 Structured resolve hints, searched[] caption in Enrich picker, HOLODEX-370 Clear/Dismiss written-back notice, Detect-and-point written_back instead of per-provider revert, HOLODEX-380 F61 candidates detail, HOLODEX-381 Geometry matrix Vite crash, libuv 1.51 uv__tcp_keepalive bug (Node 24.0-24.15 Windows), HOLODEX-406 F64 Candidate image_url thumbnail
+Nodes (6): HOLODEX-367 Structured resolve hints, searched[] caption in Enrich picker, HOLODEX-370 Clear/Dismiss written-back notice, HOLODEX-380 F61 candidates detail, HOLODEX-381 Geometry matrix Vite crash, HOLODEX-406 F64 Candidate image_url thumbnail
 
-### Community 415 - "HOLODEX-601.md"
-Cohesion: 0.12
-Nodes (16): 2026-07-10 · what happened this session, 2026-10-27 · design phase: spec, architecture, design and test plan for the whole-list scroll, 2026-10-28 · build: whole-list scroll on People and Studios, 2026-10-29 · owner sign-off on the built screen, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written (+8 more)
+### Community 420 - "Api Writeback Test"
+Cohesion: 0.46
+Nodes (8): getMediaWritebackStatus(), mediaWritebackURL(), seedFailedWriteback(), TestDismissWriteback_DeletesRow(), TestEnqueueWriteback_ClearsPriorFailedForVideo(), TestGetMedia_WritebackStatusRedactedForVisitor(), TestRetryDismissWriteback_OwnerGated(), TestRetryWriteback_ResetsFailedToPending()
 
-### Community 416 - "Manager"
-Cohesion: 0.16
-Nodes (11): Bool, Context, Duration, Int64, Logger, Manager, Mutex, queue (+3 more)
-
-### Community 417 - ".mergePromotions"
-Cohesion: 0.27
-Nodes (8): hasNonEmpty(), normalizeGroupOrEmpty(), GroupRank(), Lookup(), NormalizeDisplay(), NormalizeGroup(), OffersWhenEmpty(), FieldDef
-
-### Community 418 - "repo/watch_test.go"
-Cohesion: 0.19
-Nodes (28): T, TestAddedCondition(), TestCapHoldsForAnyOffset(), TestVideoFilterCap(), backdate(), DB, Repo, T (+20 more)
-
-### Community 419 - "resolvePoster"
-Cohesion: 0.36
-Nodes (11): Options, ResolvedField, T, resolvePoster(), TestFileCoverIsPosterBaseline(), TestLocalDecisionOnlyForPoster(), TestLocalFrameCandidateCarriesTime(), TestLocalPosterDecisionResolvesToToken() (+3 more)
-
-### Community 420 - "api/writeback_test.go"
-Cohesion: 0.29
-Nodes (20): getMediaWritebackStatus(), Repo, T, jobStatusURL(), mediaWritebackURL(), seedFailedWriteback(), syncWritebackServer(), TestDismissWriteback_DeletesRow() (+12 more)
-
-### Community 421 - "entityKind"
-Cohesion: 0.20
-Nodes (13): entityKind, textVariant, countWhere(), filmDescription(), DB, T, TestCategoryRungsDoNotFoldOntoTagRungs(), TestFilmAndCategoryTextRungsLandAsDeclared() (+5 more)
-
-### Community 422 - ".resolveFilm"
-Cohesion: 0.25
-Nodes (7): filmFieldByCanonical(), Handlers, Context, Film, Request, ResolvedField, ResponseWriter
-
-### Community 423 - "Context"
-Cohesion: 0.20
-Nodes (10): Context, Playlist, Repo, Video, insertPlaylistVideos(), playlistVisibility(), rowsAffectedOrNotFound(), scanPlaylist() (+2 more)
-
-### Community 424 - "decisions_left_drain_test.go"
-Cohesion: 0.35
-Nodes (8): rvEnv, T, sortedIDs(), TestDecisionsCondition(), TestDrainWritesUndecided(), TestMostToDecideSortAndPayload(), TestPlaylistReadShowsCurrentDecisions(), TestRelatedShelvesCarryDecisions()
+### Community 423 - "Repo Playlists"
+Cohesion: 0.46
+Nodes (3): Playlist, playlistVisibility(), scanPlaylist()
 
 ### Community 425 - "Web Package (3)"
 Cohesion: 0.25
 Nodes (8): scripts, build, check, dev, geometry, nav, preview, test
 
-### Community 426 - "Spec: Tag set writeback (F72)"
-Cohesion: 0.12
-Nodes (17): HOLODEX-400 Writeback cockpit dialog, Applied vs on-file model (golden record), HOLODEX-401 Tag-set writeback and on-file markers, HOLODEX-403 Poster chooser and ledger-witnessed image sync, Ledger-witnessed image sync (ADR-101), HOLODEX-468 Fill videos.file_tags for unchanged files, Scanner treats file_tags IS NULL as changed (ADR-111 D1 follow-up), Genre writeback source: ancestor-expanded tags union deny-filtered raw genres (RD9) (+9 more)
+### Community 426 - "Film Trashedfilmverdict"
+Cohesion: 0.29
+Nodes (6): busy, error, label, restore(), {
+		trashed,
+		onrestored,
+		oncancel
+	}, FilmYearCollision
 
-### Community 427 - "HOLODEX-599.md"
-Cohesion: 0.12
-Nodes (15): 2026-07-10 · what happened this session, 2026-10-27 · session, 2026-10-28 · session, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point) (+7 more)
+### Community 427 - "PersonGallery.svelte"
+Cohesion: 0.06
+Nodes (26): cropImage, cropRole, error, fileInput, full, galleryOpen, max, move() (+18 more)
 
 ### Community 428 - "Lib Searchedcaption"
 Cohesion: 0.32
 Nodes (6): CaptionHide, moreLabel(), searchedCaption, shown, two, ADR-0095
 
-### Community 430 - "Phase 2 Spec: MCP Server + UI Polish"
-Cohesion: 0.14
-Nodes (26): Handoff Spec: the Updated sort pair (HOLODEX-567), HOLODEX-567, MEDIA_SORTS list, Pair chosen over single Recently updated, Playlist header names sort, RecentlyAddedShelf, updated_desc / updated_asc keys, SortDropdown (+18 more)
-
-### Community 431 - ".enqueueTrim"
-Cohesion: 0.15
-Nodes (13): Maintenance, preflightView, Handlers, Context, HandlerFunc, Request, ResponseWriter, Handlers (+5 more)
-
-### Community 432 - "Category entity: categories and tag_categories junction"
-Cohesion: 0.12
-Nodes (16): EntityPickerDialog / PickerShell components, Search-any-studio plus inline create fallback, Cascade delete of category assignments, Category entity: categories and tag_categories junction, Name collision spans tags and categories, Categories never affect writeback or enrichment, Spec: Tag & Category Create Affordance, CategoryPicker inline + Create row (+8 more)
-
 ### Community 433 - "Pure resolver BaselineSource"
 Cohesion: 0.12
-Nodes (17): Canonical name vs display name, Adoption vs precedence, Cleared field as manual empty decision, field_source_decisions, Pure resolver BaselineSource, Auto-apply routing, enrichment_dismissals, Cleared field deletes file tags (+9 more)
+Nodes (7): field_source_decisions, enrichment_dismissals, Age-in-media corner badge, PersonPoster, VideoCard duration badge pattern, Age computation test cases, Batch path activity applied segment
 
-### Community 434 - "Match"
-Cohesion: 0.17
-Nodes (11): Match, PairOutcome, PairStatus, providerState, RefreshOpts, Time, Context, Service (+3 more)
-
-### Community 435 - "refresh/refresh_test.go"
-Cohesion: 0.33
-Nodes (15): NewService(), T, sourceByName(), TestReExtract_FileOnlyAndRelinks(), TestReExtract_TargetErrorPropagates(), TestRefreshFileErrorDoesNotPersist(), TestRefreshForcesReExtractAndPersists(), TestRefreshNoMatchesIsFileOnly() (+7 more)
-
-### Community 436 - "fs_test.go"
-Cohesion: 0.38
-Nodes (14): T, TestFolderSwapCantRedirect(), TestRenameat2RefusesExisting(), T, names(), openLib(), read(), TestMoveCaseOnlyTwoSteps() (+6 more)
-
-### Community 437 - "Design handoff — Edit and remove a video's part and edition"
-Cohesion: 0.18
-Nodes (11): 1. Media header — `routes/media/[id]/+page.svelte`, 1a. At rest (owner), 1b. Editing, 1c. Removing, 1d. Removed, 2. Writeback dialog — `writeback/WritebackFormDialog.svelte` + `curation/SourceChipRow.svelte`, 2a. The Collection row (HOLODEX-660), 3. Accessibility (+3 more)
-
-### Community 438 - "Store"
-Cohesion: 0.15
-Nodes (9): Context, New(), T, TestStoreRoundTrip(), RWMutex, Backing, InvalidError, Key (+1 more)
-
-### Community 439 - "stressseed/enrichment.go"
-Cohesion: 0.36
-Nodes (9): enrichPlan, persona, dedupe(), enrichableFields(), Context, Repo, loadEnrichPlan(), namesOf() (+1 more)
+### Community 438 - "EnrichSourcesSummary.svelte"
+Cohesion: 0.14
+Nodes (17): dismissable(), activate(), deactivate(), onClick(), onKey(), DismissableOptions, act(), close() (+9 more)
 
 ### Community 440 - "Lib Autoapply"
 Cohesion: 0.33
 Nodes (5): AutoApplyCandidate, autoApplyPick(), strong, weak, ADR-0066
 
-### Community 441 - "Handoff Spec: Query language — nav search query mode and browse query chips (F87)"
-Cohesion: 0.13
-Nodes (15): Accessibility notes, Animation / motion, Cinémathèque QA checklist, Components, Decided with owner (2026-10-31), Decided with owner (2026-12-01): the `person:( … )` chip, Decided with owner (2026-12-01): the search help, Design tokens used (+7 more)
+### Community 441 - "Lib Candidateimage"
+Cohesion: 0.53
+Nodes (4): ImageCandidate, showThumb(), SLOT_CLASS, slotShape
 
-### Community 442 - "video-owner-mode-editing-handoff"
-Cohesion: 0.18
-Nodes (15): video-owner-mode-editing-handoff, Commentary block (superseded), File metadata owner-only gating, overview replaces commentary (HOLODEX-115), Poster upload / remove buttons, SourceSelect, Studio row next to the title, thumbVersion cache-bust (+7 more)
+### Community 442 - "Entity CLAUDE"
+Cohesion: 0.25
+Nodes (3): components/entity folder, {
+		label,
+		detail = '',
+		removeLabel,
+		busy = false,
+		disabled = false,
+		onremove
+	}, Entity components
 
-### Community 443 - "HOLODEX-612.md"
-Cohesion: 0.13
-Nodes (14): 2026-07-10 · what happened this session, 2026-10-31 · alias suggestions fixed end to end, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done. (+6 more)
+### Community 444 - "Lib Taghierarchy"
+Cohesion: 0.29
+Nodes (7): cycleMessage(), findTagByName(), ADR-0075, applyParent(), parentSearch, search, submitParent()
 
-### Community 444 - "tagStream.test.ts"
-Cohesion: 0.18
-Nodes (9): ADR-0075, asCat(), asTag(), Read, TagRow, tagStream(), fakeStream(), Category (+1 more)
-
-### Community 445 - "HOLODEX-614.md"
-Cohesion: 0.13
-Nodes (14): 2026-07-10 · what happened this session, 2026-11-01 · removing a tag suppresses it in the video's genres, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done. (+6 more)
-
-### Community 446 - "NameEditControl shared component (docked pencil)"
-Cohesion: 0.14
-Nodes (15): Field source-of-truth decisions spec (F36), Epic HOLODEX-267 Entity decision editing overhaul, Tier-1 fields (look like visitor view, own edit mechanism), Spec: Two-Tier Field Editing Model (F56), Loser/old name preserved as alias on rename or merge, AliasPanel, Category page bespoke docked pencil precedent, MergeOfferCard extracted from AliasPanel (+7 more)
-
-### Community 447 - "aliasseed/main.go"
-Cohesion: 0.38
-Nodes (13): deleteAliasByName(), ensurePerson(), ensureRow(), ensureStudio(), Context, DB, Repo, SkippedAlias (+5 more)
-
-### Community 448 - "Spec: Studio as a first-class entity (F38)"
-Cohesion: 0.20
-Nodes (10): HOLODEX-548 Only uploaded images keep an orphan from the sweep, Spec: Studio as a first-class entity (F38), Entity-backed studio facet ?studio_id=, RD6 studio external-id de-dup (TMDB company id, ADR-054), F37 people source-of-truth refactor precedent, RD4 identity ops (rename/alias/merge) deferred, Unused studio kept 30 days (HOLODEX-535) unless owner-curated, studioBaseline on entity-agnostic resolver (+2 more)
+### Community 447 - "Plans HOLODEX 301"
+Cohesion: 0.36
+Nodes (6): HOLODEX-301 Completeness panel collapsible facet fold, CompletenessPanel facet fold, HOLODEX-320 Media detail Metadata section fold, HOLODEX-325 Extract ExpandableText component, ExpandableText shared component, HOLODEX-361 ExpandableText chevron gate
 
 ### Community 449 - "Specs Owner Session Persistence"
 Cohesion: 0.33
@@ -2644,89 +2436,69 @@ Nodes (6): ADMIN_TOKEN owner gate (ADR-030), CSRF posture under cookie scheme (S
 Cohesion: 0.40
 Nodes (6): Content-hash gallery dedup (F34), Enrichment URL suppression on delete, Gallery cap and owner over-cap override, Gallery grid modal and image viewer modal, Owner-set core images lock against enrichment (F33), Promote gallery extra to core slot with crop (F25.15)
 
-### Community 451 - "resolve_hints_test.go"
-Cohesion: 0.25
-Nodes (13): T, TestSanitizeDetail(), TestServiceResolve_DetailIngest(), boolPtr(), fullHint(), Service, T, keys() (+5 more)
-
-### Community 452 - "name_test.go"
-Cohesion: 0.27
-Nodes (14): CheckName(), IsReserved(), isSpace(), SanitizeValue(), T, TestCheckNameBytes(), TestCheckNameReserved(), TestCheckNameTrailing() (+6 more)
+### Community 451 - "Specs People Relationship Picker"
+Cohesion: 0.33
+Nodes (6): Composite-key collision gate {Title, People, Date, Studio}, FindPeopleCollision composite-key check, PersonPicker.svelte multi-select picker, Required Actor/Director role choice at attach, SetCurationChecked atomic check-then-write, StudioPicker.svelte precedent
 
 ### Community 453 - "Specs Windows Uac Manifest"
 Cohesion: 0.33
-Nodes (6): go:generate rsrc directive in main.go, cmd/holodex/holodex.manifest (asInvoker), Windows installer-detection heuristic causing UAC prompt, rsrc toolchain chosen over goversioninfo, holodex_windows_amd64.syso embedded resource, Feature Spec: Suppress Windows UAC prompts via asInvoker manifest
+Nodes (5): go:generate rsrc directive in main.go, cmd/holodex/holodex.manifest (asInvoker), Windows installer-detection heuristic causing UAC prompt, holodex_windows_amd64.syso embedded resource, Feature Spec: Suppress Windows UAC prompts via asInvoker manifest
 
-### Community 454 - "Atomic batched writeback per file"
-Cohesion: 0.20
-Nodes (10): Atomic batched writeback per file, Decisions are DB-only, Ledger witness for read-back gaps, Ledger-witnessed image sync, Out-of-sync indicator, Read-back gap visibility, Tri-state sync, Write decisions to file (+2 more)
-
-### Community 455 - "link_templates_test.go"
+### Community 454 - "Docs Testing Strategy (6)"
 Cohesion: 0.33
-Nodes (9): BuildLink(), SanitizeLinkTemplates(), T, TestBuildLink(), TestManifest_LinkTemplatesDecodeBackwardCompat(), TestSanitizeLinkTemplates_DropsInvalidNormalizesKeys(), TestSanitizeLinkTemplates_EmptyAndNil(), TestValidateLinkTemplate() (+1 more)
+Nodes (6): Synthetic fixture corpus (gen.sh + goldens), Verification gate and output contract for flip (Verify), Golden-file pattern (-update flag), Media-tool suites run inside built runtime image (make test-image, ADR-117), Two-rename swap with held original (.holodex-orig), Video file maintenance, flip horizontally (F77, HOLODEX-556)
 
-### Community 456 - "seedCountInto"
-Cohesion: 0.32
-Nodes (14): countBulkRows(), DB, T, TestAssertPooledBoundsBothEnds(), TestBreadthDoesNotMoveAddressedEntities(), TestBreadthIsReproducible(), TestBreadthPopulatesEveryKind(), TestBreadthStaysOutOfAddressedBlocks() (+6 more)
+### Community 455 - "Enrich Link Templates Test"
+Cohesion: 0.33
+Nodes (6): SanitizeLinkTemplates(), TestSanitizeLinkTemplates_DropsInvalidNormalizesKeys(), TestSanitizeLinkTemplates_EmptyAndNil(), TestValidateLinkTemplate(), ValidateLinkTemplate(), validHTTPURL()
 
-### Community 457 - "DuplicateComparePanel.svelte"
-Cohesion: 0.04
-Nodes (58): api.getPersonImages, app.css btn-ghost/btn-accent comments, Column is the F68 hover card laid flat, CompletenessPanel disclosure recipe, Disclosure chevron button, Duplicates pair evidence - compare panel design handoff (F70), Escape and focus-after-resolve, field-grid utility (+50 more)
+### Community 456 - "Entity Searchresultspanel (2)"
+Cohesion: 0.40
+Nodes (6): focusRow(), onRowKey(), onTabKey(), rowAt(), selectTab(), tabAt()
 
-### Community 458 - "lib/components/video/trimPicker.ts"
-Cohesion: 0.25
-Nodes (13): cutsNothing(), editionFileName(), handleBounds(), kept(), reviewSummary(), sanitizeEditionName(), span(), FILE (+5 more)
+### Community 457 - "Person Coreimageeditbutton"
+Cohesion: 0.40
+Nodes (3): coreEditLabel(), label, {
+		role,
+		position,
+		compact = false,
+		isOwner,
+		locked = false,
+		busy = false,
+		onclick
+	}
 
 ### Community 459 - "Lib Filmspeoplelayout"
 Cohesion: 0.40
 Nodes (4): FilmsPeopleInput, filmsPeopleLayout, SideLayout, base
 
-### Community 460 - "WindowVirtualizer"
-Cohesion: 0.07
-Nodes (15): captureFrame(), frameInterval(), FrameReader, settled(), stepTarget(), timecode(), WheelStepper, holdAnchorOnViewChange() (+7 more)
+### Community 460 - "[id] +page (10)"
+Cohesion: 0.67
+Nodes (4): attachPerson(), curatePerson(), detachPerson(), roleField()
 
-### Community 461 - "Context"
-Cohesion: 0.22
-Nodes (9): clearCurationsLocked(), curationNorm(), Context, Repo, Context, Repo, queueSharedExternalIDPair(), CurationRow (+1 more)
-
-### Community 462 - "repo/tag_delete_test.go"
+### Community 463 - "Design People Poster View Handoff (2)"
 Cohesion: 0.40
-Nodes (9): DB, Repo, T, TestDeleteTag_DenyStopsRescanRecreating(), TestDeleteTag_RemovesLinksAndOwnerData(), TestDeleteTag_WithoutDenyRescanRecreates(), TestTagHiddenCounts(), TestTagHiddenCounts_NoneForWatchableOnly() (+1 more)
-
-### Community 463 - ".enqueueRename"
-Cohesion: 0.31
-Nodes (7): Handlers, Context, Person, T, namesByVideo(), personRoleJobs(), BatchJob
+Nodes (4): Design Handoff: Poster View for People list (F55), List view flush avatar padding (RD7), PersonViewToggle (List/Poster 2-segment control), viewPreference.svelte.ts (readView/writeView, key holodex:view:people)
 
 ### Community 464 - "Design People Source Of Truth Handoff (2)"
 Cohesion: 0.40
-Nodes (5): Name row: materialize via rename, never pin (RD1), Rename confirm dialog + 409 merge offer, Rename + collision QA (3.4, 3.5), accent-accent utility for native checkbox/radio, People-list multi-select Merge people and Keep which name dialog
+Nodes (4): Rename confirm dialog + 409 merge offer, Rename + collision QA (3.4, 3.5), accent-accent utility for native checkbox/radio, People-list multi-select Merge people and Keep which name dialog
 
 ### Community 465 - "Design Provider Render Hints Qa Checklist"
 Cohesion: 0.40
 Nodes (5): Golden no-op byte-identical with no promotions, Ladder tier-0 promotion over YAML, registry, hint, title-case, Backward-compat golden byte-identical output, Ladder precedence operator mapping, registry, hint, title-case, provider_field_hints table (delete-then-insert on /describe)
 
 ### Community 466 - "HOLODEX-173"
-Cohesion: 0.43
+Cohesion: 0.27
 Nodes (7): Design Handoff: Age-in-media badge (HOLODEX-173), QA Checklist: Age-in-media badge (HOLODEX-173), HOLODEX-173, Age-in-media derived field, ageInMedia helper join birthdate and release_date, PersonPoster corner age badge, Premature Jira Done from docs-only PR
 
 ### Community 467 - "Plans HOLODEX 326"
 Cohesion: 0.40
-Nodes (5): HOLODEX-326 Edit film scene number in place, EditSceneNumberDialog, HOLODEX-328 Media detail Films and People sections, Section renders only with content rule, HOLODEX-330 VideoCard scene badge contrast
-
-### Community 468 - "Plan"
-Cohesion: 0.15
-Nodes (19): renameState, Handlers, Context, Request, ResponseWriter, Row, BadNameCode(), changes() (+11 more)
+Nodes (4): HOLODEX-326 Edit film scene number in place, EditSceneNumberDialog, HOLODEX-328 Media detail Films and People sections, HOLODEX-330 VideoCard scene badge contrast
 
 ### Community 469 - "Plans HOLODEX 414"
 Cohesion: 0.50
-Nodes (5): HOLODEX-414 worklog: candidate slot shape per entity kind, EnrichPicker component, Picker slot shape follows entity kind (height locked at 60), HOLODEX-418 worklog: Re-match must not auto-apply, autoApplyPick (F47 RD1 auto-apply decision)
-
-### Community 470 - ".resolvedFieldForVideo"
-Cohesion: 0.42
-Nodes (5): Handlers, Context, ExtraMetadata, ResolvedField, Video
-
-### Community 471 - "tag-set-writeback-handoff"
-Cohesion: 0.23
-Nodes (14): tag-set-writeback-handoff, Alias on the file is on-file not a drop, Applied set is the standing decision; Cancel is the opt-out, Chip groups: on file / will add / will drop, Glyph on every chip (option 2B), in_sync tri-state row table, On-file chip glyph (TagLinkChip), Record file tags at every scan (videos.file_tags) (+6 more)
+Nodes (4): HOLODEX-414 worklog: candidate slot shape per entity kind, EnrichPicker component, HOLODEX-418 worklog: Re-match must not auto-apply, autoApplyPick (F47 RD1 auto-apply decision)
 
 ### Community 472 - "Specs Film Provider Enrichment Ux (2)"
 Cohesion: 0.40
@@ -2738,95 +2510,23 @@ Nodes (5): Namespace-qualified external_id identity, link_templates outbound lin
 
 ### Community 474 - "Specs Stress Fixture"
 Cohesion: 0.40
-Nodes (5): D12 breadth is a pool (-count, poolBase/derivedBase), D2 ladder runs from zero (empty states), D3 one factor at a time, never cross-product, D7/D11 adversarial text palette (CJK, RTL, bidi, emoji), Ladder dimensions table
+Nodes (3): D12 breadth is a pool (-count, poolBase/derivedBase), D7/D11 adversarial text palette (CJK, RTL, bidi, emoji), Ladder dimensions table
 
-### Community 475 - "HOLODEX-186"
-Cohesion: 0.29
-Nodes (14): HOLODEX-186, ADR-066 auto-apply and dismissal, ADR numbering collision ADR-065 to ADR-066, Auto-apply on single strong match (>=0.85), enrichment_dismissals table and endpoints, Enrichment review workflow (F47), Enrichment tab / EnrichQueueRow / ProviderStatusChip, EnrichPicker additions (+6 more)
+### Community 476 - "Docs Testing Strategy (7)"
+Cohesion: 0.40
+Nodes (4): Owner gating seam and session cookie (ADR-030, ADR-046), Jump to a position in a run (RD14, HOLODEX-564), Smart playlists, Play all and Shuffle (F75, ADR-121), Video playlists tests (F69, ADR-104)
 
-### Community 476 - "Session log — append-only (cap: last 8 sessions; older → archive/)"
-Cohesion: 0.14
-Nodes (14): 2026-07-10 · what happened this session, 2026-11-01 · backend Plan + Manual, 2026-11-01 · fold keeps the name lock, 2026-11-01 · frontend gate (Plan and Manual), 2026-11-01 · jargon doc, 2026-11-01 · Manual gaps closed, 2026-11-01 · security review (implementation), 2026-11-01 · session (+6 more)
-
-### Community 477 - "Manual QA Checklist: Owner tooling hub + nav split (F35)"
-Cohesion: 0.28
-Nodes (9): Manual QA Checklist: Owner tooling hub + nav split (F35), Hidden is not unauthorized core invariant, Auto-reveal fires once at /owner layout, Header gear and toggle relabel checks, Human look checks 4.1-4.12, No Admin string left in header, Non-owner gating and visitor leak closed, Routes and redirects checks (+1 more)
-
-### Community 478 - "Session log — append-only (cap: last 8 sessions; older → archive/)"
-Cohesion: 0.14
-Nodes (14): 2026-07-10 · what happened this session, 2026-11-01 · brainstorm, then spec, design and security in parallel sessions, 2026-11-02 · architecture: resolved-value index, watch history; testing strategy §40, 2026-11-06 · final security review, 2026-11-06 · mockup comparison and merge, 2026-11-06 · slice 2: the on-page definition editor, 2026-11-06 · slice 3: field conditions, released, updated, 2026-11-06 · slice 4: plays, watch conditions, the watched mark (+6 more)
-
-### Community 479 - "Spec: Rename media files from a template (F86)"
-Cohesion: 0.14
-Nodes (14): Concepts, Edge Cases, Future Considerations (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions (+6 more)
-
-### Community 480 - "Spec: Filter and sort on provider links and field values (F90)"
-Cohesion: 0.14
-Nodes (14): Concepts, Decisions, Future Considerations (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions (+6 more)
-
-### Community 481 - "Spec: Query language — AND, OR and NOT over Tags, people, studio, duration and provider match (F87)"
-Cohesion: 0.14
-Nodes (14): Concepts, Decisions, Goals, Non-Goals, Open Questions, P0: must have, P1: nice to have, P2: future (design so these stay possible) (+6 more)
-
-### Community 482 - "Spec: Smart playlist rules — dates, a cap, playlists in queries, resolved fields, watch history and an on-page editor (F89)"
-Cohesion: 0.14
-Nodes (14): Concepts, Decisions, Goals, Non-Goals, Open Questions, P0: must have, P1: nice to have, P2: future (design so these stay possible) (+6 more)
-
-### Community 483 - "Spec: Video Trimming (F88)"
-Cohesion: 0.14
-Nodes (14): In scope, Objective, Open questions, Out of scope (each a tracked follow-up or a deliberate no), Output contract, P0 — must have, P1 — nice to have, P2 — future (design for, don't build) (+6 more)
-
-### Community 484 - "field_state_drain_test.go"
-Cohesion: 0.21
-Nodes (9): go_pkg_database_sql_driver, go_pkg_github_com_golang_migrate_migrate_v4, go_pkg_github_com_golang_migrate_migrate_v4_database_sqlite, go_pkg_github_com_golang_migrate_migrate_v4_source_iofs, go_pkg_modernc_org_sqlite, holoShuffle(), registerShuffle(), T (+1 more)
+### Community 477 - "BatchRunner"
+Cohesion: 0.15
+Nodes (9): EnrichmentWriter, JobRecorder, VideoLister, VideoLookup, BatchRunner, Orchestrator, Store(), TestStore_EmptyFieldsIsNoop() (+1 more)
 
 ### Community 485 - "Claude Settings"
 Cohesion: 0.50
 Nodes (3): hooks, PreToolUse, $schema
 
-### Community 486 - "Architecture Observability And Jobs (2)"
-Cohesion: 0.50
-Nodes (4): Traffic contract pacing and 429 pause, Entity refresh sweep RefreshPair, Per-sweep breaker, TryLock single-flight with Status read-model
-
-### Community 487 - "film_studio_cascade_test.go"
-Cohesion: 0.44
-Nodes (13): cascadePost(), cascadeServer(), Repo, T, Time, seedCascadeVideo(), TestCascadeFilmStudio_AllCollide_EmptyBatch(), TestCascadeFilmStudio_PartialCollision_BestEffort() (+5 more)
-
-### Community 488 - "person_derived_test.go"
-Cohesion: 0.34
-Nodes (12): T, TestPersonCard(), TestPersonCard_SparseOmitsKeys(), findField(), getResolved(), T, indexOf(), personDerivedServer() (+4 more)
-
-### Community 489 - "Plans HOLODEX 455"
-Cohesion: 0.50
-Nodes (4): HOLODEX-455 Retire ADR-069 section 1 draft-PR-early rule, ADR-106 design phase pushes but opens no PR, HOLODEX-462 jira-sync never move an issue backwards, syncOne refuses transitions to an earlier statusCategory
-
-### Community 490 - "Plans HOLODEX 464"
-Cohesion: 0.67
-Nodes (4): HOLODEX-464 MP4 genre writeback keeps only last tag, Multi-value fields written as one comma-delimited string, HOLODEX-465 Genres writeback makes file tags match UI, Genres writeback makes all tag keys match UI (ADR-110)
-
-### Community 491 - "image_fetch_test.go"
-Cohesion: 0.24
-Nodes (14): mkvTag, writeTrackTags(), T, TestDownloadImageToTemp_PropagatesFetcherRefusal(), TestDownloadImageToTemp_RefusesNonHTTPS(), TestDownloadImageToTemp_RefusesWithNoFetcherConfigured(), TestDownloadImageToTemp_WritesAllowedBytesToTemp(), withImageFetcher() (+6 more)
-
-### Community 492 - "newHTTPClient"
-Cohesion: 0.39
-Nodes (5): httpClient, Client, Context, Source, newHTTPClient()
-
-### Community 493 - "Handoff Spec: Thumbnail frame picker (F84)"
-Cohesion: 0.25
-Nodes (8): Component, Handoff Spec: Thumbnail frame picker (F84), Layout, Mockup, Placement, Scrub bar, Silence, States
-
 ### Community 494 - "Plans HOLODEX 547"
 Cohesion: 0.50
 Nodes (4): HOLODEX-547 Permanent delete leaves a video's edits behind, videos_ad_entity_rows purge trigger, HOLODEX-562 Owner can delete a film from Film Detail (F78), Film soft delete on deleted_at axis
-
-### Community 495 - "repo/related_test.go"
-Cohesion: 0.28
-Nodes (15): Repo, T, itemIDs(), personID(), sameSet(), tagID(), TestRelatedActiveOnly(), TestRelatedEmptyAndNullBlocks() (+7 more)
-
-### Community 496 - "repo/smart_playlists_test.go"
-Cohesion: 0.37
-Nodes (13): assertCanonical(), assertNullAgreement(), DB, NullString, Repo, T, readRow(), smartRow() (+5 more)
 
 ### Community 497 - "Specs Delete Media"
 Cohesion: 0.50
@@ -2844,57 +2544,21 @@ Nodes (4): Full-film writeback restriction, Multiple full-film files per film, P
 Cohesion: 0.50
 Nodes (4): Bulk forced re-extract with conflict resolution (F31.11), job_runs kind=refresh activity row, plan/apply separable internals, RefreshReport structured outcome
 
-### Community 501 - "tag_dashed_alias_test.go"
-Cohesion: 0.35
-Nodes (13): Repo, T, tagAliases(), TestBackfillDashedTagAliases(), TestDashedTagAlias_CollisionSkipsAndQueues(), TestDashedTagAlias_LaterDenyLeavesAlias(), TestDashedTagAlias_OnlyMultiWordNames(), TestDashedTagAlias_RemovalNotReadded() (+5 more)
-
 ### Community 502 - "Specs Video Playlists (2)"
 Cohesion: 0.50
 Nodes (4): Next-up surface and Media Session handlers, Persistent <video> element for PiP-safe next-up (RD5, P0-9), Playlist context in URL, autoplay intent in memory (RD6), Seeded random shuffle per play-through (RD7, ADR-045)
 
-### Community 503 - "smart_playlists_internal_test.go"
-Cohesion: 0.53
-Nodes (5): canon(), Handlers, T, permutations(), TestCanonicalPlaylistQueryTable()
+### Community 503 - "Api Smart Playlists Internal Test"
+Cohesion: 0.50
+Nodes (3): canon(), permutations(), TestCanonicalPlaylistQueryTable()
 
-### Community 504 - "Context"
-Cohesion: 0.23
-Nodes (7): Context, DB, EntityRef, Repo, Tag, isTagDescendant(), videoIDsForTagsQuery()
+### Community 506 - "Routes +layout (2)"
+Cohesion: 0.50
+Nodes (3): prerender, ssr, ADR-0002
 
-### Community 507 - "Context"
-Cohesion: 0.24
-Nodes (5): Context, Repo, Time, TrimmedFrom, TrimResult
-
-### Community 508 - "HOLODEX-325 Extract ExpandableText component"
-Cohesion: 0.36
-Nodes (8): HOLODEX-301 Completeness panel collapsible facet fold, CompletenessPanel facet fold, HOLODEX-320 Media detail Metadata section fold, Overview moved to header from Metadata section, HOLODEX-325 Extract ExpandableText component, ExpandableText shared component, HOLODEX-361 ExpandableText chevron gate, Clamp-budget overflow measurement (not clientHeight)
-
-### Community 509 - "imageTileGroups.test.ts"
-Cohesion: 0.20
-Nodes (11): imageTileGroups(), AUTO, FILE, FRAME, P1, shape(), tiles(), UPLOAD (+3 more)
-
-### Community 510 - "HOLODEX-620 · Rename media files: On-writeback and Job modes (F86 second slice)"
-Cohesion: 0.25
-Nodes (8): 2026-12-06 · Job split out, merging for the workbench, 2026-12-06 · On writeback rename built, 2026-12-06 · QA 15 on a scratch library, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-620 · Rename media files: On-writeback and Job modes (F86 second slice), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 511 - "fakeVideoLookup"
-Cohesion: 0.32
-Nodes (5): fakeVideoLookup, recordingReviewStore, Context, ExtraMetadata, Video
-
-### Community 512 - "Architecture Config And Settings"
-Cohesion: 0.67
-Nodes (3): holodex.yaml, Layered immutable Config precedence, Local .env feeds environment layer
-
-### Community 513 - "Architecture Deployment"
-Cohesion: 0.67
-Nodes (3): GHCR multi-arch images, Hotfix release branches, Releases promote canaried digest by retag
-
-### Community 514 - "Architecture Stack"
-Cohesion: 0.67
-Nodes (3): SPA embedded under production tag, SvelteKit static SPA, Vitest browser mode component tests
-
-### Community 515 - "Architecture Field Resolution (4)"
-Cohesion: 0.67
-Nodes (3): field_claims, field_promotions, Field hints in describe
+### Community 507 - "[id] +page (12)"
+Cohesion: 0.29
+Nodes (7): cancelSlot(), commitSlot(), decideField(), dismissWriteback(), onSlotKey(), retryWriteback(), runWritebackAction()
 
 ### Community 516 - "Plans HOLODEX 114"
 Cohesion: 0.67
@@ -2916,621 +2580,49 @@ Nodes (3): HOLODEX-448 worklog: TMDB sidecar distroless, Distroless debug-nonroo
 Cohesion: 0.67
 Nodes (3): HOLODEX-490 Add overview and Set part text CTA consistency, HOLODEX-491 Set edition text CTA and Add film ghost tile, HOLODEX-492 Stress testbed 9300 preview entries and edition mapping
 
-### Community 521 - "repo/missing_since_test.go"
-Cohesion: 0.46
-Nodes (7): DB, NullString, T, missingSince(), TestDeactivateExceptLeavesTrashedRows(), TestDeactivateExceptSparesUnreadableDirs(), TestRestoreRestartsMissingClock()
-
 ### Community 522 - "Plans HOLODEX 557"
 Cohesion: 0.67
 Nodes (3): HOLODEX-557 Tags get a dashed alias for their multi-word name, Automatic dashed tag alias, HOLODEX-558 Blocked dashed spelling never added as automatic alias
 
-### Community 523 - "part canonical field (ordinal-only, file layer)"
-Cohesion: 0.06
-Nodes (36): HOLODEX-373 F60 Entity identity card, Edition as a resolved video field, entity_external_ids unification, HOLODEX-389 Media parts field, 2026-07-10 · what happened this session, 2026-12-07 · bug filed, traced, design phase written, 2026-12-08 · session, approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the (+28 more)
-
-### Community 524 - "HOLODEX-586 · Pickers and datalists search the server, not whole tables"
-Cohesion: 0.22
-Nodes (9): 2026-07-10 · what happened this session, 2026-10-18 · bounded picker search built and verified, 2026-10-18 · category search folded into GET /categories?q=, 2026-10-19 · design sign-off re-pinned, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-586 · Pickers and datalists search the server, not whole tables, Session log — append-only (cap: last 8 sessions; older → archive/) (+1 more)
-
-### Community 525 - "Session log — append-only (cap: last 8 sessions; older → archive/)"
-Cohesion: 0.15
-Nodes (12): 2026-12-01 · build: bracket suggestions, 2026-12-01 · build: G1 age parity, 2026-12-01 · build: person bracket chip, 2026-12-01 · build: person brackets, 2026-12-01 · build: person field list, 2026-12-01 · build: person index, 2026-12-01 · build: search help, 2026-12-02 · security review (+4 more)
-
-### Community 526 - "Spec: Title Case for a video title (F92)"
-Cohesion: 0.15
-Nodes (13): Future (P2), Goals, Must-Have (P0), Nice-to-Have (P1), Non-Goals, Open Questions, Problem Statement, Requirements (+5 more)
-
-### Community 528 - "Context"
-Cohesion: 0.27
-Nodes (6): ExtractionCandidate, SplitJoined(), Context, Repo, ExtractionQueueRow, ExtractionReviewRow
-
-### Community 529 - "args_test.go"
-Cohesion: 0.39
-Nodes (11): T, isRefusal(), m(), TestArgs_NoVideoIsRefused(), TestMKVEncodeArgs_OnlyTheMainVideo(), TestMKVMergeArgs_RestoresPositionAndProperties(), TestMP4Args_ChapterTrackIsRegeneratedNotCopied(), TestMP4Args_NoEncoderTagSetsNone() (+3 more)
-
-### Community 531 - "Path"
-Cohesion: 0.27
-Nodes (6): T, TestMontage_RealFFmpeg(), Path(), clipStarts(), Context, Manager
-
-### Community 532 - "writeback_snapshots_test.go"
-Cohesion: 0.43
-Nodes (7): T, TestHardDelete_WritebackHistoryAndQueueCascade(), TestSnapshotExistsForVideo_ScopedPerVideo(), TestWritebackSnapshots_EmptyMapIsNoop(), TestWritebackSnapshots_RoundTrip(), TestWritebackSnapshots_UnknownBatchIsEmpty(), TestWritebackSnapshots_VideoDeleteCascades()
-
-### Community 533 - "writequeue_lanes_test.go"
-Cohesion: 0.33
-Nodes (12): T, TestHeldOriginals_JournalLifecycle(), Repo, T, seedLaneVideo(), TestClaim_EachLaneClaimsOnlyItsKind(), TestClaim_MaintenanceWaitsForRunningWriteOnSameVideo(), TestClaim_SecondWriteForSameVideoWaits() (+4 more)
-
-### Community 534 - "video_clone_test.go"
-Cohesion: 0.46
-Nodes (12): cloneRepo(), count(), DB, Repo, T, seedFullVideo(), TestCloneClassifiesEveryTable(), TestCloneFillsAScannerRowAndIsRepeatable() (+4 more)
-
-### Community 535 - "repo/video_tags.go"
-Cohesion: 0.32
-Nodes (8): attachTagTx(), Context, Repo, Tag, Tx, resolveOrCreateTagName(), tagSpellingsTx(), MaterializedTag
-
-### Community 536 - "Values"
-Cohesion: 0.06
-Nodes (32): page, purger, Handlers, Duration, Request, ResponseWriter, Handlers, Context (+24 more)
-
-### Community 537 - "NewFilmBaseline"
-Cohesion: 0.28
-Nodes (10): Film, Source, NewFilmBaseline(), filmTestFields(), T, TestFilmBaseline_NameResolvesFromRecord(), TestFilmBaseline_NilFilmIsEmptyBaseline(), TestFilmBaseline_RD6Additivity() (+2 more)
-
-### Community 538 - "NewStudioBaseline"
-Cohesion: 0.28
-Nodes (10): Source, Studio, NewStudioBaseline(), T, studioTestFields(), TestStudioBaseline_NameResolvesFromRecord(), TestStudioBaseline_NilStudioIsEmptyBaseline(), TestStudioBaseline_RD6Additivity() (+2 more)
-
-### Community 539 - "requireCoverTools"
-Cohesion: 0.32
-Nodes (12): Context, T, requireCoverTools(), testReplacesOtherFormatCover(), TestWriteMKVWithFFmpeg_ReplacesOtherFormatCoverKeepsFont(), TestWriteMKVWithMkvpropedit_ReplacesOtherFormatCoverKeepsFont(), extractTags(), T (+4 more)
-
-### Community 540 - "tagkeys_test.go"
-Cohesion: 0.25
-Nodes (10): bareTagKeys(), Context, ReadTagKeys(), splitTagValue(), T, TestFilterTagKeys(), TestMergeTagsXML_Delete(), TestSplitTagValue() (+2 more)
-
-### Community 541 - "clearHarness"
-Cohesion: 0.29
-Nodes (11): clearHarness(), deletes(), JobRun, T, TestClear_DeletesEveryStudioTag(), TestClear_NoSourcesDeletesTargetOnly(), TestClear_RequiresExplicitFlagAndNoValues(), TestClear_WorkerRejectsHostileNames() (+3 more)
-
-### Community 542 - "rename.test.ts"
-Cohesion: 0.15
-Nodes (11): badNameLine(), DEFAULT_CHARACTERS, draftTable(), joinValues(), parseCharacters(), plainName(), readBack(), reasonChip() (+3 more)
-
-### Community 543 - "Handlers"
-Cohesion: 0.36
-Nodes (5): EnrichQueueRow, Handlers, Context, ExtractionQueueRow, Video
-
-### Community 545 - "repo/writequeue_test.go"
-Cohesion: 0.43
-Nodes (7): T, TestDismissFailedWriteback(), TestEnqueueWritebackNeverReusesAFinishedJobsID(), TestGetVideoWritebackStatus(), TestGetWritebackBatchStatus(), TestGetWritebackJobStatus(), TestRetryFailedWriteback()
-
-### Community 551 - "applyGenreWriteback"
-Cohesion: 0.33
-Nodes (8): applyGenreWriteback(), genreWritebackFieldValues(), Handlers, Context, ExtraMetadata, ResolvedField, ResolvedValue, Video
-
-### Community 555 - ".getStudioEvidence"
-Cohesion: 0.29
-Nodes (8): studioCarrier, studioLayers, Handlers, Context, ExtraMetadata, Request, ResponseWriter, studioPosterPicks()
-
-### Community 557 - ".attachVideoTag"
-Cohesion: 0.48
-Nodes (3): Handlers, Request, ResponseWriter
-
-### Community 559 - "HOLODEX-578 · Moving thumbnails (F83)"
-Cohesion: 0.29
-Nodes (7): 2026-07-10 · what happened this session, 2026-10-25 · session, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-578 · Moving thumbnails (F83), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 563 - "HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354)"
-Cohesion: 0.29
-Nodes (7): 2026-10-18 · owner queue paging, 2026-10-19 · crossing into build, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-587 · Owner queues paged (subtask of HOLODEX-354), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 565 - "HOLODEX-626.md"
-Cohesion: 0.17
-Nodes (11): approved:                  # the owner's sign-offs on `approve: true` gates (ADR-007). [x] means the, at: 3f2a9c1            # `at` is the commit the yes was given against — change the artifact after it, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., design:                  # artifact is committed; THIS means the owner looked and said yes. Written, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-626 · Filter and sort on provider links and field values (F90) (+3 more)
-
-### Community 567 - "Route"
-Cohesion: 0.36
-Nodes (10): Decision, Route(), T, TestRoute_BelowThreshold_RoutesToReview(), TestRoute_ExactMatchGate_AutoApplies(), TestRoute_FuzzyMatchNeverAutoApplies(), TestRoute_ManualOverrideAlwaysWins(), TestRoute_NonEntityField_AutoAppliesWithoutEntityMatch() (+2 more)
-
-### Community 569 - "HOLODEX-604 · Whole-list scroll on every library list"
-Cohesion: 0.29
-Nodes (7): 2026-10-28 · session, 2026-10-29 · session, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-604 · Whole-list scroll on every library list, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 572 - "refServer"
-Cohesion: 0.47
-Nodes (9): getBody(), T, refServer(), TestEntityRoutesAcceptRef(), TestListItemsCarryRef(), TestModelMarshalRef(), TestNestedEntitiesCarryRef(), TestNestedRouteAcceptsRef() (+1 more)
-
-### Community 573 - "enrich/sweep_test.go"
-Cohesion: 0.45
-Nodes (11): Repo, T, newSweep(), seedPeople(), TestSweepBreakerStopsCallingADeadProvider(), TestSweepRetriesOnceThenBreaksOnPauses(), TestSweepRunsEveryPersonUnderOneBatch(), TestSweepSingleFlightAcrossKinds() (+3 more)
-
-### Community 574 - "Context"
-Cohesion: 0.33
-Nodes (4): ValidStudioImageRole(), Context, Repo, Studio
-
-### Community 575 - "Context"
-Cohesion: 0.32
-Nodes (5): entityCompletenessBatch, Context, Repo, upsertDecision(), DecisionRow
-
-### Community 578 - "repo/film_delete_test.go"
-Cohesion: 0.38
-Nodes (11): Repo, T, seedTrashableFilm(), TestExpiredSoftDeletedFilms(), TestHardDeleteFilmCleansUp(), TestRestoreFilmIsLossless(), TestSoftDeleteFilmHidesFromEverySurface(), TestSoftDeleteFilmNotFound() (+3 more)
-
-### Community 579 - "Context"
-Cohesion: 0.33
-Nodes (5): Candidate, Context, Repo, playlistVisibleClause(), queryKind()
-
-### Community 590 - "film_links_test.go"
-Cohesion: 0.36
-Nodes (10): filmVideoRow, filmsServer(), DB, Handlers, Repo, T, readFilmVideos(), seedFilmVideo() (+2 more)
-
-### Community 591 - "HOLODEX-653 · Studio hover card (F94) and one studio logo box everywhere"
-Cohesion: 0.29
-Nodes (6): 2026-12-06 · build F94: backend, frontend, review, security, 2026-12-06 · design F94, build the card endpoint, cross into build, Gates — definition of done, HOLODEX-653 · Studio hover card (F94) and one studio logo box everywhere, Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 592 - "HOLODEX-657 · Why a tag shows 0, and deleting a tag by hand"
-Cohesion: 0.29
-Nodes (7): 2026-12-06 · session (build), 2026-12-06 · session (design), Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-657 · Why a tag shows 0, and deleting a tag by hand, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 593 - "Studio entity pages handoff (F38)"
-Cohesion: 0.22
-Nodes (11): Details section SourceSelect chips, Studio entity pages handoff (F38), F36 field-source-of-truth handoff, Leading logo well with monogram fallback, Media detail studio link, People page template, record baseline label, /studios/{id} detail page (+3 more)
-
-### Community 597 - "Numbered ADR retirement into living topic docs"
-Cohesion: 0.22
-Nodes (11): HOLODEX-524 Rules and gates for living spec / architecture / design docs, HOLODEX-525 Teach the doc skills their never-contains boundaries, HOLODEX-528 Retire the numbered ADRs, Numbered ADR retirement into living topic docs, HOLODEX-531 Topic docs batch 1 (stack, config, deployment, security-perimeter), HOLODEX-533 Topic docs batch 2 (field-resolution, metadata-providers, entity-identity), HOLODEX-537 Topic docs batch 4 (writeback, observability-and-jobs, browse-and-list-state), HOLODEX-538 Activity history paging: correct the topic doc (+3 more)
-
-### Community 598 - "HOLODEX-613 · Video trimming (F88)"
-Cohesion: 0.18
-Nodes (11): 2026-07-10 · what happened this session, 2026-11-01 · session, 2026-11-02 · session, 2026-11-06 · session, 2026-11-07 · session, Decisions, Dropped — newest first (the reason is the point), Gates — definition of done (+3 more)
-
-### Community 599 - "HOLODEX-658 · Tag delete waits behind a whole-library completeness re-score"
-Cohesion: 0.29
-Nodes (6): 2026-12-07 · session (investigate + build), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-658 · Tag delete waits behind a whole-library completeness re-score, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 600 - "store_test.go"
-Cohesion: 0.35
-Nodes (9): EnrichmentWriter, Context, Store(), Repo, T, newRepo(), TestFilenameSourceResolvesWithNoResolverChange(), TestStore_EmptyFieldsIsNoop() (+1 more)
-
-### Community 601 - "extract_test.go"
-Cohesion: 0.53
-Nodes (10): extractPOST(), extractServer(), Repo, T, TestAdminExtractAllAccepted(), TestAdminExtractAllUnavailable(), TestExtractMediaMatch(), TestExtractMediaNotFound() (+2 more)
-
-### Community 611 - "filmInjectionServer"
-Cohesion: 0.42
-Nodes (11): attachFilmVideo(), filmInjectionServer(), DB, Handlers, Repo, T, resolvedValue(), seedFilm() (+3 more)
-
-### Community 613 - "genresServer"
-Cohesion: 0.20
-Nodes (9): T, TestRelinkVideoPeople_UnmappedFieldLeavesExistingLinksUntouched(), T, TestRelinkVideoStudios_UnmappedFieldLeavesExistingLinksUntouched(), genresServer(), Handlers, Repo, T (+1 more)
-
-### Community 614 - "T"
-Cohesion: 0.38
-Nodes (7): DB, T, seedDirtyVideos(), TestDrainCompleteness_ConcurrentDrainsScoreEachIDOnce(), TestDrainCompleteness_StoresComputedAndClearsUnscored(), TestDrainCompleteness_WritesInterleaveBetweenChunks(), TestListPeopleFiltered_MissingFacetAndIDs()
-
-### Community 620 - "fakeStore"
-Cohesion: 0.40
-Nodes (6): Context, ExtraMetadata, JobRun, Video, fakeExt, fakeStore
-
-### Community 621 - "coverArtManager"
-Cohesion: 0.27
-Nodes (11): T, TestExtractCoverArt_ReadsCoverRelocatedByMkvpropedit(), assertDecodedWidth(), coverArtManager(), Manager, T, pngOfWidth(), TestWriteCoverArtTiersScaling() (+3 more)
-
-### Community 623 - ".Present"
-Cohesion: 0.51
-Nodes (4): writeAtomic(), Context, Manager, SlotForKind()
-
-### Community 624 - "Holodex marketing page (index.html)"
-Cohesion: 0.12
-Nodes (19): Spec: Showcase Demo Corpus, Content requirements R1-R7 (resolution buckets, fictional IP, multi-part media), testdata/demo generator (items.mjs, poster.mjs, generate.mjs), Landing page site/ and README screenshots, Deterministic SVG poster key-art rasterized by sharp, Near-zero-bitrate static MP4 with attached_pic cover (Tier 1), testdata/gen.sh adversarial fixture corpus, D1 inject rows and images, bypass scanner (+11 more)
-
-### Community 626 - "loadFields"
-Cohesion: 0.30
-Nodes (10): fieldHint, fileField, fileSource(), ExtraMetadata, fieldHint, Source, loadFields(), loadFileField() (+2 more)
-
-### Community 628 - "lib/runContext.ts"
-Cohesion: 0.31
-Nodes (9): beginRun(), fetchSourceIds(), resolveRun(), SourceIds, storage(), storeRun(), tiles, ADR-0121 (+1 more)
-
-### Community 630 - ".getPersonCard"
-Cohesion: 0.18
-Nodes (11): PersonCard, firstValue(), Handlers, ExternalLink, Request, ResolvedField, ResponseWriter, intValue() (+3 more)
-
-### Community 633 - ".runTagWritebackSync"
-Cohesion: 0.47
-Nodes (4): Handlers, Context, Request, ResponseWriter
-
-### Community 637 - "UI Vocabulary"
-Cohesion: 0.06
-Nodes (32): Handoff: Person detail bio in header row (HOLODEX-303), Three-column hero row with CSS line-clamp bio, Person hover card design handoff (HOLODEX-431, F68), Accessibility, Card mounts (spec RD6, RD7), Components, Decision, `entity/EntityHoverChip.svelte` (new) — the shared trigger (+24 more)
-
-### Community 638 - "video-collision-verdict-handoff"
-Cohesion: 0.31
-Nodes (10): video-collision-verdict-handoff, 409 body carries resolved display strings, CollisionOfferCard, Composite key collision {title, people, date, studio}, Generalize rather than pollute EntityRef, NameEditControl, NameEditControl generic over conflict payload (TConflict), No auto-focus into verdict card (+2 more)
-
-### Community 639 - "HOLODEX-357.md"
-Cohesion: 0.20
-Nodes (9): 2026-10-24 · session, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-357 · Chips adopt the 24px target size, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Session log — append-only (cap: last 8 sessions; older → archive/) (+1 more)
-
-### Community 640 - "HOLODEX-598 · Duplicates: one lane per entity type, Videos-style compare for People and Studios"
-Cohesion: 0.20
-Nodes (9): 2026-10-27 · session, 2026-10-28 · session, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-598 · Duplicates: one lane per entity type, Videos-style compare for People and Studios, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Session log — append-only (cap: last 8 sessions; older → archive/) (+1 more)
-
-### Community 641 - "Spec: Choose the video poster in the writeback dialog (F85)"
-Cohesion: 0.20
-Nodes (10): Goals, Non-goals, Open questions, P0, P1, Problem statement, Requirements, Spec: Choose the video poster in the writeback dialog (F85) (+2 more)
-
-### Community 642 - "trash/page.svelte.test.ts"
-Cohesion: 0.38
-Nodes (6): ago(), { api }, missingRow, missingState(), ownerRow, page()
-
-### Community 643 - "mergePair"
-Cohesion: 0.47
-Nodes (9): Repo, T, insertPersonImage(), mergePair(), TestMergePersons_CarriesEnrichmentPerProvider(), TestMergePersons_CarriesPhotosIntoEmptySlots(), TestMergePersons_CarriesPhotoSuppressions(), TestMergePersons_RespectsSurvivorDismissal() (+1 more)
-
-### Community 644 - "PlaylistDefinitionEditor.svelte.test.ts"
-Cohesion: 0.27
-Nodes (7): capSelect(), field(), h, mount(), Nav, playlist(), setCap()
-
-### Community 645 - "activityResponse"
-Cohesion: 0.25
-Nodes (6): activityResponse, activitySystem, LibraryCounts, ScanStatus, SweepStatus, QueueStats
-
-### Community 646 - ".cascadeFilmStudioHandler"
-Cohesion: 0.33
-Nodes (5): filmStudioCascadeResult, Handlers, Context, Request, ResponseWriter
-
-### Community 647 - ".recordPlay"
-Cohesion: 0.42
-Nodes (5): Handlers, Context, Request, ResponseWriter, Video
-
-### Community 648 - "Health"
-Cohesion: 0.33
-Nodes (5): Health, Bool, Request, ResponseWriter, writeStatus()
-
-### Community 650 - "File rename"
-Cohesion: 0.22
-Nodes (9): A separate topic from writeback and maintenance, sharing their queue, Crash ordering: journal, then rename, then one transaction, File rename, No-overwrite rename: `RENAME_NOREPLACE` where the mount supports it, every name compared case-folded, One grammar both ways: templates compile with `internal/extract`, Rename is a `kind='rename'` queue row, claimed by the tag-write lane, The plan is computed on request; mode, settle window and templates are `settings` keys, The rename journal: `file_renames`, plus per-video name state in `video_file_names` (+1 more)
-
-### Community 651 - "HOLODEX-102"
-Cohesion: 0.39
-Nodes (9): HOLODEX-102, Credits to People and headshots (F32), Headshot download via SSRF-guarded asset pipeline, HOLODEX-258 sibling studio external ids gap, People[] cast/crew credits in TMDB enrich, person_external_ids migration and dedup, PR #219, RelinkVideoPeople sole writer of video_people (+1 more)
-
-### Community 652 - "HOLODEX-589 · Paged-list follow-ups: shared Load more everywhere, Tags manage-mode focus, lighter Tags pages"
-Cohesion: 0.22
-Nodes (8): 2026-10-20 · session, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-589 · Paged-list follow-ups: shared Load more everywhere, Tags manage-mode focus, lighter Tags pages, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 653 - "HOLODEX-607.md"
-Cohesion: 0.22
-Nodes (8): 2026-10-29 · Root-caused and fixed the merge data loss, Copy to <worklog.dir>/<KEY>.md (SessionStart scaffolds this automatically if missing)., Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-607 · Merging people or studios drops the merged entity's enrichment and photos, Schema: ../README.md · design: ../../docs/architecture/archive/ADR-064-flightplan-plugin.md, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 654 - "HOLODEX-608 · Back from a video returns to the top of a list sorted by completeness"
-Cohesion: 0.22
-Nodes (8): 2026-10-30 · owner-only sort Back fix, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-608 · Back from a video returns to the top of a list sorted by completeness, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 655 - "HOLODEX-610 · Clearing or rematching a person's provider leaves its images, aliases and link"
-Cohesion: 0.22
-Nodes (8): 2026-10-30 · clear/rematch cleanup + hero Remove, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-610 · Clearing or rematching a person's provider leaves its images, aliases and link, Schema + design: see the Flightplan plugin's own README and ADR-001 (in the plugin repo)., Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 656 - "HOLODEX-633 · Configurable rename character substitutions (F86 follow-up)"
-Cohesion: 0.22
-Nodes (8): 2026-11-07 · build, 2026-11-07 · design, 2026-11-07 · retarget after #587, Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-633 · Configurable rename character substitutions (F86 follow-up), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 657 - "recordingSink"
-Cohesion: 0.39
-Nodes (3): recordingSink, storedAsset, Context
-
-### Community 658 - ".enrichQueueForType"
-Cohesion: 0.42
-Nodes (5): EnrichQueueProviderState, Context, EntityRef, Repo, EnrichQueueRow
-
-### Community 659 - "service_test.go"
-Cohesion: 0.44
-Nodes (8): Buffer, Service, T, newTestService(), TestPersistPreferredPattern_CachesValidPattern(), TestPersistPreferredPattern_EmptyClearsPriorValue(), TestPersistPreferredPattern_InvalidPatternDroppedAndLogged(), TestPersistPreferredPattern_PerProviderIsolation()
-
-### Community 660 - "media_brief_test.go"
+### Community 524 - "Specs Candidates Detail"
 Cohesion: 0.67
-Nodes (5): briefRow, T, postBrief(), TestMediaBrief_Bounds(), TestMediaBrief_RequestOrderAndGating()
+Nodes (3): Auto-expand on normalized label collision, Duplicate-release-per-outlet case, candidateDetail.ts pure helper
 
-### Community 661 - "NewPatternStore"
-Cohesion: 0.24
-Nodes (14): compiledPatterns, patternFile, PatternStore, go_pkg_gopkg_in_yaml_v3, Pointer, loadPatterns(), NewPatternStore(), T (+6 more)
-
-### Community 662 - "Parse"
-Cohesion: 0.12
-Nodes (19): cond(), T, TestDateBounds(), TestDateGrammarRoundTrip(), TestDateLabel(), TestDateMinutesSuggestion(), T, TestDecisionsIsOwnerOnly() (+11 more)
-
-### Community 663 - "Context"
-Cohesion: 0.36
-Nodes (4): Context, Repo, Time, TagImage
-
-### Community 664 - "fragments_test.go"
-Cohesion: 0.24
-Nodes (16): checkNotFragmented(), ffmpegArg(), Context, hasTopLevelBox(), stageTemp(), box(), fragmentedFixture(), T (+8 more)
-
-### Community 665 - ".collapsePersonAliases"
-Cohesion: 0.60
-Nodes (3): Handlers, Context, ResolvedField
-
-### Community 666 - "lib/runJump.ts"
-Cohesion: 0.39
-Nodes (7): centredScrollTop(), JumpQuery, matchIndices(), parseJumpQuery(), splitMatch(), viewportPx(), windowRange()
-
-### Community 667 - "HOLODEX-621 · Optional rename-template tokens (F86 follow-up)"
-Cohesion: 0.33
-Nodes (6): 2026-11-01 · optional tokens, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-621 · Optional rename-template tokens (F86 follow-up), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 668 - "HOLODEX-624 · Trim a Matroska file with FLAC audio"
-Cohesion: 0.33
-Nodes (6): 2026-11-07 · FLAC in Matroska trims instead of refusing, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-624 · Trim a Matroska file with FLAC audio, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 669 - "HOLODEX-650 · Cast set row: People edits reach the file"
-Cohesion: 0.33
-Nodes (5): 2026-12-04 · diagnose the People writeback gap, design the cast set row, Gates — definition of done, HOLODEX-650 · Cast set row: People edits reach the file, Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 670 - "HOLODEX-654 · Geometry rungs for the studio hover card"
-Cohesion: 0.33
-Nodes (5): 2026-12-06 · studio card geometry rungs, Gates — definition of done, HOLODEX-654 · Geometry rungs for the studio hover card, Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 671 - "HOLODEX-35 · Thumbnail frame picker (F84)"
-Cohesion: 0.25
-Nodes (8): 2026-07-10 · what happened this session, 2026-10-26 · session, 2026-10-27 · session, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-35 · Thumbnail frame picker (F84), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 672 - "HOLODEX-611 · F87 Query language — AND/OR/NOT video search over tags, people, studio, duration and provider match"
-Cohesion: 0.25
-Nodes (8): 2026-11-01 · backend built, 2026-11-01 · frontend built, ready for review, 2026-11-01 · worklog filled, posture full, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-611 · F87 Query language — AND/OR/NOT video search over tags, people, studio, duration and provider match, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 673 - "HOLODEX-629 · Won't-read-back line blames the wrong token (F86 bug)"
-Cohesion: 0.25
-Nodes (7): 2026-11-07 · read-back blame, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-629 · Won't-read-back line blames the wrong token (F86 bug), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 674 - "HOLODEX-636 · Film parts collide as composite-key duplicates (writeback blocked)"
-Cohesion: 0.25
-Nodes (7): 2026-11-14 · film part writeback blocked as a duplicate, Dropped — newest first (the reason is the point), Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-636 · Film parts collide as composite-key duplicates (writeback blocked), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 675 - "HOLODEX-639 · Search by promoted fields"
-Cohesion: 0.25
-Nodes (7): 2026-12-02 · spec, build, tests, 2026-12-03 · docs sweep, 2026-12-03 · Promote editor search note, Gates — definition of done, HOLODEX-639 · Search by promoted fields, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 676 - "HOLODEX-641 · Trim carries cover images stored as video tracks"
-Cohesion: 0.25
-Nodes (7): 2026-12-03 · diagnose and build, 2026-12-03 · merge for testbed QA, 2026-12-03 · testbed QA and pin, Gates — definition of done, HOLODEX-641 · Trim carries cover images stored as video tracks, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 677 - "HOLODEX-645 · Duplicate videos by matching file facts"
-Cohesion: 0.25
-Nodes (7): 2026-12-03 · build, 2026-12-03 · carry rule, 2026-12-03 · design, Gates — definition of done, HOLODEX-645 · Duplicate videos by matching file facts, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 678 - "HOLODEX-647 · Title Case for a video title (F92)"
-Cohesion: 0.25
-Nodes (8): 2026-07-10 · what happened this session, 2026-12-03 · drop the bulk follow-up, 2026-12-03 · session, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-647 · Title Case for a video title (F92), Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 679 - "Canonical field vocabularies (person, video, studio, film)"
-Cohesion: 0.25
-Nodes (8): Canonical field vocabularies (person, video, studio, film), field_hints render hints, Film entity type with narrow vocabulary, Shadow enrichment store and provenance, Forced file re-extract bypassing size/mtime, Non-destructive layering invariant, Per-item in-flight guard without scanMu, Re-enrich linked providers using persisted match
-
-### Community 680 - "Spec: Thumbnail frame picker (F84)"
-Cohesion: 0.25
-Nodes (8): Goals, Non-goals, P0, P1, Problem statement, Rationale: capture in the browser, not by timestamp, Requirements, Spec: Thumbnail frame picker (F84)
-
-### Community 681 - "Spec: Video composite-key collision check (F56.3, HOLODEX-270)"
-Cohesion: 0.25
-Nodes (8): Pluggable collision seam (no-op for Video), Video composite key {title, people, date, studio}, Spec: Video composite-key collision check (F56.3, HOLODEX-270), nameKeyExpr / curationNorm normalization precedent, Shared collision-check function (active videos, exact normalized match), setFieldDecision title path returns 409 on collision, Trigger points: Title (269), Studio (271), People (272), video_people / video_studios derived join tables
-
-### Community 682 - "repo/decisions_test.go"
-Cohesion: 0.53
-Nodes (5): T, TestDecisions_ForEntitiesBatch(), TestDecisions_ForVideosBatch(), TestDecisions_SetGetClear(), TestHasManualSource()
-
-### Community 683 - "Open"
-Cohesion: 0.08
-Nodes (78): missingFixture, activityServer(), Repo, T, TestDismissJobRuns_OwnerGatedAndIdempotent(), TestMergeEndpoint_PropagatesWritebackToAffectedVideos(), TestRenameEndpoint_PropagatesWritebackToLinkedVideos(), NewAuth() (+70 more)
-
-### Community 684 - "Context"
-Cohesion: 0.54
-Nodes (3): Context, Repo, PromotionRow
-
-### Community 685 - "FileNameRow.svelte.test.ts"
-Cohesion: 0.25
-Nodes (5): ApiError, history, renameApply, renameUndo, status
-
-### Community 686 - "RenamePlan.svelte.test.ts"
-Cohesion: 0.25
-Nodes (5): page, renameApply, renamePlan, ROWS, statuses
-
-### Community 687 - "VirtualRows.svelte.test.ts"
-Cohesion: 0.32
-Nodes (6): cell(), frames(), page(), Row, scrollTo(), server()
-
-### Community 689 - ".appendAutoRegistered"
-Cohesion: 0.40
-Nodes (4): Handlers, Context, ResolvedField, lookupHint()
-
-### Community 690 - "maintenance.go"
-Cohesion: 0.52
-Nodes (6): heldView, maintenanceView, trimmedFromView, trimResultView, SkippedCheck, Time
-
-### Community 691 - ".deleteTag"
-Cohesion: 0.40
-Nodes (3): Handlers, Request, ResponseWriter
-
-### Community 692 - "Noop"
-Cohesion: 0.43
-Nodes (3): Noop, Context, Duration
-
-### Community 693 - "HOLODEX-595 · Tag writeback sync dialog progress hangs at "0 of N""
-Cohesion: 0.29
-Nodes (6): 2026-10-25 · fixed the tag-sync progress hang, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-595 · Tag writeback sync dialog progress hangs at "0 of N", Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 694 - "HOLODEX-596 · Thumbnail regenerate is not owner-gated"
-Cohesion: 0.29
-Nodes (6): 2026-10-25 · owner-gate thumbnail regenerate, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-596 · Thumbnail regenerate is not owner-gated, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 695 - "HOLODEX-630 · {people} lists a person's alias beside their name (F86 bug)"
-Cohesion: 0.29
-Nodes (6): 2026-11-07 · canonical people names, Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-630 · {people} lists a person's alias beside their name (F86 bug), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 696 - "HOLODEX-632 · File rename deletes illegal characters instead of substituting (F86 bug)"
-Cohesion: 0.29
-Nodes (6): 2026-11-07 · substitute instead of delete, Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-632 · File rename deletes illegal characters instead of substituting (F86 bug), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 697 - "HOLODEX-635 · File names page crashes when a changed token has no recorded value (F86 bug)"
-Cohesion: 0.29
-Nodes (6): 2026-11-10 · null recorded value crashes File names, Flightplan worklog — one epic, one worklog, one definition of done., Gates — definition of done, HOLODEX-635 · File names page crashes when a changed token has no recorded value (F86 bug), Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 698 - "HOLODEX-643 · Video page File name row doesn't update after a metadata edit"
-Cohesion: 0.29
-Nodes (6): 2026-12-03 · File name row follows edits, Dropped — newest first (the reason is the point), Gates — definition of done, HOLODEX-643 · Video page File name row doesn't update after a metadata edit, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 699 - "Context"
-Cohesion: 0.21
-Nodes (6): ExtractionReviewCall, fakeEnqueuer, fakeManualSource, fakeResolver, fakeReviewStore, Context
-
-### Community 700 - ".Recorded"
-Cohesion: 0.32
-Nodes (6): byField(), Context, Repo, stem(), NameReader, Templates
-
-### Community 701 - "Context"
-Cohesion: 0.52
-Nodes (3): Context, Repo, ClaimRow
-
-### Community 702 - "Context"
-Cohesion: 0.43
-Nodes (3): Context, Repo, FilmPersonRole
-
-### Community 703 - "GET /admin/activity read-model"
-Cohesion: 0.40
-Nodes (5): GET /admin/activity read-model, Header activity indicator pill, Scanner Status() accessor and trigger kinds, SSE live push (F21.8, P1) with polling fallback, /status page, polled
-
-### Community 704 - "studioimage_test.go"
-Cohesion: 0.43
-Nodes (6): Find(), Remove(), Store(), T, TestFind_DelegatesToEntityImage(), TestStoreRemove_Delegates()
-
-### Community 705 - "fakeIndex"
-Cohesion: 0.50
-Nodes (3): Context, DB, fakeIndex
-
-### Community 706 - "file_cast_test.go"
-Cohesion: 0.50
-Nodes (4): PersonNameKey(), T, TestFileCast_RecordedAtUpsert(), TestPersonIdentityKeys()
-
-### Community 711 - "lib/titleCase.ts"
+### Community 528 - "[id] +page (13)"
 Cohesion: 0.67
-Nodes (5): convertPart(), isOneCase(), SMALL, suggestTitleCase(), toTitleCase()
+Nodes (3): closeTagAdd(), openTagAdd(), resetTagForm()
 
-### Community 712 - ".getFilm"
-Cohesion: 0.16
-Nodes (12): Handlers, Request, ResponseWriter, filmImageURL(), Film, FilmAttachment, setFilmAttachmentPosterURLs(), setFilmImageURLs() (+4 more)
-
-### Community 713 - "frontend_prod.go"
-Cohesion: 0.33
-Nodes (3): frontendFS(), FileSystem, go_pkg_embed
-
-### Community 714 - "spa.go"
-Cohesion: 0.33
-Nodes (4): FileSystem, Request, ResponseWriter, spaHandler
-
-### Community 715 - "ConfirmDialog destructive reparent"
-Cohesion: 0.33
-Nodes (6): Parent/children body copy cases, ConfirmDialog destructive reparent, ErrTagCycle guard, Immediate attach vs confirm decision, Reparent-confirm flow handoff (HOLODEX-259), Not the near-miss card
-
-### Community 716 - "HOLODEX-602 · session log archive"
-Cohesion: 0.33
-Nodes (5): 2026-10-27 · session, 2026-10-31 · security review (design), 2026-10-31 · session, 2026-10-31 · testing strategy, HOLODEX-602 · session log archive
-
-### Community 717 - "HOLODEX-638 · session log archive"
-Cohesion: 0.33
-Nodes (5): 2026-12-01 · architecture, 2026-12-01 · brainstorm → spec, 2026-12-01 · design, 2026-12-01 · testing strategy, HOLODEX-638 · session log archive
-
-### Community 719 - "HOLODEX-644 · Duplicate videos skips pairs already labeled apart"
-Cohesion: 0.33
-Nodes (5): 2026-12-03 · diagnose and build, Gates — definition of done, HOLODEX-644 · Duplicate videos skips pairs already labeled apart, Session log — append-only (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 720 - "HOLODEX-649 · Missing-field reads drain before they read"
-Cohesion: 0.33
-Nodes (5): 2026-12-04 · fix the missing-facet drain, Gates — definition of done, HOLODEX-649 · Missing-field reads drain before they read, Session log — newest first (cap: last 8 sessions; older → archive/), Up next — ordered (position = priority)
-
-### Community 721 - "dropEchoes"
-Cohesion: 0.50
-Nodes (4): T, TestDropEchoes(), dropEchoes(), joinSorted()
-
-### Community 723 - "sanitizeValue"
-Cohesion: 0.33
-Nodes (6): characterExample(), characterOrder(), FORBIDDEN_CHARACTERS, isSpace(), removedChar(), sanitizeValue()
-
-### Community 724 - ".BuildVideoFromFile"
-Cohesion: 0.40
-Nodes (4): stubFileExtractor, Context, ExtraMetadata, Video
-
-### Community 726 - ".ProviderMatches"
-Cohesion: 0.50
-Nodes (3): Context, Service, EnrichedField
-
-### Community 728 - "sweepOrphansOfType"
-Cohesion: 0.50
-Nodes (4): Context, Repo, Tx, sweepOrphansOfType()
-
-### Community 729 - ".ReplaceProviderLinkTemplates"
-Cohesion: 0.50
-Nodes (3): Context, Repo, ProviderLinkTemplate
-
-### Community 730 - "TestScanCountsInPassAmbiguityOnceRealRepo"
-Cohesion: 0.28
-Nodes (8): fakeRecorder, T, TestMoveDetail(), TestScanCountsInPassAmbiguityOnceRealRepo(), TestScanRecordsMoveCounts(), moveDetail(), plural(), scanFailure()
-
-### Community 731 - ".foldMoves"
-Cohesion: 0.60
-Nodes (3): Context, Scanner, stats
-
-### Community 734 - "repo/facet_not_applicable_test.go"
-Cohesion: 0.67
-Nodes (3): T, TestFacetNotApplicable_SetGetClear(), TestFacetsNotApplicableForEntities_Batch()
-
-### Community 737 - "gateTestHandlers"
-Cohesion: 0.67
-Nodes (4): gateTestHandlers(), Handlers, T, TestGateImageURL_MergedField()
-
-### Community 739 - ".RoundTrip"
-Cohesion: 0.50
-Nodes (3): Request, Response, rebaseTransport
-
-### Community 740 - "lib/browse.svelte.ts"
-Cohesion: 0.50
-Nodes (3): browseCache, BrowseSnapshot, ADR-0032
-
-### Community 741 - "lib/devSilence.ts"
-Cohesion: 0.67
-Nodes (3): EVENTS, silence(), silenceMediaInDev()
-
-### Community 742 - "lib/listScroll.svelte.ts"
-Cohesion: 0.50
-Nodes (3): listScroll, ListScrollSnapshot, ADR-0032
-
-### Community 743 - "changedSince"
-Cohesion: 0.50
-Nodes (4): capitalize(), changedFields(), changedSince(), tokenLabel()
+### Community 536 - "writeJSON"
+Cohesion: 0.07
+Nodes (14): searchMetrics, Handlers, Handlers, Handlers, filmImageURL(), setFilmAttachmentPosterURLs(), setFilmImageURLs(), Handlers (+6 more)
 
 ## Ambiguous Edges - Review These
 - `PersonPicker (multi-select popover)` → `PersonPicker merge modal (pick then informed confirm)`  [AMBIGUOUS]
   docs/design/person-aliases-handoff.md · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **2669 isolated node(s):** `$schema`, `PreToolUse`, `holodex`, `Handlers`, `categoryTagIDsBody` (+2664 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **103 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1194 isolated node(s):** `holodex`, `Handlers`, `Handlers`, `Handlers`, `Handlers` (+1189 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3668 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **93 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `ProviderIcon` connect `Design Handoff — Chip-row provenance (HOLODEX-144)` to `Field Claims & Promotion API`, `Purge & Maintenance`?**
+  _High betweenness centrality (0.178) - this node is a cross-community bridge._
+- **Are the 226 inferred relationships involving `newRepo()` (e.g. with `TestAliasesSurviveRescan()` and `TestMergePersons()`) actually correct?**
+  _`newRepo()` has 226 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `holodex`, `Handlers`, `Handlers` to the rest of the system?**
+  _1194 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Repo & Provider Test Harness` be split into smaller, more focused modules?**
+  _Cohesion score 0.016039935527283538 - nodes in this community are weakly interconnected._
+- **Why does `Gates — definition of done` connect `Design Handoff — Chip-row provenance (HOLODEX-144)` to `Lib Format`?**
+  _High betweenness centrality (0.178) - this node is a cross-community bridge._
+- **Should `Write Queue & Film Videos` be split into smaller, more focused modules?**
+  _Cohesion score 0.01073294732382432 - nodes in this community are weakly interconnected._
+
+### Low-confidence Hints
+_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
+
 - **What is the exact relationship between `PersonPicker (multi-select popover)` and `PersonPicker merge modal (pick then informed confirm)`?**
   _Edge tagged AMBIGUOUS (relation: semantically_similar_to) - confidence is low._
-- **Why does `theming` connect `theming` to `Entity completeness score spec (F55/F65)`, `Design Handoff: Per-field source-of-truth decisions (F36)`, `lib/components/shared/Modal.svelte`, `part canonical field (ordinal-only, file layer)`, `Design Video File Maintenance Handoff`, `HOLODEX-357.md`, `tag-writeback-exclusion-handoff`, `query-language.md`, `Spec: People on unified source-of-truth model (F37)`, `Design Metadata Enrichment Qa Checklist`, `Spec: Person Aliases (F23)`, `Design Handoff: Extract from filename on media detail page (F48.5a)`, `Entity name-identity spec (F43)`, `lib/nationality.ts`, `two-tier-field-editing-handoff`, `Project Working Agreements`, `Tag categories handoff (HOLODEX-240)`, `lib/activity.svelte.ts`, `entity-list-paging.md`, `writeback-selection-handoff`, `Design Media Page Restructure Handoff`, `HOLODEX-69.md`, `Design handoff: Film Studio cascade edit affordance (F57)`, `ConfirmDialog destructive reparent`, `HOLODEX-173`, `writeback-cockpit-handoff`, `Design handoff: Films entity (F56)`, `Manual QA Checklist: Owner tooling hub + nav split (F35)`, `Design Handoff: Title Case for a video title (HOLODEX-647)`, `Spec: In-app promote/override affordance for auto-registered fields (F44)`, `Design Handoff: Entity name-identity (F43)`, `Person images F25 pattern (people-images.md)`, `Spec: Provider link badge coverage (F63)`, `Design Handoff: Missing Videos on the Trash Page (F95)`, `Tag governance and video enrichment spec`, `lib/viewPreference.svelte.ts`, `Design Handoff: Entity refresh sweep (F66)`, `Ext`, `Spec: Instance skin (F67), retired by ADR-115`, `Holodex marketing page (index.html)`, `Spec: Quick Wins batch (search history, More with shelves, fluid Back)`, `Metadata Provider Contract spec`, `HOLODEX-35.md`, `Design handoff: Film provider enrichment (F59)`?**
-  _High betweenness centrality (0.329) - this node is a cross-community bridge._
-- **Why does `Design handoff: Media parts (part badge and pill) HOLODEX-389` connect `Design handoff - Entity identity card (F60)` to `lib/components/enrichment/EnrichPicker.svelte`, `VideoCard.svelte`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
-- **Why does `Owner queue rows part pill` connect `Design handoff - Entity identity card (F60)` to `lib/components/enrichment/EnrichPicker.svelte`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Are the 302 inferred relationships involving `itoa()` (e.g. with `.url()` and `.fileTitle()`) actually correct?**
-  _`itoa()` has 302 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 241 inferred relationships involving `newRepo()` (e.g. with `TestAliasesSurviveRescan()` and `TestMergePersons()`) actually correct?**
-  _`newRepo()` has 241 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `$schema`, `PreToolUse`, `holodex` to the rest of the system?**
-  _2669 weakly-connected nodes found - possible documentation gaps or missing edges._
