@@ -90,11 +90,8 @@ rows, and `gates n/M` in the session banner counts against them; a new worklog s
 roster and the banner asks for a posture until `/handoff` sets one. If this table and the YAML ever
 disagree the YAML wins. Don't add or rename a gate here alone.
 
-**`/design-handoff` must persist any rendered mockup as a committed asset** (SVG preferred —
-self-contained, renders inline on GitHub, no CDN/font dependency) in `docs/design/` next to the
-handoff doc, referenced from it with an image embed. A mockup that only exists as a chat/session
-artifact is lost the moment context is summarized or the session ends, which has caused approved
-designs to not make it into implementation — the committed doc is the only copy that survives.
+**`/design-handoff` is this repo's own skill** (`.claude/skills/design-handoff`). Every rendered
+mockup is committed to `docs/design/`; one that exists only in chat is lost.
 
 **Specs, architecture docs and design docs never comingle** — each answers one question and states
 current truth, edited in place; git is the history. Rules and the "never contains" list:
@@ -121,17 +118,14 @@ review**. Don't split a gate artifact into its own PR merged ahead of the implem
 Full process: [`docs/reference/workflow-idea-to-merge.md`](../docs/reference/workflow-idea-to-merge.md)
 (Stage 4).
 
-## Pre-commit checklist (every commit)
+## Commit, push and PR
 
-1. Run **`/code-review high --fix`** on the changed code — always, before committing. It supersedes
-   `/simplify` here: same reuse/simplification/efficiency pass, plus correctness bugs, so running both
-   is redundant.
-2. If the change touched **auth, access, or infrastructure** → run **`/security-review`**.
-3. Confirm the matching **spec / ADR / design / testing** artifacts (table above) were created or updated.
-4. Confirm **no secrets, credentials, or PII** in the diff (see "Secrets & publishing").
-5. If the change touched the **frontend** → honor the theming rules (auto-loaded from
-   `.claude/rules/frontend-theming.md` when you open a `web/**/*.svelte` file): no hardcoded
-   styling, and **QA Cinémathèque**.
+**Invoke `holodex-ship` before any `git commit`, `git push`, `gh pr create`, `gh pr ready` or
+`gh pr merge`.** It holds the gate list. It does not replace these:
+
+- Run `/code-review high --fix` before every commit.
+- Update the worklog with `/handoff` in the same push.
+- No PR while a design gate is open; Draft until every gate is green.
 
 ## Frontend theming
 
@@ -143,48 +137,6 @@ Tokens stay, because one source per colour keeps a look change to a one-file edi
 The full, load-bearing rules live in `.claude/rules/frontend-theming.md` and load
 automatically when you open a `web/**/*.svelte` file (the token mechanism is in
 `docs/architecture/stack.md`; the look in `docs/design/theming.md`).
-
-## Before pushing or opening a PR
-
-1. Sync task tracking in **Jira (project `HOLODEX`)** — triage/refresh the affected issues (status, links) — before every `git push` and `gh pr create`.
-2. **Update the flightplan worklog in the same push, not after.** Before pushing, open
-   `docs/plans/HOLODEX-<key>.md` and bring it current with what this push actually did: flip
-   any gate this push closed to `[x]`, append a session-log entry (skills run + a one-line
-   handoff sentence), and update `Up next`/`release_note` if they changed. Stage the worklog
-   file alongside the code/PR changes so it ships in the same commit — don't leave it for a
-   follow-up commit or wait for the user to notice it's stale.
-
-   **Run `/handoff` rather than doing this by hand.** The skill exists, is installed at user scope,
-   and this repo meets its precondition (`.claude/flightplan.yaml`). It makes exactly the judgment
-   calls listed above — ticks gates, records deliberate skips, reorders `Up next`, authors
-   `release_note`, writes the one handoff sentence, and manages the `fp:ready-to-build` label — and
-   it keeps the session log **append-only**, archiving over-cap entries to `docs/plans/archive/`
-   instead of editing or deleting them. Hand-editing the worklog is how it drifts from the code:
-   every field above is one a session can forget, and the banner you read at start-of-work is
-   derived from them.
-3. Re-confirm the pre-commit checklist above is satisfied for everything in the push.
-4. Scan the working tree for secrets / PII (see "Secrets & publishing").
-5. **No PR during design; Draft unless the gates are green.** While any design-phase gate
-   (spec / architecture / design) is open, **push only** — `/implement` is what opens the PR
-   (see "The design phase pushes; it does not open a PR" above). Once it exists, open with
-   `gh pr create --draft` whenever work remains; drop `--draft` — or mark an existing Draft
-   ready — only when every gate in `.claude/flightplan.yaml` is satisfied. Marking ready is the act
-   that moves the ticket to `In Review`.
-6. **Before marking ready, make sure `main` is in — but check whether it actually needs to be.**
-   `gh pr ready` on a **conflicting** PR silently drops the `jira-sync` event, so the ticket never
-   reaches `In Review`. That is the only reason for this step, which makes the test simple:
-   `git fetch origin` and compare. If `origin/main` is already an ancestor of the branch there is
-   **nothing to merge** — say so and move on; don't manufacture an empty merge commit. Otherwise
-   `git merge origin/main` (never rebase — the branch is already on `origin` and a rebase would need
-   a force-push), and **stop and report on conflict** rather than resolving silently.
-   - **Always compare against `origin/main`, never the local `main` ref.** A worktree's local `main`
-     goes stale fast — during HOLODEX-452 it was 52 commits behind, and `git diff main...HEAD`
-     reported 117 changed files under `web/` for a branch whose real scope was 24. For a branch's
-     true extent use `git diff origin/main...HEAD` after a fetch, or diff from the epic's first
-     commit.
-   - **This repo is squash-only.** `gh pr merge --merge` is refused; squash and pass a clean
-     Conventional `--subject`, because that subject is what `release-please` and `git-cliff` parse
-     into the changelog.
 
 ## Task tracking (Jira)
 

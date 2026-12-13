@@ -4,7 +4,7 @@
 // (.claude/settings.json) acting at the two moments a doc type is chosen:
 //
 //   * Skill — when /architecture, /write-spec or /design-handoff (any plugin prefix) is
-//             invoked, that doc type's boundary is injected as context. The skills are
+//             invoked, that doc type's boundary is injected as context. Some skills are
 //             plugin-owned and their templates know nothing of this repo's rules (the
 //             /architecture template scaffolds a numbered ADR), so the boundary has to
 //             arrive alongside them.

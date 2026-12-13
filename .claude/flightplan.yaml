@@ -1,9 +1,8 @@
 # Flightplan config — the portability seam (ADR-064).
-# Copy to .claude/flightplan.yaml and edit for this repo. Nothing repo-specific is compiled into
-# the plugin; this file is the only thing that changes between repos.
+# Nothing repo-specific is compiled into the plugin; this file is the only thing that changes between repos.
 
 flightplan:
-  reviewed: M1
+  reviewed: M3   # M2 no effect (gates are declared); M3 adds Kaneo, which we don't use
 
 tracker:
   system: jira                  # none | jira | github (Flightplan ADR-005)

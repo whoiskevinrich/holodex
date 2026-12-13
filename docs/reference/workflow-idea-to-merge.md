@@ -112,7 +112,7 @@ next hop.* Read it off by what you're holding:
 | **Idea** | `INBOX.md`, or the issue it became | Still in `INBOX.md`? Triage it first (Stage 1) — it has no status yet. Once it's an issue/epic, read that row below. |
 | **Task / Story** | the issue's status + its **parent epic's worklog** | remaining ladder hops + anything it's blocked on (worklog `depends-on` or a `⟂ blocked on #n` in Up next). A lone task rides the ladder; it inherits its epic's gates rather than carrying its own. |
 | **Epic** | its worklog `docs/plans/HOLODEX-<key>.md` | unchecked gates (`[ ]` / `[/]` / `[~]`) + the ordered **Up next** queue + any child issues not yet `Done`. This is the richest answer — the worklog exists for exactly this question. |
-| **PR** | PR checks + the **pre-commit checklist** (Stage 4) + Jira | **No PR yet?** → the epic is still in its design phase: the open design gates, then `/implement`. Still Draft? → the remaining build gates (it's tracking work, not review). Then: mark ready (fires `In Review`) → review approval → CI green → merge (fires `Done`) → release (fires `Released`). If the PR closes an epic, also a `release_note` set. |
+| **PR** | PR checks + the **pre-commit list** (Stage 4) + Jira | **No PR yet?** → the epic is still in its design phase: the open design gates, then `/implement`. Still Draft? → the remaining build gates (it's tracking work, not review). Then: mark ready (fires `In Review`) → review approval → CI green → merge (fires `Done`) → release (fires `Released`). If the PR closes an epic, also a `release_note` set. |
 
 Two things to internalize:
 - **Merged ≠ in prod.** Finishing a PR gets you to `Done`; a release tag is what moves it to `Released`.
@@ -313,7 +313,7 @@ Rules that keep it honest:
 - **Promote, don't hoard.** When an `Up next` item is really separable work, graduate it to a Jira issue
   and record the link with `→ KEY`. That keeps the worklog from becoming a shadow tracker.
 
-**Pre-commit** (every commit, per `CLAUDE.md`): run `/code-review high --fix` on the changed code;
+**Pre-commit** (every commit, per the `holodex-ship` skill): run `/code-review high --fix` on the changed code;
 run `/security-review` if you touched auth/access/infra; confirm the matching spec/architecture/
 design/testing artifact exists; scan for secrets; if you touched the frontend, QA Cinémathèque (the
 only look).

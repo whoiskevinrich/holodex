@@ -26,4 +26,4 @@ first.** Without its own copy, a preview can silently serve another worktree's c
   can reserve :7800 and, on some boots, :9300. Then use the next pair.
 - **Owner QA versus harness.** Token-gated backends take `ADMIN_TOKEN` from the environment and sign
   in with it. The harness preflight refuses a gated backend, so it needs the `-open-` profile.
-- **Drive playback only through a `web*` dev server**, never a backend port (see Gotchas: no audio).
+- **Drive playback only through a `web*` dev server**, never a backend port (see `.claude/CLAUDE.md`, "Gotchas": no audio).

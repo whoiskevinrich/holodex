@@ -69,9 +69,9 @@ for the product.
 - **`.claude/rules/doc-types.md`** carries the boundaries above. It loads whenever a file under
   `docs/specs/`, `docs/architecture/` or `docs/design/` is opened.
 - **`scripts/hooks/doc-type-guard.mjs`** is a PreToolUse hook. It injects the matching boundary when
-  `/architecture`, `/write-spec` or `/design-handoff` is invoked. Those skills are plugin-owned and
-  don't know these rules; the `/architecture` template scaffolds a numbered ADR. The hook also
-  blocks creating a new `docs/architecture/ADR-NNN-*.md`.
+  `/architecture`, `/write-spec` or `/design-handoff` is invoked. The first two are plugin-owned
+  and don't know these rules (`/design-handoff` is this repo's own); the `/architecture`
+  template scaffolds a numbered ADR. The hook also blocks creating a new `docs/architecture/ADR-NNN-*.md`.
 
 ## The archived ADRs
 
