@@ -102,21 +102,14 @@ records `[~] architecture — no technology fork`.
 A functional change with no spec update — or a technology fork with no architecture-doc update — is
 **incomplete**.
 On the Jira side, the same gates surface as the `needs-spec` / `needs-adr` / `needs-design` /
-`needs-security-review` labels (see "Task tracking") — apply one when the change enters the
+`needs-security-review` labels (the `holodex-jira` skill) — apply one when the change enters the
 matching row, clear it when the artifact lands.
 
-**The design phase pushes; it does not open a PR.** The spec / ADR / design rows above are
-*pre-implementation* gates. Push each artifact as it lands — a parked epic must be on `origin`,
-visible from every worktree and machine — but **do not open a PR while any design gate is open.**
-A `PreToolUse` guard refuses `gh pr create` there, so the branch would be refused anyway. The
-crossing is **`/implement`**: it confirms the design gates are settled, puts each sign-off artifact
-(here the design handoff) in front of the owner and records the yes, merges fresh `main` in, pushes,
-and opens the PR — Draft, because the build gates are still open. Until then a designed-and-waiting
-epic is surfaced by the **`fp:ready-to-build`** Jira label, not by appearing in the PR list. Still
-true: a Draft PR fires **no** Jira transition, and **`In Review` fires when you mark it ready for
-review**. Don't split a gate artifact into its own PR merged ahead of the implementation.
-Full process: [`docs/reference/workflow-idea-to-merge.md`](../docs/reference/workflow-idea-to-merge.md)
-(Stage 4).
+**The design phase pushes; it does not open a PR.** Push each spec, architecture and design
+artifact as it lands, so a parked epic is on `origin`. While any design gate is open, open no PR
+(a `PreToolUse` guard refuses it); **`/implement`** is the crossing. Don't split a gate artifact
+into its own PR merged ahead of the implementation. Full process:
+[`docs/reference/workflow-idea-to-merge.md`](../docs/reference/workflow-idea-to-merge.md) (Stage 4).
 
 ## Commit, push and PR
 
@@ -140,70 +133,24 @@ automatically when you open a `web/**/*.svelte` file (the token mechanism is in
 
 ## Task tracking (Jira)
 
-Tasks live in **Jira project HOLODEX** (`whoiskevinrich.atlassian.net`, team-managed) — scope
-every interaction to that project. Migrated from the former `TASKS.md` on 2026-06-30; that
-file is archived (frozen, read-only) — **do not read or write it**; use Jira.
+Tasks live in **Jira project HOLODEX**. `TASKS.md` is frozen: **do not read or write it**.
+**Invoke `holodex-jira` before creating, editing or transitioning an issue**, including an epic's
+children when its PR is marked ready or merged.
 
-- **Hierarchy:** Epic (an F## feature / phase) → Story (`feat`) · Bug (`fix`) · Task
-  (`refactor`/`perf`/`docs`/`test`/`ci`/`build`/`chore`) → Sub-task. Team-managed: link a
-  child to its parent via the **`parent`** field (there is no "Epic Link").
-- **Priority / labels:** map `[P·effort]` → Priority (P1→High, P2→Medium, P3→Low) plus area
-  labels.
-- **Statuses:** To Do → In Progress → In Review → Done → Released. *In Progress* covers the
-  whole build **including while a Draft PR is open**; *In Review* = the PR was marked ready for
-  review; *Done* = merged to main; *Released* = shipped in a tagged GHCR image (set by the
-  `ghcr` deployment, see below).
-- **Artifact labels** mirror the change-routing table: tag an issue `needs-spec`,
-  `needs-adr`, `needs-design`, or `needs-security-review` so the lockstep gate is visible on
-  the board; clear the label when the artifact lands.
-- When you note a **TODO** or **defer** an item (a stub, a "later", a "Phase 2", a known
-  gap), capture it as a HOLODEX issue so it isn't lost in a code comment. **Creating it is half the
-  job — link it in the same breath**, or it leaves the epic's orbit entirely: the GitHub-for-Jira
-  panel only associates work through a branch name carrying the key, and a spun-out issue has no
-  branch, so the issue link is its *only* trace. Two different mechanisms, don't conflate them: a
-  **child** of an epic takes the `parent` field (team-managed — there is no Epic Link), while a
-  **sibling** spun out of the work in flight takes a `Relates` issue link to the issue it was found
-  from. Then name it in that epic's worklog so the epic records what it shed.
+- **Capture every deferred item** (a stub, a "later", a "Phase 2", a known gap) as a linked
+  HOLODEX issue, not just a code comment.
 
 ### Branch ↔ Jira linkage (load-bearing)
 
-The GitHub-for-Jira app links branches, PRs, builds, and the `ghcr` deployment to an issue
-**only when the issue key is present**. So:
+Branches, PRs, builds and the `ghcr` deployment link to an issue **only when the key is present**.
 
-- **Name every branch/worktree with its key:** `HOLODEX-123-short-slug`. This drives the
-  Jira development panel and the CI transitions; without it nothing links.
-- **Auto-rename on start (agent default — don't wait to be asked).** When work begins on a
-  HOLODEX issue inside a worktree whose branch does **not** already carry the key (e.g. an
-  auto-generated `claude/<slug>`), rename it to the key **as the first action**, before any
-  commit: `git branch -m HOLODEX-123-short-slug`. The worktree directory name can stay as-is;
-  only the branch name must carry the key. The substring is enough — GitHub-for-Jira detects
-  the key anywhere in the branch name, so a `worktree-`/other prefix still links.
-- **`In Progress` fires on the next session start — no manual step.** Once the branch carries
-  the key, Flightplan's SessionStart hook transitions the issue over Jira REST (the
-  uncounted path in `docs/reference/jira-pipeline.md`; CI owns In Review/Done/Released). It never moves an issue backwards: a branch
-  keyed to a `Done` issue leaves it `Done`, and the banner says so. Fire it by hand via the Jira
-  MCP `transitionJiraIssue` **only** when the banner reports it didn't land — and never on an
-  issue that is already `Done` or later.
-- **Keep commit subjects and PR titles clean Conventional Commits** — `release-please` and
-  `git-cliff` parse them into the changelog. Do **not** put the key in the subject/PR title
-  (it would pollute every CHANGELOG/Release line); the branch name carries it.
-- **Internal agent-tooling work (e.g. `.claude/`, `scripts/` agent plumbing) uses
-  `chore(flightplan): ...`, not `feat`/`fix`.** Both `cliff.toml` and `release-please-config.json` already hide `chore`
-  commits, so this keeps agent-tooling changes out of user-facing CHANGELOG/Release notes
-  without any config change — neither tool supports filtering by scope, only by type.
-- Transitions run via **direct Jira REST API calls**, not Jira Automation (which
-  meters the shared Free-plan quota): **In Progress** is fired by the SessionStart hook (above);
-  **In Review** (PR marked *ready for review* — a Draft PR fires nothing), **Done**
-  (merge), and **Released** (`ghcr` deploy) are fired by CI
-  (`.github/workflows/jira-sync.yml` + `release.yml`, scripts in `scripts/`). Not Smart
-  Commits — commits stay clean. Full reference: `docs/reference/jira-pipeline.md`.
-- **CI transitions only the branch's own issue — so an epic's children never move on their
-  own.** `scripts/jira-branch-sync.mjs` (run by `jira-sync.yml`) passes only the keys in the
-  branch name — `extractKeys(BRANCH_REF)` — to `syncKeys`; nothing walks to children. A child
-  of an epic therefore stays `In Progress` when its work lands, and is swept **by hand, with
-  the epic**: to `In Review` when the PR is marked ready, to `Done` on merge. Do not move a child to `Done` just because
-  its code is committed — `Done` means merged to main, and a branch can still be abandoned.
-  Put both sweeps in the worklog's `Up next` so they survive a context reset.
+- **Name every branch and worktree with its key:** `HOLODEX-123-short-slug`.
+- **Auto-rename on start (don't wait to be asked).** When work begins on a HOLODEX issue in a
+  worktree whose branch lacks the key (such as `claude/<slug>`), run
+  `git branch -m HOLODEX-123-short-slug` **as the first action**, before any commit. The directory
+  name can stay.
+- **`In Progress` fires on the next session start.** Transition by hand only when the banner reports
+  it didn't land, and never on an issue already `Done` or later.
 
 ## Secrets & publishing
 
@@ -260,17 +207,9 @@ The GitHub-for-Jira app links branches, PRs, builds, and the `ghcr` deployment t
   there). **Enforced by a hook** (`scripts/hooks/doc-type-guard.mjs`): invoking `/architecture`,
   `/write-spec` or `/design-handoff` injects that doc type's boundary, and creating a new
   `ADR-NNN-*.md` is blocked.
-- **Never pick a feature number (`F##`) by eye.** "Highest on main + 1" collides with whatever is
-  in flight on another branch — HOLODEX-390/406 both took F63. Run `node scripts/feature-claims.mjs`
-  before writing a spec's `# Spec: … (F##)` H1 (i.e. at `/write-spec`'s scaffold step). It derives
-  the claim set from every local and remote branch, prints the next free number, flags in-flight
-  collisions (exit 1), and refreshes its gitignored `.feature-claims` file at the **main** worktree
-  root. If the spec will not be pushed immediately, hold the number with `--reserve <slug>` so a
-  parallel session in another worktree does not take it. **This is enforced by a hook**
-  (`scripts/hooks/feature-claims-guard.mjs`, wired in `.claude/settings.json`): invoking
-  `/write-spec` injects the next free `F##` as context, and a Write/Edit to `docs/specs/*.md` whose
-  H1 takes a number another spec already claims — on any branch, or via a reservation — is
-  **blocked** with the rival and the next free number named.
+- **Never pick a feature number (`F##`) by eye**; a number can be claimed on another branch. Run
+  `node scripts/feature-claims.mjs`, and `--reserve <slug>` if the spec won't be pushed at once. A
+  hook injects the next free number at `/write-spec` and blocks a duplicate.
 - Specs live in `docs/specs/`; the testing strategy in `docs/testing-strategy.md`.
 - Keep the architecture index and spec cross-references up to date when adding either.
 - **Explain jargon.** When you use an internal term (fold, repoint, echo, held…) in anything the

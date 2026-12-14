@@ -56,8 +56,4 @@ record a divergence (that changes what was approved); log it in the worklog.
 
 ## QA checklist
 
-If the handoff comes with a QA checklist, number items `section.item`, tag each `[smoke]` (an
-automated test or build gate covers it), `[agent]` (checkable by driving the app) or `[human]`
-(needs judgment), and group the sections by tag. Write `[human]` steps for someone new to the
-project: which page, what to do, what right and wrong look like. `[human]` QA runs after the merge
-to `main` and never holds a merge.
+If the handoff comes with one, write it with the `holodex-qa` skill.

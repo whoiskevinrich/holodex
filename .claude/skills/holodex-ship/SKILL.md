@@ -8,6 +8,13 @@ description: Holodex's checklist for committing, pushing, opening a PR and marki
 This is the repo's gate list for publishing work. `/handoff` updates the worklog and `/implement`
 opens the first PR; run them where named below instead of doing their work by hand.
 
+## Commit subjects and PR titles
+
+- Clean Conventional Commits: `release-please` and `git-cliff` parse them into the changelog.
+- **No Jira key** in the subject or PR title; the branch name carries it.
+- Agent-tooling work (`.claude/`, agent plumbing in `scripts/`) is `chore(flightplan): …`, never
+  `feat` or `fix`. Both changelog tools hide `chore`, and neither can filter by scope.
+
 ## Before every commit
 
 1. Run **`/code-review high --fix`** on the changed code, always. It supersedes `/simplify` here:
@@ -40,8 +47,8 @@ opens the first PR; run them where named below instead of doing their work by ha
   only; `/implement` is what opens the PR.
 - Once it may exist, open with `gh pr create --draft` whenever work remains. Drop `--draft`, or
   mark a Draft ready, only when every gate in `.claude/flightplan.yaml` is satisfied. Marking ready
-  moves the ticket to `In Review`, and an epic's children are moved by hand then
-  (`.claude/CLAUDE.md`, "Task tracking").
+  moves the ticket to `In Review`. An epic and its children are moved by hand, then and again on
+  merge (the `holodex-jira` skill).
 - **Before marking ready, make sure `main` is in, but check whether it needs to be.**
   `gh pr ready` on a **conflicting** PR silently drops the `jira-sync` event, so the ticket never
   reaches `In Review`. That is the only reason for this step:
