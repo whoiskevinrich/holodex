@@ -125,7 +125,11 @@ func (r *Repo) SetCuration(ctx context.Context, entityType string, entityID int6
 // values holds every spelling the one decision covers — more than one when a person's
 // suppress reaches their aliases too (HOLODEX-555) — written in one transaction, so a
 // failure leaves none of them behind.
-func (r *Repo) SetCurationChecked(ctx context.Context, entityType string, entityID int64, fieldKey string, values []string, action string, check func() (*VideoCollision, error), commit func()) (*VideoCollision, error) {
+//
+// lift names spellings whose suppress rows the same transaction deletes: adding a
+// person back lifts the removal an earlier suppress left on every spelling of them,
+// or the suppress would still beat the add at resolve time (HOLODEX-661).
+func (r *Repo) SetCurationChecked(ctx context.Context, entityType string, entityID int64, fieldKey string, values []string, action string, lift []string, check func() (*VideoCollision, error), commit func()) (*VideoCollision, error) {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
 	if check != nil {
@@ -142,6 +146,9 @@ func (r *Repo) SetCurationChecked(ctx context.Context, entityType string, entity
 		if err := r.setCurationLocked(ctx, tx, entityType, entityID, fieldKey, value, action); err != nil {
 			return nil, err
 		}
+	}
+	if _, err := clearCurationsLocked(ctx, tx, entityType, entityID, fieldKey, lift, CurationSuppress); err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("set curation: commit: %w", err)
