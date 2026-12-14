@@ -1046,6 +1046,11 @@ never forks identity**, **studio merge survives re-derivation**, **backfill auto
 - **Studio alias search (HOLODEX-508, P0-9 for studios)**: `TestSearchMatchesStudioAlias` — a studio is found by
   an alias alone (`WB`) and listed **once, by its canonical name** when name and alias both match (`warner`).
   Before the fix the `WB` case returned no studios.
+- **Adding a removed person back (P0-11, HOLODEX-661)**: `TestCuration_ReaddPersonReachesWriteback` — after a
+  cast removal, adding the same person (in any case) or an unrelated one puts them in the server-computed
+  writeback cast; `TestCuration_ReaddPersonByAliasLiftsEverySpelling` — adding them back by an alias lifts the
+  removal from every spelling; `TestRenamePeopleIncludeReaddedPerson` — the rename plan's `{people}` names them.
+  Mutation-checked: with the suppress clear disabled, the re-add cases fail (`[Person One]`, `Gala - Jane Doe.mkv`).
 
 **In-app promote / override affordance (F44, HOLODEX-171, ADR-062)** — an owner-gated, DB-backed **tier-0**
 override (`field_promotions`) that materializes an auto-registered (F39) non-canonical field into a synthetic

@@ -79,6 +79,16 @@ func (h *Handlers) setCuration(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "look up person spellings", err)
 		return
 	}
+	// Adding a person back lifts the removal an earlier suppress left on every spelling
+	// of them; a suppress beats an add at resolve time, so writeback and rename would
+	// otherwise miss the person the People grid shows (HOLODEX-661).
+	var lift []string
+	if body.Action == repo.CurationAdd && registry.Lookup(body.Field).EntityKind == registry.EntityKindPerson {
+		if lift, err = h.curationSpellings(r.Context(), body.Field, value, repo.CurationSuppress); err != nil {
+			h.fail(w, "look up person spellings", err)
+			return
+		}
+	}
 
 	// People composite-key collision gate (HOLODEX-272, reusing HOLODEX-270/271's
 	// mechanism): a person-typed field (actors/director) add or suppress changes
@@ -132,7 +142,7 @@ func (h *Handlers) setCuration(w http.ResponseWriter, r *http.Request) {
 			h.relinkPeopleWithContext(r.Context(), id, links)
 		}
 	}
-	collision, err := h.repo.SetCurationChecked(r.Context(), model.EnrichEntityVideo, id, body.Field, values, body.Action, check, commit)
+	collision, err := h.repo.SetCurationChecked(r.Context(), model.EnrichEntityVideo, id, body.Field, values, body.Action, lift, check, commit)
 	if err != nil {
 		h.fail(w, "set curation", err)
 		return
