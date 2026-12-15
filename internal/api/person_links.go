@@ -179,8 +179,9 @@ func (h *Handlers) relinkVideoPeople(ctx context.Context, videoID int64, rc *rel
 	}
 	var fields []mapping.Field
 	roleByCanonical := map[string]string{}
+	claimed := h.claimedVideoFields(ctx)
 	for _, def := range registry.PersonTypedFields() {
-		f, ok := h.mappings.Current().ByCanonical(def.Canonical)
+		f, ok := fieldByCanonical(claimed, def.Canonical)
 		if !ok {
 			continue
 		}
@@ -218,6 +219,26 @@ func (h *Handlers) relinkVideoPeople(ctx context.Context, videoID int64, rc *rel
 		}
 	}
 	return h.repo.ReconcileVideoPeople(ctx, videoID, links, personExternalIDsFromRows(rc.enrRows))
+}
+
+// claimedVideoFields is the configured video field set with the owner's field claims
+// (provider keys attached to a field) materialized onto it: the same sources the media
+// detail, the writeback dialog and the rename plan resolve against. A relink that read
+// the bare mapping missed every value that arrives only through a claimed key, so the
+// file got a person or studio the page never linked (HOLODEX-662).
+func (h *Handlers) claimedVideoFields(ctx context.Context) []mapping.Field {
+	return h.mergeClaims(ctx, model.EnrichEntityVideo, h.mappings.Current().Fields())
+}
+
+// fieldByCanonical finds canonical in fields, case-insensitively, as
+// mapping.Mappings.ByCanonical does over the bare mapping.
+func fieldByCanonical(fields []mapping.Field, canonical string) (mapping.Field, bool) {
+	for _, f := range fields {
+		if strings.EqualFold(f.Canonical, canonical) {
+			return f, true
+		}
+	}
+	return mapping.Field{}, false
 }
 
 // personExternalIDsFromRows builds a resolved-name → provider external-id side-map

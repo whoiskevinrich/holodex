@@ -230,6 +230,11 @@ func (h *Handlers) resolveProposedStudioNames(ctx context.Context, videoID int64
 		decisions = resolver.Decisions{}
 	}
 	decisions["studio"] = resolver.Decision{Source: source, ManualValue: manualValue}
+	// Resolve against the claimed field, as relinkVideoStudios does, or this fast path
+	// would unlink a studio that arrives through a claimed key (HOLODEX-662).
+	if claimed, ok := fieldByCanonical(h.claimedVideoFields(ctx), field.Canonical); ok {
+		field = claimed
+	}
 	return rc, h.resolveStudioNames(rc, field, decisions), nil
 }
 

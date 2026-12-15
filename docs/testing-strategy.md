@@ -1051,6 +1051,11 @@ never forks identity**, **studio merge survives re-derivation**, **backfill auto
   writeback cast; `TestCuration_ReaddPersonByAliasLiftsEverySpelling` — adding them back by an alias lifts the
   removal from every spelling; `TestRenamePeopleIncludeReaddedPerson` — the rename plan's `{people}` names them.
   Mutation-checked: with the suppress clear disabled, the re-add cases fail (`[Person One]`, `Gala - Jane Doe.mkv`).
+- **A claimed key's person or studio is linked (F49 FR3, HOLODEX-662)**: `TestRelinkVideoEntity_HonorsFieldClaims` —
+  with provider-1's `credited` key attached to Actors and `label` attached to Studio, a relink links the person
+  and the studio those keys carry, alongside the file's; picking the claimed provider as the studio source keeps
+  the studio linked. Mutation-checked: relinking against the bare mapping fails with `[Person One]` and `[]`,
+  and so does the studio decision's resolve.
 
 **In-app promote / override affordance (F44, HOLODEX-171, ADR-062)** — an owner-gated, DB-backed **tier-0**
 override (`field_promotions`) that materializes an auto-registered (F39) non-canonical field into a synthetic
