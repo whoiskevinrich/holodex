@@ -182,7 +182,7 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 			curationFromRows(cur[v.ID]), fs, h.resolveOptions(decisionsFromRows(dec[v.ID])))
 		vals := renameValues(resolved, rows, providers)
 		if people, ok := vals[rename.TokPeople]; ok {
-			ids := linkedPersonIDs{ext: repo.NewExtIDIndex(personExternalIDsFromRows(rows)), owners: extOwners}
+			ids := newPersonCredits(personExternalIDsFromRows(rows), extOwners)
 			vals[rename.TokPeople] = canonicalPeople(people, v.People, aliases, ids)
 		}
 		// FilmsForVideos orders by canonical name, so the first is stable; FilmName then holds the
@@ -227,7 +227,7 @@ func renameValues(resolved []resolver.ResolvedField, rows []repo.EnrichmentRow, 
 // its role: a link made before roles existed has none. A value that isn't a linked person's name
 // or alias (not yet relinked) passes through. The field's order is kept. A value whose provider
 // person id a linked person holds is that person first, as the relink resolves it (HOLODEX-664).
-func canonicalPeople(values []string, linked []model.Person, aliases map[int64][]model.EntityAlias, ids linkedPersonIDs) []string {
+func canonicalPeople(values []string, linked []model.Person, aliases map[int64][]model.EntityAlias, ids personCredits) []string {
 	key := func(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 	names := map[string]string{}
 	byID := make(map[int64]string, len(linked))

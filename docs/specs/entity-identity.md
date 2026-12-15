@@ -286,7 +286,9 @@ quietly fragments identity: two "fox" studios, 41 near-duplicate tags, and no ow
     not `Johnny D`.
   - Removing a person from a video's cast or director row, or marking them not to write, covers every spelling
     of that person (HOLODEX-555). Given the video above, When the owner removes `John Doe` from the cast, Then
-    neither `John Doe` nor `Johnny D` appears; When they undo the removal, Then `John Doe` returns.
+    neither `John Doe` nor `Johnny D` appears; When they undo the removal, Then `John Doe` returns. Every
+    spelling includes a provider's credit that names them only through that provider's id for them
+    (HOLODEX-665), so a later refresh doesn't link them again.
   - Adding a person back to a video after removing them lifts that removal from every spelling of them
     (HOLODEX-661), so the writeback dialog and the file rename include them, as the People grid does. Given
     `John Doe` was removed from the cast, When the owner adds `John Doe` or `Johnny D` to the cast, Then the

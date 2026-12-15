@@ -74,7 +74,7 @@ func (h *Handlers) setCuration(w http.ResponseWriter, r *http.Request) {
 		h.videoLookupError(w, err)
 		return
 	}
-	values, err := h.curationSpellings(r.Context(), body.Field, value, body.Action)
+	values, err := h.curationSpellings(r.Context(), id, body.Field, value, body.Action)
 	if err != nil {
 		h.fail(w, "look up person spellings", err)
 		return
@@ -84,7 +84,7 @@ func (h *Handlers) setCuration(w http.ResponseWriter, r *http.Request) {
 	// otherwise miss the person the People grid shows (HOLODEX-661).
 	var lift []string
 	if body.Action == repo.CurationAdd && registry.Lookup(body.Field).EntityKind == registry.EntityKindPerson {
-		if lift, err = h.curationSpellings(r.Context(), body.Field, value, repo.CurationSuppress); err != nil {
+		if lift, err = h.curationSpellings(r.Context(), id, body.Field, value, repo.CurationSuppress); err != nil {
 			h.fail(w, "look up person spellings", err)
 			return
 		}
@@ -214,7 +214,7 @@ func (h *Handlers) clearCuration(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	values, err := h.curationSpellings(r.Context(), body.Field, body.Value, body.Action)
+	values, err := h.curationSpellings(r.Context(), id, body.Field, body.Value, body.Action)
 	if err != nil {
 		h.fail(w, "look up person spellings", err)
 		return

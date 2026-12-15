@@ -417,6 +417,36 @@ func (r *Repo) ExternalIDOwners(ctx context.Context, entityType string, ids []in
 	return out, rows.Err()
 }
 
+// OwnersOfExternalIDs maps each of extIDs that some entity holds to that entity
+// (HOLODEX-665): which person a video's provider credits name by id, linked or not.
+func (r *Repo) OwnersOfExternalIDs(ctx context.Context, entityType string, extIDs []string) (map[string]int64, error) {
+	out := make(map[string]int64)
+	if len(extIDs) == 0 {
+		return out, nil
+	}
+	args := make([]any, 0, len(extIDs)+1)
+	args = append(args, entityType)
+	for _, e := range extIDs {
+		args = append(args, e)
+	}
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT external_id, entity_id FROM entity_external_ids WHERE entity_type = ? AND external_id IN (`+placeholders(len(extIDs))+`)`,
+		args...)
+	if err != nil {
+		return nil, fmt.Errorf("owners of %s external ids: %w", entityType, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var ext string
+		var id int64
+		if err := rows.Scan(&ext, &id); err != nil {
+			return nil, err
+		}
+		out[ext] = id
+	}
+	return out, rows.Err()
+}
+
 // EntityNames returns every Person/Studio id -> name pair for entityType — the
 // candidate pool F48.3d's Jaro-Winkler ranking searches when no exact match
 // exists. Built on enrichQueueEntities (enrich_queue.go), the same
