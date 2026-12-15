@@ -1062,6 +1062,11 @@ never forks identity**, **studio merge survives re-derivation**, **backfill auto
   `TestBatchRunner_TriggerAll_ProcessesEveryVideoAndRecords` — Extract all relinks the matched video only;
   `TestExtractionHook_RelinksAfterExtraction` — a scan relinks once, after import-time extraction.
   Mutation-checked: without the relink each fails (`[Person One]`/`[]`, `relinked = []`, `[relink extract]`).
+- **A provider credit names the person holding its id (P0-11, HOLODEX-664)**:
+  `TestGetMedia_ProviderPersonIDBeatsAnotherPersonsAlias` — a credit spelled as another person's alias, whose
+  provider person id the linked person holds, shows in the detail's actors row (the writeback cast) as the
+  linked person; `TestCanonicalPeople_ProviderPersonIDFirst` — the rename's `{people}` does the same.
+  Mutation-checked: without the id step they fail (`[P. One Jane Roe John Doe]`, `[Person One p. one Person Three]`).
 
 **In-app promote / override affordance (F44, HOLODEX-171, ADR-062)** — an owner-gated, DB-backed **tier-0**
 override (`field_promotions`) that materializes an auto-registered (F39) non-canonical field into a synthetic

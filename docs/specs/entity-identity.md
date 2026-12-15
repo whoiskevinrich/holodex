@@ -291,6 +291,12 @@ quietly fragments identity: two "fox" studios, 41 near-duplicate tags, and no ow
     (HOLODEX-661), so the writeback dialog and the file rename include them, as the People grid does. Given
     `John Doe` was removed from the cast, When the owner adds `John Doe` or `Johnny D` to the cast, Then the
     cast row lists `John Doe` and writeback writes him to the file.
+  - A provider's credit names the person who holds that provider's id for it, whatever its spelling
+    (HOLODEX-664). The People grid links by that id, so the writeback dialog and the file rename name the
+    same person. Given `John Doe` is linked to a video and holds provider-1's id for a credit that
+    provider-1 spells `Jane Roe`, and `Jane Roe` is another person's alias, When the owner opens the
+    writeback dialog, Then the cast row lists `John Doe` once and not `Jane Roe`, and the rename names
+    `John Doe`.
 - **P0-12 — A multi-word tag gets its dashed alias automatically** (HOLODEX-557, RD13). When a tag whose name
   has more than one word comes into existence (by scan, provider enrichment or the owner), it receives an
   alias that spells the name with each run of spaces replaced by a single dash. A rename does the same for the
