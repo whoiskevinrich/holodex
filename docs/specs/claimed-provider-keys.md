@@ -374,6 +374,11 @@ CRUD, keyed by `(entity_type, provider, field_key)` with the target canonical as
 - [x] Claim merge runs after promotion merge
 - [x] A claim whose target canonical is absent from the effective field set is ignored at resolve time
       and logged — it must never suppress into a black hole
+- [x] A person or studio that reaches a video only through a claimed key is linked to that video, so the
+      media page's People grid and studio show them, as the writeback dialog and the file rename already do
+      ([HOLODEX-662](https://whoiskevinrich.atlassian.net/browse/HOLODEX-662)). Given provider-1's
+      `credited` key attached to Actors, When an enrichment credits `Person Two` under it, Then `Person Two`
+      appears in the video's People grid.
 
 **FR4 — Owner-gated claim API**, mounted inside `requireOwner`, type-global path (not
 `/{entity}/{id}/...`) for the same reason F44 chose `/admin/field-promotions`.

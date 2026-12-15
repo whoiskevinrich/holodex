@@ -285,7 +285,7 @@ func (h *Handlers) relinkVideoStudios(ctx context.Context, videoID int64, rc *re
 	if h.mappings == nil {
 		return nil
 	}
-	studioField, ok := h.mappings.Current().ByCanonical("studio")
+	studioField, ok := fieldByCanonical(h.claimedVideoFields(ctx), "studio")
 	if !ok {
 		// No studio field is configured. This is NOT the same as "resolved to zero
 		// studios" — it means metadata-mappings.yaml doesn't map studio (yet), so
