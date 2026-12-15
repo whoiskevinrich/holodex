@@ -43,3 +43,16 @@ func extIDFor(byName, folded map[string]string, name string) string {
 	}
 	return folded[foldNameKey(name)]
 }
+
+// ExtIDIndex is extIDFor for read paths outside this package: the API's writeback and
+// rename name a video's people by the same external-id-first rule the relink links
+// them by (HOLODEX-664), so they must find a credit's id exactly as it does.
+type ExtIDIndex struct{ byName, folded map[string]string }
+
+// NewExtIDIndex indexes an extIDByName side-map (internal/api's externalIDsFromRows).
+func NewExtIDIndex(byName map[string]string) ExtIDIndex {
+	return ExtIDIndex{byName: byName, folded: foldedExtIDIndex(byName)}
+}
+
+// For returns name's external id, or "" when the provider gave none.
+func (x ExtIDIndex) For(name string) string { return extIDFor(x.byName, x.folded, name) }

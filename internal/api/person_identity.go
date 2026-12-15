@@ -56,8 +56,14 @@ func (h *Handlers) curationSpellings(ctx context.Context, field, value, action s
 // value naming a person linked to the video shows their canonical name — the spelling
 // the rename/merge propagation writes too. The person analog of genreWritebackItemsFrom's
 // tag-identity dedup; like it, API-layer only, since the resolver stays entity-agnostic.
+//
+// A credit whose provider person id belongs to a linked person names that person before
+// any spelling is consulted (HOLODEX-664): the relink links by id first, so a credit
+// spelled like another person's name or alias still reached the file as that other
+// person while the page linked the id's owner.
 func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, resolved []resolver.ResolvedField) error {
 	var linked map[int64]string // person id → canonical name; loaded on first person row
+	var ids linkedPersonIDs
 	for i := range resolved {
 		rf := &resolved[i]
 		if rf.EntityKind != registry.EntityKindPerson {
@@ -78,14 +84,20 @@ func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, res
 			for _, p := range people[videoID] {
 				linked[p.ID] = p.Name
 			}
+			if ids, err = h.linkedPersonIDs(ctx, videoID, people[videoID]); err != nil {
+				return err
+			}
 		}
 		at := map[int64]int{} // person id → index of its kept item
 		items := make([]resolver.ResolvedValue, 0, len(rf.Items))
 		changed := false
 		for _, it := range rf.Items {
-			id, ok, err := h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, it.Value)
-			if err != nil {
-				return err
+			id, ok := ids.owner(it.Value)
+			if !ok {
+				var err error
+				if id, ok, err = h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, it.Value); err != nil {
+					return err
+				}
 			}
 			if !ok {
 				items = append(items, it)
@@ -121,6 +133,48 @@ func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, res
 		}
 	}
 	return nil
+}
+
+// linkedPersonIDs names a video's credits by provider person id, limited to the people
+// linked to it (HOLODEX-664): a credit's id held by a linked person is that person,
+// whatever the credit's spelling. Only linked owners count, since the relink has already
+// linked the owner of every resolved credit's id.
+type linkedPersonIDs struct {
+	ext    repo.ExtIDIndex
+	owners map[string]int64 // external id → linked person id
+}
+
+// owner returns the linked person holding name's provider person id.
+func (l linkedPersonIDs) owner(name string) (int64, bool) {
+	ext := l.ext.For(name)
+	if ext == "" {
+		return 0, false
+	}
+	id, ok := l.owners[ext]
+	return id, ok
+}
+
+func (h *Handlers) linkedPersonIDs(ctx context.Context, videoID int64, people []model.Person) (linkedPersonIDs, error) {
+	if len(people) == 0 {
+		return linkedPersonIDs{}, nil
+	}
+	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityVideo, videoID)
+	if err != nil {
+		return linkedPersonIDs{}, err
+	}
+	byName := personExternalIDsFromRows(rows)
+	if len(byName) == 0 {
+		return linkedPersonIDs{}, nil
+	}
+	pids := make([]int64, len(people))
+	for i, p := range people {
+		pids[i] = p.ID
+	}
+	owners, err := h.repo.ExternalIDOwners(ctx, model.EnrichEntityPerson, pids)
+	if err != nil {
+		return linkedPersonIDs{}, err
+	}
+	return linkedPersonIDs{ext: repo.NewExtIDIndex(byName), owners: owners}, nil
 }
 
 // collapseRemovedPeople shows a removed person once in a person-typed row's Removed

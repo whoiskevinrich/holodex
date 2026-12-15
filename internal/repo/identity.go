@@ -391,6 +391,32 @@ func (r *Repo) ExternalIDsForEntity(ctx context.Context, entityType string, enti
 	return out, rows.Err()
 }
 
+// ExternalIDOwners maps every external id held by one of ids to the entity holding it
+// (HOLODEX-664): the bulk read the writeback and rename paths need to name a credit by
+// its provider id, as resolveOrCreateByName's step 1 does, without a query per credit.
+func (r *Repo) ExternalIDOwners(ctx context.Context, entityType string, ids []int64) (map[string]int64, error) {
+	out := make(map[string]int64)
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT external_id, entity_id FROM entity_external_ids WHERE entity_type = ? AND entity_id IN (`+placeholders(len(ids))+`)`,
+		append([]any{entityType}, toAnySlice(ids)...)...)
+	if err != nil {
+		return nil, fmt.Errorf("external id owners for %ss: %w", entityType, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var ext string
+		var id int64
+		if err := rows.Scan(&ext, &id); err != nil {
+			return nil, err
+		}
+		out[ext] = id
+	}
+	return out, rows.Err()
+}
+
 // EntityNames returns every Person/Studio id -> name pair for entityType — the
 // candidate pool F48.3d's Jaro-Winkler ranking searches when no exact match
 // exists. Built on enrichQueueEntities (enrich_queue.go), the same
