@@ -139,7 +139,9 @@ func TestBatchRunner_TriggerAll_ProcessesEveryVideoAndRecords(t *testing.T) {
 		Deps:     Deps{ManualSource: &fakeManualSource{}, Reviews: &fakeReviewStore{}},
 	}
 	rec := newRecordingJobRecorder()
-	b := &BatchRunner{Orchestrator: o, Videos: &fakeVideoLister{ids: []int64{1, 2}}, Recorder: rec}
+	var relinked []int64 // written by the run goroutine, read after rec.done
+	b := &BatchRunner{Orchestrator: o, Videos: &fakeVideoLister{ids: []int64{1, 2}}, Recorder: rec,
+		Relink: func(_ context.Context, id int64) error { relinked = append(relinked, id); return nil }}
 
 	if started := b.TriggerAll(); !started {
 		t.Fatal("TriggerAll() = false, want true (no pass already running)")
@@ -147,6 +149,10 @@ func TestBatchRunner_TriggerAll_ProcessesEveryVideoAndRecords(t *testing.T) {
 
 	select {
 	case run := <-rec.done:
+		// HOLODEX-663: only the matched video is relinked.
+		if len(relinked) != 1 || relinked[0] != 1 {
+			t.Errorf("relinked = %v, want [1] (the matching video only)", relinked)
+		}
 		if run.Kind != model.JobKindExtraction {
 			t.Errorf("Kind = %q, want %q", run.Kind, model.JobKindExtraction)
 		}

@@ -607,28 +607,37 @@ func (s *Scanner) commit(ctx context.Context, st *stats, path string, v *model.V
 	} else {
 		st.incAdded()
 	}
-	// Derive studio links from the resolved studio field (F38, ADR-053). Best-effort:
-	// a failure is logged and the link is left for the next trigger / startup backfill.
-	if s.relink != nil {
-		if err := s.relink(ctx, id); err != nil {
-			s.log.Warn("studio relink failed", "id", id, "err", err)
-		}
-	}
 	// A file_tags fill on an unchanged file (HOLODEX-468) has the same filename
 	// and pixels as before, so filename extraction and the thumbnail would only
 	// redo their earlier work — across the whole pre-0054 library at once.
 	if unchanged {
+		s.relinkVideo(ctx, id)
 		return id
 	}
 	// Import-time filename extraction (F48.5c, ADR-067). Best-effort: a failure
-	// here never affects indexing, mirroring the relink hook above.
+	// here never affects indexing, mirroring the relink hook below.
 	if s.extract != nil {
 		if err := s.extract(ctx, id); err != nil {
 			s.log.Warn("filename extraction failed", "id", id, "err", err)
 		}
 	}
+	// Relink after extraction, so a person or studio the filename supplies is
+	// linked in the same pass (HOLODEX-663).
+	s.relinkVideo(ctx, id)
 	s.handleThumbnail(ctx, id, path, ex.HasCoverArt)
 	return id
+}
+
+// relinkVideo derives the video's studio and person links from its resolved fields
+// (F38, ADR-053). Best-effort: a failure is logged and the link is left for the next
+// trigger / startup backfill.
+func (s *Scanner) relinkVideo(ctx context.Context, id int64) {
+	if s.relink == nil {
+		return
+	}
+	if err := s.relink(ctx, id); err != nil {
+		s.log.Warn("entity relink failed", "id", id, "err", err)
+	}
 }
 
 // handleThumbnail runs Tier 1 (embedded cover art) for a freshly indexed file,
