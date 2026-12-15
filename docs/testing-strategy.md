@@ -1056,6 +1056,12 @@ never forks identity**, **studio merge survives re-derivation**, **backfill auto
   and the studio those keys carry, alongside the file's; picking the claimed provider as the studio source keeps
   the studio linked. Mutation-checked: relinking against the bare mapping fails with `[Person One]` and `[]`,
   and so does the studio decision's resolve.
+- **A filename's person or studio is linked when extraction runs (F48.5e, HOLODEX-663)**:
+  `TestExtractMedia_RelinksPeopleAndStudios` — with Actors and Studio reading `filename:people` and
+  `filename:studio`, the on-demand Extract links the filename's person and studio alongside the file's;
+  `TestBatchRunner_TriggerAll_ProcessesEveryVideoAndRecords` — Extract all relinks the matched video only;
+  `TestExtractionHook_RelinksAfterExtraction` — a scan relinks once, after import-time extraction.
+  Mutation-checked: without the relink each fails (`[Person One]`/`[]`, `relinked = []`, `[relink extract]`).
 
 **In-app promote / override affordance (F44, HOLODEX-171, ADR-062)** — an owner-gated, DB-backed **tier-0**
 override (`field_promotions`) that materializes an auto-registered (F39) non-canonical field into a synthetic

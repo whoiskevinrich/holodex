@@ -309,6 +309,7 @@ treated as the owner having already made the call.
 | F48.5b | Batch: an "Extract all" action runs the same pipeline across a folder or the whole library | Progress observable via the existing System Activity surface (ADR-028), `kind=extraction` |
 | F48.5c | Import-time: scanning a new file runs extraction automatically as part of ingest | A freshly scanned file with a matching filename pattern has its high-confidence fields populated with no owner action |
 | F48.5d | All three triggers share one extraction code path | No behavior drift between on-demand/batch/import-time (regression guard: same fixture produces the same result via all three entry points) |
+| F48.5e | A person or studio the filename supplies is linked to the video as soon as extraction runs, by any of the three triggers | When Actors, Director or Studio reads the filename, the video page's People and studio show the filename's names straight away, the same names writeback and rename use — no rescan or refresh needed (HOLODEX-663) |
 
 ### F48.6 — Extraction review queue UI
 

@@ -494,7 +494,8 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 			Log:              log,
 		},
 	}
-	extractBatch := &extract.BatchRunner{Orchestrator: extraction, Videos: repository, Recorder: repository, Log: log}
+	extractBatch := &extract.BatchRunner{Orchestrator: extraction, Videos: repository, Recorder: repository, Log: log,
+		Relink: handlers.RelinkVideoEntity}
 	extractBatch.SetBaseContext(ctx)
 	handlers.SetExtraction(extraction, extractBatch)
 	// Import-time trigger (F48.5c): run extraction right after every scan

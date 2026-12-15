@@ -31,6 +31,9 @@ type BatchRunner struct {
 	Videos       VideoLister
 	Recorder     JobRecorder
 	Log          *slog.Logger
+	// Relink re-derives a matched video's people and studio links (HOLODEX-663), so
+	// the People grid agrees with writeback and rename. Nil skips it; best-effort.
+	Relink func(context.Context, int64) error
 
 	mu      sync.Mutex
 	baseCtx context.Context
@@ -89,6 +92,11 @@ func (b *BatchRunner) runLocked(ctx context.Context) {
 		}
 		if res.Matched {
 			matched++
+			if b.Relink != nil {
+				if err := b.Relink(ctx, id); err != nil && b.Log != nil {
+					b.Log.Warn("relink after batch extraction failed", "video_id", id, "err", err)
+				}
+			}
 		}
 	}
 	b.recordRun(start, len(ids), matched, errored, nil)

@@ -34,6 +34,13 @@ func (h *Handlers) extractMedia(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "extract from filename", err)
 		return
 	}
+	// The filename's people and studio reach writeback and rename through the resolver;
+	// relink so the People grid and studio links agree (HOLODEX-663). Best-effort.
+	if res.Matched {
+		if err := h.RelinkVideoEntity(r.Context(), id); err != nil {
+			h.log.Warn("relink after extraction failed", "id", id, "err", err)
+		}
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 
