@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"strings"
 
@@ -17,13 +18,21 @@ import (
 // person — canonical name and aliases — or an uncovered spelling still resolves and
 // the person comes back. Anything else (an add, a non-person field, a value naming no
 // one) covers just the value itself, which is always first.
-func (h *Handlers) curationSpellings(ctx context.Context, field, value, action string) ([]string, error) {
+//
+// The spellings also include each of videoID's provider credits whose provider person id
+// that person holds (HOLODEX-665): the relink resolves such a credit by id, so leaving it
+// uncovered linked the removed person again, whatever the credit's spelling.
+func (h *Handlers) curationSpellings(ctx context.Context, videoID int64, field, value, action string) ([]string, error) {
 	out := []string{value}
 	if registry.Lookup(field).EntityKind != registry.EntityKindPerson ||
 		(action != repo.CurationSuppress && action != repo.CurationNoWrite) {
 		return out, nil
 	}
-	id, ok, err := h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, value)
+	credits, err := h.personCredits(ctx, videoID)
+	if err != nil {
+		return nil, err
+	}
+	id, ok, err := credits.person(ctx, h.repo, value)
 	if err != nil || !ok {
 		return out, err
 	}
@@ -44,6 +53,9 @@ func (h *Handlers) curationSpellings(ctx context.Context, field, value, action s
 	for _, a := range aliases {
 		add(a.Alias)
 	}
+	for _, s := range credits.spellingsOf(id) {
+		add(s)
+	}
 	return out, nil
 }
 
@@ -57,19 +69,29 @@ func (h *Handlers) curationSpellings(ctx context.Context, field, value, action s
 // the rename/merge propagation writes too. The person analog of genreWritebackItemsFrom's
 // tag-identity dedup; like it, API-layer only, since the resolver stays entity-agnostic.
 //
-// A credit whose provider person id belongs to a linked person names that person before
-// any spelling is consulted (HOLODEX-664): the relink links by id first, so a credit
-// spelled like another person's name or alias still reached the file as that other
-// person while the page linked the id's owner.
+// A credit whose provider person id a person holds names that person before any spelling
+// is consulted (HOLODEX-664): the relink links by id first, so a credit spelled like
+// another person's name or alias still reached the file as that other person while the
+// page linked the id's owner.
 func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, resolved []resolver.ResolvedField) error {
 	var linked map[int64]string // person id → canonical name; loaded on first person row
-	var ids linkedPersonIDs
+	var credits *personCredits  // loaded on first person row
 	for i := range resolved {
 		rf := &resolved[i]
 		if rf.EntityKind != registry.EntityKindPerson {
 			continue
 		}
-		if err := h.collapseRemovedPeople(ctx, rf); err != nil {
+		if len(rf.Items) == 0 && len(rf.Removed) == 0 {
+			continue
+		}
+		if credits == nil {
+			c, err := h.personCredits(ctx, videoID)
+			if err != nil {
+				return err
+			}
+			credits = &c
+		}
+		if err := h.collapseRemovedPeople(ctx, rf, *credits); err != nil {
 			return err
 		}
 		if len(rf.Items) == 0 {
@@ -84,20 +106,14 @@ func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, res
 			for _, p := range people[videoID] {
 				linked[p.ID] = p.Name
 			}
-			if ids, err = h.linkedPersonIDs(ctx, videoID, people[videoID]); err != nil {
-				return err
-			}
 		}
 		at := map[int64]int{} // person id → index of its kept item
 		items := make([]resolver.ResolvedValue, 0, len(rf.Items))
 		changed := false
 		for _, it := range rf.Items {
-			id, ok := ids.owner(it.Value)
-			if !ok {
-				var err error
-				if id, ok, err = h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, it.Value); err != nil {
-					return err
-				}
+			id, ok, err := credits.person(ctx, h.repo, it.Value)
+			if err != nil {
+				return err
 			}
 			if !ok {
 				items = append(items, it)
@@ -135,46 +151,65 @@ func (h *Handlers) collapsePersonAliases(ctx context.Context, videoID int64, res
 	return nil
 }
 
-// linkedPersonIDs names a video's credits by provider person id, limited to the people
-// linked to it (HOLODEX-664): a credit's id held by a linked person is that person,
-// whatever the credit's spelling. Only linked owners count, since the relink has already
-// linked the owner of every resolved credit's id.
-type linkedPersonIDs struct {
+// personCredits names a video's provider credits by provider person id (HOLODEX-664,
+// HOLODEX-665): a credit whose id a person holds is that person, whatever its spelling,
+// as the relink resolves it (resolveOrCreateByName's external-id step).
+type personCredits struct {
+	byName map[string]string // credit name → provider person id
 	ext    repo.ExtIDIndex
-	owners map[string]int64 // external id → linked person id
+	owners map[string]int64 // provider person id → the person holding it
 }
 
-// owner returns the linked person holding name's provider person id.
-func (l linkedPersonIDs) owner(name string) (int64, bool) {
-	ext := l.ext.For(name)
+func newPersonCredits(byName map[string]string, owners map[string]int64) personCredits {
+	return personCredits{byName: byName, ext: repo.NewExtIDIndex(byName), owners: owners}
+}
+
+// owner returns the person holding name's provider person id.
+func (c personCredits) owner(name string) (int64, bool) {
+	ext := c.ext.For(name)
 	if ext == "" {
 		return 0, false
 	}
-	id, ok := l.owners[ext]
+	id, ok := c.owners[ext]
 	return id, ok
 }
 
-func (h *Handlers) linkedPersonIDs(ctx context.Context, videoID int64, people []model.Person) (linkedPersonIDs, error) {
-	if len(people) == 0 {
-		return linkedPersonIDs{}, nil
+// person names name's person in the relink's order: provider person id, then canonical
+// name and alias (LookupEntityIDByName).
+func (c personCredits) person(ctx context.Context, r *repo.Repo, name string) (int64, bool, error) {
+	if id, ok := c.owner(name); ok {
+		return id, true, nil
 	}
+	return r.LookupEntityIDByName(ctx, model.EnrichEntityPerson, name)
+}
+
+// spellingsOf returns the credit names whose provider person id person id holds.
+func (c personCredits) spellingsOf(id int64) []string {
+	var out []string
+	for name, ext := range c.byName {
+		if c.owners[ext] == id {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// personCredits loads videoID's provider credits and the people holding their ids.
+func (h *Handlers) personCredits(ctx context.Context, videoID int64) (personCredits, error) {
 	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityVideo, videoID)
 	if err != nil {
-		return linkedPersonIDs{}, err
+		return personCredits{}, err
 	}
 	byName := personExternalIDsFromRows(rows)
 	if len(byName) == 0 {
-		return linkedPersonIDs{}, nil
+		return personCredits{}, nil
 	}
-	pids := make([]int64, len(people))
-	for i, p := range people {
-		pids[i] = p.ID
-	}
-	owners, err := h.repo.ExternalIDOwners(ctx, model.EnrichEntityPerson, pids)
+	owners, err := h.repo.OwnersOfExternalIDs(ctx, model.EnrichEntityPerson, slices.Collect(maps.Values(byName)))
 	if err != nil {
-		return linkedPersonIDs{}, err
+		return personCredits{}, err
 	}
-	return linkedPersonIDs{ext: repo.NewExtIDIndex(byName), owners: owners}, nil
+	return newPersonCredits(byName, owners), nil
 }
 
 // collapseRemovedPeople shows a removed person once in a person-typed row's Removed
@@ -182,15 +217,16 @@ func (h *Handlers) linkedPersonIDs(ctx context.Context, videoID int64, people []
 // (curationSpellings), so the resolver lists one removal per spelling. Spellings
 // naming one person fold into a single entry under their canonical name, which is
 // still not sent only when no spelling is sent. Restore clears every spelling again
-// through curationSpellings.
-func (h *Handlers) collapseRemovedPeople(ctx context.Context, rf *resolver.ResolvedField) error {
+// through curationSpellings. A spelling that names a person only through its provider
+// person id folds into them too (HOLODEX-665).
+func (h *Handlers) collapseRemovedPeople(ctx context.Context, rf *resolver.ResolvedField, credits personCredits) error {
 	if len(rf.Removed) == 0 {
 		return nil
 	}
 	at := map[int64]int{} // person id → index of its kept removal
 	out := make([]resolver.RemovedValue, 0, len(rf.Removed))
 	for _, rv := range rf.Removed {
-		id, ok, err := h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, rv.Value)
+		id, ok, err := credits.person(ctx, h.repo, rv.Value)
 		if err != nil {
 			return err
 		}

@@ -1067,6 +1067,10 @@ never forks identity**, **studio merge survives re-derivation**, **backfill auto
   provider person id the linked person holds, shows in the detail's actors row (the writeback cast) as the
   linked person; `TestCanonicalPeople_ProviderPersonIDFirst` — the rename's `{people}` does the same.
   Mutation-checked: without the id step they fail (`[P. One Jane Roe John Doe]`, `[Person One p. one Person Three]`).
+- **Removing a person covers their provider-id credits (P0-11, HOLODEX-665)**:
+  `TestCuration_SuppressPersonCoversProviderIDSpellings` — removing a person whose provider id a credit carries
+  under another spelling keeps them off the cast and unlinked through a full relink; undoing it restores them.
+  Mutation-checked: without the id spellings the relink brings them back (`[Jane Roe John Doe]`).
 
 **In-app promote / override affordance (F44, HOLODEX-171, ADR-062)** — an owner-gated, DB-backed **tier-0**
 override (`field_promotions`) that materializes an auto-registered (F39) non-canonical field into a synthetic
