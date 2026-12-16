@@ -7762,3 +7762,38 @@ Remove; after an API clear the row leads the dialog, opens on Remove, and shows 
 deleting the decision restores the film default. The fixture files carry no Album and no media, so
 the write itself fails there; G1 covers it. `[human]`: on a real MKV and MP4, write a collection,
 re-scan, then remove it and re-scan.
+
+## 51. Enrichment picker: search by ID, and search on Enter (F96, HOLODEX-666)
+
+Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
+[enrich-picker-id-search-handoff.md](design/enrich-picker-id-search-handoff.md).
+
+### 51.1 Risks
+
+1. A seeded or swept query that happens to look like an ID is read as one, so "1917" opens on the wrong film (RD1).
+2. A typed ID still spends a text search, or the text query rides along with it (RD3).
+3. A pasted link is misread, for example the slug kept or another site's link accepted.
+4. Enter applies a stale list instead of searching the edited text (RD4).
+5. Typing still sends requests.
+
+### 51.2 Backend (`go test ./...`)
+
+| # | Test | Covers |
+|---|---|---|
+| I1 | `TestParseIDQuery` (`internal/enrich/idquery_test.go`). Table: `ns:value` for a declared namespace in any case, an undeclared namespace refused, a bare number to the first namespace, no namespaces refused, `tt…` to imdb only when declared, a TMDB link with slug, an IMDb link with query string and no `www`, another host refused, plain text refused, spaces refused. | risk 3 |
+| I2 | `TestResolve_ParseIDQuery` (`internal/enrich`, fake provider). With the flag on, a typed `603` reaches the provider as `external_ids: ["tmdb:603"]` and no query, and `searched` reports the ID. With the flag off, the same text goes out as a query. | risks 1–2 |
+| I3 | `TestEnrichVideoResolve_TypedID` (`internal/api`). A typed `603` is looked up by ID. The seeded query is never read as an ID, even when it is all digits. | risk 1 |
+| I4 | `TestResolveMovie_UnknownTMDBID` (`providers/tmdb`). A 404 from the details call gives no candidates, not an error. | P0-4 |
+
+### 51.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `enrichPickerEnter.test.ts` (`#lib/enrichPickerEnter.ts`) | Enter searches when the text differs from the last searched text; it applies when they match; it does nothing for one non-digit character; a single digit is searchable. |
+
+### 51.4 QA
+
+`[agent]`: on a stress-fixture video with the TMDB sidecar, open "Match…". Typing sends no `/resolve`
+(network log). Enter sends one. `603` lists one strong match with "Searched tmdb:603". A pasted TMDB
+link does the same. An unknown ID shows "No matches". Enter on the listed result applies it.
+`[human]`: match a real film by pasting its TMDB link.
