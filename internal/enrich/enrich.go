@@ -416,6 +416,10 @@ type Hint struct {
 	// QuerySourceUser when the owner typed it — derived server-side, never trusted
 	// from the client (D4).
 	QuerySource string `json:"query_source,omitempty"`
+	// ParseID asks Service.Resolve to read Query as one provider ID first (F96): set
+	// only for owner-typed picker text, never a seeded or swept query (RD1). Never on
+	// the wire.
+	ParseID bool `json:"-"`
 }
 
 // Hint.QuerySource values (ADR-095 D4).

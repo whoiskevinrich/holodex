@@ -4,11 +4,11 @@ key: HOLODEX-666
 status: in-progress
 profile: feature
 depends-on: []
-release_note:
+release_note: In a video's provider picker you can now type a provider ID (603, tmdb:603, tt0133093) or paste the provider's page link to find that film in one request, and every provider picker now searches only when you press Enter, not as you type.
 approved:
   design:
     on: 2026-12-16
-    at: PENDING
+    at: e931328d
 ---
 
 # HOLODEX-666 · Enrichment picker: search by ID, and search on Enter
@@ -26,18 +26,17 @@ Example `603` should be functionally equivalent to `tmdb:603`" (2026-12-16).
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**`
+- [/] frontend → `web/src/**`
+- [x] testing `testing-strategy`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] ID reading in enrich.Service.Resolve, video handler flag, TMDB unknown-ID — `internal/enrich/idquery.go`
-2. [ ] [frontend] Enter searches, idSearch placeholder — `web/src/lib/components/enrichment/EnrichPicker.svelte`
-3. [ ] [—] Sweep HOLODEX-666 to In Review on ready and Done on merge — `docs/plans/HOLODEX-666.md`
+1. [ ] [frontend] Owner compares the built picker with the approved mockup (§3d) — `docs/design/enrich-picker-id-search-mockup.svg`
+2. [ ] [—] Sweep HOLODEX-666 to In Review on ready and Done on merge — `docs/plans/HOLODEX-666.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-16 · design for search by ID and search on Enter
-- skills: holodex-jira, design-handoff, holodex-ship
-- handoff: Spec F96, the handoff and its mockup, and testing §51 have landed. Follow-up HOLODEX-667 covers the other pickers. Build is next.
+- skills: holodex-jira, design-handoff, holodex-ship, holodex-preview, code-review, handoff
+- handoff: Built and tested: the server reads owner-typed IDs and links, and the picker searches on Enter. The draft PR waits only on the owner comparing the built picker with the approved mockup. Follow-up HOLODEX-667 covers the other pickers.
