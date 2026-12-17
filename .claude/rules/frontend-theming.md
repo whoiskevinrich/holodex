@@ -24,7 +24,7 @@ load-bearing:
   (`text-warn`/`border-warn`) for error/attention states — deliberately distinct from
   `--accent`, which doubles as the active/primary color. Flourishes belong in
   `app.css`, attached to the shared hook classes
-  (`.app-atmosphere`, `.video-frame`, `.video-grid`, `.skin-title`) — not as per-component
+  (`.video-frame`, `.video-grid`, `.skin-title`) — not as per-component
   markup. Layout-mode rules attach to `.video-grid[data-layout='...']` (operator-set
   via `holodex.yaml: card_layout`; not a theme — never gate anything on `[data-theme]`).
   Quick check over components: `rg 'zinc-|sky-|emerald-|amber-|rounded-(lg|md|sm|xl)' web/src --glob '*.svelte'` should be empty (raw hex values live only in `app.css` token blocks; `rounded-full` pills are an intentional shape).
