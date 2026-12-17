@@ -34,4 +34,4 @@ Owner decision, 2026-12-17: remove all of it (vignette and grain), not the vigne
 
 ### 2026-12-17 · build
 - skills: holodex-jira, code-review, holodex-ship, handoff
-- handoff: The overlay is removed and checked in the browser (no `body::after`, letterbox bars intact). Waiting on the owner's sign-off against the mockup; then `/implement` opens the PR.
+- handoff: The overlay is removed and checked in the browser (no `body::after`, letterbox bars intact); the theming rule no longer lists `.app-atmosphere`. Waiting on the owner's sign-off against the mockup; then `/implement` opens the PR.
