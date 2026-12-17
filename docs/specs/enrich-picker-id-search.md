@@ -1,0 +1,83 @@
+# Spec: Enrichment picker — search by ID, and search on Enter (F96)
+
+**Status**: Approved
+**Phase**: Stories (Jira [HOLODEX-666](https://whoiskevinrich.atlassian.net/browse/HOLODEX-666) video picker, [HOLODEX-667](https://whoiskevinrich.atlassian.net/browse/HOLODEX-667) person, studio and film pickers)
+**Owner**: Project owner
+**Date**: 2026-12-16
+
+**Depends on** (shipped): the enrichment picker and its "None of these match" state
+([enrichment-review-workflow.md](enrichment-review-workflow.md)); the owner-typed versus seeded
+search distinction ([configurable-provider-search-patterns.md](configurable-provider-search-patterns.md));
+the provider's lookup by ID and its declared ID kinds and page links
+([metadata-provider-contract.md](metadata-provider-contract.md) §2.3, "Lookup by ID").
+
+**Design handoff**: [enrich-picker-id-search-handoff.md](../design/enrich-picker-id-search-handoff.md)
+· **Architecture**: none, since there's no technology fork and the provider contract already has a by-ID path
+· **Test plan**: [testing-strategy.md](../testing-strategy.md) §51
+
+---
+
+## Problem Statement
+
+Matching a video to a provider costs one upstream request per search, and the picker searched after
+every pause in typing. Typing a title with two pauses spent three requests before the owner picked
+anything, and that ran the owner into a provider's request limit. Often the owner already knows the
+provider's ID for the film, but the picker had no way to take it. An ID typed into the box was
+searched as words.
+
+## Goals
+
+1. A known provider ID, or a pasted provider page link, finds its record in **one** request. The
+   owner still confirms it before it is applied.
+2. Typing in any enrichment picker sends **no** request until the owner asks for one.
+
+## Non-Goals
+
+- **Applying a typed ID without confirming it.** A typo would silently attach the wrong record.
+- **Remembering search results between searches.** Separate, lower-yield work.
+
+## Resolved Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening search. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
+| RD2 | A bare number is an ID of the provider's **own** kind, the first kind it declares. To a provider declaring `tmdb` then `imdb`, `603` means `tmdb:603`. | The owner's ask: `603` is the same as `tmdb:603`. |
+| RD3 | A recognised ID is looked up instead of searched, never as well as searched. | A word search for "tmdb:603" spends a request on noise. |
+| RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key and no new button. The owner can't press Enter to apply a list that belongs to different text. |
+| RD5 | A typed number is always an ID, even when it is also a film's title. | The owner's call. To find "1917" by name, open the picker on the video (RD1), or add a word ("1917 film"). |
+
+## Requirements
+
+### Must-have (P0)
+
+- **P0-1 — What counts as an ID (every enrichment picker: video, person, studio and film; owner-typed
+  text only).** After trimming spaces, the text is one provider ID when it is any of:
+  - `kind:value`, where the kind is one the provider declares (any letter case) and the value has no
+    spaces;
+  - all digits, which is the provider's own kind (RD2);
+  - `tt` or `nm` followed by digits (an IMDb title or name), when the provider declares `imdb`;
+  - a link to the provider's own page for that kind of record (a film for a video or film, a person,
+    a company for a studio). Holodex matches it against the page links the
+    provider declares, ignoring `http`/`https`, a leading `www.` and letter case. The ID is the part
+    of the link where the record's ID sits, up to the next `/`, `?` or `#`. When that part is digits,
+    a dash and a title ("603-the-matrix"), only the digits count.
+
+  Anything else is searched as words, exactly as before.
+- **P0-2 — One lookup, nothing else.** A recognised ID is looked up by itself (RD3). It replaces any
+  ID Holodex read from the file's name for that search.
+- **P0-3 — "Searched" names the ID.** After a lookup, the picker's "Searched" line shows the ID that
+  was looked up, such as `tmdb:603`.
+- **P0-4 — An unknown ID is "No matches", not an error.** A lookup that finds no record shows the
+  usual "No matches" line. The bundled TMDB provider answers this way for an unknown TMDB ID of a
+  film, person or company.
+- **P0-5 — Search on Enter, in every enrichment picker.** Typing never sends a request. Enter searches
+  the box's text when no results for that text are showing (RD4).
+  - The picker still searches once when it opens, so a confident match can still apply itself.
+  - The two-character minimum stays, except that any all-digit text can be searched.
+  - Results from the previous search stay listed while the owner edits, and a click still applies
+    one.
+  - "None of these match" keeps its own "Search {provider} again" button. Enter there is that button,
+    as before.
+- **P0-6 — The prompt says what Enter does.** While the box holds text that hasn't been searched, the
+  status line reads "Press Enter to search {provider}." Every picker's placeholder reads
+  "Search {provider} by name or ID…".

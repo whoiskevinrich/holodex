@@ -514,6 +514,21 @@ func (s *Service) LinkTemplates(ctx context.Context) map[string]map[string]strin
 	return s.reloadLinkTemplates(ctx)
 }
 
+// idLinkTemplates narrows the stored page-link templates to this provider's own
+// namespaces for one entity kind (namespace → template), so a pasted link is read
+// only as an ID the provider declared (F96 P0-1).
+func (s *Service) idLinkTemplates(ctx context.Context, namespaces []string, entityKind string) map[string]string {
+	all := s.LinkTemplates(ctx)
+	out := make(map[string]string, len(namespaces))
+	for _, ns := range namespaces {
+		ns = strings.ToLower(strings.TrimSpace(ns))
+		if t := all[ns][entityKind]; t != "" {
+			out[ns] = t
+		}
+	}
+	return out
+}
+
 // BuildProviderLink renders the outbound URL for a namespace-qualified external id
 // (HOLODEX-266, ADR-083 D2) — e.g. namespace "imdb", entityKind "person", id
 // "nm0000001". ok is false when no provider has advertised a template for this pair
@@ -591,12 +606,24 @@ func (s *Service) Resolve(ctx context.Context, provider, entityType string, hint
 	if err != nil {
 		return ResolveResult{}, err
 	}
+	lookedUp := ""
+	if hint.ParseID {
+		if id, ok := ParseIDQuery(hint.Query, m.IDNamespaces, s.idLinkTemplates(ctx, m.IDNamespaces, entityType)); ok {
+			// F96 RD3: the ID replaces the words — a lookup, never also a search.
+			hint.ExternalIDs = []string{id}
+			hint.Query, hint.QuerySource = "", ""
+			lookedUp = id
+		}
+	}
 	res, err := c.Resolve(ctx, entityType, gateHint(hint, src, m))
 	if err != nil {
 		return ResolveResult{}, err
 	}
 	res.Candidates = sanitizeCandidates(src, res.Candidates)
 	res.Searched = sanitizeSearched(res.Searched)
+	if lookedUp != "" && len(res.Searched) == 0 {
+		res.Searched = sanitizeSearched([]string{lookedUp}) // F96 P0-3; owner text, same bound
+	}
 	return res, nil
 }
 

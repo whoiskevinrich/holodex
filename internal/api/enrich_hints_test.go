@@ -174,6 +174,29 @@ func TestEnrichVideoResolve_QuerySource(t *testing.T) {
 	}
 }
 
+// F96 RD1 (testing-strategy §51 I3): owner-typed text is read as a provider ID, the
+// seeded query never is.
+func TestEnrichVideoResolve_TypedID(t *testing.T) {
+	studioed := optedIn("studioed", []string{"fields"}, []string{"title"})
+	srv, _, vid := hintServer(t, "s3cret", map[string]*enrich.Fake{"studioed": studioed})
+	url := srv.URL + "/api/v1/media/" + itoa(vid) + "/enrich/resolve"
+
+	if code, body := postTok(t, url, "s3cret", map[string]any{"provider": "studioed", "query": "603"}); code != http.StatusOK {
+		t.Fatalf("resolve = %d %s", code, body)
+	}
+	if h := studioed.LastHint; h.Query != "" || len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
+		t.Errorf("typed 603: query %q, external_ids %v; want no query and [tmdb:603]", h.Query, h.ExternalIDs)
+	}
+
+	const seed = "Acme Pictures Ada Lovelace 2023"
+	if code, _ := postTok(t, url, "s3cret", map[string]any{"provider": "studioed", "query": seed}); code != http.StatusOK {
+		t.Fatalf("resolve seed = %d", code)
+	}
+	if h := studioed.LastHint; h.Query != seed || h.ParseID {
+		t.Errorf("seeded query = %q (ParseID %v), want %q searched as words, never read as an ID", h.Query, h.ParseID, seed)
+	}
+}
+
 // Interactive path (F54 FR8/AC-15): the structured keys a provider receives follow
 // its manifest opt-in, the operator deny, and the five-field vocabulary — and carry
 // the RESOLVED values (mapping-derived studio/actors, the raw bracketed title, the

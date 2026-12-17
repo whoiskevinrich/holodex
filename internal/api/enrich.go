@@ -59,6 +59,19 @@ func videoHint(v *model.Video, resolved []resolver.ResolvedField, query, querySo
 	return hint
 }
 
+// typedHint is a person/studio/film picker's hint (F96, HOLODEX-667): the query may be
+// read as a provider ID unless it is the entity's own name — the picker opens on that
+// name, so it is the seeded search, always words (RD1).
+func typedHint(query string, names ...string) enrich.Hint {
+	q := strings.TrimSpace(query)
+	for _, n := range names {
+		if n != "" && q == strings.TrimSpace(n) {
+			return enrich.Hint{Query: query}
+		}
+	}
+	return enrich.Hint{Query: query, ParseID: true}
+}
+
 // searchFieldValues projects a video's resolved fields onto hint.fields' vocabulary
 // (enrich.SearchFieldKeys): every surviving value of each, /enrich-shaped. The title
 // falls back to the raw video title when no mapping resolved one — the same
@@ -252,7 +265,8 @@ func (h *Handlers) enrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	if _, err := h.repo.GetPerson(r.Context(), id); err != nil {
+	p, err := h.repo.GetPerson(r.Context(), id)
+	if err != nil {
 		h.personLookupError(w, err)
 		return
 	}
@@ -260,7 +274,7 @@ func (h *Handlers) enrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityPerson, enrich.Hint{Query: body.Query})
+	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityPerson, typedHint(body.Query, p.Name, p.DisplayName))
 	if err != nil {
 		h.providerError(w, "enrich resolve failed", body.Provider, err, "provider lookup failed")
 		return
@@ -268,7 +282,7 @@ func (h *Handlers) enrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !h.clearDismissalOnMatch(w, r, model.EnrichEntityPerson, id, body.Provider, dismissed, len(res.Candidates)) {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"candidates": res.Candidates})
+	writeJSON(w, http.StatusOK, res) // {"candidates", "searched"?} — searched names a looked-up id (F96 P0-3)
 }
 
 // enrichApply fetches the chosen record and stores it in the shadow layer,
@@ -375,7 +389,10 @@ func (h *Handlers) enrichVideoResolve(w http.ResponseWriter, r *http.Request) {
 	if body.Query == h.providerQuery(src, queryFieldsFrom(v, resolved)) {
 		querySource = enrich.QuerySourcePattern
 	}
-	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityVideo, videoHint(v, resolved, body.Query, querySource, body.Provider, h.RenameProviders()))
+	hint := videoHint(v, resolved, body.Query, querySource, body.Provider, h.RenameProviders())
+	// F96 RD1: only text the owner typed may be read as a provider ID.
+	hint.ParseID = querySource == enrich.QuerySourceUser
+	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityVideo, hint)
 	if err != nil {
 		h.providerError(w, "video enrich resolve failed", body.Provider, err, "provider lookup failed")
 		return
@@ -484,7 +501,8 @@ func (h *Handlers) enrichStudioResolve(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	if _, err := h.repo.GetStudio(r.Context(), id); err != nil {
+	st, err := h.repo.GetStudio(r.Context(), id)
+	if err != nil {
 		h.studioLookupError(w, err)
 		return
 	}
@@ -492,7 +510,7 @@ func (h *Handlers) enrichStudioResolve(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityStudio, enrich.Hint{Query: body.Query})
+	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityStudio, typedHint(body.Query, st.Name, st.DisplayName))
 	if err != nil {
 		h.providerError(w, "studio enrich resolve failed", body.Provider, err, "provider lookup failed")
 		return
@@ -500,7 +518,7 @@ func (h *Handlers) enrichStudioResolve(w http.ResponseWriter, r *http.Request) {
 	if !h.clearDismissalOnMatch(w, r, model.EnrichEntityStudio, id, body.Provider, dismissed, len(res.Candidates)) {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"candidates": res.Candidates})
+	writeJSON(w, http.StatusOK, res)
 }
 
 // enrichStudioApply fetches and stores company enrichment for a studio (F38 S3).

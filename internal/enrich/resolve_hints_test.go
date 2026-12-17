@@ -179,6 +179,52 @@ func TestServiceResolve_WireGolden(t *testing.T) {
 	}
 }
 
+// F96 RD3/P0-2/P0-3 (testing-strategy §51 I2): with ParseID, an owner-typed ID goes
+// out as the only external id with no query, and searched names it; without ParseID
+// the same text is a word search.
+func TestServiceResolve_ParseIDQuery(t *testing.T) {
+	var gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/describe":
+			_, _ = w.Write([]byte(`{"provider":"t","protocol_version":1,"entity_types":["video"],"id_namespaces":["tmdb","imdb"],"fields":["title"],"resolve_hints":["filename"]}`))
+		case "/resolve":
+			b, _ := io.ReadAll(r.Body)
+			gotBody = strings.TrimSpace(string(b))
+			_, _ = w.Write([]byte(`{"candidates":[]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	svc := wireSvc(t, "sources:\n  - name: t\n    base_url: "+srv.URL+"\n    entity_types: [video]\n    enabled: true\n")
+
+	typed := Hint{Query: "603", ExternalIDs: []string{"imdb:tt1"}, Filename: "f.mp4", QuerySource: QuerySourceUser, ParseID: true}
+	res, err := svc.Resolve(context.Background(), "t", model.EnrichEntityVideo, typed)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if want := `{"entity_type":"video","hint":{"external_ids":["tmdb:603"],"filename":"f.mp4"}}`; gotBody != want {
+		t.Errorf("request body\n got %s\nwant %s", gotBody, want)
+	}
+	if len(res.Searched) != 1 || res.Searched[0] != "tmdb:603" {
+		t.Errorf("searched = %v, want [tmdb:603]", res.Searched)
+	}
+
+	typed.ParseID = false
+	res, err = svc.Resolve(context.Background(), "t", model.EnrichEntityVideo, typed)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if want := `{"entity_type":"video","hint":{"query":"603","external_ids":["imdb:tt1"],"filename":"f.mp4","query_source":"user"}}`; gotBody != want {
+		t.Errorf("without ParseID\n got %s\nwant %s", gotBody, want)
+	}
+	if res.Searched != nil {
+		t.Errorf("searched = %v, want nil (provider sent none)", res.Searched)
+	}
+}
+
 // ADR-095 D6 / contract §5: searched[] ingest — first 10 kept, each capped at
 // maxFieldLen, control characters stripped and newlines collapsed (the
 // candidates[].label treatment), empties dropped, and a missing key decodes to nil.

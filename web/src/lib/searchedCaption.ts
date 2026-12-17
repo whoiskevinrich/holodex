@@ -3,6 +3,7 @@
 // `searched[]` and its own hide conditions and renders whatever comes back.
 // Kept out of the component so the state table in the design handoff is
 // unit-testable without a DOM (this repo has no component-test harness).
+import { canSearch } from './enrichPickerEnter.ts';
 
 export interface SearchedCaption {
 	/** searched[0] — always shown inline, in ink. */
@@ -31,7 +32,7 @@ export function searchedCaption(
 	hide: CaptionHide
 ): SearchedCaption | null {
 	if (!searched || searched.length === 0) return null;
-	if (hide.loading || hide.error || hide.query.trim().length < 2) return null;
+	if (hide.loading || hide.error || !canSearch(hide.query)) return null;
 	return { first: searched[0], more: searched.length - 1, entries: [...searched] };
 }
 

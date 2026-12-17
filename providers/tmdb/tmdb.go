@@ -303,6 +303,9 @@ func (c *tmdbClient) resolvePerson(ctx context.Context, h hintBody) ([]candidate
 				continue
 			}
 			det, err := c.fetchDetails(ctx, n)
+			if errors.Is(err, errNotFound) {
+				continue // an unknown id is no candidates, not an error (contract §2.3)
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -363,6 +366,9 @@ func (c *tmdbClient) resolveMovie(ctx context.Context, h hintBody, entityType st
 				continue
 			}
 			det, err := c.fetchMovieDetails(ctx, n)
+			if errors.Is(err, errNotFound) {
+				continue // an unknown id is no candidates, not an error (contract §2.3)
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -1091,6 +1097,9 @@ func (c *tmdbClient) resolveStudio(ctx context.Context, h hintBody) ([]candidate
 			continue
 		}
 		det, err := c.fetchCompanyDetails(ctx, n)
+		if errors.Is(err, errNotFound) {
+			continue // an unknown id is no candidates, not an error (contract §2.3)
+		}
 		if err != nil {
 			return nil, err
 		}

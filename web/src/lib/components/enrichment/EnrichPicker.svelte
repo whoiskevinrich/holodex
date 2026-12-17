@@ -11,6 +11,7 @@
 	import { collisionOpen, detailLabel, hasDetail } from '#lib/candidateDetail.ts';
 	import { SLOT_CLASS, showThumb, slotShape } from '#lib/candidateImage.ts';
 	import { autoApplyPick } from '#lib/autoApply.ts';
+	import { canSearch, enterAction } from '#lib/enrichPickerEnter.ts';
 	import { ApiError } from '#lib/api.ts';
 	import { providerErrorLine } from '#lib/providerError.ts';
 	import type { EnrichCandidate, EnrichEntityKind, EnrichedField } from '#lib/types.ts';
@@ -35,8 +36,8 @@
 		entityType: EnrichEntityKind;
 		provider: string;
 		/** `searched` (ADR-095 D6) is what the provider actually asked upstream, in issue
-		 *  order — only the video resolver returns it; the person/studio/film callers'
-		 *  `{ candidates }` still satisfies this shape unchanged. `retry` (HOLODEX-467) is
+		 *  order, or the provider ID a typed ID was looked up as (F96 P0-3); every resolver
+		 *  may return it, and a caller without it still fits this shape. `retry` (HOLODEX-467) is
 		 *  "Search {provider} again" past a dismissal; a caller that drops it (the queue,
 		 *  which undismisses before it ever opens a picker) never reaches that state. */
 		resolve: (
@@ -89,6 +90,9 @@
 	// `retryMiss` is the query a retry found nothing for — the dismissal still stands.
 	let dismissed = $state(false);
 	let retryMiss = $state('');
+	// The text the current results were found for (F96 RD4): Enter searches anything
+	// else and applies once the box matches it.
+	let lastSearched = $state('');
 	let error = $state('');
 	let input = $state<HTMLInputElement | null>(null);
 	let dialogEl = $state<HTMLElement | null>(null);
@@ -112,33 +116,24 @@
 		if (query.trim().length >= 2) void search(query.trim(), autoApply);
 	});
 
-	// Debounced provider search; below 2 chars we don't call.
-	let timer: ReturnType<typeof setTimeout> | undefined;
+	// Typing never searches (F96 P0-5) — Enter does (onKey). The previous list stays
+	// clickable; the caption describes the last response, not the current text, so it
+	// goes at once and comes back with the next response.
 	function onInput() {
-		clearTimeout(timer);
-		const q = query.trim();
-		// The caption describes the last response, not the current text: gone at once,
-		// before the debounce, and back with the next response.
 		searched = [];
 		showAll = false;
 		open = {};
 		failed = {};
 		retryMiss = '';
-		if (q.length < 2) {
-			candidates = [];
-			return;
-		}
-		// Dismissed: every plain search would 409 again — wait for the explicit retry.
-		if (dismissed) return;
-		timer = setTimeout(() => void search(q), 300);
+		error = ''; // no search will clear it now, so the "Press Enter" prompt can show
+		if (!canSearch(query)) candidates = [];
 	}
 
 	// "Search {provider} again" (HOLODEX-467): never auto-applies — the last match this
 	// provider offered was rejected, so it doesn't get to pick for the owner either.
 	function retrySearch() {
 		const q = query.trim();
-		if (q.length < 2 || loading) return;
-		clearTimeout(timer);
+		if (!canSearch(q) || loading) return;
 		void search(q, false, true);
 	}
 
@@ -155,6 +150,7 @@
 			const res = await resolve(provider, q, retry);
 			if (id !== searchId) return;
 			candidates = res.candidates ?? [];
+			lastSearched = q;
 			// A retry with candidates cleared the dismissal server-side; one without left it.
 			if (retry) {
 				dismissed = candidates.length === 0;
@@ -180,6 +176,7 @@
 			dismissed = conflict || (retry && dismissed);
 			error = conflict ? '' : providerErrorLine(e, provider);
 			candidates = [];
+			lastSearched = ''; // the list is gone, so Enter searches again, never applies nothing
 			open = {};
 			failed = {};
 		} finally {
@@ -219,16 +216,19 @@
 		}
 	}
 
-	// Keys while the search box is focused: Enter applies the active match, ↓ moves
-	// focus down into the results list. (Escape is handled by Modal.)
+	// Keys while the search box is focused: Enter searches unsearched text, else applies
+	// the active match (F96 RD4); ↓ moves focus down into the results list. (Escape is
+	// handled by Modal.)
 	function onKey(e: KeyboardEvent) {
 		if (e.key === 'ArrowDown' && candidates.length) {
 			e.preventDefault();
 			focusOption(0);
 		} else if (e.key === 'Enter') {
 			e.preventDefault();
-			if (dismissed) retrySearch();
-			else void confirm(candidates[active]);
+			if (dismissed) return retrySearch();
+			const act = enterAction(query, lastSearched, loading);
+			if (act === 'search') void search(query.trim());
+			else if (act === 'apply') void confirm(candidates[active]);
 		}
 	}
 
@@ -293,7 +293,7 @@
 			role="combobox"
 			aria-expanded={candidates.length > 0}
 			aria-controls={listId}
-			placeholder="Search {provider} by name…"
+			placeholder="Search {provider} by name or ID…"
 			class="w-full rounded-theme border border-rule bg-surface px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
 		/>
 
@@ -309,8 +309,10 @@
 					Searching {provider}…
 				{:else if error}
 					<span class="text-warn">{error}</span>
-				{:else if query.trim().length < 2}
+				{:else if !canSearch(query)}
 					Type at least two characters to search.
+				{:else if query.trim() !== lastSearched}
+					Press Enter to search {provider}.
 				{:else if candidates.length}
 					{candidates.length} match{candidates.length === 1 ? '' : 'es'} — {candidates.length > 1
 						? 'Tab or ↑/↓ to choose, then '
@@ -332,7 +334,7 @@
 				<button
 					type="button"
 					onclick={retrySearch}
-					disabled={loading || query.trim().length < 2}
+					disabled={loading || !canSearch(query)}
 					class="btn-accent btn-row px-2 py-1"
 				>
 					{loading ? `Searching ${provider}…` : `Search ${provider} again`}
