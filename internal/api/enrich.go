@@ -375,7 +375,10 @@ func (h *Handlers) enrichVideoResolve(w http.ResponseWriter, r *http.Request) {
 	if body.Query == h.providerQuery(src, queryFieldsFrom(v, resolved)) {
 		querySource = enrich.QuerySourcePattern
 	}
-	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityVideo, videoHint(v, resolved, body.Query, querySource, body.Provider, h.RenameProviders()))
+	hint := videoHint(v, resolved, body.Query, querySource, body.Provider, h.RenameProviders())
+	// F96 RD1: only text the owner typed may be read as a provider ID.
+	hint.ParseID = querySource == enrich.QuerySourceUser
+	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityVideo, hint)
 	if err != nil {
 		h.providerError(w, "video enrich resolve failed", body.Provider, err, "provider lookup failed")
 		return

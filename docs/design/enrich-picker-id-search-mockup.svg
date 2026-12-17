@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 340" width="1640" height="340" role="img" aria-labelledby="t d">
+  <title id="t">EnrichPicker search by ID and search on Enter (HOLODEX-666)</title>
+  <desc id="d">Three states of the video Enrich picker in Cinémathèque at component sizes (18px title, 14px box and status, 12px caption and match label). Left: the owner edited the box; the status line says Press Enter to search, and the previous list stays clickable. Middle: the owner typed 603 and pressed Enter; Searched reads provider-1:603 and one strong match is listed. Right: an ID with no record shows the usual No matches line.</desc>
+
+  <!-- 1 · edited, not yet searched -->
+  <g transform="translate(16,16)" font-family="Archivo, 'Archivo Variable', sans-serif">
+    <text x="4" y="14" font-size="12" fill="#9b9082">1 · Edited, not searched yet: Enter searches</text>
+    <rect x="4" y="28" width="512" height="292" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="20" y="60" font-family="Fraunces, 'Fraunces Variable', serif" font-size="18" font-weight="600" fill="#f3ece1">Enrich from provider-1</text>
+    <text x="492" y="58" font-size="14" fill="#9b9082" text-anchor="end">✕</text>
+    <rect x="20" y="76" width="480" height="32" rx="2" fill="#15110e" stroke="#e8a33d"/>
+    <text x="32" y="97" font-size="14" fill="#f3ece1">Film title 1999</text>
+    <text x="20" y="130" font-size="12" fill="#9b9082">Press Enter to search provider-1.</text>
+    <rect x="20" y="146" width="480" height="76" rx="2" fill="#1d1814"/>
+    <rect x="28" y="154" width="108" height="60" rx="2" fill="#2a2622"/>
+    <text x="148" y="176" font-size="14" fill="#f3ece1">Film title</text>
+    <text x="148" y="196" font-size="12" fill="#9b9082">1998</text>
+    <text x="490" y="176" font-size="12" fill="#9b9082" text-anchor="end">Possible match</text>
+    <rect x="28" y="236" width="108" height="60" rx="2" fill="#2a2622"/>
+    <text x="148" y="258" font-size="14" fill="#f3ece1">Film title II</text>
+    <text x="148" y="278" font-size="12" fill="#9b9082">2003</text>
+    <text x="490" y="258" font-size="12" fill="#9b9082" text-anchor="end">Weak match</text>
+  </g>
+
+  <!-- 2 · ID looked up -->
+  <g transform="translate(560,16)" font-family="Archivo, 'Archivo Variable', sans-serif">
+    <text x="4" y="14" font-size="12" fill="#9b9082">2 · Typed 603, pressed Enter: one lookup</text>
+    <rect x="4" y="28" width="512" height="292" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="20" y="60" font-family="Fraunces, 'Fraunces Variable', serif" font-size="18" font-weight="600" fill="#f3ece1">Enrich from provider-1</text>
+    <text x="492" y="58" font-size="14" fill="#9b9082" text-anchor="end">✕</text>
+    <rect x="20" y="76" width="480" height="32" rx="2" fill="#15110e" stroke="#e8a33d"/>
+    <text x="32" y="97" font-size="14" fill="#f3ece1">603</text>
+    <text x="20" y="130" font-size="12" fill="#9b9082">1 match — click or press Enter to apply</text>
+    <text x="20" y="148" font-size="12" fill="#9b9082">Searched</text>
+    <text x="76" y="148" font-size="12" fill="#f3ece1">provider-1:603</text>
+    <rect x="20" y="160" width="480" height="76" rx="2" fill="#1d1814"/>
+    <rect x="28" y="168" width="108" height="60" rx="2" fill="#2a2622"/>
+    <text x="148" y="190" font-size="14" fill="#f3ece1">Film title</text>
+    <text x="148" y="210" font-size="12" fill="#9b9082">1999</text>
+    <text x="490" y="190" font-size="12" fill="#e8a33d" text-anchor="end">Strong match</text>
+  </g>
+
+  <!-- 3 · unknown ID -->
+  <g transform="translate(1104,16)" font-family="Archivo, 'Archivo Variable', sans-serif">
+    <text x="4" y="14" font-size="12" fill="#9b9082">3 · An ID with no record: no matches, not an error</text>
+    <rect x="4" y="28" width="512" height="292" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="20" y="60" font-family="Fraunces, 'Fraunces Variable', serif" font-size="18" font-weight="600" fill="#f3ece1">Enrich from provider-1</text>
+    <text x="492" y="58" font-size="14" fill="#9b9082" text-anchor="end">✕</text>
+    <rect x="20" y="76" width="480" height="32" rx="2" fill="#15110e" stroke="#e8a33d"/>
+    <text x="32" y="97" font-size="14" fill="#f3ece1">99999999</text>
+    <text x="20" y="130" font-size="12" fill="#9b9082">No matches for "99999999".</text>
+    <text x="20" y="148" font-size="12" fill="#9b9082">Searched</text>
+    <text x="76" y="148" font-size="12" fill="#f3ece1">provider-1:99999999</text>
+  </g>
+</svg>

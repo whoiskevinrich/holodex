@@ -387,6 +387,20 @@ func TestTMDBResolveMovieByTMDBID(t *testing.T) {
 	}
 }
 
+// F96 P0-4 (testing-strategy §51 I4): an unknown TMDB id is no candidates, not an error.
+func TestTMDBResolveMovieUnknownTMDBID(t *testing.T) {
+	srv := fakeTMDB(t)
+	c := clientWith(srv)
+
+	cands, err := c.resolve(context.Background(), hintBody{ExternalIDs: []string{"tmdb:99999999"}}, "video")
+	if err != nil {
+		t.Fatalf("resolve unknown id: %v", err)
+	}
+	if len(cands) != 0 {
+		t.Errorf("candidates = %v, want none", cands)
+	}
+}
+
 func TestTMDBResolveMovieByIMDBID(t *testing.T) {
 	srv := fakeTMDB(t)
 	c := clientWith(srv)

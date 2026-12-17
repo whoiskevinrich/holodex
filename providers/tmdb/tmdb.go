@@ -363,6 +363,9 @@ func (c *tmdbClient) resolveMovie(ctx context.Context, h hintBody, entityType st
 				continue
 			}
 			det, err := c.fetchMovieDetails(ctx, n)
+			if errors.Is(err, errNotFound) {
+				continue // an unknown id is no candidates, not an error (contract §2.3)
+			}
 			if err != nil {
 				return nil, err
 			}
