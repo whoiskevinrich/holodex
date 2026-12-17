@@ -118,6 +118,9 @@ into its own PR merged ahead of the implementation. Full process:
 
 - Run `/code-review high --fix` before every commit.
 - Update the worklog with `/handoff` in the same push.
+- **Never cut a release.** An agent never merges the release-please PR, tags a version or
+  publishes a release, even when a request says "release". Releasing is the owner's act alone.
+  Merge the fix to `main` and stop there.
 - No PR while a design gate is open; Draft until every gate is green.
 
 ## Frontend theming
@@ -182,6 +185,11 @@ Branches, PRs, builds and the `ghcr` deployment link to an issue **only when the
 - **Provider sidecars** (`providers/tmdb`) talk to core over HTTP only and must not import
   `internal/*`; `_`-prefixed enrichment keys are internal contracts — details in
   `.claude/rules/provider-sidecar.md` (loads when you touch `providers/`).
+- **Production providers find a record by ID.** The owner's providers (in downstream repos) look a
+  record up from `<provider>:<id>` or a bare `<id>` typed into the picker. The local
+  `testdata/enrich-stub` ignores `hint.external_ids` and only searches on text, so an ID that finds
+  nothing against the stub proves nothing about production. Never conclude a provider "can't search
+  by ID".
 - **The dev environment never emits audio.** `web/src/lib/devSilence.ts` pins every media
   element to volume 0 under the Vite dev server — never remove or bypass it. It does **not**
   cover the SPA the Go backend serves (a production build), so drive playback only through the
