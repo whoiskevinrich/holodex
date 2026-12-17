@@ -1,7 +1,7 @@
 # Spec: Enrichment picker — search by ID, and search on Enter (F96)
 
 **Status**: Approved
-**Phase**: Story (Jira [HOLODEX-666](https://whoiskevinrich.atlassian.net/browse/HOLODEX-666))
+**Phase**: Stories (Jira [HOLODEX-666](https://whoiskevinrich.atlassian.net/browse/HOLODEX-666) video picker, [HOLODEX-667](https://whoiskevinrich.atlassian.net/browse/HOLODEX-667) person, studio and film pickers)
 **Owner**: Project owner
 **Date**: 2026-12-16
 
@@ -34,16 +34,13 @@ searched as words.
 ## Non-Goals
 
 - **Applying a typed ID without confirming it.** A typo would silently attach the wrong record.
-- **ID lookup in the person, studio and film pickers.** For now it's in the video picker only
-  ([HOLODEX-667](https://whoiskevinrich.atlassian.net/browse/HOLODEX-667)). Search on Enter applies
-  to every picker, since they are one control.
 - **Remembering search results between searches.** Separate, lower-yield work.
 
 ## Resolved Decisions
 
 | # | Decision | Why |
 |---|---|---|
-| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
+| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening search. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
 | RD2 | A bare number is an ID of the provider's **own** kind, the first kind it declares. To a provider declaring `tmdb` then `imdb`, `603` means `tmdb:603`. | The owner's ask: `603` is the same as `tmdb:603`. |
 | RD3 | A recognised ID is looked up instead of searched, never as well as searched. | A word search for "tmdb:603" spends a request on noise. |
 | RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key and no new button. The owner can't press Enter to apply a list that belongs to different text. |
@@ -53,13 +50,14 @@ searched as words.
 
 ### Must-have (P0)
 
-- **P0-1 — What counts as an ID (video picker, owner-typed text only).** After trimming spaces, the
-  text is one provider ID when it is any of:
+- **P0-1 — What counts as an ID (every enrichment picker: video, person, studio and film; owner-typed
+  text only).** After trimming spaces, the text is one provider ID when it is any of:
   - `kind:value`, where the kind is one the provider declares (any letter case) and the value has no
     spaces;
   - all digits, which is the provider's own kind (RD2);
-  - `tt` followed by digits, when the provider declares `imdb`;
-  - a link to the provider's own page for a film. Holodex matches it against the page links the
+  - `tt` or `nm` followed by digits (an IMDb title or name), when the provider declares `imdb`;
+  - a link to the provider's own page for that kind of record (a film for a video or film, a person,
+    a company for a studio). Holodex matches it against the page links the
     provider declares, ignoring `http`/`https`, a leading `www.` and letter case. The ID is the part
     of the link where the record's ID sits, up to the next `/`, `?` or `#`. When that part is digits,
     a dash and a title ("603-the-matrix"), only the digits count.
@@ -70,7 +68,8 @@ searched as words.
 - **P0-3 — "Searched" names the ID.** After a lookup, the picker's "Searched" line shows the ID that
   was looked up, such as `tmdb:603`.
 - **P0-4 — An unknown ID is "No matches", not an error.** A lookup that finds no record shows the
-  usual "No matches" line. The bundled TMDB provider answers this way for an unknown TMDB ID.
+  usual "No matches" line. The bundled TMDB provider answers this way for an unknown TMDB ID of a
+  film, person or company.
 - **P0-5 — Search on Enter, in every enrichment picker.** Typing never sends a request. Enter searches
   the box's text when no results for that text are showing (RD4).
   - The picker still searches once when it opens, so a confident match can still apply itself.
@@ -80,5 +79,5 @@ searched as words.
   - "None of these match" keeps its own "Search {provider} again" button. Enter there is that button,
     as before.
 - **P0-6 — The prompt says what Enter does.** While the box holds text that hasn't been searched, the
-  status line reads "Press Enter to search {provider}." The video picker's placeholder reads
-  "Search {provider} by name or ID…". The other pickers keep "Search {provider} by name…".
+  status line reads "Press Enter to search {provider}." Every picker's placeholder reads
+  "Search {provider} by name or ID…".
