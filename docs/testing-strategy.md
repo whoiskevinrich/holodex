@@ -7777,6 +7777,7 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 5. Typing still sends requests.
 6. A typed ID reaches the provider without its text, so a provider that finds records from the query finds nothing (RD6).
 7. Opening a picker still searches, spending provider requests nobody asked for (RD7).
+8. The Search button and Enter disagree, or the button applies a match (RD8).
 
 ### 51.2 Backend (`go test ./...`)
 
@@ -7796,7 +7797,7 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 
 | # | File | Case |
 |---|---|---|
-| W1 | `enrichPickerEnter.test.ts` (`#lib/enrichPickerEnter.ts`) | Enter searches when the text differs from the last searched text; it applies when they match; it does nothing for one non-digit character; a single digit is searchable. |
+| W1 | `enrichPickerEnter.test.ts` (`#lib/enrichPickerEnter.ts`) | Enter searches when the text differs from the last searched text; it applies when they match; it does nothing for one non-digit character; a single digit is searchable. The Search button (`searchButtonEnabled`, HOLODEX-673) is enabled exactly where Enter searches, disabled where Enter applies, while a search runs and under two characters, and enabled for a dismissed provider with searchable text (risk 8, RD8). |
 
 ### 51.4 Mutation checks (run 2026-12-16, each caught)
 

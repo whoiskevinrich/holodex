@@ -10,7 +10,7 @@
 	import { moreLabel, searchedCaption } from '#lib/searchedCaption.ts';
 	import { collisionOpen, detailLabel, hasDetail } from '#lib/candidateDetail.ts';
 	import { SLOT_CLASS, showThumb, slotShape } from '#lib/candidateImage.ts';
-	import { canSearch, enterAction } from '#lib/enrichPickerEnter.ts';
+	import { canSearch, enterAction, searchButtonEnabled } from '#lib/enrichPickerEnter.ts';
 	import { ApiError } from '#lib/api.ts';
 	import { providerErrorLine } from '#lib/providerError.ts';
 	import type { EnrichCandidate, EnrichEntityKind, EnrichedField } from '#lib/types.ts';
@@ -204,11 +204,24 @@
 			focusOption(0);
 		} else if (e.key === 'Enter') {
 			e.preventDefault();
-			if (dismissed) return retrySearch();
-			const act = enterAction(query, lastSearched, loading);
-			if (act === 'search') void search(query.trim());
-			else if (act === 'apply') void confirm(candidates[active]);
+			if (!dismissed && enterAction(query, lastSearched, loading) === 'apply')
+				void confirm(candidates[active]);
+			else submitSearch();
 		}
+	}
+
+	// Enter's search half, shared with the Search button so the two never drift: a
+	// dismissed provider searches again, anything else searches only unsearched text.
+	function submitSearch() {
+		if (dismissed) return retrySearch();
+		if (enterAction(query, lastSearched, loading) === 'search') void search(query.trim());
+	}
+
+	// The Search button: Enter's search, then focus back in the box so ↓ and Enter
+	// carry on from there.
+	function onSearchClick() {
+		submitSearch();
+		input?.focus();
 	}
 
 	// Keys while a result row is focused (roving tabindex): Enter/Space apply, ↑/↓
@@ -263,18 +276,31 @@
 			>
 		</div>
 
-		<!-- svelte-ignore a11y_role_has_required_aria_props -->
-		<input
-			bind:this={input}
-			bind:value={query}
-			oninput={onInput}
-			onkeydown={onKey}
-			role="combobox"
-			aria-expanded={candidates.length > 0}
-			aria-controls={listId}
-			placeholder="Search {provider} by name or ID…"
-			class="w-full rounded-theme border border-rule bg-surface px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
-		/>
+		<!-- The Search button is Enter's search for a pointer (submitSearch); it is
+		     disabled where Enter would apply a match, so it never applies. -->
+		<div class="flex items-stretch gap-2">
+			<!-- svelte-ignore a11y_role_has_required_aria_props -->
+			<input
+				bind:this={input}
+				bind:value={query}
+				oninput={onInput}
+				onkeydown={onKey}
+				role="combobox"
+				aria-expanded={candidates.length > 0}
+				aria-controls={listId}
+				placeholder="Search {provider} by name or ID…"
+				class="min-w-0 flex-1 rounded-theme border border-rule bg-surface px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
+			/>
+			<button
+				type="button"
+				onclick={onSearchClick}
+				disabled={!searchButtonEnabled(query, lastSearched, loading, dismissed)}
+				aria-label="Search {provider}"
+				class="btn-accent shrink-0 px-3 py-1.5 text-sm"
+			>
+				Search
+			</button>
+		</div>
 
 		<!-- Dismissed (HOLODEX-467): the same live line carries the notice, so the state
 		     change is announced; the rule is `border-rule`, not warn — it's a verdict the
