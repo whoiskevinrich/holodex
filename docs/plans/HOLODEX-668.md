@@ -17,25 +17,25 @@ line break into a space.
 - [x] spec `write-spec` → `docs/specs/**`. `metadata-curation.md` F30.6d (new) and the F30.6b exception.
 - [x] architecture `architecture` → `docs/architecture/**`. `metadata-providers.md` "Unit separator between stored multi-values" (rejected: escaping `\n`, a JSON array column, a text marker in the file tag); `security-perimeter.md` notes the `long_text` exception.
 - [~] design — no new screen or control; existing text blocks only gain `whitespace-pre-line`. Owner chose to skip on 2026-12-16.
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`. `model.MultiValueSep` (U+001F) for every stored join and split (`repo/enrichment.go`, audit rows in `api/writeback.go` and `writequeue`, `writeback/snapshot.go`); `SanitizeFieldValue(s)` keeps `\n` for the registry's long-text fields at every decision, writeback, queue and provider site; migration `0082` (plain SQL, snapshots of long-text fields keep their line break); the change fingerprint hashes the separator as a newline, so the upgrade moves no video's changed_at. Provider contract updated.
+- [x] frontend → `web/src/**`. `whitespace-pre-line` on `ExpandableText`, `SourceValueClamp`, and the long-text rows of `EntityDetails` and `AutoFieldRows`. Browser QA on `backend-stress-open-9600` + `web-9600` (video 9146): three lines with a blank one show on the page and in the Edit Overview modal.
+- [x] testing `testing-strategy`. `docs/testing-strategy.md` §52: L1–L6 Go (incl. MKV/MP4 integration round trip), W1 vitest; mutation checks caught. `go test` for the touched packages, `npx vitest run` (1217) and `npm run check` (0 errors) pass.
+- [x] security `security-review`. No findings (2026-12-16): values stay escaped Svelte text, tools get the value as one argv element or escaped XML, only display-only long-text fields keep `\n`, and U+001F can't be smuggled in because the sanitizer strips control characters. Owner gate unchanged.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Introduce the `U+001F` separator constant and switch every join and split to it — `internal/repo/enrichment.go`, `provider_aliases.go`, `video_pairs.go`, `internal/writeback/snapshot.go`, `internal/writequeue/writequeue.go`
-2. [ ] [backend] Migration: `replace(value, char(10), char(31))` on `entity_enrichment` and the audit value; snapshot `prior_value` as a Go bootstrap backfill, multi-value fields only — `internal/db/migrations/`, `cmd/holodex`
-3. [ ] [backend] `SanitizeValue` keeps `\n` (with `\r\n` turned into `\n`) for `long_text` fields only; keep the anti-spoofing removal elsewhere — `internal/enrich/service.go`
-4. [ ] [frontend] `whitespace-pre-line` in `ExpandableText`, the source preview and the writeback-dialog long-text rows — `web/src/lib/components/`
-5. [ ] [testing] Round-trip a multi-line overview: edit → store → writeback → rescan → undo; non-long-text fields still collapse — `docs/testing-strategy.md`
-6. [ ] [security] `/security-review` on the sanitizer change before merge.
-7. [ ] [—] Clear `needs-spec` / `needs-adr` on HOLODEX-668 once the docs reach `main`.
+1. [ ] [—] On merge: check HOLODEX-668 moved to Done, and clear its `needs-spec` / `needs-adr` labels.
+2. [ ] [—] Pin this epic's `Decided in: pending squash` line (`metadata-providers.md`) to the squash commit → follow-up.
+3. [ ] [backend] Long-text line breaks for an operator-mapped `display: long_text` field → HOLODEX-670
 
 ## Session log — newest first (cap: last 8 sessions; older → archive/)
 
+### 2026-12-16 · build
+- skills: code-review high --fix (4 fixed: migration would have moved changed_at for every multi-value video; UTF-8 cut at the length cap; a doc comment; the deferred mapping gap filed as HOLODEX-670), security-review (no findings)
+- handoff: Every gate is settled and the PR is marked ready; next is merge, then the Up next 1 sweep.
+
 ### 2026-12-16 · design
-- skills: architecture, holodex-jira, holodex-ship, handoff, implement
+- skills: architecture, holodex-jira, holodex-ship, handoff, implement, code-review, security-review
 - handoff: Crossed into build — design skipped by the owner, no sign-off needed; draft PR open. Start at Up next 1 (the separator constant).
 
 ## Dropped — newest first (the reason is the point)
