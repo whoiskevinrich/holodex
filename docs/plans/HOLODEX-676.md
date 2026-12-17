@@ -7,7 +7,7 @@ release_note: The image crop editor on a person's page now fits the screen, so S
 approved:
   design:
     on: 2026-12-17
-    at: chat
+    at: 7b06d8d0
 ---
 
 # HOLODEX-676 · Crop editor fits the viewport
