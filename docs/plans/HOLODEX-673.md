@@ -43,4 +43,4 @@ would apply, because a button labelled Search that applied a match would surpris
 
 ### 2026-12-17 · build
 - skills: holodex-ship, holodex-jira, code-review, implement
-- handoff: Built and verified in the browser on all five picker mounts (person, studio, film, media, review queue) across providers alpha/bravo/delta and an erroring one (search by click, Enter unchanged, dismissed retry, error retry, 375px with a 40-character provider name). Crossed into build — design signed off at 0029859b (owner: "Approve, open PR"); draft PR open. Start at marking the PR ready once CI passes.
+- handoff: Built and verified in the browser on all five picker mounts (person, studio, film, media, review queue) across providers alpha/bravo/delta and an erroring one (search by click, Enter unchanged, dismissed retry, error retry, 375px with a 40-character provider name). Crossed into build — design signed off at 0029859b (owner: "Approve, open PR"); draft PR #647 open. Start at marking the PR ready once CI passes.
