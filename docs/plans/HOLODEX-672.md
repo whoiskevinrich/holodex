@@ -5,6 +5,10 @@ status: in-progress
 profile: feature
 depends-on: [HOLODEX-671]
 release_note: A typed provider ID finds its record again, and the match pickers no longer search until you press Enter, so opening one spends no provider requests.
+approved:
+  design:
+    on: 2026-12-17
+    at: f7e9c62a
 ---
 
 # HOLODEX-672 · Typed ID finds its record; pickers search only on Enter
@@ -25,18 +29,17 @@ working; the review queue waits for Enter too.
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**`
-- [/] design `design-handoff` → `docs/design/**` — awaiting the owner's build check
+- [x] design `design-handoff` → `docs/design/**`
 - [x] backend → `{cmd,internal,providers}/**`
 - [x] frontend → `web/src/**`
 - [x] testing `testing-strategy`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner compares the built Open state with the 2A mockup and signs off — `docs/design/enrich-picker-id-search-handoff.md`
-2. [ ] [—] Sweep HOLODEX-672 to Done on merge — `docs/plans/HOLODEX-672.md`
+1. [ ] [—] Sweep HOLODEX-672 to Done on merge — `docs/plans/HOLODEX-672.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-17 · build
 - skills: holodex-jira, code-review, holodex-ship
-- handoff: Built and verified: the core sends a typed ID as query and external ID, the TMDB sidecar never word-searches that ID, and every picker opens with "Press Enter to search". Waiting on the owner's build check before the PR.
+- handoff: Built, verified and signed off (the owner: "Matches, ship it" against the 2A mockup). The PR is open; it merges once CI passes, then sweep HOLODEX-672 to Done.
