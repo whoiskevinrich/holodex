@@ -5,6 +5,10 @@ status: in-progress
 profile: feature
 depends-on: [HOLODEX-672]
 release_note: The enrich picker has a Search button beside the search box, for every provider; it searches exactly when Enter would.
+approved:
+  design:
+    on: 2026-12-17
+    at: 0029859b
 ---
 
 # HOLODEX-673 · Search button in the Enrich picker
@@ -32,11 +36,11 @@ would apply, because a button labelled Search that applied a match would surpris
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner signs off the Search button mockup (the button disabled where Enter applies), then `/implement` opens the PR — `docs/design/enrich-picker-search-button-mockup.svg`
+1. [ ] [—] Mark the PR ready once CI passes (sweeps HOLODEX-673 to In Review) — `docs/plans/HOLODEX-673.md`
 2. [ ] [—] Sweep HOLODEX-673 to Done on merge — `docs/plans/HOLODEX-673.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-17 · build
-- skills: holodex-ship, holodex-jira, code-review
-- handoff: Built and verified in the browser on all five picker mounts (person, studio, film, media, review queue) across providers alpha/bravo/delta and an erroring one (search by click, Enter unchanged, dismissed retry, error retry, 375px with a 40-character provider name); waiting on the owner's sign-off of the mockup before `/implement` opens the PR.
+- skills: holodex-ship, holodex-jira, code-review, implement
+- handoff: Built and verified in the browser on all five picker mounts (person, studio, film, media, review queue) across providers alpha/bravo/delta and an erroring one (search by click, Enter unchanged, dismissed retry, error retry, 375px with a 40-character provider name). Crossed into build — design signed off at 0029859b (owner: "Approve, open PR"); draft PR open. Start at marking the PR ready once CI passes.
