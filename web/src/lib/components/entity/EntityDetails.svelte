@@ -143,7 +143,7 @@
 						{:else}
 							{@const badge = soleProvider ? null : rowProvenance(f.winning_source)}
 							{#if f.values[0]?.trim()}
-								<dd class="mt-1 block leading-relaxed text-ink">{f.values[0]}</dd>
+								<dd class="mt-1 block whitespace-pre-line leading-relaxed text-ink">{f.values[0]}</dd>
 							{/if}
 							{#if badge}
 								<ProvenanceBadge provider={badge.provider} label={badge.provider} manual={badge.manual} />

@@ -46,7 +46,7 @@ func (h *Handlers) setStudioFieldDecision(w http.ResponseWriter, r *http.Request
 	}
 	manualValue := ""
 	if source == fieldsource.Manual {
-		if manualValue = enrich.SanitizeValue(body.ManualValue); manualValue == "" {
+		if manualValue = enrich.SanitizeFieldValue(field.Canonical, body.ManualValue); manualValue == "" {
 			writeError(w, http.StatusBadRequest, "manual_value required for a manual decision")
 			return
 		}

@@ -60,8 +60,9 @@ var clearableFields = map[string]bool{
 // whose request/validation shapes are otherwise byte-for-byte duplicates. The
 // clear allowlist needs the canonical field, so callers check it (clearableFields).
 // allowLocal admits a local:<kind> source, which only poster_url takes (F85); the
-// caller still checks the slot is held.
-func decodeDecisionBody(w http.ResponseWriter, r *http.Request, allowLocal bool) (body decisionBody, manualValue string, ok bool) {
+// caller still checks the slot is held. canonical is the field's normalized key: a
+// long-text field's manual value keeps its line breaks, and "" collapses them (F30.6d).
+func decodeDecisionBody(w http.ResponseWriter, r *http.Request, canonical string, allowLocal bool) (body decisionBody, manualValue string, ok bool) {
 	if !decodeJSON(w, r, &body) {
 		return body, "", false
 	}
@@ -81,7 +82,7 @@ func decodeDecisionBody(w http.ResponseWriter, r *http.Request, allowLocal bool)
 		return body, "", true
 	}
 	if body.Source == fieldsource.Manual {
-		if manualValue = enrich.SanitizeValue(body.ManualValue); manualValue == "" {
+		if manualValue = enrich.SanitizeFieldValue(canonical, body.ManualValue); manualValue == "" {
 			writeError(w, http.StatusBadRequest, "manual_value required for a manual decision")
 			return body, "", false
 		}
@@ -102,7 +103,7 @@ func (h *Handlers) setFieldDecision(w http.ResponseWriter, r *http.Request) {
 	}
 	canonical := chi.URLParam(r, "canonical")
 
-	body, manualValue, ok := decodeDecisionBody(w, r, resolver.NormKey(canonical) == fieldsource.LocalField)
+	body, manualValue, ok := decodeDecisionBody(w, r, resolver.NormKey(canonical), resolver.NormKey(canonical) == fieldsource.LocalField)
 	if !ok {
 		return
 	}

@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"holodex/internal/model"
 )
 
 // enrichMultiSep joins/splits multi-valued enrichment fields within one row.
-// Newline can't appear in a sanitized provider value (the enrich service strips
-// control chars), so it's an unambiguous separator.
-const enrichMultiSep = "\n"
+const enrichMultiSep = model.MultiValueSep
 
 // EnrichmentRow is one stored plugin-sourced field for an entity (F22, ADR-033).
 // Values is already split for multi-valued fields.
@@ -26,7 +26,7 @@ type EnrichmentRow struct {
 
 // UpsertEnrichment writes a provider's fetched fields for one entity into the
 // shadow layer, in a single transaction under the write lock. Each canonical
-// field is one row (multi values newline-joined); a re-fetch overwrites by the
+// field is one row (multi values joined by model.MultiValueSep); a re-fetch overwrites by the
 // unique key. The external match id is stamped on every row so a later re-enrich
 // can skip identity (F22.4b). Passing an empty fields map is a no-op success.
 func (r *Repo) UpsertEnrichment(ctx context.Context, entityType string, entityID int64, provider, externalID string, fields map[string][]string) error {

@@ -411,7 +411,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 				writeError(w, http.StatusBadRequest, "each field entry requires field and values")
 				return
 			}
-			cleaned := enrich.SanitizeValues(f.Values)
+			cleaned := enrich.SanitizeFieldValues(f.Field, f.Values)
 			if len(cleaned) == 0 && !isSet {
 				continue
 			}
@@ -463,7 +463,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "each field entry requires field and values")
 			return
 		}
-		if cleaned := enrich.SanitizeValues(f.Values); len(cleaned) > 0 {
+		if cleaned := enrich.SanitizeFieldValues(f.Field, f.Values); len(cleaned) > 0 {
 			specs = append(specs, writeback.FieldValues{Field: f.Field, Values: cleaned, Source: f.Source})
 		}
 	}
@@ -514,7 +514,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 
 	// Audit rows — one per field, only on success (ADR-041 invariant).
 	for _, m := range mapped {
-		joined := strings.Join(m.Values, "\n")
+		joined := strings.Join(m.Values, model.MultiValueSep)
 		if auditErr := h.repo.InsertWriteback(r.Context(), id, m.Field, m.TagName, joined, m.Source); auditErr != nil {
 			h.log.Warn("insert writeback audit row", "id", id, "field", m.Field, "err", auditErr)
 		}

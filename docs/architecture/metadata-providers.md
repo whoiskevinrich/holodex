@@ -73,9 +73,10 @@ space (the anti-spoofing rule in [security-perimeter.md](security-perimeter.md))
 - **`U+001F` never reaches a file.** Writeback joins values with `", "` (`fileValue`), and the
   mkvpropedit XML path's `stripIllegalXML` removes it as a last guard.
 - **Migration:** in `entity_enrichment`, every stored `\n` is a separator, because `SanitizeValue`
-  has always removed real line breaks. So the rows convert with a plain SQL `replace`. Snapshot
-  `prior_value` rows were read from file tags and can hold real line breaks. Only rows of multi-value
-  fields convert, so this runs as a one-time Go backfill at bootstrap that reads the field registry.
+  has always removed real line breaks, and the same holds for the audit value. So both convert with
+  a plain SQL `replace` (migration `0082`). Snapshot `prior_value` rows were read from file tags and
+  can hold real line breaks. They convert too, except in the registry's long-text fields, where a
+  line break is content. The migration lists those fields as they stand when it runs.
 
 **Rejected:** keeping `\n` as the separator and escaping line breaks in content (`\n` → `\\n`).
 It needs no migration, but every join and split point has to encode or decode, about eight sites.

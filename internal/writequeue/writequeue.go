@@ -360,7 +360,7 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 
 	// Audit rows — one per field, only on success (ADR-041 invariant).
 	for _, m := range mapped {
-		if auditErr := q.repo.InsertWriteback(ctx, job.VideoID, m.Field, m.TagName, strings.Join(m.Values, "\n"), m.Source); auditErr != nil {
+		if auditErr := q.repo.InsertWriteback(ctx, job.VideoID, m.Field, m.TagName, strings.Join(m.Values, model.MultiValueSep), m.Source); auditErr != nil {
 			q.log.Warn("insert writeback audit", "id", job.ID, "field", m.Field, "err", auditErr)
 		}
 	}
@@ -534,7 +534,7 @@ func (q *Queue) Revert(ctx context.Context, batchID string) ([]int64, error) {
 		}
 		byVideo[s.VideoID] = append(byVideo[s.VideoID], JobField{
 			Field:  s.FieldKey,
-			Values: strings.Split(s.PriorValue, "\n"),
+			Values: strings.Split(s.PriorValue, model.MultiValueSep),
 			Source: SourceRevert,
 		})
 	}
@@ -572,7 +572,7 @@ func buildBatch(fields []JobField, container string, clearSources ClearSourcesFu
 		if f.Field == "" {
 			continue
 		}
-		cleaned := enrich.SanitizeValues(f.Values)
+		cleaned := enrich.SanitizeFieldValues(f.Field, f.Values)
 		if f.Clear {
 			if len(cleaned) > 0 {
 				unmapped = append(unmapped, f.Field)

@@ -91,7 +91,9 @@ func videoChangeSigs(ctx context.Context, tx *sql.Tx, ids []int64) (map[int64]st
 		`SELECT video_id, 'person', person_id, role FROM video_people WHERE video_id` + in,
 		`SELECT video_id, 'studio', studio_id, '' FROM video_studios WHERE video_id` + in,
 		`SELECT fv.video_id, 'film', fv.film_id, f.name FROM film_videos fv JOIN films f ON f.id = fv.film_id WHERE fv.video_id` + in,
-		`SELECT entity_id, 'enrichment', provider || '/' || field_key, value FROM entity_enrichment WHERE field_key NOT LIKE '\_%' ESCAPE '\' AND ` + enrichment,
+		// The value is hashed with its separators spelled as newlines, as they were stored
+		// before migration 0082 (HOLODEX-668): converting the separator is no change.
+		`SELECT entity_id, 'enrichment', provider || '/' || field_key, replace(value, char(31), char(10)) FROM entity_enrichment WHERE field_key NOT LIKE '\_%' ESCAPE '\' AND ` + enrichment,
 		`SELECT entity_id, 'curation', field_key || '/' || action, norm_value FROM metadata_curation WHERE ` + enrichment,
 		`SELECT entity_id, 'decision', field_key, source FROM field_source_decisions WHERE ` + enrichment,
 	}
