@@ -30,9 +30,8 @@
 		busy?: string;
 		// The page Sync is running: every row action disables; the popover stays readable.
 		syncing?: boolean;
-		// Unmatched "Match…" and the linked "Re-match…" both open EnrichPicker; Re-match
-		// flags itself so the picker shows the list even for a lone strong match (HOLODEX-418).
-		onenrich: (p: string, opts?: { rematch: boolean }) => void;
+		// Unmatched "Match…" and the linked "Re-match…" both open EnrichPicker.
+		onenrich: (p: string) => void;
 		onrefresh: (p: string) => void;
 		onclear: (p: string) => void;
 		footer?: Snippet;
@@ -143,7 +142,7 @@
 							<button
 								role="menuitem"
 								type="button"
-								onclick={() => act(() => onenrich(p, { rematch: true }))}
+								onclick={() => act(() => onenrich(p))}
 								class="block w-full rounded-theme px-3 py-1.5 text-left text-ink hover:bg-surface-2"
 							>
 								Re-match…

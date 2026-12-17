@@ -611,8 +611,10 @@ func (s *Service) Resolve(ctx context.Context, provider, entityType string, hint
 	if hint.ParseID {
 		if id, ok := ParseIDQuery(hint.Query, m.IDNamespaces, s.idLinkTemplates(ctx, m.IDNamespaces, entityType)); ok {
 			// F96 RD3: the ID replaces the words — a lookup, never also a search, so
-			// the video search hints go too (HOLODEX-671).
-			hint = Hint{ExternalIDs: []string{id}}
+			// the video search hints go too (HOLODEX-671). The ID also goes as the
+			// query: providers find a record from "<ns>:<id>" typed text, and many
+			// read only the query (HOLODEX-672).
+			hint = Hint{Query: id, ExternalIDs: []string{id}}
 			lookedUp = id
 		}
 	}

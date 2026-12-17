@@ -206,8 +206,9 @@ func TestServiceResolve_ParseIDQuery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
-	// HOLODEX-671: the ID goes alone — no fields or filename for the provider to search.
-	if want := `{"entity_type":"video","hint":{"external_ids":["tmdb:603"]}}`; gotBody != want {
+	// HOLODEX-671: no fields or filename for the provider to search. HOLODEX-672: the
+	// ID is also the query, since providers find a record from the typed text.
+	if want := `{"entity_type":"video","hint":{"query":"tmdb:603","external_ids":["tmdb:603"]}}`; gotBody != want {
 		t.Errorf("request body\n got %s\nwant %s", gotBody, want)
 	}
 	if len(res.Searched) != 1 || res.Searched[0] != "tmdb:603" {

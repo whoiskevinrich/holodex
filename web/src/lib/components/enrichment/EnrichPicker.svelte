@@ -10,7 +10,6 @@
 	import { moreLabel, searchedCaption } from '#lib/searchedCaption.ts';
 	import { collisionOpen, detailLabel, hasDetail } from '#lib/candidateDetail.ts';
 	import { SLOT_CLASS, showThumb, slotShape } from '#lib/candidateImage.ts';
-	import { autoApplyPick } from '#lib/autoApply.ts';
 	import { canSearch, enterAction } from '#lib/enrichPickerEnter.ts';
 	import { ApiError } from '#lib/api.ts';
 	import { providerErrorLine } from '#lib/providerError.ts';
@@ -25,8 +24,7 @@
 		dismiss,
 		onclose,
 		onapplied,
-		ondismissed,
-		autoApply = true
+		ondismissed
 	}: {
 		entityName: string;
 		/** The kind being matched — decides the candidate slot's box (HOLODEX-414): a
@@ -54,12 +52,6 @@
 		 *  callers with no per-provider dismissal UI of their own (the detail pages) can
 		 *  omit it — closing the picker is already handled by `onclose`. */
 		ondismissed?: () => void;
-		/** Whether the initial, entity-seeded search may auto-apply a lone strong match
-		 *  (RD1). Default on — an unattended first match shouldn't cost a click. A manual
-		 *  re-match (HOLODEX-418) passes `false`: the owner is overriding the current link,
-		 *  so the previous match is suspect by definition and the list must always show —
-		 *  especially when the provider is confident it was right. */
-		autoApply?: boolean;
 	} = $props();
 
 	// Seed the search box with the entity's name; we want the initial value only
@@ -107,13 +99,8 @@
 		// The search box, not Modal's first focusable (the ✕ button).
 		input?.focus();
 		input?.select();
-		// Auto-search the pre-filled name on open so a confident match shows
-		// immediately — the owner shouldn't have to retype the entity's own name.
-		// `auto` lets search() auto-apply a lone strong match without ever showing
-		// the list (RD1); only this initial, entity-seeded search qualifies — a
-		// search the owner typed themselves always waits for a manual pick — and
-		// only when the caller allows it (`autoApply`, off for a re-match).
-		if (query.trim().length >= 2) void search(query.trim(), autoApply);
+		// No search on open (HOLODEX-672): the seeded name waits for Enter like any
+		// other text, so opening the picker spends no provider calls.
 	});
 
 	// Typing never searches (F96 P0-5) — Enter does (onKey). The previous list stays
@@ -129,20 +116,18 @@
 		if (!canSearch(query)) candidates = [];
 	}
 
-	// "Search {provider} again" (HOLODEX-467): never auto-applies — the last match this
-	// provider offered was rejected, so it doesn't get to pick for the owner either.
+	// "Search {provider} again" (HOLODEX-467).
 	function retrySearch() {
 		const q = query.trim();
 		if (!canSearch(q) || loading) return;
-		void search(q, false, true);
+		void search(q, true);
 	}
 
-	// Guards against the unstaggered initial auto-search racing a user-typed one: if
-	// the owner edits the seeded name before the auto-search's resolve() returns, its
-	// (now-stale) response must neither clobber the newer candidate list nor auto-apply
-	// a match for an abandoned query.
+	// Guards against an earlier search racing a later one: if the owner searches again
+	// before the first resolve() returns, its (now-stale) response must not clobber the
+	// newer candidate list.
 	let searchId = 0;
-	async function search(q: string, auto = false, retry = false) {
+	async function search(q: string, retry = false) {
 		const id = ++searchId;
 		loading = true;
 		error = '';
@@ -162,12 +147,6 @@
 			open = collisionOpen(candidates); // same-label rows start open (handoff FR4)
 			failed = {};
 			active = 0;
-			// RD1: the initial, entity-seeded search auto-applies an unambiguous single
-			// strong match instead of making the owner confirm it — anything else (zero,
-			// multiple, or weaker candidates) falls through to the normal picker list.
-			// The rule itself lives in autoApply.ts so it is unit-tested.
-			const pick = autoApplyPick(candidates, auto);
-			if (pick) await confirm(pick);
 		} catch (e) {
 			if (id !== searchId) return;
 			// 409 on /resolve is only ever the RD4 dismissal: a state, not an error. A retry
