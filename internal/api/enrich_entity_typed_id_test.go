@@ -83,8 +83,8 @@ func TestEnrichEntityResolve_TypedID(t *testing.T) {
 			if code != http.StatusOK {
 				t.Fatalf("typed resolve = %d %v", code, body)
 			}
-			if h := fake.LastHint; h.Query != "" || len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
-				t.Errorf("typed 603: query %q, external_ids %v; want no query and [tmdb:603]", h.Query, h.ExternalIDs)
+			if h := fake.LastHint; h.Query != "tmdb:603" || len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
+				t.Errorf("typed 603: query %q, external_ids %v; want query tmdb:603 and [tmdb:603]", h.Query, h.ExternalIDs)
 			}
 			if s, _ := body["searched"].([]any); len(s) != 1 || s[0] != "tmdb:603" {
 				t.Errorf("searched = %v, want [tmdb:603]", body["searched"])

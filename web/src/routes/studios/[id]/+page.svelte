@@ -88,11 +88,7 @@
 	// than "not loaded yet" or "the fetch failed" (HOLODEX-88).
 	let sourcesLoaded = $state(false);
 	let pickerProvider = $state('');
-	// pickerRematch: the open picker is a ⋯ "Re-match…" — RD1 auto-apply is off so the
-	// owner always sees the list (HOLODEX-418); false for a first match / Refresh-all.
-	let pickerRematch = $state(false);
-	function openPicker(p: string, opts?: { rematch: boolean }) {
-		pickerRematch = !!opts?.rematch; // before pickerProvider: the picker mounts on it
+	function openPicker(p: string) {
 		pickerProvider = p;
 	}
 	let busy = $state('');
@@ -233,7 +229,7 @@
 		);
 	}
 
-	// EnrichPicker confirm (or its RD1 auto-apply): the dialog closes, so the page says
+	// EnrichPicker confirm: the dialog closes, so the page says
 	// what landed once the reload shows it (HOLODEX-86).
 	async function onApplied(fields: EnrichedField[], provider: string) {
 		await reloadDetail();
@@ -528,7 +524,6 @@
 		resolve={(prov, q, retry) => api.enrichStudioResolve(id, prov, q, retry)}
 		apply={(prov, extId) => api.enrichStudioApply(id, prov, extId)}
 		dismiss={(prov) => api.enrichDismiss('studio', id, prov)}
-		autoApply={!pickerRematch}
 		onclose={() => (pickerProvider = '')}
 		onapplied={onApplied}
 	/>

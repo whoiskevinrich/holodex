@@ -1,6 +1,6 @@
 // The Enrich picker's error line for a failed provider call (HOLODEX-87), pulled out of
 // EnrichPicker.svelte so the rule is unit-testable without a DOM — same split as
-// autoApply.ts. The handoff's "Provider unreachable" state
+// candidateDetail.ts. The handoff's "Provider unreachable" state
 // (docs/design/metadata-enrichment-handoff.md) names the provider instead of echoing the
 // server's generic 502 ("provider lookup failed") or a proxy's bodiless status line.
 import { ApiError } from './api.ts';

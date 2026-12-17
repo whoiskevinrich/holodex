@@ -121,8 +121,12 @@ volume of unambiguous confirmations, not the occasional real judgment call.
   **"Re-match…"** on a linked provider (RD7) **never** auto-applies: the owner is overriding the
   current link, so the previous match is suspect by definition, and the picker must show the list
   even (especially) when the provider returns exactly the same lone strong candidate — otherwise
-  Re-match silently re-applies the match the owner just said was wrong. `EnrichPicker` takes
-  `autoApply` (default `true`); the chips' Re-match path opens it with `false`.
+  Re-match silently re-applies the match the owner just said was wrong.
+  **Amended 2026-12-17 (HOLODEX-672):** the picker no longer searches when it opens, on the queue
+  or any detail page, so it never applies a match by itself. Each opening search could become
+  several provider requests the owner never asked for. The picker's opening text waits for Enter,
+  and the owner clicks the match ([F96](enrich-picker-id-search.md) RD7). The threshold above still
+  decides which candidate is labelled "Strong match".
 - **RD2 — Queue list/count is a zero-cost DB signal.** Membership = "this entity is missing an
   `entity_enrichment` row for at least one provider whose `entity_types` includes its type." No
   `/resolve` call happens until a row is opened; the badge count is the same query, count-only.
@@ -211,6 +215,9 @@ volume of unambiguous confirmations, not the occasional real judgment call.
     (HOLODEX-418).
   - Given two candidates both score `>= 0.85`, When resolved, Then neither auto-applies — the row
     shows "needs review" and opens the picker as today.
+  - **Amended 2026-12-17 (HOLODEX-672):** opening a queue row or a detail-page picker no longer
+    resolves anything (RD1's amendment). The picker opens on the entity's text and waits for
+    Enter. The owner then clicks the match, a lone strong one included.
 - **P0-3 — Auto-applied results are revertable via the existing decision model (F36).** No new
   undo mechanism; Keep/Revert on the affected fields is unchanged.
 - **P0-4 — "Not matched" dismissal (RD4/RD5).** `EnrichPicker` gains a **"None of these match"**
@@ -229,8 +236,10 @@ volume of unambiguous confirmations, not the occasional real judgment call.
     "the dismissal stands" and leaves the verdict, because "None of these match" is only offered
     over a non-empty list and a cleared verdict could not be restored.
     Handoff: [enrich-picker-undismiss-handoff.md](../design/enrich-picker-undismiss-handoff.md).
-  - Given `(video:7, tmdb)` is dismissed, When the owner reopens its picker, Then the dismissed
-    notice shows and no further `/resolve` fires until "Search tmdb again" or Enter; When that
+  - Given `(video:7, tmdb)` is dismissed, When the owner reopens its picker and presses Enter,
+    Then the dismissed notice shows, with no request to the provider (HOLODEX-672: the picker
+    no longer searches on open), and no further `/resolve` fires until "Search tmdb again" or
+    Enter; When that
     retry returns zero candidates, Then the dismissal stands; When it returns candidates, Then
     the list shows (not auto-applied) and the dismissal is gone.
 - **P0-5 — Refresh bypass (RD7).** `EnrichProviderChips`'s primary action becomes **Refresh**

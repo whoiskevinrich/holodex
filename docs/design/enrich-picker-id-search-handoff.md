@@ -32,7 +32,8 @@ the session: A was a separate ID control, B the ID-aware box, and C search on En
 
 | State | Status line (`text-xs text-muted`, aria-live) | Enter in the box |
 |---|---|---|
-| Open, first search running | "Searching {provider}…" | — |
+| **Open** (nothing searched yet; the box holds the opening text, selected) | **"Press Enter to search {provider}."** | **searches** |
+| Search running | "Searching {provider}…" | — |
 | Results shown for the box's text | "{n} match(es) — … press Enter to apply" | applies the highlighted match |
 | **Box edited, not searched** (mockup 1) | **"Press Enter to search {provider}."** | **searches** |
 | Under two characters, not all digits | "Type at least two characters to search." | nothing |
@@ -49,7 +50,9 @@ clears on the first keystroke, as it does today, so nothing claims the list matc
 
 - Enter's meaning depends on one thing only: whether the box's trimmed text is the text the current
   results were found for. While a search is running, Enter does nothing.
-- The search on open is unchanged, including auto-applying a lone strong match.
+- Opening the picker searches nothing (HOLODEX-672), on a detail page or a review-queue row. It
+  opens in the **Open** state above, with an empty list, and no match ever applies itself: a lone
+  strong match is still labelled "Strong match" and waits for a click or Enter.
 
 ## Tokens
 

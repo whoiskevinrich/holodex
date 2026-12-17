@@ -2,9 +2,8 @@
 	// One dense entity row in the Enrichment review queue (F47 S2/S3, ADR-066). Mirrors
 	// DuplicatePairRow's rhythm: a status chip per outstanding provider, plus one
 	// right-aligned row action derived from the chips' states (RD9) — "Review" opens
-	// EnrichPicker for the row's next outstanding provider (auto-apply-on-single-
-	// strong-match lives inside EnrichPicker itself, so both this row and the
-	// detail-page "Enrich" button get it for free); "Try again" clears a durable "not
+	// EnrichPicker for the row's next outstanding provider, which waits for Enter
+	// before it searches (HOLODEX-672); "Try again" clears a durable "not
 	// matched" dismissal and reopens the picker for it. Enrichment rows never
 	// disappear on resolve — they update chips in place and re-sort (handoff's
 	// Animation/Motion table). Tokens only.

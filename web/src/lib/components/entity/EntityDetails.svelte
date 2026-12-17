@@ -44,7 +44,7 @@
 		linked: (p: string) => boolean;
 		busy?: string;
 		refreshingAll?: boolean;
-		onenrich: (p: string, opts?: { rematch: boolean }) => void;
+		onenrich: (p: string) => void;
 		onrefresh: (p: string) => void;
 		onclear: (p: string) => void;
 		onrefreshall: () => void;

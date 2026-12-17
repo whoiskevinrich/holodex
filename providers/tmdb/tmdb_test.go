@@ -392,7 +392,7 @@ func TestTMDBResolveMovieUnknownTMDBID(t *testing.T) {
 	srv := fakeTMDB(t)
 	c := clientWith(srv)
 
-	cands, err := c.resolve(context.Background(), hintBody{ExternalIDs: []string{"tmdb:99999999"}}, "video")
+	cands, err := c.resolve(context.Background(), hintBody{Query: "tmdb:99999999", ExternalIDs: []string{"tmdb:99999999"}}, "video")
 	if err != nil {
 		t.Fatalf("resolve unknown id: %v", err)
 	}
@@ -407,12 +407,39 @@ func TestTMDBResolve_UnknownPersonAndCompanyID(t *testing.T) {
 	srv := fakeTMDB(t)
 	c := clientWith(srv)
 	for _, entity := range []string{"person", "studio"} {
-		cands, err := c.resolve(context.Background(), hintBody{ExternalIDs: []string{"tmdb:99999999"}}, entity)
+		cands, err := c.resolve(context.Background(), hintBody{Query: "tmdb:99999999", ExternalIDs: []string{"tmdb:99999999"}}, entity)
 		if err != nil {
 			t.Fatalf("%s: resolve unknown id: %v", entity, err)
 		}
 		if len(cands) != 0 {
 			t.Errorf("%s: candidates = %v, want none", entity, cands)
+		}
+	}
+}
+
+// HOLODEX-672: Holodex sends a typed ID as the query too. An unknown one must stay no
+// candidates, never fall through to a word search for "tmdb:…" that answers with noise.
+func TestTMDBResolve_TypedIDNeverSearched(t *testing.T) {
+	searches := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/search/") {
+			searches++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"results":[{"id":1,"title":"Noise","name":"Noise"}]}`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	c := clientWith(srv)
+	for _, entity := range []string{"video", "person", "studio"} {
+		h := hintBody{Query: "TMDB:99999999", ExternalIDs: []string{"tmdb:99999999"}}
+		cands, err := c.resolve(context.Background(), h, entity)
+		if err != nil {
+			t.Fatalf("%s: resolve: %v", entity, err)
+		}
+		if len(cands) != 0 || searches != 0 {
+			t.Errorf("%s: candidates = %v after %d searches, want none and no search", entity, cands, searches)
 		}
 	}
 }
