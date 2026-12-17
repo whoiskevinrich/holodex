@@ -3195,7 +3195,6 @@
 	{#if pickerProvider && video}
 		<EnrichPicker
 			entityType="video"
-			idSearch
 			entityName={enrichQueries[pickerProvider] ?? displayTitle}
 			provider={pickerProvider}
 			resolve={(prov, q, retry) => api.enrichVideoResolve(id, prov, q, retry)}

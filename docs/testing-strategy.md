@@ -7798,13 +7798,16 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 - The handler always sets the ID flag (seeded text read as an ID) → I3 fails.
 - The text query left on the wire beside the ID → I2 fails.
 - The sidecar returns its 404 instead of no candidates → I4 fails.
+- HOLODEX-667: the entity's own name read as an ID too → I5 fails.
 
 ### 51.5 QA
 
 `[agent]` done 2026-12-16 on `backend-stress` + `enrich-stub` (video 9146, Re-match… on `alpha`):
 the placeholder reads "by name or ID"; typing `603` sent no request and showed "Press Enter to search
-alpha."; Enter sent exactly one; the caption read "Searched alpha:603". HOLODEX-667: the same check on
-a person, a studio and a film picker. The stub ignores
+alpha."; Enter sent exactly one; the caption read "Searched alpha:603". HOLODEX-667, done the same day
+on studio 20406 with `twins`: the placeholder read "by name or ID", typing sent nothing, Enter sent
+one, and the caption read "Searched twins:603". The person and film pickers share the component, and
+I5 covers their handlers. The stub ignores
 `external_ids`, so the lookup itself is covered by I2–I4. Still to do, `[agent]`: on a stress-fixture video with the TMDB sidecar, open "Match…". Typing sends no `/resolve`
 (network log). Enter sends one. `603` lists one strong match with "Searched tmdb:603". A pasted TMDB
 link does the same. An unknown ID shows "No matches". Enter on the listed result applies it.

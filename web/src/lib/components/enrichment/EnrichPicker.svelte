@@ -26,8 +26,7 @@
 		onclose,
 		onapplied,
 		ondismissed,
-		autoApply = true,
-		idSearch = false
+		autoApply = true
 	}: {
 		entityName: string;
 		/** The kind being matched — decides the candidate slot's box (HOLODEX-414): a
@@ -37,8 +36,8 @@
 		entityType: EnrichEntityKind;
 		provider: string;
 		/** `searched` (ADR-095 D6) is what the provider actually asked upstream, in issue
-		 *  order — only the video resolver returns it; the person/studio/film callers'
-		 *  `{ candidates }` still satisfies this shape unchanged. `retry` (HOLODEX-467) is
+		 *  order, or the provider ID a typed ID was looked up as (F96 P0-3); every resolver
+		 *  may return it, and a caller without it still fits this shape. `retry` (HOLODEX-467) is
 		 *  "Search {provider} again" past a dismissal; a caller that drops it (the queue,
 		 *  which undismisses before it ever opens a picker) never reaches that state. */
 		resolve: (
@@ -61,9 +60,6 @@
 		 *  so the previous match is suspect by definition and the list must always show —
 		 *  especially when the provider is confident it was right. */
 		autoApply?: boolean;
-		/** The box also takes a provider ID or page link (F96) — the server reads it;
-		 *  this only says so in the placeholder. Video only for now (HOLODEX-667). */
-		idSearch?: boolean;
 	} = $props();
 
 	// Seed the search box with the entity's name; we want the initial value only
@@ -297,7 +293,7 @@
 			role="combobox"
 			aria-expanded={candidates.length > 0}
 			aria-controls={listId}
-			placeholder={idSearch ? `Search ${provider} by name or ID…` : `Search ${provider} by name…`}
+			placeholder="Search {provider} by name or ID…"
 			class="w-full rounded-theme border border-rule bg-surface px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
 		/>
 

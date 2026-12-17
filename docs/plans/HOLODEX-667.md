@@ -4,11 +4,11 @@ key: HOLODEX-667
 status: in-progress
 profile: feature
 depends-on: [HOLODEX-666]
-release_note:
+release_note: The person, studio and film match pickers now take a provider ID or a pasted provider page link, the same as the video picker.
 approved:
   design:
     on: 2026-12-16
-    at: PENDING
+    at: 69d90b01
 ---
 
 # HOLODEX-667 · Search by ID in the person, studio and film pickers
@@ -26,17 +26,20 @@ person, studio and film pickers" (2026-12-16).
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] ParseID on the person, studio and film resolve handlers; TMDB person and company unknown ids — `internal/api/enrich.go`
-2. [ ] [frontend] Drop the idSearch prop, so every picker says "by name or ID" — `web/src/lib/components/enrichment/EnrichPicker.svelte`
-3. [ ] [—] Sweep HOLODEX-667 to Done on merge — `docs/plans/HOLODEX-667.md`
+1. [ ] [—] Sweep HOLODEX-667 to Done on merge — `docs/plans/HOLODEX-667.md`
+2. [ ] [—] Review-queue video picker can read its opening search as an ID → HOLODEX-669
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-16 · build
+- skills: code-review, holodex-ship
+- handoff: Built and verified: the person, studio and film handlers read typed IDs, unknown TMDB person and company ids return no candidates, and every picker says "by name or ID". The PR is next, then merge.
 
 ### 2026-12-16 · design for the other pickers
 - skills: holodex-jira

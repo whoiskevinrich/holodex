@@ -401,6 +401,22 @@ func TestTMDBResolveMovieUnknownTMDBID(t *testing.T) {
 	}
 }
 
+// F96 P0-4, HOLODEX-667 (testing-strategy §51 I6): an unknown TMDB person or company
+// id is no candidates, not an error.
+func TestTMDBResolve_UnknownPersonAndCompanyID(t *testing.T) {
+	srv := fakeTMDB(t)
+	c := clientWith(srv)
+	for _, entity := range []string{"person", "studio"} {
+		cands, err := c.resolve(context.Background(), hintBody{ExternalIDs: []string{"tmdb:99999999"}}, entity)
+		if err != nil {
+			t.Fatalf("%s: resolve unknown id: %v", entity, err)
+		}
+		if len(cands) != 0 {
+			t.Errorf("%s: candidates = %v, want none", entity, cands)
+		}
+	}
+}
+
 func TestTMDBResolveMovieByIMDBID(t *testing.T) {
 	srv := fakeTMDB(t)
 	c := clientWith(srv)
