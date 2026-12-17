@@ -997,7 +997,7 @@ export const api = {
 	// once the search returns candidates — EnrichPicker's "Search {provider} again". Same
 	// on all four resolve methods; omitted from the body unless set.
 	enrichResolve: (personId: number, provider: string, query: string, retry = false) =>
-		sendAuthed<{ candidates: EnrichCandidate[] }>('POST', `/people/${personId}/enrich/resolve`, {
+		sendAuthed<{ candidates: EnrichCandidate[]; searched?: string[] }>('POST', `/people/${personId}/enrich/resolve`, {
 			provider,
 			query,
 			...(retry && { retry })
@@ -1041,7 +1041,7 @@ export const api = {
 	// owner-gated. Studios have no file → no writeback and no relink (a studio-entity
 	// enrich changes the studio's own fields, not the video → studio links).
 	enrichStudioResolve: (studioId: number, provider: string, query: string, retry = false) =>
-		sendAuthed<{ candidates: EnrichCandidate[] }>('POST', `/studios/${studioId}/enrich/resolve`, {
+		sendAuthed<{ candidates: EnrichCandidate[]; searched?: string[] }>('POST', `/studios/${studioId}/enrich/resolve`, {
 			provider,
 			query,
 			...(retry && { retry })
@@ -1063,7 +1063,7 @@ export const api = {
 	// Registered server-side only when films_enabled, so these 404 with films off; the
 	// film detail page cannot render without a film, so no separate client gate exists.
 	enrichFilmResolve: (filmId: number, provider: string, query: string, retry = false) =>
-		sendAuthed<{ candidates: EnrichCandidate[] }>('POST', `/films/${filmId}/enrich/resolve`, {
+		sendAuthed<{ candidates: EnrichCandidate[]; searched?: string[] }>('POST', `/films/${filmId}/enrich/resolve`, {
 			provider,
 			query,
 			...(retry && { retry })

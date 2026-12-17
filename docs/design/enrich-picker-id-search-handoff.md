@@ -10,17 +10,21 @@ ID, and when Enter searches. This doc covers only what the owner sees.
 No new control. `EnrichPicker` keeps its one search box. It changes in two ways:
 
 1. **Typing no longer searches.** Enter does. The status line tells the owner so.
-2. **The video picker's box also takes an ID or a provider page link.** Its placeholder says so, and
-   the existing "Searched" caption reads the looked-up ID back.
+2. **Every picker's box also takes an ID or a provider page link** (video, then person, studio and
+   film in HOLODEX-667). Its placeholder says so, and the existing "Searched" caption reads the
+   looked-up ID back.
+
+The mockup draws the video picker. A person, studio or film picker is the same control with that
+kind's candidate slot, so it needs no drawing of its own.
 
 Approved by the owner on 2026-12-16 as options B and C. The options were drawn side by side in
 the session: A was a separate ID control, B the ID-aware box, and C search on Enter.
 
 ## Components and props
 
-- `EnrichPicker.svelte` (`web/src/lib/components/enrichment/`): one new optional prop, `idSearch`
-  (default `false`). When it's on, the placeholder reads "Search {provider} by name or ID…". The media
-  page mounts it with `idSearch`, and the person, studio and film pages don't.
+- `EnrichPicker.svelte` (`web/src/lib/components/enrichment/`): no new props. The placeholder reads
+  "Search {provider} by name or ID…" in every mount: the media, person, studio and film pages, and
+  the enrichment review queue's rows.
 - Everything else is reused as it is: the status line, the "Searched" caption (`searchedCaption`),
   the candidate rows, and the dismissed notice with "Search {provider} again".
 

@@ -7,7 +7,7 @@ import (
 
 var (
 	digitsRe    = regexp.MustCompile(`^\d+$`)
-	imdbTitleRe = regexp.MustCompile(`^(?i:tt)\d+$`)
+	imdbTitleRe = regexp.MustCompile(`^(?i:tt|nm)\d+$`) // an IMDb title or name id
 	digitSlugRe = regexp.MustCompile(`^(\d+)-`)
 )
 

@@ -5,7 +5,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"holodex/internal/enrich"
 	"holodex/internal/model"
 )
 
@@ -33,7 +32,8 @@ func (h *Handlers) filmEnrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	if _, err := h.repo.GetFilm(r.Context(), id); err != nil {
+	f, err := h.repo.GetFilm(r.Context(), id)
+	if err != nil {
 		h.filmLookupError(w, err)
 		return
 	}
@@ -41,7 +41,7 @@ func (h *Handlers) filmEnrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityFilm, enrich.Hint{Query: body.Query})
+	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityFilm, typedHint(body.Query, f.Name, f.DisplayName))
 	if err != nil {
 		h.providerError(w, "film enrich resolve failed", body.Provider, err, "provider lookup failed")
 		return
@@ -49,7 +49,7 @@ func (h *Handlers) filmEnrichResolve(w http.ResponseWriter, r *http.Request) {
 	if !h.clearDismissalOnMatch(w, r, model.EnrichEntityFilm, id, body.Provider, dismissed, len(res.Candidates)) {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"candidates": res.Candidates})
+	writeJSON(w, http.StatusOK, res)
 }
 
 // filmEnrichApply fetches and stores provider enrichment for a film. Unlike the video

@@ -26,6 +26,8 @@ func TestParseIDQuery(t *testing.T) {
 		{"tt id to imdb", "tt0133093", ns, "imdb:tt0133093", true},
 		{"tt id, upper case", "TT0133093", ns, "imdb:tt0133093", true},
 		{"imdb namespace, upper-case tt", "IMDB:TT0133093", ns, "imdb:tt0133093", true},
+		{"nm id to imdb", "nm0000206", ns, "imdb:nm0000206", true},
+		{"a person link is words to a film's templates", "https://www.imdb.com/name/nm0000206/", ns, "", false},
 		{"tt id without imdb declared", "tt0133093", []string{"tmdb"}, "", false},
 		{"tmdb link with slug", "https://www.themoviedb.org/movie/603-the-matrix", ns, "tmdb:603", true},
 		{"tmdb link, http and no www", "http://themoviedb.org/movie/603?language=en", ns, "tmdb:603", true},
@@ -43,5 +45,19 @@ func TestParseIDQuery(t *testing.T) {
 				t.Errorf("ParseIDQuery(%q) = %q, %v; want %q, %v", c.q, got, ok, c.want, c.ok)
 			}
 		})
+	}
+
+	// HOLODEX-667: the person kind's own templates read a person link.
+	person := map[string]string{
+		"tmdb": "https://www.themoviedb.org/person/{id}",
+		"imdb": "https://www.imdb.com/name/{id}/",
+	}
+	for q, want := range map[string]string{
+		"https://www.imdb.com/name/nm0000206/":                "imdb:nm0000206",
+		"https://www.themoviedb.org/person/6384-keanu-reeves": "tmdb:6384",
+	} {
+		if got, ok := ParseIDQuery(q, ns, person); !ok || got != want {
+			t.Errorf("person ParseIDQuery(%q) = %q, %v; want %q", q, got, ok, want)
+		}
 	}
 }
