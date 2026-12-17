@@ -78,7 +78,10 @@ core never builds a request URL from provider or file data.
   redirects are not followed (`CheckRedirect` returns the 30x as final), at most 5 same-host hops;
   bodies capped at `maxResponseBytes` (1 MiB); request timeout bounded.
 - **Untrusted responses:** values are length-capped (`maxFieldLen`) and run through `SanitizeValue`; a
-  malformed response fails that one fetch, not the server. Core holds no upstream API keys and never
+  malformed response fails that one fetch, not the server. `SanitizeValue` removes control
+  characters and turns a line break into a space, so a name or id can't fake an extra line. A
+  `long_text` field is the one exception and keeps `\n`
+  ([metadata-providers.md](metadata-providers.md#unit-separator-between-stored-multi-values)). Core holds no upstream API keys and never
   serializes a `base_url` to the client.
 - **Enrichment is on demand only.** Every enrich route sits behind the owner gate and there is no
   enrichment scheduler, so provider egress only ever happens because the owner asked.

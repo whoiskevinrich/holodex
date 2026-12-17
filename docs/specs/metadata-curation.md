@@ -242,8 +242,9 @@ survives re-fetch — answer: persistent suppression).
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | F30.6a | All curation + writeback endpoints behind `requireOwner` ([security-perimeter.md](../architecture/security-perimeter.md)) | Token-less/non-owner client gets `401`; controls hidden in the SPA |
-| F30.6b | Manual values are untrusted input: length-capped and sanitized before storage/write | Over-long or control-character input rejected/sanitized; consistent with F22.9b provider-value handling |
+| F30.6b | Manual values are untrusted input: length-capped and sanitized before storage/write | Over-long or control-character input rejected/sanitized; consistent with F22.9b provider-value handling. The one exception is a line break in a long-text field (F30.6d) |
 | F30.6c | No new outbound network surface introduced by curation | Curation is local DB only; image writeback continues to use the existing https-only, size-capped downloader ([security-perimeter.md](../architecture/security-perimeter.md) asset-host allowlist applies to image fields) |
+| F30.6d | Long-text fields (a video's summary, a film's description, a person's bio) keep their line breaks, whether they come from the file, from a provider or from the owner's typing. The line breaks survive storage, display, writeback to the file and undo | A multi-line value typed in the editor shows on the page with its line breaks. It is written to the file with them and reads back unchanged after a rescan. Windows line endings become plain line breaks. Tabs and other control characters are still removed. Every field that is not long text still turns a line break into a space. A long-text value is never split into several values, and undo restores it whole |
 
 ### F30.7 — Testability / CI
 
