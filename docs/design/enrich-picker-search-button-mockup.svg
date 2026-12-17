@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Archivo, sans-serif" role="img">
+  <title>Enrich picker Search button, three states (HOLODEX-673)</title>
+  <desc>The Search button beside the search box: enabled for unsearched text, disabled while searching, disabled once results show for the box's text.</desc>
+  <rect width="960" height="300" fill="#0c0a09"/>
+  <g transform="translate(16 16)">
+    <text x="0" y="12" fill="#9b9082" font-size="12">1 · Unsearched text: Search enabled</text>
+    <rect x="0" y="24" width="296" height="160" fill="#15110e" stroke="#2a2622"/>
+    <text x="14" y="54" fill="#f3ece1" font-family="Fraunces, serif" font-size="17">Enrich from provider-1</text>
+    <rect x="14" y="70" width="196" height="32" rx="2" fill="#15110e" stroke="#e8a33d"/>
+    <text x="24" y="91" fill="#f3ece1" font-size="13">Jane Doe</text>
+    <rect x="218" y="70" width="64" height="32" rx="2" fill="none" stroke="#e8a33d"/>
+    <text x="250" y="91" fill="#e8a33d" font-size="13" text-anchor="middle">Search</text>
+    <text x="14" y="124" fill="#9b9082" font-size="12">Press Enter to search provider-1.</text>
+  </g>
+  <g transform="translate(332 16)">
+    <text x="0" y="12" fill="#9b9082" font-size="12">2 · Searching: disabled</text>
+    <rect x="0" y="24" width="296" height="160" fill="#15110e" stroke="#2a2622"/>
+    <text x="14" y="54" fill="#f3ece1" font-family="Fraunces, serif" font-size="17">Enrich from provider-1</text>
+    <rect x="14" y="70" width="196" height="32" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="24" y="91" fill="#f3ece1" font-size="13">Jane Doe</text>
+    <rect x="218" y="70" width="64" height="32" rx="2" fill="none" stroke="#2a2622"/>
+    <text x="250" y="91" fill="#9b9082" font-size="13" text-anchor="middle">Search</text>
+    <text x="14" y="124" fill="#9b9082" font-size="12">Searching provider-1…</text>
+  </g>
+  <g transform="translate(648 16)">
+    <text x="0" y="12" fill="#9b9082" font-size="12">3 · Results for this text: disabled (Enter applies)</text>
+    <rect x="0" y="24" width="296" height="200" fill="#15110e" stroke="#2a2622"/>
+    <text x="14" y="54" fill="#f3ece1" font-family="Fraunces, serif" font-size="17">Enrich from provider-1</text>
+    <rect x="14" y="70" width="196" height="32" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="24" y="91" fill="#f3ece1" font-size="13">Jane Doe</text>
+    <rect x="218" y="70" width="64" height="32" rx="2" fill="none" stroke="#2a2622"/>
+    <text x="250" y="91" fill="#9b9082" font-size="13" text-anchor="middle">Search</text>
+    <text x="14" y="124" fill="#9b9082" font-size="12">1 match — click or press Enter to apply</text>
+    <rect x="14" y="136" width="268" height="40" fill="#181310"/>
+    <rect x="14" y="136" width="2" height="40" fill="#e8a33d"/>
+    <text x="26" y="161" fill="#f3ece1" font-size="13">Jane Doe</text>
+    <text x="272" y="161" fill="#e8a33d" font-size="12" text-anchor="end">Strong match</text>
+  </g>
+</svg>

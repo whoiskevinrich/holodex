@@ -43,10 +43,11 @@ searched as words.
 | RD1 | Only text the owner typed is read as an ID. The text the picker opens with, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening text, and so does a video's own title, which the review queue opens its picker on. | A film whose title is a number ("1917") still finds itself by name when the owner presses Enter on the text the picker opens with. |
 | RD2 | A bare number is an ID of the provider's **own** kind, the first kind it declares. To a provider declaring `tmdb` then `imdb`, `603` means `tmdb:603`. | The owner's ask: `603` is the same as `tmdb:603`. |
 | RD3 | A recognised ID is looked up instead of searched, never as well as searched. | A word search for "tmdb:603" spends a request on noise. |
-| RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key and no new button. The owner can't press Enter to apply a list that belongs to different text. |
+| RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key decides. The owner can't press Enter to apply a list that belongs to different text. |
 | RD5 | A typed number is always an ID, even when it is also a film's title, unless it is exactly the record's own name (RD1). | The owner's call. To find "1917" by name, press Enter on the text the picker opens with (RD1), or add a word ("1917 film"). |
 | RD6 | The provider gets a recognised ID as its search text too, written `kind:value`, besides the ID itself. | The owner's providers find a record from that typed text. Sending only the ID left them with nothing to search, so a typed ID found nothing (HOLODEX-672). |
 | RD7 | Opening a picker searches nothing, anywhere: the text it opens with waits for Enter, and no match is ever applied without the owner's click. | Each opening search, with a video's details and file name, could become several provider requests the owner never asked for (HOLODEX-672). The cost is one click on a clear match. |
+| RD8 | A **Search** button beside the box does what Enter does when Enter searches, in every picker (HOLODEX-673). Where Enter would apply the highlighted match instead, the button is disabled. | The owner asked for a visible way to search. A button labelled Search that applied a match would surprise. |
 
 ## Requirements
 
@@ -89,6 +90,10 @@ searched as words.
     one.
   - "None of these match" keeps its own "Search {provider} again" button. Enter there is that button,
     as before.
+  - The **Search** button beside the box (RD8) searches whenever Enter would search, including
+    "Search {provider} again" for a dismissed provider. It is disabled while a search runs, under two
+    characters (unless all digits), and while results show for the box's text. A click puts focus
+    back in the box.
 - **P0-6 — The prompt says what Enter does.** While the box holds text that hasn't been searched, the
   status line reads "Press Enter to search {provider}." Every picker's placeholder reads
   "Search {provider} by name or ID…".
