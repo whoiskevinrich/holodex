@@ -86,7 +86,7 @@ gives nothing over a separator that cannot occur in a value. **Rejected:** writi
 (`\n` or `/n`) into the file tag. The containers already hold real line breaks, other players would
 show the marker as text, and `/` is a multi-value split character on read.
 
-Decided in: pending squash (HOLODEX-668).
+Decided in [`1b2853b8`](https://github.com/whoiskevinrich/holodex/commit/1b2853b8) (HOLODEX-668).
 
 ## Field hints in `/describe`, persisted for the read path
 
