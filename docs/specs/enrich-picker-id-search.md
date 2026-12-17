@@ -1,7 +1,7 @@
 # Spec: Enrichment picker — search by ID, and search on Enter (F96)
 
 **Status**: Approved
-**Phase**: Stories (Jira [HOLODEX-666](https://whoiskevinrich.atlassian.net/browse/HOLODEX-666) video picker, [HOLODEX-667](https://whoiskevinrich.atlassian.net/browse/HOLODEX-667) person, studio and film pickers)
+**Phase**: Stories (Jira [HOLODEX-666](https://whoiskevinrich.atlassian.net/browse/HOLODEX-666) video picker, [HOLODEX-667](https://whoiskevinrich.atlassian.net/browse/HOLODEX-667) person, studio and film pickers; [HOLODEX-672](https://whoiskevinrich.atlassian.net/browse/HOLODEX-672) the ID as search text, and no search on open)
 **Owner**: Project owner
 **Date**: 2026-12-16
 
@@ -29,7 +29,7 @@ searched as words.
 
 1. A known provider ID, or a pasted provider page link, finds its record in **one** request. The
    owner still confirms it before it is applied.
-2. Typing in any enrichment picker sends **no** request until the owner asks for one.
+2. Opening or typing in any enrichment picker sends **no** request until the owner asks for one.
 
 ## Non-Goals
 
@@ -40,11 +40,13 @@ searched as words.
 
 | # | Decision | Why |
 |---|---|---|
-| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening search, and so does a video's own title, which the review queue opens its picker on. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
+| RD1 | Only text the owner typed is read as an ID. The text the picker opens with, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening text, and so does a video's own title, which the review queue opens its picker on. | A film whose title is a number ("1917") still finds itself by name when the owner presses Enter on the text the picker opens with. |
 | RD2 | A bare number is an ID of the provider's **own** kind, the first kind it declares. To a provider declaring `tmdb` then `imdb`, `603` means `tmdb:603`. | The owner's ask: `603` is the same as `tmdb:603`. |
 | RD3 | A recognised ID is looked up instead of searched, never as well as searched. | A word search for "tmdb:603" spends a request on noise. |
 | RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key and no new button. The owner can't press Enter to apply a list that belongs to different text. |
-| RD5 | A typed number is always an ID, even when it is also a film's title, unless it is exactly the record's own name (RD1). | The owner's call. To find "1917" by name, open the picker on the video (RD1), or add a word ("1917 film"). |
+| RD5 | A typed number is always an ID, even when it is also a film's title, unless it is exactly the record's own name (RD1). | The owner's call. To find "1917" by name, press Enter on the text the picker opens with (RD1), or add a word ("1917 film"). |
+| RD6 | The provider gets a recognised ID as its search text too, written `kind:value`, besides the ID itself. | The owner's providers find a record from that typed text. Sending only the ID left them with nothing to search, so a typed ID found nothing (HOLODEX-672). |
+| RD7 | Opening a picker searches nothing, anywhere: the text it opens with waits for Enter, and no match is ever applied without the owner's click. | Each opening search, with a video's details and file name, could become several provider requests the owner never asked for (HOLODEX-672). The cost is one click on a clear match. |
 
 ## Requirements
 
@@ -65,7 +67,8 @@ searched as words.
   Anything else is searched as words, exactly as before.
 - **P0-2 — One lookup, nothing else.** A recognised ID is looked up by itself (RD3). It replaces any
   ID Holodex read from the file's name for that search. None of the video's details, such as its
-  title, actors or file name, go with it, so the provider has nothing to search. When the provider
+  title, actors or file name, go with it. The provider gets the ID twice: as its search text,
+  written `kind:value` (so `603` reaches it as `tmdb:603`), and as the ID to look up (RD6). When the provider
   still returns other records beside the one with that exact ID, the picker lists only the exact one.
   When no record carries that exact ID, for example when an IMDb ID comes back as the provider's own
   record, every record it returned is listed.
@@ -76,7 +79,11 @@ searched as words.
   film, person or company.
 - **P0-5 — Search on Enter, in every enrichment picker.** Typing never sends a request. Enter searches
   the box's text when no results for that text are showing (RD4).
-  - The picker still searches once when it opens, so a confident match can still apply itself.
+  - Opening the picker sends no request either (RD7). The box holds the record's name, or Holodex's
+    search text for a video, and the status line asks for Enter. Pressing Enter on that text searches
+    exactly as the opening search used to, the video's details included. No match applies itself.
+  - A provider the owner marked "None of these match" shows that notice once Enter is pressed. That
+    costs no provider request.
   - The two-character minimum stays, except that any all-digit text can be searched.
   - Results from the previous search stay listed while the owner edits, and a click still applies
     one.

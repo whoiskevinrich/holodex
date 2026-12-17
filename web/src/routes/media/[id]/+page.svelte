@@ -178,11 +178,7 @@
 	// than "not loaded yet" or "the fetch failed" (HOLODEX-88).
 	let sourcesLoaded = $state(false);
 	let pickerProvider = $state('');
-	// pickerRematch: the open picker is a ⋯ "Re-match…" — RD1 auto-apply is off so the
-	// owner always sees the list (HOLODEX-418); false for a first match / Refresh-all.
-	let pickerRematch = $state(false);
-	function openPicker(p: string, opts?: { rematch: boolean }) {
-		pickerRematch = !!opts?.rematch; // before pickerProvider: the picker mounts on it
+	function openPicker(p: string) {
 		pickerProvider = p;
 	}
 	let enrichBusy = $state('');
@@ -3204,7 +3200,6 @@
 				writtenBackProvider = res.written_back ? prov : '';
 				return res;
 			}}
-			autoApply={!pickerRematch}
 			onclose={() => (pickerProvider = '')}
 			onapplied={onApplied}
 		/>

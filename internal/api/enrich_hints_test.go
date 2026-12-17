@@ -184,8 +184,8 @@ func TestEnrichVideoResolve_TypedID(t *testing.T) {
 	if code, body := postTok(t, url, "s3cret", map[string]any{"provider": "studioed", "query": "603"}); code != http.StatusOK {
 		t.Fatalf("resolve = %d %s", code, body)
 	}
-	if h := studioed.LastHint; h.Query != "" || len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
-		t.Errorf("typed 603: query %q, external_ids %v; want no query and [tmdb:603]", h.Query, h.ExternalIDs)
+	if h := studioed.LastHint; h.Query != "tmdb:603" || len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
+		t.Errorf("typed 603: query %q, external_ids %v; want query tmdb:603 and [tmdb:603]", h.Query, h.ExternalIDs)
 	}
 
 	const seed = "Acme Pictures Ada Lovelace 2023"

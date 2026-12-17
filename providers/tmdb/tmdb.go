@@ -289,6 +289,19 @@ func (c *tmdbClient) resolve(ctx context.Context, h hintBody, entityType string)
 	}
 }
 
+// queryIsID reports whether the query is one of the hint's own external IDs: the
+// owner's typed ID, which Holodex also sends as the query (contract §2.3). It was
+// looked up above, so it is never searched as words — an unknown ID stays "no
+// candidates" rather than a text search for "tmdb:…".
+func queryIsID(h hintBody) bool {
+	for _, id := range h.ExternalIDs {
+		if strings.EqualFold(h.Query, id) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *tmdbClient) resolvePerson(ctx context.Context, h hintBody) ([]candidate, error) {
 	// Embedded-ID path: fast and deterministic.
 	for _, id := range h.ExternalIDs {
@@ -326,7 +339,7 @@ func (c *tmdbClient) resolvePerson(ctx context.Context, h hintBody) ([]candidate
 			}
 		}
 	}
-	if h.Query == "" {
+	if h.Query == "" || queryIsID(h) {
 		return []candidate{}, nil
 	}
 	return c.searchPerson(ctx, h.Query)
@@ -391,7 +404,7 @@ func (c *tmdbClient) resolveMovie(ctx context.Context, h hintBody, entityType st
 			}
 		}
 	}
-	if h.Query == "" {
+	if h.Query == "" || queryIsID(h) {
 		return []candidate{}, nil
 	}
 	title, year := parseReleaseFilename(h.Query)
@@ -1113,7 +1126,7 @@ func (c *tmdbClient) resolveStudio(ctx context.Context, h hintBody) ([]candidate
 			ImageURL:       tmdbThumbURL(det.LogoPath),
 		}}, nil
 	}
-	if h.Query == "" {
+	if h.Query == "" || queryIsID(h) {
 		return []candidate{}, nil
 	}
 	return c.searchCompany(ctx, h.Query)

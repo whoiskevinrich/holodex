@@ -7763,7 +7763,7 @@ deleting the decision restores the film default. The fixture files carry no Albu
 the write itself fails there; G1 covers it. `[human]`: on a real MKV and MP4, write a collection,
 re-scan, then remove it and re-scan.
 
-## 51. Enrichment picker: search by ID, and search on Enter (F96, HOLODEX-666, HOLODEX-667, HOLODEX-669, HOLODEX-671)
+## 51. Enrichment picker: search by ID, and search on Enter (F96, HOLODEX-666, HOLODEX-667, HOLODEX-669, HOLODEX-671, HOLODEX-672)
 
 Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 [enrich-picker-id-search-handoff.md](design/enrich-picker-id-search-handoff.md).
@@ -7775,19 +7775,22 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 3. A pasted link is misread, for example the slug kept or another site's link accepted.
 4. Enter applies a stale list instead of searching the edited text (RD4).
 5. Typing still sends requests.
+6. A typed ID reaches the provider without its text, so a provider that finds records from the query finds nothing (RD6).
+7. Opening a picker still searches, spending provider requests nobody asked for (RD7).
 
 ### 51.2 Backend (`go test ./...`)
 
 | # | Test | Covers |
 |---|---|---|
 | I1 | `TestParseIDQuery` (`internal/enrich/idquery_test.go`). Table: `ns:value` for a declared namespace in any case, an undeclared namespace refused, a bare number to the first namespace, no namespaces refused, `tt…` or `nm…` to imdb only when declared, a TMDB link with slug, an IMDb link with query string and no `www`, another host refused, plain text refused, spaces refused. | risk 3 |
-| I2 | `TestResolve_ParseIDQuery` (`internal/enrich`, fake provider). With the flag on, a typed `603` reaches the provider as `external_ids: ["tmdb:603"]` and no query, and `searched` reports the ID. With the flag off, the same text goes out as a query. | risks 1–2 |
+| I2 | `TestResolve_ParseIDQuery` (`internal/enrich`, fake provider). With the flag on, a typed `603` reaches the provider as `query: "tmdb:603"` and `external_ids: ["tmdb:603"]` (HOLODEX-672), and `searched` reports the ID. With the flag off, the same text goes out as a query. | risks 1–2, 6 |
 | I3 | `TestEnrichVideoResolve_TypedID` (`internal/api`). A typed `603` is looked up by ID. The seeded query is never read as an ID, even when it is all digits. | risk 1 |
 | I4 | `TestResolveMovie_UnknownTMDBID` (`providers/tmdb`). A 404 from the details call gives no candidates, not an error. | P0-4 |
-| I5 | `TestEnrichEntityResolve_TypedID` (`internal/api`, HOLODEX-667). For a person, a studio and a film, a typed `603` reaches the provider as `external_ids: ["tmdb:603"]` with no query, and the response carries `searched`. Text equal to the entity's own name is searched as words, even when the name is all digits. | risk 1, P0-3 |
+| I5 | `TestEnrichEntityResolve_TypedID` (`internal/api`, HOLODEX-667). For a person, a studio and a film, a typed `603` reaches the provider as `external_ids: ["tmdb:603"]` with `tmdb:603` as the query (HOLODEX-672), and the response carries `searched`. Text equal to the entity's own name is searched as words, even when the name is all digits. | risk 1, P0-3 |
 | I6 | `TestTMDBResolve_UnknownPersonAndCompanyID` (`providers/tmdb`, HOLODEX-667). An unknown `tmdb:` person or company id gives no candidates, not an error. | P0-4 |
 | I7 | `TestServiceResolve_ParseIDQuery` (`internal/enrich`, HOLODEX-671). The looked-up ID goes out with no `fields` or `filename`. When the provider returns the exact ID among others, only the exact one comes back; with no exact hit, every candidate stays. | P0-2 |
 | I8 | `TestEnrichVideoResolve_QueueTitleNotID` (`internal/api`, HOLODEX-669). A video titled `1917`, opened from the review queue, searches `1917` as words even though its provider pattern renders more; typed `603` on it is still `tmdb:603`. | RD1 |
+| I9 | `TestTMDBResolve_TypedIDNeverSearched` (`providers/tmdb`, HOLODEX-672). For a video, a person and a studio, an unknown ID sent as both query and external ID (query in another letter case) gives no candidates and makes no search request. | P0-4, RD6 |
 
 ### 51.3 Frontend (`cd web && npm run test`)
 
@@ -7803,6 +7806,9 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 - HOLODEX-667: the entity's own name read as an ID too → I5 fails.
 - HOLODEX-671: the exact-ID filter removed, or the video hints kept beside the ID → I7 fails.
 - HOLODEX-669: the video handler without its own-title check → I8 fails.
+- HOLODEX-672 (run 2026-12-17): the query dropped from the ID hint again → I2 fails; the sidecar's
+  query-is-the-ID guard removed → I9 fails. RD7, no search on open, has no unit test (no component
+  harness): §51.5 covers it.
 
 ### 51.5 QA
 
@@ -7816,6 +7822,12 @@ I5 covers their handlers. The stub ignores
 (network log). Enter sends one. `603` lists one strong match with "Searched tmdb:603". A pasted TMDB
 link does the same. An unknown ID shows "No matches". Enter on the listed result applies it.
 `[human]`: match a real film by pasting its TMDB link.
+
+HOLODEX-672, `[agent]`: on a video's details page and on a review-queue row, opening the picker sends
+no `/resolve` (network log) and the status line reads "Press Enter to search {provider}."; Enter on
+the opening text sends one, with the video's details; typing `603` and Enter sends one whose hint
+carries `query` and `external_ids` both `{provider}:603`. `[human]`: in production, `<provider>:<id>`
+and a bare `<id>` each find their record.
 
 ## 52. Line breaks in long-text fields (HOLODEX-668)
 
