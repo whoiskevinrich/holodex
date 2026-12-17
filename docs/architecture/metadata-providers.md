@@ -45,7 +45,7 @@ Decided in [`1a1d63a2`](https://github.com/whoiskevinrich/holodex/commit/1a1d63a
 ## `entity_enrichment` as an additive shadow store
 
 Provider values persist in `entity_enrichment`, one row per `(entity_type, entity_id, provider,
-field_key)` with `value` (multi-values newline-joined), `external_id` (the confirmed match, so a
+field_key)` with `value` (multi-values joined by the unit separator, see below), `external_id` (the confirmed match, so a
 re-enrich skips identity) and `fetched_at`. It sits apart from the file-extracted tables: a rescan
 never touches it and it is never flattened into the file layer.
 
@@ -59,6 +59,34 @@ never touches it and it is never flattened into the file layer.
   a provider obligation, not a `CHECK` constraint.
 
 Decided in [`1bc88c80`](https://github.com/whoiskevinrich/holodex/commit/1bc88c80).
+
+## Unit separator between stored multi-values
+
+A multi-value field is stored in one `TEXT` column, with its values joined by the ASCII unit
+separator `U+001F`. That covers the `entity_enrichment.value` column, the writeback audit value and
+the undo snapshot's `prior_value` ([writeback.md](writeback.md)). One Go constant names the
+separator, and every join and split uses it. A value never contains `U+001F`, because
+`SanitizeValue` removes control characters before storage. That leaves `\n` free to be content: it
+survives `SanitizeValue` only in a `long_text` field, and every other field still turns it into a
+space (the anti-spoofing rule in [security-perimeter.md](security-perimeter.md)).
+
+- **`U+001F` never reaches a file.** Writeback joins values with `", "` (`fileValue`), and the
+  mkvpropedit XML path's `stripIllegalXML` removes it as a last guard.
+- **Migration:** in `entity_enrichment`, every stored `\n` is a separator, because `SanitizeValue`
+  has always removed real line breaks, and the same holds for the audit value. So both convert with
+  a plain SQL `replace` (migration `0082`). Snapshot `prior_value` rows were read from file tags and
+  can hold real line breaks. They convert too, except in the registry's long-text fields, where a
+  line break is content. The migration lists those fields as they stand when it runs.
+
+**Rejected:** keeping `\n` as the separator and escaping line breaks in content (`\n` → `\\n`).
+It needs no migration, but every join and split point has to encode or decode, about eight sites.
+Missing one either shows raw `\n` text or splits a summary into several values. **Rejected:** a JSON
+array in the column. It is cleaner to decode, but it changes the column's shape for every reader and
+gives nothing over a separator that cannot occur in a value. **Rejected:** writing a text marker
+(`\n` or `/n`) into the file tag. The containers already hold real line breaks, other players would
+show the marker as text, and `/` is a multi-value split character on read.
+
+Decided in: pending squash (HOLODEX-668).
 
 ## Field hints in `/describe`, persisted for the read path
 

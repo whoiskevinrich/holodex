@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"holodex/internal/filmimage"
 	"holodex/internal/model"
@@ -1323,7 +1324,7 @@ func sanitizeFields(in map[string][]string) map[string][]string {
 			if len(cleaned) >= maxValuesPerField {
 				break
 			}
-			if v = SanitizeValue(v); v != "" {
+			if v = SanitizeFieldValue(key, v); v != "" {
 				cleaned = append(cleaned, v)
 			}
 		}
@@ -1392,10 +1393,52 @@ func validHTTPURL(raw string) bool {
 }
 
 // SanitizeValue removes control characters (keeping normal whitespace), collapses
-// surrounding space, and caps length. Newline is stripped because the shadow
-// store uses it as the multi-value separator. Also used by the writeback handler.
+// surrounding space, and caps length. A line break becomes a space, so a name or id
+// can't fake an extra line. Also used by the writeback handler. A value of a known
+// field goes through SanitizeFieldValue instead, which lets long text keep its lines.
 func SanitizeValue(v string) string {
+	return sanitize(v, false)
+}
+
+// SanitizeFieldValue is SanitizeValue for a value of canonical field: a long-text
+// field (registry Display long_text — overview, description, bio) keeps its line
+// breaks, with \r\n and a lone \r turned into \n (metadata-curation spec F30.6d).
+// Every other field collapses them exactly as SanitizeValue does.
+func SanitizeFieldValue(field, v string) string {
+	return sanitize(v, isLongText(field))
+}
+
+// SanitizeValues applies SanitizeValue to each input and drops any that are empty
+// after cleaning. Shared by the writeback handler and the durable write queue so
+// both apply identical input rules (F30).
+func SanitizeValues(in []string) []string {
+	return SanitizeFieldValues("", in)
+}
+
+// SanitizeFieldValues is SanitizeValues for values of canonical field.
+func SanitizeFieldValues(field string, in []string) []string {
+	keep := isLongText(field)
+	out := make([]string, 0, len(in))
+	for _, v := range in {
+		if s := sanitize(v, keep); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func isLongText(field string) bool {
+	return field != "" && registry.Lookup(field).Display == registry.DisplayLongText
+}
+
+func sanitize(v string, keepLines bool) string {
+	if keepLines {
+		v = strings.ReplaceAll(v, "\r\n", "\n")
+	}
 	v = strings.Map(func(r rune) rune {
+		if keepLines && (r == '\n' || r == '\r') {
+			return '\n'
+		}
 		if r == '\n' || r == '\r' || r == '\t' {
 			return ' '
 		}
@@ -1406,20 +1449,12 @@ func SanitizeValue(v string) string {
 	}, v)
 	v = strings.TrimSpace(v)
 	if len(v) > maxFieldLen {
-		v = v[:maxFieldLen]
+		// Cut on a character boundary, so a long non-Latin value stays valid UTF-8.
+		n := maxFieldLen
+		for n > 0 && !utf8.RuneStart(v[n]) {
+			n--
+		}
+		v = v[:n]
 	}
 	return v
-}
-
-// SanitizeValues applies SanitizeValue to each input and drops any that are empty
-// after cleaning. Shared by the writeback handler and the durable write queue so
-// both apply identical input rules (F30).
-func SanitizeValues(in []string) []string {
-	out := make([]string, 0, len(in))
-	for _, v := range in {
-		if s := SanitizeValue(v); s != "" {
-			out = append(out, s)
-		}
-	}
-	return out
 }

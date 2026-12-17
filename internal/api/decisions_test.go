@@ -218,6 +218,22 @@ func TestDecisionAPI_OverviewReplaceField(t *testing.T) {
 		t.Errorf("manual: want owner text, got %v", f["values"])
 	}
 
+	// A multi-line manual overview keeps its line breaks (F30.6d, HOLODEX-668); a
+	// Windows line ending arrives as a plain one. A title still collapses them.
+	if code := sendDecision(t, http.MethodPut, base, "", map[string]string{"source": "manual", "manual_value": "First.\r\n\r\nSecond."}); code != 204 {
+		t.Fatalf("multi-line manual: want 204, got %d", code)
+	}
+	if got := resolvedField(t, srv, id, "overview")["values"].([]any); len(got) != 1 || got[0] != "First.\n\nSecond." {
+		t.Errorf("multi-line manual: want one value with line breaks, got %q", got)
+	}
+	titleURL := srv.URL + "/api/v1/media/" + itoa(id) + "/fields/title/decision"
+	if code := sendDecision(t, http.MethodPut, titleURL, "", map[string]string{"source": "manual", "manual_value": "My\nCut"}); code != 204 {
+		t.Fatalf("title manual: want 204, got %d", code)
+	}
+	if got := resolvedField(t, srv, id, "title")["values"].([]any)[0]; got != "My Cut" {
+		t.Errorf("title manual: want line break collapsed, got %q", got)
+	}
+
 	// Clear → 204, back to the provider default.
 	if code := sendDecision(t, http.MethodDelete, base, "", nil); code != 204 {
 		t.Fatalf("clear: want 204, got %d", code)

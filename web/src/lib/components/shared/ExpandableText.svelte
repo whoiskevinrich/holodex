@@ -49,7 +49,10 @@
 </script>
 
 <div>
-	<!-- `wrap-anywhere` (HOLODEX-363, same rule as SourceBadge's value span): the text is
+	<!-- `whitespace-pre-line` (HOLODEX-668): long text keeps the owner's line breaks, so a
+	     paragraph break in a summary or bio shows as one. `{text}` sits flush against the tags
+	     so the template's own indentation never renders as a blank first line.
+	     `wrap-anywhere` (HOLODEX-363, same rule as SourceBadge's value span): the text is
 	     arbitrary and an unbreakable token wider than the box is otherwise clipped by the
 	     clamp's overflow:hidden — silently, with no scroll and nothing poking out. The
 	     media page's overview now sits in the rail, whose floor is 320px, so a 60-character
@@ -58,10 +61,9 @@
 		bind:this={prose}
 		bind:clientWidth={proseWidth}
 		id={textId}
-		class="wrap-anywhere text-sm leading-relaxed text-muted {expanded ? '' : CLAMP[lines]}"
+		class="wrap-anywhere whitespace-pre-line text-sm leading-relaxed text-muted {expanded ? '' : CLAMP[lines]}"
+		>{text}</p
 	>
-		{text}
-	</p>
 	{#if clamps}
 		<button
 			type="button"

@@ -38,10 +38,9 @@
 	bind:this={el}
 	bind:clientWidth={width}
 	id={textId}
-	class="wrap-anywhere leading-relaxed {expanded ? 'block' : 'line-clamp-4'}"
+	class="wrap-anywhere whitespace-pre-line leading-relaxed {expanded ? 'block' : 'line-clamp-4'}"
+	>{text}</span
 >
-	{text}
-</span>
 {#if clamps}
 	<button
 		type="button"

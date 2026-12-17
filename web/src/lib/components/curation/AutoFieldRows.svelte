@@ -222,7 +222,7 @@
 			<div class={wide ? 'sm:col-span-2' : ''}>
 				<dt class="inline text-muted">{f.label}:</dt>
 				{#if f.display === 'long_text'}
-					<dd class="mt-1 block leading-relaxed text-ink">{f.values[0]}</dd>
+					<dd class="mt-1 block whitespace-pre-line leading-relaxed text-ink">{f.values[0]}</dd>
 				{:else if f.display === 'image_url'}
 					<dd class="mt-1 block">
 						<img

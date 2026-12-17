@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"holodex/internal/metadata"
+	"holodex/internal/model"
 )
 
 // ReadCurrentValues reads each mapped field's current on-disk tag value via
@@ -72,9 +73,10 @@ func ReadCurrentValues(ctx context.Context, path string, mapped []Mapped) (map[s
 // keys are the bare tag name even when the request used a group-qualified
 // name (e.g. "QuickTime:Title") to disambiguate a write, so any "Group:"
 // prefix is stripped before the lookup. Multi-valued tags come back as a JSON
-// array; joined with "\n" to match how WriteBatch's own multi-value fields
-// are audited (see writequeue.process's strings.Join(m.Values, "\n")), so a
-// round-trip snapshot → revert splits back into the same values.
+// array; joined with model.MultiValueSep to match how WriteBatch's own multi-value
+// fields are audited (see writequeue.process), so a round-trip snapshot → revert
+// splits back into the same values. A scalar keeps any line break it holds, so a
+// multi-line long-text value reverts whole.
 func currentTagValue(m map[string]any, tagName string) string {
 	if m == nil {
 		return ""
@@ -102,5 +104,5 @@ func snapshotValueToString(v any) string {
 	for i, e := range arr {
 		parts[i] = snapshotValueToString(e)
 	}
-	return strings.Join(parts, "\n")
+	return strings.Join(parts, model.MultiValueSep)
 }

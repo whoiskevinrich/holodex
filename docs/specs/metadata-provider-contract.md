@@ -270,7 +270,7 @@ Given a chosen `external_id`, return the canonical field values plus optional as
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `fields` | object | yes | Map of **canonical field key → array of string values**. Always an array, even single-valued (e.g. `"birthdate": ["1815-12-10"]`). Keys SHOULD be drawn from the `fields` advertised in `/describe`. Holodex sanitizes every value (control chars stripped, newlines → space, capped 4096 chars), caps **50 values per field** and **40 fields total** |
+| `fields` | object | yes | Map of **canonical field key → array of string values**. Always an array, even single-valued (e.g. `"birthdate": ["1815-12-10"]`). Keys SHOULD be drawn from the `fields` advertised in `/describe`. Holodex sanitizes every value (control chars stripped, newlines → space except in the long-text fields `overview`, `bio` and `description`, capped 4096 chars), caps **50 values per field** and **40 fields total** |
 | `assets` | array | optional | Binary assets (e.g. a portrait). **Omit when empty** — never send `[]` (mirrors the `fields` omit rule). Preference-ordered, most-preferred first within a kind. Full rules in [§4.3](#43-assets) |
 | `assets[].kind` | string | yes (if asset present) | Asset kind, from the v1 enum: `"photo"` (portrait), `"banner"` (16:9), `"poster"` (2:3). Unknown kinds are **ignored** by Holodex (forward-compat) — see [§4.3](#43-assets) |
 | `assets[].url` | string | yes (if asset present) | Absolute, directly-fetchable URL to the image (see [§4.3](#43-assets) for the scheme/host/credential rules) |
@@ -408,7 +408,7 @@ vocabulary rather than your source's native names. The recommended v1 **person**
 
 | Canonical key | Meaning | Cardinality | Format guidance |
 |---|---|---|---|
-| `bio` | Short biography / description | single | Plain text. Trim to a sane length on a clean boundary (Holodex caps 4096 chars/value) |
+| `bio` | Short biography / description | single | Plain text; line breaks are kept. Trim to a sane length on a clean boundary (Holodex caps 4096 chars/value) |
 | `birthdate` | Date of birth | single | `YYYY-MM-DD` preferred (partial dates acceptable if that is all you have) |
 | `nationality` | Nationality / country | single or few | Plain text (e.g. `"British"`, or a place of birth `"London, England, United Kingdom"`). Omit if you cannot derive it confidently. **Flag hint (HOLODEX-139):** Holodex derives a small country flag beside the person's name from this value, so **put the country last** in a place-of-birth string (it reads the segment after the final comma) — a plain nationality word (`"French"`) or bare country (`"Japan"`) also works. Unrecognized values simply render no flag |
 | `website` | Official/home page | single or few | Absolute URL string. Holodex stores it as text. The entity's **own** site — never your provider page for it; omit when upstream has none. Your page belongs to the link badge ([§4.11](#411-outbound-link-templates-describelink_templates) / [§4.12](#412-provider-source-url-_source_url)), and emitting it here too links it twice |
@@ -420,9 +420,10 @@ Rules:
 - **Always arrays.** Even a single value is a one-element array (`"bio": ["…"]`).
 - **Omit, don't empty.** If your source has no value for a field, omit the key entirely
   rather than sending `[]` or `[""]`.
-- **No embedded newlines.** Holodex strips control characters and uses newline as a
-  multi-value separator; send multi-value data as separate array elements, not as one
-  newline-joined string.
+- **Newlines only inside long text.** Holodex strips control characters and turns a newline
+  into a space in every field except the long-text fields (`overview`, `bio`, `description`),
+  where a line break is kept as a paragraph break. Send multi-value data as separate array
+  elements, never as one newline-joined string.
 - **New keys are allowed but coordinate them.** You MAY emit a key outside the recommended
   set, but it only renders/orders well once Holodex has a label + precedence entry for it.
   Propose new canonical keys to the Holodex maintainers (e.g. a `deathdate`) rather than
@@ -455,7 +456,7 @@ Rules:
 |---|---|---|---|
 | `title` | Primary title | single | Plain text |
 | `original_title` | Title in original language | single | Plain text |
-| `overview` | Synopsis | single | Plain text, `render: long_text` |
+| `overview` | Synopsis | single | Plain text, `render: long_text`; line breaks are kept |
 | `tagline` | Marketing tagline | single | Plain text |
 | `release_date` | Release date | single | `YYYY-MM-DD` preferred |
 | `runtime` | Runtime in minutes | single | Integer as string |
@@ -469,8 +470,8 @@ Rules:
 | `director` | Director(s) (flat text) | multi | One name per element |
 | `studio` | Production compan(ies) | multi | One name per element. Pair with [`_studio_external_ids`](#46-studio-external-ids-_studio_external_ids) if you have stable studio ids |
 
-Rules mirror [§4.2](#42-canonical-fields): always arrays, omit rather than send empty, no
-embedded newlines, and `_`-prefixed keys are reserved sidecar channels you must not invent.
+Rules mirror [§4.2](#42-canonical-fields): always arrays, omit rather than send empty, newlines
+only inside long text, and `_`-prefixed keys are reserved sidecar channels you must not invent.
 
 ### 4.2b Canonical fields — studio
 
@@ -478,7 +479,7 @@ embedded newlines, and `_`-prefixed keys are reserved sidecar channels you must 
 
 | Canonical key | Meaning | Cardinality | Format guidance |
 |---|---|---|---|
-| `description` | Studio description | single | Plain text |
+| `description` | Studio description | single | Plain text; line breaks are kept |
 | `country` | Country of origin | single | Plain text or ISO country code |
 | `website` | Official/home page | single | Absolute URL (shared canonical key with the person `website` field — same meaning and same never-your-own-page rule, different entity) |
 
@@ -497,7 +498,7 @@ embedded newlines, and `_`-prefixed keys are reserved sidecar channels you must 
 
 | Canonical key | Meaning | Cardinality | Format guidance |
 |---|---|---|---|
-| `description` | Film synopsis | single | Plain text — same canonical key as the studio `description` field, different entity |
+| `description` | Film synopsis | single | Plain text, line breaks kept — same canonical key as the studio `description` field, different entity |
 | `release_date` | Release date | single | `YYYY-MM-DD` preferred — same canonical key as the video `release_date` field, different entity. It also fills the film's **year** — see below |
 | `actors` | Cast billed on the release | multi | One name per array element, most-billed first — same canonical key as the video `actors` field ([§4.2a](#42a-canonical-fields--videomedia)). **Display-only** for a film — see below |
 
@@ -1148,7 +1149,7 @@ truncated.
 | **Statelessness** | The container holds no Holodex-side state. It MAY cache upstream responses internally, but Holodex persists the enrichment; restarting the container must not lose anything Holodex relies on |
 | **No secrets in output** | Upstream credentials MUST NOT appear in any response body, `/healthz`, `/describe`, error message, or log line |
 | **Graceful upstream outage** | On upstream outage/timeout/`5xx`/rate-limit-exhausted, return a non-2xx (e.g. `502`/`503`) **within the timeout**. Holodex maps it to a single failed call and shows the owner a generic error; it never blocks page loads or other providers |
-| **No newlines in values** | Holodex uses newline as its multi-value separator and strips control chars; send multi-value data as separate array elements |
+| **No newlines in values, except long text** | Holodex strips control chars and turns a newline into a space, except in `overview`, `bio` and `description`, which keep line breaks; send multi-value data as separate array elements |
 | **Asset body size** | Each downloaded asset ≤ **16 MiB** (Holodex rejects beyond). A portrait is realistically < 2 MiB |
 | **Asset dimensions** | Longest edge ≤ **4096 px** (Holodex bounds dimensions/area before decode — a decompression-bomb guard); ≈1500 px is plenty for display |
 | **Asset format** | **JPEG/PNG/GIF** decoded today (**not** WebP/AVIF); **raster only — no SVG/HTML/PDF**. Holodex re-encodes to JPEG + strips metadata, so EXIF/animation/transparency are not preserved (see [§4.3](#43-assets)) |

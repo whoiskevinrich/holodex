@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"holodex/internal/db"
 	"holodex/internal/filmimage"
@@ -1418,6 +1419,41 @@ func TestSanitizeValue(t *testing.T) {
 	long := strings.Repeat("x", maxFieldLen+10)
 	if got := SanitizeValue(long); len(got) != maxFieldLen {
 		t.Errorf("length cap = %d, want %d", len(got), maxFieldLen)
+	}
+	// A three-byte character straddling the cap is dropped whole, never split.
+	wide := strings.Repeat("x", maxFieldLen-1) + "語"
+	if got := SanitizeValue(wide); !utf8.ValidString(got) || len(got) != maxFieldLen-1 {
+		t.Errorf("cap split a character: len %d, valid %v", len(got), utf8.ValidString(got))
+	}
+}
+
+// A long-text field keeps its line breaks (F30.6d, HOLODEX-668); every other field
+// still collapses them, and the unit separator (char 31) never survives anywhere.
+func TestSanitizeFieldValue(t *testing.T) {
+	cases := []struct {
+		field, in, want string
+	}{
+		{"overview", "One\r\nTwo\rThree\n\nFour", "One\nTwo\nThree\n\nFour"},
+		{"overview", "  \nTab\there\x00\x1f\n ", "Tab here"},
+		{"bio", "a\nb", "a\nb"},
+		{"description", "a\nb", "a\nb"},
+		{"title", "a\nb", "a b"},
+		{"actors", "a\r\nb", "a  b"},
+		{"", "a\nb", "a b"},
+	}
+	for _, c := range cases {
+		if got := SanitizeFieldValue(c.field, c.in); got != c.want {
+			t.Errorf("SanitizeFieldValue(%q, %q) = %q, want %q", c.field, c.in, got, c.want)
+		}
+	}
+	got := SanitizeFieldValues("overview", []string{"a\nb", " \n ", "c"})
+	if len(got) != 2 || got[0] != "a\nb" || got[1] != "c" {
+		t.Errorf("SanitizeFieldValues = %q, want [a\\nb c]", got)
+	}
+	// Provider fields go through the same rule, keyed by the field.
+	f := sanitizeFields(map[string][]string{"overview": {"x\ny"}, "title": {"x\ny"}})
+	if f["overview"][0] != "x\ny" || f["title"][0] != "x y" {
+		t.Errorf("sanitizeFields = %q", f)
 	}
 }
 

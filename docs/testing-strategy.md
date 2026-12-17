@@ -7812,3 +7812,55 @@ I5 covers their handlers. The stub ignores
 (network log). Enter sends one. `603` lists one strong match with "Searched tmdb:603". A pasted TMDB
 link does the same. An unknown ID shows "No matches". Enter on the listed result applies it.
 `[human]`: match a real film by pasting its TMDB link.
+
+## 52. Line breaks in long-text fields (HOLODEX-668)
+
+Spec: [metadata-curation.md](specs/metadata-curation.md) F30.6d. Architecture:
+[metadata-providers.md](architecture/metadata-providers.md), "Unit separator between stored multi-values".
+
+### 52.1 Risks, ranked by how quietly they would fail
+
+1. A multi-line summary is stored and read back as several values, so it shows as one value or is
+   written to the file as "a, b".
+2. The anti-spoofing rule weakens: a name, title or id keeps a line break.
+3. The migration mixes up old separators and real line breaks, so a multi-value field merges into
+   one value or an old undo snapshot of a summary splits.
+4. The page shows a line break as a space, or the template's indentation shows as a blank first line.
+5. The separator character reaches a file.
+
+### 52.2 Go (`make test`; the integration test needs `-tags integration`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `TestSanitizeFieldValue` (`internal/enrich/enrich_test.go`). `overview`, `bio` and `description` keep `\n`; `\r\n` and a lone `\r` become `\n`; tabs, other control characters and the unit separator go; `title`, `actors` and an unnamed field collapse to a space; provider fields go through the same rule. | risks 2, 5 |
+| L2 | `TestEnrichmentMultiValueSeparator` (`internal/repo`). A multi-line overview reads back as one value; `actors` still splits into two. | risk 1 |
+| L3 | `TestMigration0082MultiValueUnitSeparator` (`internal/db`). Up: enrichment and audit newlines become the separator, a snapshot of `actors` converts, a snapshot of `overview` keeps its line break. Down: separators become newlines again, and a line break stored after the up becomes a space. | risk 3 |
+| L4 | `TestDecisionAPI_OverviewReplaceField` (`internal/api`). A manual overview with `\r\n\r\n` resolves to one value with `\n\n`; a manual title with `\n` resolves with a space. | risks 1–2 |
+| L6 | `TestChangeSigIgnoresSeparatorMigration` (`internal/repo`). Rewriting a stored row from newline-joined to separator-joined leaves the video's fingerprint and changed_at alone, so the upgrade doesn't reorder the Updated sort. | risk 3 |
+| L5 | `TestOverviewRoundTrip_KeepsLineBreaks` (`internal/writeback`, integration). A three-line overview written to MKV and MP4 reads back unchanged through the snapshot read. | risks 1, 5 |
+
+### 52.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `ExpandableText.svelte.test.ts` | The text renders with its `\n\n` intact and no extra line, and the paragraph carries `whitespace-pre-line`. |
+
+### 52.4 Mutation checks (run 2026-12-16, each caught)
+
+- `MultiValueSep` set back to `"\n"` → L2 fails.
+- `isLongText` always false → L1 fails.
+- The change fingerprint hashes the raw value, so migration 0082 moves every multi-value video's
+  changed_at → L6 fails.
+
+### 52.5 QA
+
+`[agent]` done 2026-12-16 on `backend-stress-open-9600` + `web-9600` (video 9146): a manual overview
+with `\r\n\r\n` and `\n` shows as three lines with a blank line between the first two (computed
+`white-space: pre-line`, four line-heights tall), and the Edit Overview modal's Custom box opens with
+the same lines. `[human]`: on a real library, write a multi-line summary to a file, then rescan, then
+undo the write; each step keeps the paragraphs.
+
+### 52.6 Standing gaps
+
+- An operator mapping that sets `display: long_text` on its own field still collapses line breaks:
+  the rule follows the registry's long-text fields only (HOLODEX-670).

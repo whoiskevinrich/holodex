@@ -612,6 +612,14 @@ func SplitJoined(joined string) []string {
 // PersonExternalIDsField and SourceURLField, and ADR-054.
 const InternalFieldPrefix = "_"
 
+// MultiValueSep joins a field's several values into one stored TEXT column and
+// splits them back: entity_enrichment.value, the writeback audit value and the undo
+// snapshot's prior_value. It is the ASCII unit separator, a control character the
+// sanitizer removes from every value, so it never collides with content — which
+// leaves \n free to be content in a long-text field (metadata-providers.md, "Unit
+// separator between stored multi-values"). It must never reach a file.
+const MultiValueSep = "\x1f"
+
 // StudioExternalIDsField is the wire field-key a video provider uses to hand per
 // production-company external ids to studio-link derivation (HOLODEX-122, ADR-054).
 // Each value is self-describing "<namespace>:<id> <name>" (the id token has no space,
