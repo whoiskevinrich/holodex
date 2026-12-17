@@ -63,13 +63,19 @@ func videoHint(v *model.Video, resolved []resolver.ResolvedField, query, querySo
 // read as a provider ID unless it is the entity's own name — the picker opens on that
 // name, so it is the seeded search, always words (RD1).
 func typedHint(query string, names ...string) enrich.Hint {
+	return enrich.Hint{Query: query, ParseID: !isOwnName(query, names...)}
+}
+
+// isOwnName reports whether query is exactly one of the entity's names, which a
+// picker opens on, so it is that picker's opening search (F96 RD1).
+func isOwnName(query string, names ...string) bool {
 	q := strings.TrimSpace(query)
 	for _, n := range names {
 		if n != "" && q == strings.TrimSpace(n) {
-			return enrich.Hint{Query: query}
+			return true
 		}
 	}
-	return enrich.Hint{Query: query, ParseID: true}
+	return false
 }
 
 // searchFieldValues projects a video's resolved fields onto hint.fields' vocabulary
@@ -390,8 +396,10 @@ func (h *Handlers) enrichVideoResolve(w http.ResponseWriter, r *http.Request) {
 		querySource = enrich.QuerySourcePattern
 	}
 	hint := videoHint(v, resolved, body.Query, querySource, body.Provider, h.RenameProviders())
-	// F96 RD1: only text the owner typed may be read as a provider ID.
-	hint.ParseID = querySource == enrich.QuerySourceUser
+	// F96 RD1: only text the owner typed may be read as a provider ID. The review
+	// queue opens the picker on the video's title, so that is an opening search too
+	// (HOLODEX-669).
+	hint.ParseID = querySource == enrich.QuerySourceUser && !isOwnName(body.Query, v.Title)
 	res, err := h.enrich.Resolve(r.Context(), body.Provider, model.EnrichEntityVideo, hint)
 	if err != nil {
 		h.providerError(w, "video enrich resolve failed", body.Provider, err, "provider lookup failed")

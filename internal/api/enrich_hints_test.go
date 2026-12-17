@@ -197,6 +197,40 @@ func TestEnrichVideoResolve_TypedID(t *testing.T) {
 	}
 }
 
+// F96 RD1, HOLODEX-669 (testing-strategy §51 I8): the review queue opens a video's
+// picker on its title, not the provider's pattern. An ID-shaped title ("1917") is
+// still that opening search, searched as words; typed text stays an ID.
+func TestEnrichVideoResolve_QueueTitleNotID(t *testing.T) {
+	studioed := optedIn("studioed", []string{"fields"}, []string{"title"})
+	srv, r, _ := hintServer(t, "s3cret", map[string]*enrich.Fake{"studioed": studioed})
+	vid, err := r.UpsertVideo(context.Background(), &model.Video{
+		FilePath: filepath.Join(t.TempDir(), "1917.mp4"), FileSize: 1, Title: "1917",
+		FileMtime: time.Now().UTC().Truncate(time.Second),
+	}, []model.ExtraMetadata{ // so the rendered pattern is not the bare title
+		{SourceKey: "Publisher", Value: "Acme Pictures"},
+		{SourceKey: "Artist", Value: "Ada Lovelace"},
+		{SourceKey: "Year", Value: "2019-12-25"},
+	})
+	if err != nil {
+		t.Fatalf("seed video: %v", err)
+	}
+	url := srv.URL + "/api/v1/media/" + itoa(vid) + "/enrich/resolve"
+
+	if code, _ := postTok(t, url, "s3cret", map[string]any{"provider": "studioed", "query": "1917"}); code != http.StatusOK {
+		t.Fatalf("resolve title = %d", code)
+	}
+	if h := studioed.LastHint; h.ParseID || len(h.ExternalIDs) != 0 || h.Query != "1917" {
+		t.Errorf("queue title: ParseID %v, external_ids %v, query %q; want 1917 searched as words", h.ParseID, h.ExternalIDs, h.Query)
+	}
+
+	if code, _ := postTok(t, url, "s3cret", map[string]any{"provider": "studioed", "query": "603"}); code != http.StatusOK {
+		t.Fatalf("resolve typed = %d", code)
+	}
+	if h := studioed.LastHint; len(h.ExternalIDs) != 1 || h.ExternalIDs[0] != "tmdb:603" {
+		t.Errorf("typed 603: external_ids %v, want [tmdb:603]", h.ExternalIDs)
+	}
+}
+
 // Interactive path (F54 FR8/AC-15): the structured keys a provider receives follow
 // its manifest opt-in, the operator deny, and the five-field vocabulary — and carry
 // the RESOLVED values (mapping-derived studio/actors, the raw bracketed title, the
