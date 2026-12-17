@@ -39,4 +39,4 @@ would apply, because a button labelled Search that applied a match would surpris
 
 ### 2026-12-17 · build
 - skills: holodex-ship, holodex-jira, code-review
-- handoff: Built and verified in the browser (search by click, Enter unchanged, dismissed retry, 375px with a 40-character provider name); waiting on the owner's sign-off of the mockup before `/implement` opens the PR.
+- handoff: Built and verified in the browser on all five picker mounts (person, studio, film, media, review queue) across providers alpha/bravo/delta and an erroring one (search by click, Enter unchanged, dismissed retry, error retry, 375px with a 40-character provider name); waiting on the owner's sign-off of the mockup before `/implement` opens the PR.
