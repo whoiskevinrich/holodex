@@ -35,7 +35,7 @@ line break into a space.
 ## Session log — newest first (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-16 · design
-- skills: architecture, holodex-jira, holodex-ship, handoff
-- handoff: Spec and architecture are pushed and the owner skipped the design gate; run `/implement` to cross into build, then start at Up next 1 (the separator constant).
+- skills: architecture, holodex-jira, holodex-ship, handoff, implement
+- handoff: Crossed into build — design skipped by the owner, no sign-off needed; draft PR open. Start at Up next 1 (the separator constant).
 
 ## Dropped — newest first (the reason is the point)
