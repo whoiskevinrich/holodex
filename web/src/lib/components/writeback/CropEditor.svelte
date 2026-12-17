@@ -153,27 +153,30 @@
 	}
 </script>
 
-<Modal titleId="crop-title" {onclose} size="sm" {busy}>
-	<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-		<div class="flex items-start justify-between gap-3">
-			<h2 id="crop-title" class="skin-title text-lg font-semibold text-ink">
-				Set as {roleLabel[role]}
-			</h2>
-			<button
-				onclick={onclose}
-				aria-label="Close"
-				class="rounded-theme px-2 py-0.5 text-muted hover:text-ink">✕</button
-			>
-		</div>
+<!-- Fits the viewport (HOLODEX-676): title and buttons are pinned rows, and the frame takes
+     its height from what the panel has left (.crop-frame--fit), so Save and the whole frame
+     stay on screen. Banner takes the wider panel so the 8:3 band gets a usable canvas. -->
+<Modal titleId="crop-title" {onclose} size={role === 'banner' ? 'lg' : 'sm'} {busy}>
+	<div class="flex shrink-0 items-start justify-between gap-3 px-4 pt-4">
+		<h2 id="crop-title" class="skin-title text-lg font-semibold text-ink">
+			Set as {roleLabel[role]}
+		</h2>
+		<button
+			onclick={onclose}
+			aria-label="Close"
+			class="rounded-theme px-2 py-0.5 text-muted hover:text-ink">✕</button
+		>
+	</div>
 
+	<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
 		<p class="text-xs text-muted">Drag to position, scroll or use the slider to zoom, then save. The gallery original stays.</p>
 
 		<!-- Preview well in the target ratio; the full original is shown (object-fit:contain)
 		     and is pannable/zoomable inside it. Uses .crop-frame (not .portrait-frame) so no
 		     skin scanline/grain flourish sits over the image being framed. shrink-0: the frame's
 		     overflow:hidden lets a flex item shrink below its aspect-ratio height when the modal
-		     hits max-h, and a non-target-ratio frame squashes the saved crop. The body scrolls. -->
-		<div bind:this={frameEl} use:wheelZoom class="{frameClass[role]} relative w-full shrink-0">
+		     hits max-h, and a non-target-ratio frame squashes the saved crop. -->
+		<div bind:this={frameEl} use:wheelZoom class="{frameClass[role]} crop-frame--fit relative shrink-0">
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 			<img
 				bind:this={imgEl}
@@ -209,26 +212,26 @@
 				class="flex-1 accent-accent"
 			/>
 		</label>
+	</div>
 
+	<!-- The error shares the button row so it can't push Save down. -->
+	<div class="flex shrink-0 items-center justify-end gap-2 px-4 pb-4">
 		{#if error}
-			<p class="text-sm text-warn">{error}</p>
+			<p class="mr-auto min-w-0 text-sm text-warn">{error}</p>
 		{/if}
-
-		<div class="flex items-center justify-end gap-2">
-			<button
-				onclick={onclose}
-				disabled={busy}
-				class="rounded-theme border border-rule px-3 py-1.5 text-sm text-ink hover:bg-surface-2 disabled:opacity-60"
-			>
-				Cancel
-			</button>
-			<button
-				onclick={save}
-				disabled={busy}
-				class="rounded-theme bg-accent px-3 py-1.5 text-sm font-semibold text-accent-ink disabled:opacity-60"
-			>
-				{busy ? 'Saving…' : `Save as ${roleLabel[role]}`}
-			</button>
-		</div>
+		<button
+			onclick={onclose}
+			disabled={busy}
+			class="shrink-0 rounded-theme border border-rule px-3 py-1.5 text-sm text-ink hover:bg-surface-2 disabled:opacity-60"
+		>
+			Cancel
+		</button>
+		<button
+			onclick={save}
+			disabled={busy}
+			class="shrink-0 rounded-theme bg-accent px-3 py-1.5 text-sm font-semibold text-accent-ink disabled:opacity-60"
+		>
+			{busy ? 'Saving…' : `Save as ${roleLabel[role]}`}
+		</button>
 	</div>
 </Modal>

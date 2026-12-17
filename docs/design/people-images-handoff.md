@@ -94,7 +94,28 @@ No new tokens. Flourishes attach to `.portrait-frame` in `app.css`, mirroring `.
 | Upload | Rejected (type/size/decode) | Inline `text-warn` words (not color-only); nothing written; control re-enabled |
 | Gallery (owner) | At the cap (default 20, `PERSON_GALLERY_MAX`; advertised via `/capabilities`) | "Add" tile disabled; an **informational** (not error) note — neutral tokens `text-muted`/`border-rule`/`bg-surface-2`, **never `text-warn`** — reading "Gallery full — {max} of {max}." A full gallery is a *status*, not a failure of the action just taken (the F25.8 fix). The note carries an **"Add anyway"** button that issues an over-cap upload (`allow_over_cap`); the server enforces both the cap and the override. (ADR-043) |
 | Gallery item (owner) | Reorder | Keyboard ←/→ buttons (in the hover/focus overlay) move an item one step; persists `sort_order` (no drag) |
-| Promote (owner) | Crop | Modal crop editor on a **copy**: drag to pan, **slider or mouse-wheel** to zoom, **rule-of-thirds guide** (fixed to the frame). Save renders the framed crop to a canvas at the target ratio (WYSIWYG) and uploads it as the core role; gallery original untouched |
+| Promote (owner) | Crop | Modal crop editor on a **copy**: drag to pan, **slider or mouse-wheel** to zoom, **rule-of-thirds guide** (fixed to the frame). Save renders the framed crop to a canvas at the target ratio (WYSIWYG) and uploads it as the core role; gallery original untouched. The editor always fits the viewport (see "Crop editor sizing" below) |
+
+### Crop editor sizing (owner view, HOLODEX-676)
+
+![Crop editor fits the viewport](crop-editor-fit-viewport-mockup.svg)
+
+The whole frame and Save are on screen at every viewport height, with no scrolling.
+
+- **Pinned rows**: the title row (title + ✕) and the button row (Cancel, Save as {role}) never
+  shrink. The hint, the frame and the Zoom slider sit in the middle region between them.
+- **Frame from the height**: the frame takes the height the panel (max 80% of the viewport) has
+  left after its pinned rows, hint and slider, and its width follows from the role's ratio. On a
+  narrow screen it is the panel's width that binds instead. The frame is centred.
+- **Width by role**: headshot and poster use the `sm` panel; banner uses `lg`, so the 8:3 band is
+  about 720px wide on desktop rather than 416px.
+- **Error**: a save error shows in the button row, left of Cancel (`text-sm text-warn`), so it
+  never pushes Save down. A long error wraps beside the buttons; while it shows, the middle region
+  may scroll.
+- **Very short window** (under about 420px tall): the frame stops shrinking at 8rem tall; past
+  that the middle region scrolls and the pinned buttons stay visible.
+- Measured at 1366×650: headshot frame 306×306, poster 204×306, banner 720×270; at a 375px phone:
+  headshot 303×303, poster 289×433, banner 303×114.
 
 ### Core-slot lock (owner view, HOLODEX-43)
 

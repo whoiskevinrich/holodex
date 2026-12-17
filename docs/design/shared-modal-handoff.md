@@ -71,9 +71,9 @@ The positions that change: Confirm and Hotkeys move up from 12 to 10vh, CropEdit
 
 | `size` | Class | Used by |
 |---|---|---|
-| `sm` | `max-w-md` (28rem) | ConfirmDialog (and its wrappers), HotkeySheet, CropEditor, WritebackBatchDialog |
+| `sm` | `max-w-md` (28rem) | ConfirmDialog (and its wrappers), HotkeySheet, CropEditor (headshot, poster), WritebackBatchDialog |
 | `md` | `max-w-lg` (32rem) | PickerShell family, EnrichPicker, EntityPickerDialog, ExtractionPreviewDialog (was 36rem) |
-| `lg` | `max-w-3xl` (48rem) | WritebackFormDialog, FilmBulkAttachDialog |
+| `lg` | `max-w-3xl` (48rem) | WritebackFormDialog, FilmBulkAttachDialog, CropEditor (banner) |
 | `media` | `max-w-5xl` (64rem) | PersonGalleryModal, PersonImageViewer (was 56rem; its image is height-bound, so the change barely shows) |
 
 ### Surface
@@ -153,7 +153,7 @@ gutter on a phone, and every size collapses to full width minus that gutter.
 | `extraction/ExtractionPreviewDialog` | md | top | `busy` | |
 | `writeback/WritebackFormDialog` | lg | top | `busy` | |
 | `writeback/WritebackBatchDialog` | sm | top | `phase === 'starting'` | |
-| `writeback/CropEditor` | sm | top | `busy` | |
+| `writeback/CropEditor` | sm (lg for banner) | top | `busy` | pinned title and button rows; frame fits the panel's height (HOLODEX-676, `people-images-handoff.md`) |
 | `person/PersonGalleryModal` | media | center | — | Escape now its own, not routed by PersonGallery |
 | `person/PersonImageViewer` | media | center | — | stacked layer; ←/→ stay with PersonGallery |
 
