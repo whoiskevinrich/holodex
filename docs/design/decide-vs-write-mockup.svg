@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" font-family="Archivo, 'Archivo Variable', sans-serif">
+  <title>HOLODEX-675 decide vs write: the Write to file dialog's three groups, the page's write button, and the Media Table view's sortable columns (Cinémathèque)</title>
+  <rect width="1100" height="800" fill="#0c0a09"/>
+
+  <!-- ===== A. Write metadata to file dialog ===== -->
+  <text x="20" y="28" font-size="12" fill="#9b9082">A · Write metadata to file dialog — the example video counts 1 in the list</text>
+  <g id="dialog">
+    <rect x="20" y="40" width="600" height="560" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="36" y="68" font-size="14" font-weight="600" fill="#f3ece1">Write metadata to file</text>
+    <text x="596" y="68" font-size="14" fill="#9b9082" text-anchor="end">×</text>
+    <line x1="20" y1="84" x2="620" y2="84" stroke="#2a2622"/>
+    <text x="36" y="106" font-size="12" font-family="monospace" fill="#9b9082">/library/films/the-long-night.mkv</text>
+
+    <!-- To write -->
+    <g id="g-to-write">
+      <text x="36" y="134" font-size="12" fill="#9b9082">To write</text>
+      <g id="row-director">
+        <text x="36" y="162" font-size="14" fill="#e8a33d">↧</text>
+        <text x="64" y="160" font-size="12" font-weight="500" fill="#9b9082">Director</text>
+        <rect x="64" y="168" width="112" height="24" rx="2" fill="none" stroke="#2a2622"/>
+        <text x="74" y="184" font-size="12" fill="#f3ece1">Ann Lee ·file</text>
+        <rect x="184" y="168" width="158" height="24" rx="2" fill="none" stroke="#e8a33d"/>
+        <text x="194" y="184" font-size="12" fill="#f3ece1">Jane Roe ·provider-1</text>
+      </g>
+      <g id="row-tags">
+        <text x="36" y="222" font-size="14" fill="#e8a33d">↧</text>
+        <text x="64" y="220" font-size="12" font-weight="500" fill="#9b9082">Tags</text>
+        <text x="64" y="240" font-size="12" fill="#f3ece1">Writes the 3 tags.</text>
+      </g>
+    </g>
+
+    <!-- To decide · N -->
+    <g id="g-to-decide">
+      <line x1="36" y1="262" x2="604" y2="262" stroke="#2a2622"/>
+      <text x="36" y="282" font-size="12" fill="#9b9082">To decide · 1</text>
+      <g id="row-title">
+        <circle cx="42" cy="305" r="5" fill="none" stroke="#9b9082" stroke-width="1.5"/>
+        <text x="64" y="310" font-size="12" font-weight="500" fill="#9b9082">Title</text>
+        <rect x="64" y="318" width="162" height="24" rx="2" fill="none" stroke="#9b9082"/>
+        <text x="74" y="334" font-size="12" fill="#f3ece1">The Long Night ·file</text>
+        <rect x="234" y="318" width="204" height="24" rx="2" fill="none" stroke="#2a2622"/>
+        <text x="244" y="334" font-size="12" fill="#f3ece1">The Long Night (1998) ·provider-1</text>
+        <text x="448" y="334" font-size="12" fill="#9b9082">+ Custom</text>
+      </g>
+    </g>
+
+    <!-- Other values on offer -->
+    <g id="g-other">
+      <line x1="36" y1="362" x2="604" y2="362" stroke="#2a2622"/>
+      <text x="36" y="382" font-size="12" fill="#9b9082">Other values on offer</text>
+      <g id="row-poster">
+        <circle cx="42" cy="405" r="5" fill="none" stroke="#9b9082" stroke-width="1.5"/>
+        <text x="64" y="410" font-size="12" font-weight="500" fill="#9b9082">Poster</text>
+        <rect x="64" y="418" width="44" height="64" rx="2" fill="#2a2622" stroke="#9b9082"/>
+        <rect x="116" y="418" width="44" height="64" rx="2" fill="#2a2622" stroke="#2a2622"/>
+        <text x="64" y="498" font-size="12" fill="#9b9082">·file</text>
+        <text x="116" y="498" font-size="12" fill="#9b9082">·provider-1</text>
+      </g>
+      <g id="row-studio">
+        <text x="36" y="530" font-size="14" fill="#9b9082">=</text>
+        <text x="64" y="528" font-size="12" font-weight="500" fill="#9b9082">Studio</text>
+        <rect x="64" y="536" width="122" height="24" rx="2" fill="none" stroke="#9b9082"/>
+        <text x="74" y="552" font-size="12" fill="#f3ece1">Northwind ·file</text>
+      </g>
+    </g>
+
+    <!-- Footer -->
+    <line x1="20" y1="568" x2="620" y2="568" stroke="#2a2622"/>
+    <rect x="378" y="574" width="66" height="22" rx="2" fill="none" stroke="#2a2622"/>
+    <text x="411" y="589" font-size="12" fill="#f3ece1" text-anchor="middle">Cancel</text>
+    <rect x="452" y="574" width="152" height="22" rx="2" fill="#e8a33d"/>
+    <text x="528" y="589" font-size="12" font-weight="500" fill="#1a1206" text-anchor="middle">Write 2 fields to file</text>
+  </g>
+
+  <!-- ===== B. Video page write button ===== -->
+  <text x="660" y="28" font-size="12" fill="#9b9082">B · Video page, Metadata header — the write button</text>
+  <g id="page-button">
+    <rect x="660" y="40" width="420" height="168" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="676" y="70" font-size="12" fill="#9b9082">Two picked values the file doesn't have</text>
+    <text x="676" y="98" font-family="Fraunces, serif" font-size="16" fill="#f3ece1">Metadata</text>
+    <rect x="924" y="84" width="140" height="22" rx="2" fill="#e8a33d"/>
+    <text x="994" y="99" font-size="12" font-weight="500" fill="#1a1206" text-anchor="middle">↧ Write 2 to file</text>
+    <line x1="676" y1="124" x2="1064" y2="124" stroke="#2a2622"/>
+    <text x="676" y="146" font-size="12" fill="#9b9082">Nothing to write</text>
+    <text x="676" y="174" font-family="Fraunces, serif" font-size="16" fill="#f3ece1">Metadata</text>
+    <text x="1064" y="175" font-size="12" fill="#f3ece1" text-anchor="end">↧ Write to file</text>
+  </g>
+  <text x="660" y="226" font-size="12" fill="#9b9082">Was "Write 2 changes". Tooltip: Write the values you picked to the file.</text>
+
+  <!-- ===== C. Empty To write ===== -->
+  <text x="660" y="240" font-size="12" fill="#9b9082">C · Dialog, nothing picked is missing from the file</text>
+  <g id="empty-to-write">
+    <rect x="660" y="252" width="420" height="136" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="676" y="278" font-size="12" fill="#9b9082">Nothing to write — the file has every value you picked.</text>
+    <line x1="676" y1="294" x2="1064" y2="294" stroke="#2a2622"/>
+    <text x="676" y="314" font-size="12" fill="#9b9082">To decide · 2</text>
+    <circle cx="682" cy="336" r="5" fill="none" stroke="#9b9082" stroke-width="1.5"/>
+    <text x="700" y="340" font-size="12" font-weight="500" fill="#9b9082">Title</text>
+    <circle cx="682" cy="362" r="5" fill="none" stroke="#9b9082" stroke-width="1.5"/>
+    <text x="700" y="366" font-size="12" font-weight="500" fill="#9b9082">Director</text>
+  </g>
+
+  <!-- ===== D. Settled video ===== -->
+  <text x="660" y="420" font-size="12" fill="#9b9082">D · Dialog, a settled video (list shows the link mark and a check)</text>
+  <g id="settled">
+    <rect x="660" y="432" width="420" height="96" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="676" y="458" font-size="12" fill="#9b9082">Nothing to write — the file has every value you picked.</text>
+    <line x1="676" y1="474" x2="1064" y2="474" stroke="#2a2622"/>
+    <text x="676" y="494" font-size="12" fill="#9b9082">Other values on offer</text>
+    <text x="676" y="516" font-size="14" fill="#9b9082">=</text>
+    <text x="700" y="514" font-size="12" font-weight="500" fill="#9b9082">Title</text>
+  </g>
+  <text x="660" y="548" font-size="12" fill="#9b9082">No To decide group: nothing waits on you.</text>
+
+  <!-- ===== E. Media Table view, every column sorts ===== -->
+  <text x="20" y="640" font-size="12" fill="#9b9082">E · Media, Table view (owner, wide) — every header sorts; clicking the active header flips it</text>
+  <g id="table">
+    <rect x="20" y="652" width="1060" height="128" rx="2" fill="#15110e" stroke="#2a2622"/>
+    <text x="36" y="678" font-size="12" fill="#9b9082">Title</text>
+    <text x="590" y="678" font-size="12" fill="#9b9082" text-anchor="end">Duration</text>
+    <text x="626" y="678" font-size="12" fill="#9b9082">Res</text>
+    <text x="690" y="678" font-size="12" fill="#9b9082">Added</text>
+    <text x="852" y="678" font-size="12" fill="#9b9082" text-anchor="end">Size</text>
+    <text x="948" y="678" font-size="12" fill="#9b9082" text-anchor="end">Enriched</text>
+    <text x="1046" y="678" font-size="12" fill="#f3ece1" text-anchor="end">To decide</text>
+    <text x="1062" y="678" font-size="12" fill="#e8a33d" text-anchor="end">▴</text>
+    <line x1="20" y1="690" x2="1080" y2="690" stroke="#2a2622"/>
+    <text x="36" y="714" font-size="14" fill="#f3ece1">The Long Night</text>
+    <text x="590" y="714" font-size="14" fill="#f3ece1" text-anchor="end">1:52:10</text>
+    <text x="626" y="714" font-size="14" fill="#f3ece1">1080p</text>
+    <text x="690" y="714" font-size="14" fill="#f3ece1">Dec 2, 2026</text>
+    <text x="852" y="714" font-size="14" fill="#f3ece1" text-anchor="end">4.2 GB</text>
+    <text x="948" y="714" font-size="14" fill="#f3ece1" text-anchor="end">3</text>
+    <g transform="translate(1018 703) scale(0.5)" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>
+    <text x="1046" y="714" font-size="14" fill="#9b9082" text-anchor="end">0</text>
+    <line x1="20" y1="728" x2="1080" y2="728" stroke="#2a2622"/>
+    <text x="36" y="752" font-size="14" fill="#f3ece1">Northwind Reel</text>
+    <text x="590" y="752" font-size="14" fill="#f3ece1" text-anchor="end">0:48:03</text>
+    <text x="626" y="752" font-size="14" fill="#f3ece1">720p</text>
+    <text x="690" y="752" font-size="14" fill="#f3ece1">Nov 28, 2026</text>
+    <text x="852" y="752" font-size="14" fill="#f3ece1" text-anchor="end">1.1 GB</text>
+    <text x="948" y="752" font-size="14" fill="#f3ece1" text-anchor="end">5</text>
+    <g transform="translate(1018 741) scale(0.5)" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>
+    <text x="1046" y="752" font-size="14" fill="#f3ece1" text-anchor="end">2</text>
+    <text x="36" y="772" font-size="12" fill="#9b9082">Sort menu gains: Size — largest · Size — smallest · Least to decide (▴ shown = Least to decide)</text>
+  </g>
+</svg>

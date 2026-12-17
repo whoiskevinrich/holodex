@@ -220,6 +220,7 @@ the phrasing is kept as said so the next reading of it is consistent.
 
 | Owner said | Term | What that changes about the work |
 |---|---|---|
+| "explore the language for potential disconnects between 'changes' and 'decisions'" (2026-12-17) | **decide** (a choice not yet made) vs **write** (a picked value the file lacks) | *Change* leaves the writeback surface; the page button reads "Write N to file" and the dialog groups read To write / To decide · N / Other values on offer — HOLODEX-675, [decide-vs-write-handoff](../design/decide-vs-write-handoff.md) |
 | "provide a way to manually delete the tag in the tag maintenance list and tag details page" (2026-12-06) | **mode bar** (`/tags` Manage mode), the tag's ⋯ menu | "tag maintenance list" is `/tags` in Manage mode, not the Owner hub's Deny-list tab (that lists blocked terms, not tags); Delete tag… joins the per-tag ⋯ menu — HOLODEX-657 |
 | "the only time I care about a disagreement is when the file doesn't match the selected choice" (2026-09-16) | **applied vs. on file** | the writeback dialog opens a chooser only on rows where the winner ≠ the file's tag; sources that disagree while the file already matches the winner stay collapsed — no "3 sources disagree" signal |
 | "I don't care where the tags came from. I care about what tags are applied … and if they exist on the media file" (2026-09-16) | **applied vs. on file**, for a merge field | no per-tag provenance affordance (ADR-090: tags have no layer 2); the owner-only signal is set membership on the file — HOLODEX-401 |

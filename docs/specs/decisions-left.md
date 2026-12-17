@@ -20,6 +20,9 @@ Completeness score and ring. This spec builds on both and lands after F90 merges
 - F90 [provider-and-field-filters.md](provider-and-field-filters.md): P0-6 and Goal 4 say nothing
   remains on cards. This spec adds an owner-only card chip that isn't a score (RD4).
 - F87 [query-language.md](query-language.md): adds the `decisions` condition.
+- F36 [field-source-of-truth.md](field-source-of-truth.md): the Write to file dialog's groups and
+  the page's write button wording (P0-8, P0-9; HOLODEX-675).
+- F82 [list-views.md](list-views.md): every Media column sorts both ways (RD12; HOLODEX-675).
 
 **Architecture**: [field-resolution.md](../architecture/field-resolution.md), "Field presence and
 provider contribution are cached", its undecided-conflicts part.
@@ -122,9 +125,12 @@ and filter.
 provider refresh brings a new value, the next read of any list shows the new count.
 - [ ] A refresh that brings a provider value differing from the file raises the count on the next read.
 
-**P0-3 To decide sort.** Media offers a **To decide** sort to the owner, most decisions first. Ties
-keep the list's default order. Link state plays no part in the order (RD6).
+**P0-3 To decide sort.** Media offers the owner a **To decide** sort in both directions: **Most to
+decide** and **Least to decide** (RD12). Ties keep the list's default order. Link state plays no part
+in the order (RD6).
 - [ ] Sorting puts every video with decisions left before every settled video.
+- [ ] Least to decide puts every settled video first, then the rest from fewest decisions up.
+- [ ] Clicking the To decide column header flips between the two.
 - [ ] Two videos with the same count, one linked and one not, keep the list's default order.
 - [ ] `-matched:any` under this sort lists only unlinked videos, still most decisions first.
 - [ ] A visitor can't use the sort; the server refuses it as it refuses F90's owner-only sorts.
@@ -156,6 +162,26 @@ The chip is a fact, not a control: pressing it does nothing beyond what pressing
 
 **P0-7 Owner-only.** All of this is owner-only and enforced by the server as well as hidden in the UI.
 
+**P0-8 The video's page says the same number (RD11).** The Write to file dialog lists the fields
+that make up the count as their own group, **To decide**, headed with the count. A video whose list
+row reads 3 opens a dialog whose To decide group has exactly those 3 fields. Every other field you
+haven't decided (the poster, a field that matches the file, a field the file has no value for) sits
+in a separate group below it, **Other values on offer**. What the dialog does with a pick is
+unchanged ([F36](field-source-of-truth.md)).
+- [ ] A video counting 1 (title differs, undecided) opens a dialog whose To decide group holds only
+      the title.
+- [ ] Its undecided poster, and a field that matches the file, sit under Other values on offer.
+- [ ] A settled video's dialog has no To decide group.
+- [ ] Picking a source in the To decide group, then writing, brings the list row's count down by one
+      on the next read.
+
+**P0-9 One word per question (RD11).** Across the list, the video's page and the dialog, *decide*
+always means a choice you haven't made yet, and *write* always means a value you chose that the file
+doesn't have yet. *Change* isn't used for either.
+- [ ] The video page's write button reads "Write 2 to file" when two picked values are missing from
+      the file, and "Write to file" when none are.
+- [ ] The dialog's groups read To write, To decide and Other values on offer.
+
 ### Nice-to-Have (P1)
 
 - **Filters panel control** for "Decisions left: any / some / none" on Media, alongside F90's provider
@@ -183,7 +209,8 @@ None.
   shows the dismissed mark rather than the unlinked one. Since RD6 it sorts by its count like any
   other video.
 - **RD3 Lists only** (2026-12-03). The count replaces the old score's role in lists. The video page
-  and the owner's missing-field queue are unchanged.
+  and the owner's missing-field queue are unchanged. RD11 narrows this: the page's Write to file
+  dialog now groups its fields by the count.
 - **RD4 A card chip returns, as a fact** (2026-12-03). F90 removed the Completeness ring from cards.
   The owner chose a chip showing link state plus count (option A) over a word-only chip. It's not a
   score and not a button, so F90's reasons for removing the ring don't apply to it.
@@ -204,6 +231,13 @@ None.
   value, the page falls back to the next source, and the field stops counting even though no source
   was chosen. The alternative, counting it until a source is chosen, was stricter but would keep a
   badge on a field the owner had already dealt with.
+- **RD11 The dialog groups by the list's rule, and decide and write are separate words** (2026-12-17,
+  HOLODEX-675). The list said 1, the page button said "Write 2 changes", and the dialog listed every
+  undecided field under "Not yet decided", so no two surfaces agreed. The owner chose to keep the
+  list's count and make the dialog show the same fields as their own group (option A), rather than
+  adding a second "to write" column to the list (B) or combining both numbers in one cell (C).
+- **RD12 To decide sorts both ways** (2026-12-17, HOLODEX-675). Every Media Table view column sorts
+  in both directions ([F82](list-views.md) P0-5), so To decide gains Least to decide.
 
 ## Timeline Considerations
 
