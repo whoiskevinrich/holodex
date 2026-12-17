@@ -184,15 +184,16 @@ func TestServiceResolve_WireGolden(t *testing.T) {
 // the same text is a word search.
 func TestServiceResolve_ParseIDQuery(t *testing.T) {
 	var gotBody string
+	reply := `{"candidates":[]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/describe":
-			_, _ = w.Write([]byte(`{"provider":"t","protocol_version":1,"entity_types":["video"],"id_namespaces":["tmdb","imdb"],"fields":["title"],"resolve_hints":["filename"]}`))
+			_, _ = w.Write([]byte(`{"provider":"t","protocol_version":1,"entity_types":["video"],"id_namespaces":["tmdb","imdb"],"fields":["title"],"resolve_hints":["fields","filename"]}`))
 		case "/resolve":
 			b, _ := io.ReadAll(r.Body)
 			gotBody = strings.TrimSpace(string(b))
-			_, _ = w.Write([]byte(`{"candidates":[]}`))
+			_, _ = w.Write([]byte(reply))
 		default:
 			http.NotFound(w, r)
 		}
@@ -200,12 +201,13 @@ func TestServiceResolve_ParseIDQuery(t *testing.T) {
 	defer srv.Close()
 	svc := wireSvc(t, "sources:\n  - name: t\n    base_url: "+srv.URL+"\n    entity_types: [video]\n    enabled: true\n")
 
-	typed := Hint{Query: "603", ExternalIDs: []string{"imdb:tt1"}, Filename: "f.mp4", QuerySource: QuerySourceUser, ParseID: true}
+	typed := Hint{Query: "603", ExternalIDs: []string{"imdb:tt1"}, Fields: map[string][]string{"title": {"Ada"}}, Filename: "f.mp4", QuerySource: QuerySourceUser, ParseID: true}
 	res, err := svc.Resolve(context.Background(), "t", model.EnrichEntityVideo, typed)
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
-	if want := `{"entity_type":"video","hint":{"external_ids":["tmdb:603"],"filename":"f.mp4"}}`; gotBody != want {
+	// HOLODEX-671: the ID goes alone — no fields or filename for the provider to search.
+	if want := `{"entity_type":"video","hint":{"external_ids":["tmdb:603"]}}`; gotBody != want {
 		t.Errorf("request body\n got %s\nwant %s", gotBody, want)
 	}
 	if len(res.Searched) != 1 || res.Searched[0] != "tmdb:603" {
@@ -217,11 +219,32 @@ func TestServiceResolve_ParseIDQuery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
-	if want := `{"entity_type":"video","hint":{"query":"603","external_ids":["imdb:tt1"],"filename":"f.mp4","query_source":"user"}}`; gotBody != want {
+	if want := `{"entity_type":"video","hint":{"query":"603","external_ids":["imdb:tt1"],"fields":{"title":["Ada"]},"filename":"f.mp4","query_source":"user"}}`; gotBody != want {
 		t.Errorf("without ParseID\n got %s\nwant %s", gotBody, want)
 	}
 	if res.Searched != nil {
 		t.Errorf("searched = %v, want nil (provider sent none)", res.Searched)
+	}
+
+	// F96 P0-7, HOLODEX-671: a provider that also searched returns the exact record
+	// among others — only the exact one reaches the picker.
+	reply = `{"candidates":[{"external_id":"tmdb:9","label":"Other","confidence":0.9},{"external_id":"tmdb:603","label":"Exact","confidence":0.5}]}`
+	typed.ParseID = true
+	res, err = svc.Resolve(context.Background(), "t", model.EnrichEntityVideo, typed)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if len(res.Candidates) != 1 || res.Candidates[0].ExternalID != "tmdb:603" {
+		t.Errorf("candidates = %+v, want only tmdb:603", res.Candidates)
+	}
+	// No exact hit (an id answered in another namespace): every candidate stays.
+	typed.Query = "tt0133093"
+	res, err = svc.Resolve(context.Background(), "t", model.EnrichEntityVideo, typed)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if len(res.Candidates) != 2 {
+		t.Errorf("candidates = %+v, want both kept", res.Candidates)
 	}
 }
 

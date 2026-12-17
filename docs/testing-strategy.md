@@ -7763,7 +7763,7 @@ deleting the decision restores the film default. The fixture files carry no Albu
 the write itself fails there; G1 covers it. `[human]`: on a real MKV and MP4, write a collection,
 re-scan, then remove it and re-scan.
 
-## 51. Enrichment picker: search by ID, and search on Enter (F96, HOLODEX-666, HOLODEX-667)
+## 51. Enrichment picker: search by ID, and search on Enter (F96, HOLODEX-666, HOLODEX-667, HOLODEX-671)
 
 Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 [enrich-picker-id-search-handoff.md](design/enrich-picker-id-search-handoff.md).
@@ -7786,6 +7786,7 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 | I4 | `TestResolveMovie_UnknownTMDBID` (`providers/tmdb`). A 404 from the details call gives no candidates, not an error. | P0-4 |
 | I5 | `TestEnrichEntityResolve_TypedID` (`internal/api`, HOLODEX-667). For a person, a studio and a film, a typed `603` reaches the provider as `external_ids: ["tmdb:603"]` with no query, and the response carries `searched`. Text equal to the entity's own name is searched as words, even when the name is all digits. | risk 1, P0-3 |
 | I6 | `TestTMDBResolve_UnknownPersonAndCompanyID` (`providers/tmdb`, HOLODEX-667). An unknown `tmdb:` person or company id gives no candidates, not an error. | P0-4 |
+| I7 | `TestServiceResolve_ParseIDQuery` (`internal/enrich`, HOLODEX-671). The looked-up ID goes out with no `fields` or `filename`. When the provider returns the exact ID among others, only the exact one comes back; with no exact hit, every candidate stays. | P0-2 |
 
 ### 51.3 Frontend (`cd web && npm run test`)
 
@@ -7799,6 +7800,7 @@ Spec: [enrich-picker-id-search.md](specs/enrich-picker-id-search.md). Handoff:
 - The text query left on the wire beside the ID → I2 fails.
 - The sidecar returns its 404 instead of no candidates → I4 fails.
 - HOLODEX-667: the entity's own name read as an ID too → I5 fails.
+- HOLODEX-671: the exact-ID filter removed, or the video hints kept beside the ID → I7 fails.
 
 ### 51.5 QA
 

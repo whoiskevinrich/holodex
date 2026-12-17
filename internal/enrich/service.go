@@ -610,9 +610,9 @@ func (s *Service) Resolve(ctx context.Context, provider, entityType string, hint
 	lookedUp := ""
 	if hint.ParseID {
 		if id, ok := ParseIDQuery(hint.Query, m.IDNamespaces, s.idLinkTemplates(ctx, m.IDNamespaces, entityType)); ok {
-			// F96 RD3: the ID replaces the words — a lookup, never also a search.
-			hint.ExternalIDs = []string{id}
-			hint.Query, hint.QuerySource = "", ""
+			// F96 RD3: the ID replaces the words — a lookup, never also a search, so
+			// the video search hints go too (HOLODEX-671).
+			hint = Hint{ExternalIDs: []string{id}}
 			lookedUp = id
 		}
 	}
@@ -621,11 +621,31 @@ func (s *Service) Resolve(ctx context.Context, provider, entityType string, hint
 		return ResolveResult{}, err
 	}
 	res.Candidates = sanitizeCandidates(src, res.Candidates)
+	if lookedUp != "" {
+		res.Candidates = exactIDCandidates(res.Candidates, lookedUp)
+	}
 	res.Searched = sanitizeSearched(res.Searched)
 	if lookedUp != "" && len(res.Searched) == 0 {
 		res.Searched = sanitizeSearched([]string{lookedUp}) // F96 P0-3; owner text, same bound
 	}
 	return res, nil
+}
+
+// exactIDCandidates keeps only the candidates carrying the looked-up id when the
+// provider returned it (F96 P0-7, HOLODEX-671): a provider that also searched must not
+// bury the exact record. With no exact hit — an imdb: id answered as its tmdb: record —
+// every candidate stays.
+func exactIDCandidates(cands []Candidate, id string) []Candidate {
+	var exact []Candidate
+	for _, c := range cands {
+		if strings.EqualFold(c.ExternalID, id) {
+			exact = append(exact, c)
+		}
+	}
+	if len(exact) == 0 {
+		return cands
+	}
+	return exact
 }
 
 // ExistingMatch returns the external id a provider was last confirmed against for

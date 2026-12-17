@@ -64,7 +64,11 @@ searched as words.
 
   Anything else is searched as words, exactly as before.
 - **P0-2 — One lookup, nothing else.** A recognised ID is looked up by itself (RD3). It replaces any
-  ID Holodex read from the file's name for that search.
+  ID Holodex read from the file's name for that search. None of the video's details, such as its
+  title, actors or file name, go with it, so the provider has nothing to search. When the provider
+  still returns other records beside the one with that exact ID, the picker lists only the exact one.
+  When no record carries that exact ID, for example when an IMDb ID comes back as the provider's own
+  record, every record it returned is listed.
 - **P0-3 — "Searched" names the ID.** After a lookup, the picker's "Searched" line shows the ID that
   was looked up, such as `tmdb:603`.
 - **P0-4 — An unknown ID is "No matches", not an error.** A lookup that finds no record shows the
