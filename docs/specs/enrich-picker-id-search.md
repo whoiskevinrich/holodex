@@ -40,11 +40,11 @@ searched as words.
 
 | # | Decision | Why |
 |---|---|---|
-| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening search. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
+| RD1 | Only text the owner typed is read as an ID. The search the picker runs on open, and the searches the review queue and refresh sweeps run, are always searched as words. For a person, studio or film, text that is exactly its own name counts as the opening search, and so does a video's own title, which the review queue opens its picker on. | A film whose title is a number ("1917") still finds itself by name when the picker opens. |
 | RD2 | A bare number is an ID of the provider's **own** kind, the first kind it declares. To a provider declaring `tmdb` then `imdb`, `603` means `tmdb:603`. | The owner's ask: `603` is the same as `tmdb:603`. |
 | RD3 | A recognised ID is looked up instead of searched, never as well as searched. | A word search for "tmdb:603" spends a request on noise. |
 | RD4 | Enter in the search box searches when the box's text hasn't been searched yet. Once results show for that text, Enter applies the highlighted match, as it always has. | One key and no new button. The owner can't press Enter to apply a list that belongs to different text. |
-| RD5 | A typed number is always an ID, even when it is also a film's title. | The owner's call. To find "1917" by name, open the picker on the video (RD1), or add a word ("1917 film"). |
+| RD5 | A typed number is always an ID, even when it is also a film's title, unless it is exactly the record's own name (RD1). | The owner's call. To find "1917" by name, open the picker on the video (RD1), or add a word ("1917 film"). |
 
 ## Requirements
 
