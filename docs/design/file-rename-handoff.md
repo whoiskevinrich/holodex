@@ -43,7 +43,22 @@ The owner chose, on 2026-10-31:
 
 ![Rename plan, panel 1: the PLAN heading and a wrapping filter row with counts (All, Will rename, Out of date, Already named, No template, Won't read back, Clash, Bad name, Locked, Held); a select-all row "3 selected of the 1,241 you can rename" with Select all 1,241; nine rows: a junk name struck through to "[Acme] Ada Lovelace (2023).mkv"; an out-of-date name with "Since Holodex named it, title changed: Nothern Lights → Northern Lights"; a clash settled as "Ada Lovelace (2023) {hx-412}.mkv" because video 398 holds the plain name; then rows without checkboxes for won't read back, clash with an untracked file, too long, locked (with Unlock), held and no template, each with its reason; a sticky bar with 3 selected, Clear and Rename 3. Panel 2: the inline confirm. Panel 3: rows after Rename with renamed, renaming and failed (Retry, Dismiss) and a link to System activity. Panel 4: the Plan-mode bar and the draft-preview bar with Save templates. Panel 5: the list at 375 px with filters clipped to scroll sideways and names stacked. Panel 6: the landing view, with the card folded to one line and the Out of date filter active, two out-of-date rows naming the changed field, and Rename 37.](file-rename-plan-mockup.svg)
 
-![Video page File name row in Maintenance, ten states: up to date with "Matches template 1." and Lock name; out of date with "Would be [Acme] Northern Lights (2019).mkv", the changed field, Rename and Lock name; the accent renaming pill with "Started 14:02. You can leave this page."; renamed, with a surface box "Renamed Oct 30 from Ada Lovelace (2023).mkv", Undo rename and History (2); the history list of names it has carried, oldest to newest (arrived, then a job rename, then a manual rename), with the trigger of each; locked after a hand edit, with a padlock after the name and Unlock; blocked by a held original; refused because the name wouldn't read back; undo refused because the old name is taken; a failed rename with Retry and Dismiss.](file-rename-video-mockup.svg)
+![Video page File name row in Maintenance, fourteen panels. Each shows the file name, then one status line that says whether the name matches a template and whether it is locked, with underlined text links for every action: matches; matches after a rename, with Undo rename's card open; doesn't match with an accent Rename, at rest and with the card showing Would be, Why and the last rename; locked and not matching with Unlock's card open; locked and matching; Plan mode, where the state text opens the card; can't rename, with its reason's card open; no template fits; blocked by a held original; renaming; rename failed with Retry and Dismiss; undo refused; and the row at 375 px.](file-rename-video-mockup.svg)
+
+### Video page status line (HOLODEX-677)
+
+The owner's two questions on the video page are **does the name match the templates?** and **is it
+locked?** The row answers both, always, on one line under the name. Neither answer hides the other.
+The owner chose, on 2026-12-18:
+
+- **One status line, not two labelled lines or a pair of chips.** The labelled lines were drawn
+  first and were too heavy for two small facts.
+- **Every action is an underlined text link, not a button.** The other Maintenance rows keep their
+  buttons: those start work on the picture, and this row is mostly status.
+- **The new name, the reason and the last rename show in a hover card on Rename**, not in lines under
+  the name and not behind a Details toggle.
+- **The list of every past name leaves this page.** The card shows the latest rename only.
+
 
 ### Characters (HOLODEX-633)
 
@@ -71,7 +86,7 @@ Calls made here:
 ### Design calls made here (not in the spec)
 
 1. **Every name is shown whole.** A name is a filename the owner must verify, so it is never
-   truncated. The owner's rule is the same as for writeback candidates, HOLODEX-434. Old → new sits
+   truncated. On the video page the new name is whole too, but it is in Rename's hover card. The owner's rule is the same as for writeback candidates, HOLODEX-434. Old → new sits
    on one line when both fit. Otherwise the new name stacks under the old one, behind a leading `→`.
    At 375 px, names always stack.
 2. **The old name is struck through in `--warn`.** It is `text-muted line-through decoration-warn`,
@@ -88,22 +103,23 @@ Calls made here:
    are fine use a `--muted` border: locked, held, no template.
 5. **A clash settled by the id is not a refusal.** The row is selectable. Its explanation line names
    the video that keeps the plain name: `Video 398 already has … so this one carries its id.`
-6. **Lock is a per-row padlock button at the row's end**, and on the video page it is **Lock name**
-   or **Unlock** with the padlock. It reuses `CoreImageEditButton`'s 12 px stroke padlock.
-   - A **labelled** button's glyph shows what the click does: **Lock name** has a closed padlock,
-     and **Unlock** has an open one.
-   - The plan row's **icon-only** toggle shows the current state instead (open means unlocked),
-     with `aria-pressed`. On a locked row it is replaced by the labelled **Unlock**.
-   - The locked state itself reads from the `locked` chip in the plan, and from a closed `text-ink`
-     padlock after the name on the video page.
-7. **The lock line says why it is locked**, in one of three phrasings:
+6. **Lock is a per-row padlock button in the plan and a text link on the video page.**
+   - The plan row's **icon-only** toggle shows the current state (open means unlocked), with
+     `aria-pressed`. On a locked row it is replaced by the labelled **Unlock**, whose glyph is the
+     open padlock. Both reuse `CoreImageEditButton`'s 12 px stroke padlock.
+   - The video page writes the state in words, `Unlocked` or a closed padlock and `Locked`, followed
+     by the link **Lock** or **Unlock**. There the padlock only ever means "locked", and no link
+     carries a glyph.
+7. **The lock line says why it is locked**, in one of three phrasings. On the video page it is a row
+   in Unlock's hover card:
    - "Locked when you renamed it outside Holodex on Oct 12." (an automatic lock)
    - "Locked by you."
    - "Locked when you undid a rename on Oct 30."
-8. **Undo mirrors the held-original banner.** After a rename, while the file still has that name, a
-   `bg-surface` box reads "Renamed {date} from `{old}`", followed by a quiet **Undo rename**. The
-   undo is reachable only from the video page. The plan's confirm says so, which is how bulk
-   renaming stays reversible without a run-level undo (a P2 item in the spec).
+8. **Undo rename is a link beside the match** on the video page, shown while the file still has the
+   name the latest rename gave it. Its hover card reads "Renamed from `{old}`", with the date as the
+   row's label. While the name is out of date the link moves into Rename's card, so the line has one
+   rename action. The undo is reachable only from the video page. The plan's confirm says so, which
+   is how bulk renaming stays reversible without a run-level undo (a P2 item in the spec).
 9. **Mode is a segmented control** (Off · Plan · Manual · On writeback · Job). It is styled like the
    owner tab row: the active segment is `bg-surface-2 text-ink`, never accent. One `text-xs` line
    below describes the chosen mode. The settle window input appears only when Job is chosen.
@@ -186,11 +202,15 @@ Calls made here:
 
 - A new **File name** row comes after the existing Maintenance rows. It uses the same anatomy: the
   `w-28 shrink-0 pt-1.5 text-sm text-muted` label, then the value column.
-- **Value column.** The current base name is shown in `font-mono text-sm text-ink wrap-anywhere`,
-  followed by a closed padlock when the video is locked.
-- **Action.** At the right is **Lock name** or **Unlock** (`btn-quiet` with the padlock). It moves
-  under the status lines below `sm`.
-- **Status lines**, one per state below, are `text-xs`. Actions sit under them in `mt-2 flex gap-2`.
+- **Value column.** Two lines:
+  - The current base name, `font-mono text-sm text-ink wrap-anywhere`.
+  - The status line, `text-xs text-muted`: the **name state** and its link, ` · `, then the **lock
+    state** and its link. It wraps only at a dot, so a state and its link stay together.
+- **Links.** `text-xs text-muted underline hover:text-ink`. **Rename** and **Retry** are
+  `text-accent underline`. Padding brings each one's hit area to at least 24 px high.
+- **Hover card.** `rounded-theme border border-rule bg-surface px-3 py-2 text-xs`, over the page, so
+  nothing below moves. Each row is a `text-muted` label (`Would be`, `Why`, `Fix`, `Taken`, or a
+  date) and a value. Names are `font-mono text-ink wrap-anywhere`.
 - The row is hidden when the mode is Off.
 
 ## Design tokens used
@@ -198,13 +218,13 @@ Calls made here:
 | Token | Usage |
 |---|---|
 | `bg-bg` | page; template inputs; settle input |
-| `bg-surface` / `border-rule` | Renaming card, plan list card, sticky bar, "Renamed from" box |
+| `bg-surface` / `border-rule` | Renaming card, plan list card, sticky bar, the File name row's hover cards |
 | `bg-surface-2` | active mode segment, active filter, active tab |
 | `text-ink` | titles, new names, quoted values, active labels |
 | `text-muted` | labels, counts, old names, explanation lines, `btn-quiet` |
 | `text-warn` / `border-warn` | refusal chips, the old name's strike (`decoration-warn`), template errors, failed rows, undo refused |
 | `bg-accent` / `text-accent-ink` | Rename N and Yes, rename N (primary); the renaming pill; the checked checkbox |
-| `text-accent` | Select all, Open System activity, Retry (inline links); the done ✓ |
+| `text-accent` | Select all, Open System activity, Retry, the video page's Rename (inline links); the done ✓ |
 | `font-mono` | every file name, template text and token chip |
 | `rounded-theme` | every box and button; chips that are pills use `rounded-full` |
 
@@ -219,8 +239,8 @@ There are no new tokens and no hard-coded colours.
 | `rename/CharacterTable.svelte` | inside the card | The Characters section: one row per character, stand-in input, live example, per-row error, × on removable rows, + Add character and Reset to defaults (HOLODEX-633). |
 | `rename/RenamePlan.svelte` | File names tab | Filter row, select-all, rows, `LoadMoreButton`, sticky bar and confirm. |
 | `rename/RenamePlanRow.svelte` | plan | Title line, name lines, explanation and lock button. One row shape for every reason. |
-| `rename/FileNameRow.svelte` | video page Maintenance | Every video-page state below, including History (P1). |
-| `rename/NameLockButton.svelte` | plan row and video page | The padlock toggle. Takes its glyph from `CoreImageEditButton`'s padlock (extract it to `shared/` if a third caller appears). |
+| `rename/FileNameRow.svelte` | video page Maintenance | Every video-page state below. Its cards ride the app's hover card (`entity/EntityHoverChip` and `hoverCard`: open delay, leave grace, one open at a time, placement), whose trigger today is a link; here it is a button or plain text. |
+| `rename/NameLockButton.svelte` | plan row and video page | The padlock toggle, and the video page's plain Lock / Unlock link. Takes its glyph from `CoreImageEditButton`'s padlock (extract it to `shared/` if a third caller appears). |
 | `sort/segmentedToggle.ts` | mode control | The existing segmented-toggle helper; no new control. |
 
 A new `rename/` folder follows the folder rule in `lib/components/CLAUDE.md`, because the product
@@ -265,22 +285,36 @@ mechanism is renaming. Add its `CLAUDE.md` table and the folder's row in the sam
 
 ### Video page File name row
 
-| State | Shows | Actions |
-|---|---|---|
-| Up to date | "Matches template N." | Lock name |
-| Will rename or out of date | "Would be `{new}`", then when out of date "{Field} changed since Holodex named it." | **Rename** (`btn-ghost`, Manual and above, with no confirm because it's one file and undoable), Lock name |
-| Plan mode | The same lines | Lock name only |
-| Renaming | The accent pill `renaming` with a spinner, and "Started hh:mm. You can leave this page." | — |
-| Renamed (latest rename, file still has that name) | The `bg-surface` box "Renamed {date} from `{old}`" | **Undo rename** (`btn-quiet`), **History (N) ▾** |
-| History open (P1) | The names it has carried, oldest to newest: date, trigger (`manual`, `writeback`, `job`, `undo`), name. The current one is in `text-ink`. | History ▴ |
-| Locked | The lock reason line (call 7), and a closed padlock after the name | **Unlock** |
-| Held original | "Can't rename while the original is held (until {date})." | — (the banner above carries Keep or Restore) |
-| Refused | A `text-warn` reason, the same wording as the plan row, then "Edit the template or the {field} in File names." | — |
-| No template fits | "No template fits: it has no {token}." | Lock name |
-| Undo refused | "Can't undo: `{old}` is taken." in `text-warn` | **Dismiss** |
-| Rename failed | "Rename failed: {reason}." in `text-warn` | **Retry** (accent link), **Dismiss** (muted link), the Maintenance pattern |
+The status line is **name state · lock state**. The two are independent: every name state below can
+appear with either lock state, and locking never hides the name state.
 
-After Undo rename succeeds, the row shows the Locked state with the undo phrasing.
+| Name state | Reads | Link | Hover card |
+|---|---|---|---|
+| Matches | `✓ Matches template N` (`text-ink`) | — | — |
+| Matches, after a rename | The same | **Undo rename** | {date}: Renamed from `{old}` |
+| Doesn't match | `≠ Doesn't match template N` (`text-ink`) | **Rename** (accent; Manual and above; no confirm because it's one file and undoable) | Would be `{new}` · Why: "{Field} changed since Holodex named it." (out of date only) · {date}: Renamed from `{old}` **Undo rename** (while undoable) |
+| Can't rename | `Can't rename: {short reason}` (`text-warn`): `name won't read back`, `name is taken`, `name is too long`, `name is reserved`, and so on | — | Why: the same explanation as the plan row · Fix: "Edit the template or the {field} in File names." |
+| No template fits | `No template fits` (`text-ink`) | — | Why: "Each one needs a value this video doesn't have." |
+| Held original | The match, then ` · Can't rename until {date}: original held` (`text-muted`) | — (the banner above carries Keep or Restore) | — |
+| Rename failed | `Rename failed: {reason}` (`text-warn`) | **Retry** (accent), **Dismiss** | — |
+| The name changed since you looked | `The name changed since you looked` (`text-warn`) | **Refresh** (accent), **Dismiss** | — |
+| Undo refused | `Can't undo: old name is taken` (`text-warn`) | **Dismiss** | Taken: `{old}` |
+
+| Lock state | Reads | Link | Hover card |
+|---|---|---|---|
+| Unlocked | `Unlocked` (`text-muted`) | **Lock** | — |
+| Locked | a closed padlock and `Locked` (`text-ink`) | **Unlock** | Would be `{new}` (when the name doesn't match) · {date}: the lock reason (call 7) |
+
+- **While locked**, the line offers no Rename, Retry or Undo rename. Unlock first.
+- **While an original is held**, the lock state shows without its link.
+- **Renaming.** The accent pill `renaming` with a spinner and "Started hh:mm. You can leave this
+  page." replace the whole status line until the job ends.
+- **Plan mode** has no Rename or Undo rename. The state text opens the card instead.
+- **A card with no link to open from** (can't rename, no template, undo refused, Plan mode) opens
+  from the state text, which takes keyboard focus.
+- **The card** opens after the app's hover delay, or at once on keyboard focus. It stays open while
+  the pointer is over it, so Undo rename inside it can be clicked. Clicking Rename closes it.
+- **After Undo rename succeeds**, the row shows the Locked state with the undo phrasing.
 
 ## Keyboard and focus
 
@@ -291,6 +325,8 @@ After Undo rename succeeds, the row shows the Locked state with the undo phrasin
 - **Plan rows.** Tab order is checkbox → lock button → the next row. Space toggles the focused
   checkbox. The sticky bar is last in tab order and reachable with Shift+Tab from the top.
 - **Confirm.** Focus moves to **Yes, rename N**, and Escape cancels.
+- **Video page row.** Tab order follows the line: the name state's link or text, anything in its open
+  card, then Lock or Unlock. Escape closes the card and keeps focus where it was.
 
 ## Responsive behaviour
 
@@ -298,7 +334,7 @@ After Undo rename succeeds, the row shows the Locked state with the undo phrasin
 |---|---|
 | ≥ `md` | As drawn: the settle window is beside the mode control, and old → new is on one line when it fits. |
 | `sm`–`md` | The template input is full width; counts and ↑ ↓ × wrap to a second line under it. The settle window goes under the mode control. |
-| < `sm` (375 px) | Filters are one horizontally scrolling row. Names always stack, old over `→ new`. The video-page lock action moves under the status lines. The bar keeps `N selected` and Rename N, with no Clear; the select-all row's **Clear selection** toggle clears. |
+| < `sm` (375 px) | Filters are one horizontally scrolling row. Names always stack, old over `→ new`. The video page's label goes above the name, and its status line wraps at a dot. The bar keeps `N selected` and Rename N, with no Clear; the select-all row's **Clear selection** toggle clears. |
 
 ## Edge cases
 
@@ -313,6 +349,10 @@ After Undo rename succeeds, the row shows the Locked state with the undo phrasin
 - **Two rows swap names.** Both show plainly, with no disambiguator and no warning (spec Edge
   Cases).
 - **Mode drops to Plan or Off mid-run.** Queued renames finish. The rows keep reporting.
+- **No hover (touch).** The video page's cards never open, so tapping Rename renames at once; Undo
+  rename is the way back. The plan shows every new name and lock reason whole, with no hover.
+- **A match that carries an id.** A name that won its clash by adding the id still reads as
+  `Matches template N`, locked or not.
 - **No providers configured.** No `{provider-N-id}` chips appear.
 
 ## Accessibility
@@ -323,12 +363,16 @@ After Undo rename succeeds, the row shows the Locked state with the undo phrasin
   {title}".
 - Job-state changes in the plan announce through the list's existing `aria-live="polite"` count
   line, as `{n} renamed, {n} failed`.
+- Every video-page link is a real `<button>` styled as text. Lock and Unlock name the video in their
+  `aria-label`, as in the plan. An open card is the trigger's `aria-describedby`.
+- The video page's status line is `aria-live="polite"`, so a rename's end and a lock change are
+  announced.
 - The `text-muted` labels stay at full contrast. Withdrawn controls drop their border rather than
   dimming (`frontend-theming.md`).
 
 ## Cinémathèque QA
 
-- Accent appears on Rename N, Yes, Select all, Retry, the done ✓, the spinner and checked boxes,
+- Accent appears on Rename N, Yes, Select all, Retry, the video page's Rename, the done ✓, the spinner and checked boxes,
   and nowhere else.
 - The warn strike on old names is legible at 12 px mono on `--surface`.
 - The mode segment and filter actives use `bg-surface-2`, never accent.
@@ -341,8 +385,8 @@ After Undo rename succeeds, the row shows the Locked state with the undo phrasin
 - [ ] Plan: filter row in the URL, select-all across pages, rows for every reason, lock button,
       sticky bar, inline confirm, per-row job states, empty, loading and error states
 - [ ] Out of date is the default filter when not empty; its rows name the changed field
-- [ ] Video page Maintenance File name row with every state in the table, including undo and
-      History (P1)
+- [ ] Video page Maintenance File name row with every name state, each with both lock states, and the
+      hover cards (HOLODEX-677)
 - [ ] `rename/` folder `CLAUDE.md` table; `lib/components/CLAUDE.md` folder row
 - [ ] Keyboard: mode radiogroup, Alt+↑/↓ reorder, confirm focus and Escape
 - [ ] 375 px pass; Cinémathèque QA
