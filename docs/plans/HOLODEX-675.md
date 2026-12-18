@@ -7,6 +7,9 @@ profile: feature             # new user-facing behaviour; no technology fork, an
 depends-on: []
 release_note: ""
 approved:
+  design:
+    on: 2026-12-17
+    at: 1664ebf2
 ---
 
 # HOLODEX-675 · Decide vs write
@@ -31,12 +34,11 @@ To write, To decide · N (exactly the list's count) and Other values on offer. T
 
 ## Up next — ordered (position = priority)
 
-1. [design] owner sign-off on the handoff, then `/implement HOLODEX-675` — docs/design/decide-vs-write-handoff.md
-2. [backend] mark `to_decide` from `markUndecided`'s field set on getMedia; add the three sorts — internal/api/field_state.go
-3. [frontend] split the dialog's undecided rows on `to_decide`; button label helper; column sorts — web/src/lib/components/writeback/WritebackFormDialog.svelte
+1. [backend] mark `to_decide` from `markUndecided`'s field set on getMedia; add the three sorts — internal/api/field_state.go
+2. [frontend] split the dialog's undecided rows on `to_decide`; button label helper; column sorts — web/src/lib/components/writeback/WritebackFormDialog.svelte
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-17 · design phase
-- skills: holodex-jira, design-handoff, holodex-ship, handoff
-- handoff: Spec and design are settled and pushed (Option A plus every Media column sorting both ways); the epic waits on the owner's sign-off of docs/design/decide-vs-write-handoff.md, then /implement opens the draft PR and the build starts at the backend `to_decide` mark.
+- skills: holodex-jira, design-handoff, holodex-ship, handoff, implement
+- handoff: Crossed into build — design signed off at 1664ebf2; the draft PR is open. Start at the backend `to_decide` mark in internal/api/field_state.go.
