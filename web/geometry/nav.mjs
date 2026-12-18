@@ -351,14 +351,17 @@ const SCENARIOS = [
 	{
 		// An owner-only sort resolves only once the page knows it's the owner. If that lands
 		// after mount, the list key flips, spends Back's snapshot and restarts at the top.
+		// HOLODEX-675 added Least to decide and both Size sorts (testing-strategy §45 QA 8).
 		key: 'back-restores-owner-only-sort-scroll',
-		qa: 'R7/R8 · EL7',
+		qa: 'R7/R8 · EL7 · §45.8',
 		run: async ({ page }) => {
-			const list = '/?sort=enriched_asc';
-			await goto(page, `${base}${list}`);
-			await scrollTo(page, 3000);
-			await openVisible(page, MEDIA_CARD, /^\/media\/\d+$/);
-			await backTo(page, list, 3000);
+			for (const sort of ['enriched_asc', 'decisions_asc', 'size_desc']) {
+				const list = `/?sort=${sort}`;
+				await goto(page, `${base}${list}`);
+				await scrollTo(page, 3000);
+				await openVisible(page, MEDIA_CARD, /^\/media\/\d+$/);
+				await backTo(page, list, 3000);
+			}
 		}
 	},
 	{

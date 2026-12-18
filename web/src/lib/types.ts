@@ -466,6 +466,9 @@ export interface ResolvedField {
 	// the mapping cannot read it back, so its sync is witnessed by the write ledger. Names
 	// the tag this container writes and the `file:` source keys that would read it back.
 	readback_gap?: ReadbackGapHint;
+	// to_decide (HOLODEX-675, F91 P0-8) — owner reads only: the field counts toward the video's
+	// decisions left, so the writeback dialog puts it in its To decide group.
+	to_decide?: boolean;
 	// write_target (HOLODEX-216) — the destination file tag this field maps to for
 	// the video's current container (e.g. "QuickTime:Artist"), absent/empty when the
 	// container has no writeback mapping for this canonical. Video-only.
@@ -1411,7 +1414,10 @@ export type SortOrder =
 	| 'random'
 	| 'enriched_asc'
 	| 'enriched_desc'
-	| 'decisions_desc';
+	| 'decisions_desc'
+	| 'decisions_asc' // HOLODEX-675: owner-only, like decisions_desc
+	| 'size_desc' // HOLODEX-675: owner-only, since a visitor never sees a file's size
+	| 'size_asc';
 
 // Sort options for the unpaged People/Tags indexes — the single source of truth for
 // both pages. 'name'/'count' map to the server toggle; 'random' is a client-side

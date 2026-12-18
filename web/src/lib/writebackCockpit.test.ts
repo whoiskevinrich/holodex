@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sourceChips } from './f36';
 import type { SourceChip } from './f36';
-import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, isCockpitRow, isImageRow, isUnverifiable, needsDecision, readbackHint, rowClass, savesDecisionOnly, stacksCandidates, stagedValue, willWrite } from './writebackCockpit';
+import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, dialogGroup, isCockpitRow, isImageRow, isUnverifiable, needsDecision, readbackHint, rowClass, savesDecisionOnly, stacksCandidates, stagedValue, willWrite } from './writebackCockpit';
 import type { ResolvedField } from './types';
 
 // Same fixture shape as f36.test.ts: a Title field with a file value and one matched provider
@@ -20,6 +20,24 @@ function field(over: Partial<ResolvedField> = {}): ResolvedField {
 		...over
 	} as ResolvedField;
 }
+
+// testing-strategy §45 W4 (HOLODEX-675, F91 P0-8): the dialog's groups follow the server's mark.
+describe('dialogGroup', () => {
+	it('puts a row that writes on open under To write, marked or not', () => {
+		expect(dialogGroup(field(), true)).toBe('write');
+		expect(dialogGroup(field({ to_decide: true }), true)).toBe('write');
+	});
+	it('puts exactly the counted fields under To decide', () => {
+		expect(dialogGroup(field({ to_decide: true }), false)).toBe('decide');
+	});
+	it('puts every other row, a differing poster and a matching field included, under Other values on offer', () => {
+		const poster = field({ canonical: 'poster_url', display: 'image_url' });
+		const matching = field({ candidates: [{ source: 'file', value: 'Blade Runner' }] });
+		expect(dialogGroup(poster, false)).toBe('other');
+		expect(dialogGroup(matching, false)).toBe('other');
+		expect(dialogGroup(field({ to_decide: false }), false)).toBe('other');
+	});
+});
 
 describe('isCockpitRow', () => {
 	it('is true for every replace field — text and image_url (HOLODEX-403) — and false for merge fields', () => {

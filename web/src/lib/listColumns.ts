@@ -49,9 +49,20 @@ export const MEDIA_COLUMNS: readonly ColumnSpec<SortOrder>[] = [
 			{ value: 'added_asc', dir: 'ascending' }
 		]
 	},
-	{ id: 'size', header: 'Size', align: 'right', width: '5.5rem', keepBelow: 'lg', ownerOnly: true },
+	{
+		id: 'size',
+		header: 'Size',
+		align: 'right',
+		width: '5.5rem',
+		keepBelow: 'lg',
+		ownerOnly: true,
+		sorts: [
+			{ value: 'size_desc', dir: 'descending' },
+			{ value: 'size_asc', dir: 'ascending' }
+		]
+	},
 	{ id: 'enriched', header: 'Enriched', align: 'right', width: '5rem', keepBelow: 'lg', ownerOnly: true, sorts: enriched },
-	// F91: one direction only, since the owner's job is the top of the list.
+	// F91: most first, since the owner's job is the top of the list; least first since HOLODEX-675.
 	{
 		id: 'to_decide',
 		header: 'To decide',
@@ -59,7 +70,10 @@ export const MEDIA_COLUMNS: readonly ColumnSpec<SortOrder>[] = [
 		width: '6rem',
 		keepBelow: 'lg',
 		ownerOnly: true,
-		sorts: [{ value: 'decisions_desc', dir: 'descending' }]
+		sorts: [
+			{ value: 'decisions_desc', dir: 'descending' },
+			{ value: 'decisions_asc', dir: 'ascending' }
+		]
 	}
 ];
 

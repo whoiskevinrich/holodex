@@ -74,6 +74,8 @@ would repeat that.
   from a tag's videos. Decided 2026-10-24.
 - **RD6 — Categories in Posters view show the placeholder card.** The view toggle offers the same
   choices on every Tags tab, so switching tabs never changes the view.
+- **RD7 — Every Media column sorts both ways.** Size had no sort and To decide sorted one way only;
+  the owner asked for each value to be sortable by its column. Decided 2026-12-17 (HOLODEX-675).
 
 ## User Stories
 
@@ -150,6 +152,9 @@ column is always kept. The others are listed from the highest priority down.
 - Clicking a header selects that entry in Sort.
 - Clicking the header of the active sort flips its direction, when Sort offers both directions.
 - The active column shows its direction.
+- **On Media, every column but the thumbnail sorts, in both directions (RD7).** Size sorts largest or
+  smallest first, and To decide most or least first ([F91](decisions-left.md) RD12). Both are
+  owner-only sorts, as their columns are.
 
 *Acceptance:*
 - [ ] After clicking a header, the Sort select shows the same choice, and the URL `sort` value

@@ -85,6 +85,23 @@ func markUndecided(states []repo.FieldState, resolved []resolver.ResolvedField, 
 	}
 }
 
+// markToDecide sets ToDecide (HOLODEX-675, F91 P0-8) on the owner's detail fields that count
+// toward the video's decisions left. It runs the drain's own fieldStates and markUndecided over
+// the detail's resolve pass, so the dialog's To decide group can't drift from the list's count.
+func markToDecide(resolved []resolver.ResolvedField, fields []mapping.Field, cur resolver.Curation) {
+	states := fieldStates(fields, resolved, nil, nil)
+	markUndecided(states, resolved, cur)
+	counted := make(map[string]bool, len(states))
+	for _, s := range states {
+		if s.Undecided {
+			counted[s.Key] = true
+		}
+	}
+	for i := range resolved {
+		resolved[i].ToDecide = counted[resolved[i].Canonical]
+	}
+}
+
 // undecided reports whether any non-file candidate offers a value differing from a non-empty
 // file value the owner hasn't removed. removed is the field's suppressions, keyed by
 // resolver.NormKey.

@@ -23,7 +23,7 @@
 	import { dismissable } from '#lib/actions/dismissable.ts';
 	import { enrichedLine, runEnrichRefresh } from '#lib/enrichRefresh.ts';
 	import { StatusLine } from '#lib/statusLine.svelte.ts';
-	import { isReplaceField, matchesFile, outOfSyncCount } from '#lib/f36.ts';
+	import { isReplaceField, matchesFile, outOfSyncCount, writeButtonLabel } from '#lib/f36.ts';
 	import { expandedField } from '#lib/expandedField.svelte.ts';
 	import RelatedShelf from '#lib/components/video/RelatedShelf.svelte';
 	import NextUpStrip from '#lib/components/video/NextUpStrip.svelte';
@@ -2516,10 +2516,10 @@
 										class="flex items-center gap-1 rounded-theme px-2 py-0.5 text-xs {outOfSyncN > 0
 											? 'bg-accent font-medium text-accent-ink'
 											: 'btn-quiet'}"
-										title="Write decided field values to the file tags"
+										title="Write the values you picked to the file"
 									>
 										<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v13m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
-										{outOfSyncN > 0 ? `Write ${outOfSyncN} change${outOfSyncN === 1 ? '' : 's'}` : 'Write to file'}
+										{writeButtonLabel(outOfSyncN)}
 									</button>
 								{/if}
 								{#if isOwner}

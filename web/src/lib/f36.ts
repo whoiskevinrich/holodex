@@ -287,7 +287,8 @@ export function isPendingSelection(field: ResolvedField, chips: SourceChip[], ba
 
 // outOfSync is true when the field's decided value differs from the value embedded in the file
 // (`in_sync === false`). This is the single per-field `text-warn` signal (RD2). An undecided
-// (file-default) field is in sync by construction, so only a decision can read out of sync.
+// file-default field is in sync by construction; an undecided Film default can still read out of
+// sync, which is why needsWriteback also asks for a standing decision.
 // Person fields never carry `in_sync` (F37 — a person has no file), so this is never true there.
 // A video field whose mapping declares no file source also omits `in_sync` (ADR-093): nothing can
 // read the written tag back, so the state is unknown. The `=== false` test is what makes both
@@ -321,8 +322,12 @@ export function isWritable(field: ResolvedField): boolean {
 // silently drop it (HOLODEX-216); it still lists, just unchecked and disabled, like any other
 // unwritable row. The set rows (isSetRow: tags, cast) are the merge fields that count: their
 // `in_sync` is a set comparison with the file (HOLODEX-401, ADR-111 D3; HOLODEX-650).
+// A replace field counts only with a standing decision (HOLODEX-675, F91 P0-9): a default winner
+// such as a Film's value can read out of sync with no pick behind it, and that's a choice to make,
+// not a value to write — the dialog lists it under To decide, never To write.
 export function needsWriteback(field: ResolvedField): boolean {
-	return (isReplaceField(field) || isSetRow(field)) && outOfSync(field) && isWritable(field);
+	if (!outOfSync(field) || !isWritable(field)) return false;
+	return isSetRow(field) || (isReplaceField(field) && !!field.decision?.standing);
 }
 
 // matchesFile is true for a replace field with nothing to decide (HOLODEX-220 Part B): no
@@ -343,8 +348,13 @@ export function matchesFile(field: ResolvedField): boolean {
 	);
 }
 
-// outOfSyncCount is the aggregate the header surfaces as "Write decisions to file · {n} out of
-// sync" (RD2).
+// outOfSyncCount is the aggregate the page's write button counts (RD2).
 export function outOfSyncCount(fields: ResolvedField[]): number {
 	return fields.filter(needsWriteback).length;
+}
+
+// writeButtonLabel is the page's write button (HOLODEX-675, F91 P0-9): "write" always means a
+// picked value the file doesn't have yet, so the button never says "change".
+export function writeButtonLabel(n: number): string {
+	return n > 0 ? `Write ${n} to file` : 'Write to file';
 }

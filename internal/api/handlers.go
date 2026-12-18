@@ -549,8 +549,9 @@ func (h *Handlers) Mount(r chi.Router) {
 //
 // sort (F12.1) is one of title_asc|title_desc|added_asc|added_desc|
 // updated_asc|updated_desc|duration_asc|duration_desc|resolution_asc|resolution_desc|enriched_asc|
-// enriched_desc; anything else, a retired completeness_* key included, reads as added_desc
-// (F90 P0-6). enriched_asc/desc and the repeatable missing_facet param are owner-only
+// enriched_desc|decisions_desc|decisions_asc|size_desc|size_asc; anything else, a retired
+// completeness_* key included, reads as added_desc (F90 P0-6). The enriched, decisions and size
+// sorts and the repeatable missing_facet param are owner-only
 // (F90 P0-8, F55) — a non-owner request using either is rejected rather than silently
 // ignored. Both are ordinary SQL over the drained caches, so they page like every other
 // sort. The owner's read drains first, so the enriched counts on its items are current.
@@ -1018,6 +1019,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			// markWriteTargets, so the hint names the tag THIS container writes.
 			if authorized {
 				markReadbackGaps(resolved, gaps)
+				markToDecide(resolved, mfields, cur)
 			}
 			// The summary's `part` (HOLODEX-389) rides the same model.Video the lists
 			// stamp, so the detail's `video` object carries it too rather than only

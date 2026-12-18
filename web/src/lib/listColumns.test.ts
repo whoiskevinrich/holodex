@@ -31,9 +31,24 @@ describe('V7 the column lists are the handoff’s', () => {
 			['Added', 'left', 'sm', 'all'],
 			['Size', 'right', 'lg', 'owner'],
 			['Enriched', 'right', 'lg', 'owner'],
-			['To decide', 'right', 'lg', 'owner'] // F91: sorts Most to decide only
+			['To decide', 'right', 'lg', 'owner']
 		]);
-		expect(MEDIA_COLUMNS.at(-1)?.sorts).toEqual([{ value: 'decisions_desc', dir: 'descending' }]);
+	});
+	// HOLODEX-675 (F82 RD7, F91 RD12): every Media column but none sorts, both ways.
+	it('Media: every column sorts in both directions', () => {
+		for (const c of MEDIA_COLUMNS)
+			expect(c.sorts?.map((s) => s.dir).sort(), c.id).toEqual(['ascending', 'descending']);
+		expect(MEDIA_COLUMNS.find((c) => c.id === 'size')?.sorts?.map((s) => s.value)).toEqual(['size_desc', 'size_asc']);
+		expect(MEDIA_COLUMNS.find((c) => c.id === 'to_decide')?.sorts?.map((s) => s.value)).toEqual([
+			'decisions_desc',
+			'decisions_asc'
+		]);
+	});
+	it('Media: the new sorts are owner-only in the Sort menu', () => {
+		const owner = (v: string) => MEDIA_SORTS.find((s) => s.value === v);
+		expect(owner('size_desc')).toEqual({ value: 'size_desc', label: 'Size — largest', ownerOnly: true });
+		expect(owner('size_asc')).toEqual({ value: 'size_asc', label: 'Size — smallest', ownerOnly: true });
+		expect(owner('decisions_asc')).toEqual({ value: 'decisions_asc', label: 'Least to decide', ownerOnly: true });
 	});
 	it('People: name, videos and enriched', () => {
 		expect(shape(PEOPLE_COLUMNS)).toEqual([
