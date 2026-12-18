@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620" font-family="Inter, system-ui, sans-serif">
+  <title>Crop editor fits the viewport (HOLODEX-676)</title>
+  <desc>Poster and banner crop editors at a 1366 by 650 viewport, drawn at measured size. Title row and button row are pinned; the frame takes the height the panel has left, its width from the role's ratio. Banner uses the wider lg panel.</desc>
+  <rect width="1280" height="620" fill="#0d0c0b"/>
+
+  <!-- Poster (sm panel, 439 x 493 measured; frame 204 x 306) -->
+  <g transform="translate(20 70)">
+    <text x="0" y="-28" font-size="12" fill="#9a938a">Set as poster — sm panel, frame height = what the panel has left</text>
+    <rect x="0" y="0" width="439" height="493" rx="6" fill="#1a1816" stroke="#3a3632"/>
+    <text x="16" y="34" font-size="18" font-weight="600" fill="#ece6dc" font-family="Georgia, serif">Set as poster</text>
+    <text x="410" y="33" font-size="14" fill="#9a938a">✕</text>
+    <text x="16" y="66" font-size="12" fill="#9a938a">Drag to position, scroll or use the slider to zoom, then save. The</text>
+    <text x="16" y="82" font-size="12" fill="#9a938a">gallery original stays.</text>
+    <rect x="117" y="96" width="204" height="306" rx="6" fill="#24211e" stroke="#3a3632"/>
+    <line x1="185" y1="96" x2="185" y2="402" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="253" y1="96" x2="253" y2="402" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="117" y1="198" x2="321" y2="198" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="117" y1="300" x2="321" y2="300" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <text x="16" y="426" font-size="12" fill="#9a938a">Zoom</text>
+    <rect x="56" y="420" width="367" height="4" rx="2" fill="#3a3632"/>
+    <circle cx="62" cy="422" r="7" fill="#e8a33d"/>
+    <rect x="223" y="447" width="74" height="30" rx="6" fill="none" stroke="#3a3632"/>
+    <text x="242" y="467" font-size="14" fill="#ece6dc">Cancel</text>
+    <rect x="305" y="447" width="118" height="30" rx="6" fill="#e8a33d"/>
+    <text x="318" y="467" font-size="14" font-weight="600" fill="#1a1816">Save as poster</text>
+    <text x="0" y="520" font-size="12" fill="#9a938a">Title and buttons pinned · error text sits left of Cancel</text>
+  </g>
+
+  <!-- Banner (lg panel, 753 x 441 measured; frame 720 x 270) -->
+  <g transform="translate(500 70)">
+    <text x="0" y="-28" font-size="12" fill="#9a938a">Set as banner — lg panel, the 8:3 band gets the width</text>
+    <rect x="0" y="0" width="753" height="441" rx="6" fill="#1a1816" stroke="#3a3632"/>
+    <text x="16" y="34" font-size="18" font-weight="600" fill="#ece6dc" font-family="Georgia, serif">Set as banner</text>
+    <text x="724" y="33" font-size="14" fill="#9a938a">✕</text>
+    <text x="16" y="66" font-size="12" fill="#9a938a">Drag to position, scroll or use the slider to zoom, then save. The gallery original stays.</text>
+    <rect x="16" y="80" width="720" height="270" rx="6" fill="#24211e" stroke="#3a3632"/>
+    <line x1="256" y1="80" x2="256" y2="350" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="496" y1="80" x2="496" y2="350" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="16" y1="170" x2="736" y2="170" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <line x1="16" y1="260" x2="736" y2="260" stroke="#ece6dc" stroke-opacity="0.4"/>
+    <text x="16" y="374" font-size="12" fill="#9a938a">Zoom</text>
+    <rect x="56" y="368" width="681" height="4" rx="2" fill="#3a3632"/>
+    <circle cx="62" cy="370" r="7" fill="#e8a33d"/>
+    <rect x="531" y="395" width="74" height="30" rx="6" fill="none" stroke="#3a3632"/>
+    <text x="550" y="415" font-size="14" fill="#ece6dc">Cancel</text>
+    <rect x="613" y="395" width="124" height="30" rx="6" fill="#e8a33d"/>
+    <text x="626" y="415" font-size="14" font-weight="600" fill="#1a1816">Save as banner</text>
+  </g>
+</svg>
