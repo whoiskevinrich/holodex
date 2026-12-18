@@ -370,7 +370,9 @@ which records what the owner sees, including what's missing, so none of it reach
 spec cites these rules by number.
 
 - **SEC-12 — `has:` and the enriched sorts join the one `OwnerOnly` set** (spec P0-8). F91's
-  `decisions:` condition and Most to decide sort (`decisions_desc`) join it the same way.
+  `decisions:` condition and Most to decide sort (`decisions_desc`) join it the same way, as do
+  HOLODEX-675's Least to decide (`decisions_asc`) and the Size sorts (`size_desc`, `size_asc`):
+  a file's size is already withheld from visitors, so its order is too.
   - They join `matched:`, the watch conditions and the retired completeness sorts, so every
     entry point the [query perimeter](#query-expressions-are-untrusted-input-bounded-before-any-lookup)
     names refuses them for a visitor with the same `401`.

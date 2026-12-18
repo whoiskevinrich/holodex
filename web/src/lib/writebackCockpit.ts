@@ -25,6 +25,18 @@ export interface StagedPick {
 	custom: string;
 }
 
+// The dialog's three groups (HOLODEX-675, docs/design/decide-vs-write-handoff.md): To write
+// (a picked value the file lags, or an out-of-step set row), To decide (exactly the fields the
+// video's list count includes, from the server's `to_decide` mark), and Other values on offer.
+export type DialogGroup = 'write' | 'decide' | 'other';
+
+// dialogGroup places a row. `writesOnOpen` is the dialog's lead-row test, taken on the row's
+// open-time value, so a pick never moves a row between groups.
+export function dialogGroup(field: ResolvedField, writesOnOpen: boolean): DialogGroup {
+	if (writesOnOpen) return 'write';
+	return field.to_decide ? 'decide' : 'other';
+}
+
 // isCockpitRow is true for the rows that get a chooser: every replace field — text (chip
 // row / stacked rows) and image_url (image tiles, HOLODEX-403 / ADR-101 D3). Merge rows
 // never carry a decision (RD1) and get no chooser; the set rows among them still write

@@ -110,6 +110,11 @@ type ResolvedField struct {
 	// markWriteTargets; the resolver never sets it.
 	ReadbackGap *ReadbackGapHint `json:"readback_gap,omitempty"`
 
+	// ToDecide is set, on the owner's detail read only, when the field counts toward the
+	// video's decisions left (F91; HOLODEX-675 P0-8), so the writeback dialog's To decide
+	// group is exactly the list's count. The API stamps it; the resolver never sets it.
+	ToDecide bool `json:"to_decide,omitempty"`
+
 	// WriteTarget names the destination file tag this field maps to for the video's
 	// current container (HOLODEX-216) — e.g. "QuickTime:Artist" — empty when the
 	// container has no writeback mapping for this canonical field. Video-only: the

@@ -15,7 +15,8 @@ import {
 	selectedChipKey,
 	foldKey,
 	sourceChips,
-	startsOnCustom
+	startsOnCustom,
+	writeButtonLabel
 } from './f36';
 import type { ResolvedField } from './types';
 
@@ -496,9 +497,9 @@ describe('outOfSync / outOfSyncCount', () => {
 	});
 	it('counts only out-of-sync replace fields (merge fields excluded, RD1)', () => {
 		const fields = [
-			field({ canonical: 'title', in_sync: false, write_target: 'Title' }),
+			field({ canonical: 'title', in_sync: false, write_target: 'Title', decision: { source: 'provider:tmdb', standing: true } }),
 			field({ canonical: 'studio', in_sync: true, write_target: 'Publisher' }),
-			field({ canonical: 'director', in_sync: false, write_target: 'Artist' }),
+			field({ canonical: 'director', in_sync: false, write_target: 'Artist', decision: { source: 'provider:tmdb', standing: true } }),
 			field({ canonical: 'year' }), // undecided ⇒ undefined ⇒ not counted
 			field({ canonical: 'genres', multi: true, in_sync: false }) // merge ⇒ not counted
 		];
@@ -550,14 +551,26 @@ describe('needsWriteback', () => {
 
 	it('agrees with outOfSyncCount field-for-field (the two surfaces cannot disagree)', () => {
 		const fields = [
-			field({ canonical: 'title', in_sync: false, write_target: 'Title' }),
+			field({ canonical: 'title', in_sync: false, write_target: 'Title', decision: { source: 'provider:tmdb', standing: true } }),
 			field({ canonical: 'overview', winning_source: 'tmdb:overview' }),
 			field({ canonical: 'poster_url', winning_source: 'tmdb:poster_url' }),
-			field({ canonical: 'director', in_sync: false, write_target: 'Artist' }),
+			field({ canonical: 'director', in_sync: false, write_target: 'Artist', decision: { source: 'provider:tmdb', standing: true } }),
 			field({ canonical: 'genres', multi: true, in_sync: false })
 		];
 		expect(fields.filter(needsWriteback).length).toBe(outOfSyncCount(fields));
 		expect(outOfSyncCount(fields)).toBe(2);
+	});
+	// HOLODEX-675 (F91 P0-9): a Film's default value can read out of sync with no pick behind it.
+	// That's a decision to make, not a value to write, so the button doesn't count it.
+	it('skips a default winner the owner never picked, even when it differs from the file', () => {
+		const filmDefault = field({
+			canonical: 'title',
+			in_sync: false,
+			write_target: 'Title',
+			decision: { source: 'provider:film:1', standing: false }
+		});
+		expect(needsWriteback(filmDefault)).toBe(false);
+		expect(outOfSyncCount([filmDefault])).toBe(0);
 	});
 });
 
@@ -629,5 +642,15 @@ describe('sourceChips folding (P1-6)', () => {
 		f.decision = { source: 'provider:provider-1', standing: true };
 		expect(selectedChipKey(f, sourceChips(f))).toBe('file');
 		expect(sourceChips(f).at(-1)?.key).toBe('custom');
+	});
+});
+
+// testing-strategy §45 W6 (HOLODEX-675, F91 P0-9): the page button says write, never change.
+describe('writeButtonLabel', () => {
+	it('counts the picked values the file lacks, and drops the count at zero', () => {
+		expect(writeButtonLabel(2)).toBe('Write 2 to file');
+		expect(writeButtonLabel(1)).toBe('Write 1 to file');
+		expect(writeButtonLabel(0)).toBe('Write to file');
+		for (const n of [0, 1, 2]) expect(writeButtonLabel(n)).not.toMatch(/change/i);
 	});
 });

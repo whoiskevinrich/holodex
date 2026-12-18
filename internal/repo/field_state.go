@@ -67,8 +67,18 @@ const (
 	SortEnrichedAsc  = "enriched_asc"
 )
 
-// SortDecisionsDesc is Media's Most to decide sort (F91 P0-3). It has one direction only.
-const SortDecisionsDesc = "decisions_desc"
+// Media's To decide sorts (F91 P0-3): Most to decide and, since HOLODEX-675 (RD12), Least to
+// decide.
+const (
+	SortDecisionsDesc = "decisions_desc"
+	SortDecisionsAsc  = "decisions_asc"
+)
+
+// Media's Size sorts (F82 RD7, HOLODEX-675). Owner-only: a visitor never sees a file's size.
+const (
+	SortSizeDesc = "size_desc"
+	SortSizeAsc  = "size_asc"
+)
 
 // A video's provider link state on its decisions-left chip (F91 P0-6).
 const (
@@ -103,10 +113,11 @@ func enrichedOrder(entityType, idCol, dir string) string {
 }
 
 // decisionsOrder orders videos by decisions left (F91 P0-3): how many of a video's fields
-// are undecided. Link state plays no part (RD6). The caller appends the default order.
-func decisionsOrder(idCol string) string {
+// are undecided. Link state plays no part (RD6). dir is a trusted "ASC" or "DESC"; the caller
+// appends the default order.
+func decisionsOrder(idCol, dir string) string {
 	return "(SELECT COUNT(*) FROM entity_field_state efs WHERE efs.entity_type = '" + model.EnrichEntityVideo + "' AND efs.entity_id = " + idCol +
-		" AND efs.undecided = 1) DESC"
+		" AND efs.undecided = 1) " + dir
 }
 
 // EnrichedCounts is the enriched count (F90 P0-4) of each of ids that has one. An entity

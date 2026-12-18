@@ -26,7 +26,10 @@ export const MEDIA_SORTS: readonly { value: SortOrder; label: string; ownerOnly?
 	{ value: 'random', label: 'Random' },
 	{ value: 'enriched_desc', label: 'Most enriched', ownerOnly: true },
 	{ value: 'enriched_asc', label: 'Least enriched', ownerOnly: true },
-	{ value: 'decisions_desc', label: 'Most to decide', ownerOnly: true } // F91 P0-3
+	{ value: 'decisions_desc', label: 'Most to decide', ownerOnly: true }, // F91 P0-3
+	{ value: 'decisions_asc', label: 'Least to decide', ownerOnly: true }, // F91 RD12
+	{ value: 'size_desc', label: 'Size — largest', ownerOnly: true }, // F82 RD7
+	{ value: 'size_asc', label: 'Size — smallest', ownerOnly: true }
 ];
 
 export const SORT_ORDERS: readonly SortOrder[] = MEDIA_SORTS.map((s) => s.value);

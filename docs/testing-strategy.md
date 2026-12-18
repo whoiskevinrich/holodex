@@ -7313,8 +7313,8 @@ video's count is 0 or 1. A full Film (Films on) offers its name as a title (RD7)
 | A3 | **The sort and payload.** Most to decide puts every video with decisions first, ties newest first whatever the link state; owner items carry `decisions {left, link}`; a visitor is refused the sort and never sees the field. **Green** (`TestMostToDecideSortAndPayload`). | P0-3, P0-5, P0-7 |
 | A4 | **Every card surface.** A playlist read and the related shelves stamp a current summary for the owner, none for a visitor. **Green** (`TestPlaylistReadShowsCurrentDecisions`, `TestRelatedShelvesCarryDecisions`). The Film page takes the same lookup; its routes mount only with Films on at startup, so it is QA item 3. | P0-2, P0-6 (risk 4) |
 | A5 | **Visitor refusal at every entry point.** `/media`, `/query/parse` (code `owner_only`), and a smart playlist that can't be made public with the condition or the sort, and that reads as `owner_only` with no items if forced public. MCP shares the same `OwnerOnly` check (Q2). **Green** (`TestVisitorDecisionsRefusedAtEveryEntryPoint`). | P0-7, SEC-12 (risk 3) |
-| A6 | **The page names the counted fields** (HOLODEX-675). The owner's media detail marks `to_decide` on exactly the fields the drain flags, so their number equals the list's `decisions.left` for the same video: a differing title is marked, its undecided differing poster, a file-empty fill and an agreeing field are not, a decided title is not. A visitor's detail carries no mark. | P0-8, P0-7 (risk 1) |
-| A7 | **Both directions** (HOLODEX-675). Least to decide puts settled videos first, ties newest first; Size largest and smallest order by file size, ties newest first; a visitor is refused `decisions_asc`, `size_desc` and `size_asc`. | P0-3, F82 P0-5 / RD7, P0-7 |
+| A6 | **The page names the counted fields** (HOLODEX-675). The owner's media detail marks `to_decide` on exactly the fields the drain flags, so their number equals the list's `decisions.left` for the same video: a differing title is marked; a provider-only poster, a director the file has no value for, an agreeing title and a decided title are not. A visitor's detail carries no mark. **Green** (`TestDetailMarksTheCountedFields`). | P0-8, P0-7 (risk 1) |
+| A7 | **Both directions** (HOLODEX-675). Least to decide puts settled videos first, ties newest first; Size largest and smallest order by file size, ties newest first; a visitor is refused `decisions_asc`, `size_desc` and `size_asc`. **Green** (`TestBothDirectionSorts`). | P0-3, F82 P0-5 / RD7, P0-7 |
 
 ### 45.6 Frontend (`cd web && npm run test`)
 
@@ -7325,7 +7325,7 @@ video's count is 0 or 1. A full Film (Films on) offers its name as a title (RD7)
 | W3 | `listColumns.test.ts`, `query.test.ts` | To decide is owner-only, right-aligned, hidden below `lg`, sorting Most to decide only; `decisions:` chips read as the handoff words them, `-decisions:>0` and `-decisions:0` fold into plain words, and only the owner is offered the field. **Green.** HOLODEX-675: To decide and Size each sort both ways, and the Sort menu lists Size — largest, Size — smallest and Least to decide as owner-only. | P0-3, P0-4, P0-5 |
 | W4 | `writebackCockpit.test.ts` | The dialog's grouping is pure: a `to_decide` row goes to To decide; a lead row (picked value the file lags, an out-of-step set row) to To write; every other row, the poster and a matching field included, to Other values on offer; the group is read from the open-time value, so a pick never moves a row. | P0-8 |
 | W5 | `WritebackFormDialog.svelte.test.ts` | Captions read `To write`, `To decide · 1` and `Other values on offer`, each only when its group has rows; empty To write reads "Nothing to write — the file has every value you picked."; no `Not yet decided` caption remains. | P0-8, P0-9 |
-| W6 | `f36.test.ts` | The page button's label is `Write 2 to file` for two, `Write 1 to file` for one and `Write to file` for none; it never says "change". | P0-9 |
+| W6 | `f36.test.ts` | The page button's label is `Write 2 to file` for two, `Write 1 to file` for one and `Write to file` for none; it never says "change". Its count is `needsWriteback`, which takes a replace field only with a standing decision: a Film's default value reads out of sync with no pick behind it, and live QA caught the button saying `Write 2 to file` over a dialog with nothing to write. | P0-9 |
 
 ### 45.7 QA checklist (`[smoke]` / `[agent]` / `[human]`)
 
@@ -7351,7 +7351,16 @@ tag that differs from the Film's name, with the backend stopped. Run the handoff
    no "change" or "Not yet decided" on the page or in the dialog.
 8. `[agent]` **Every header sorts both ways** (HOLODEX-675): in Table view at `lg`, clicking Size and
    To decide each flips direction, the Sort select follows, and Back restores the list's scroll
-   position under Least to decide (an owner-only sort, per the Back gotcha).
+   position under Least to decide (an owner-only sort, per the Back gotcha). Back is the nav
+   harness's `back-restores-owner-only-sort-scroll`, which loops over Least enriched, Least to
+   decide and Size — largest.
+
+   *Run 2026-12-17 on `backend-stress` + `enrich-stub`:* the stress fixture has no field a file and
+   a provider both fill, so the conflicts came from attaching two videos to a Film as full films
+   (undone afterwards). Its To decide group held Title, the drain's `entity_field_state` row
+   exactly. A full-film video leaves the Media list, so item 6's list half rests on
+   `TestDetailMarksTheCountedFields` rather than on screen. Items 7 and 8 passed, and the harness
+   scenario passed for all three sorts.
 9. `[human]` **On the real library:** pick a video the list says has decisions left, open Write to
    file, and confirm the To decide group is what you'd expect to decide.
 
@@ -7387,9 +7396,9 @@ tag that differs from the Film's name, with the backend stopped. Run the handoff
 | Skip the drain before a `decisions:` read | A2 |
 | Take `decisions` out of `OwnerOnly` | A2, A5 |
 | Stop marking `to_decide` on the detail payload | A6, W4 |
-| Mark `to_decide` on an undecided differing poster | A6 |
+| Mark `to_decide` on a field with a standing decision | A6 (with U1, A1) |
 | Make `decisions_asc` sort descending | A7 |
-| Take `size_desc` out of the owner-only sorts | A7 |
+| Take the Size sorts out of the owner-only sorts | A7 |
 | Group a matching undecided row under To decide | W4 |
 
 ### 45.10 Standing gaps

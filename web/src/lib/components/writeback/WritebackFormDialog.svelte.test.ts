@@ -27,11 +27,11 @@ function poster(over: Partial<ResolvedField> = {}): ResolvedField {
 	};
 }
 
-async function mount(field: ResolvedField) {
+async function mount(field: ResolvedField | ResolvedField[]) {
 	const writeback = vi.fn(async () => ({}));
 	const decide = vi.fn(async () => ({}));
 	await render(WritebackFormDialog, {
-		fields: [field],
+		fields: Array.isArray(field) ? field : [field],
 		videoId: 7,
 		filePath: '/media/clip.mkv',
 		providers: ['provider-1'],
@@ -112,5 +112,51 @@ describe('WritebackFormDialog Poster row', () => {
 		expect(text).toContain('upload poster');
 		expect(text).not.toContain('local:upload#');
 		expect([...document.querySelectorAll('img')].every((i) => !i.getAttribute('src')?.startsWith('local:'))).toBe(true);
+	});
+});
+
+// testing-strategy §45 W5 (HOLODEX-675, F91 P0-8/P0-9): the dialog's groups and their words.
+function textField(canonical: string, label: string, over: Partial<ResolvedField> = {}): ResolvedField {
+	return {
+		canonical,
+		label,
+		values: ['File Value'],
+		winning_source: `file:${label}`,
+		decision: { source: 'file', standing: false },
+		in_sync: true,
+		write_target: label,
+		candidates: [
+			{ source: 'file', value: 'File Value' },
+			{ source: 'provider:provider-1', provider: 'provider-1', value: 'Provider Value' }
+		],
+		...over
+	};
+}
+
+// The caption text of each group, in page order.
+const captions = () =>
+	[...document.querySelectorAll('p.text-xs.text-muted')]
+		.map((p) => p.textContent?.trim() ?? '')
+		.filter((t) => /^(To write|To decide|Other values on offer|Nothing to write)/.test(t));
+
+describe('WritebackFormDialog groups', () => {
+	it('groups To write, To decide · N and Other values on offer, in that order', async () => {
+		await mount([
+			textField('director', 'Director', {
+				values: ['Provider Value'],
+				winning_source: 'provider-1:director',
+				decision: { source: 'provider:provider-1', standing: true },
+				in_sync: false
+			}),
+			textField('title', 'Title', { to_decide: true }),
+			poster({ decision: { source: 'file', standing: false }, in_sync: true })
+		]);
+		expect(captions()).toEqual(['To write', 'To decide · 1', 'Other values on offer']);
+		expect(document.body.textContent).not.toContain('Not yet decided');
+	});
+
+	it('says nothing is left to write, and shows no To decide group for a settled video', async () => {
+		await mount(textField('title', 'Title'));
+		expect(captions()).toEqual(['Nothing to write — the file has every value you picked.', 'Other values on offer']);
 	});
 });

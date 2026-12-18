@@ -340,13 +340,15 @@ func (h *Handlers) completenessForStudios(ctx context.Context, f repo.NamedListF
 }
 
 // wantsCompleteness reports whether a listMedia/listPeople/listStudios request
-// touches an owner-only store-backed surface — an enriched sort (F90 P0-4), Most to decide
+// touches an owner-only store-backed surface — an enriched sort (F90 P0-4), a To decide sort
 // (F91 P0-3) or any missing_facet (F55.6) — so a visitor is rejected rather than silently
-// served the default order. A retired Completeness sort key is no longer one: it reads as
-// the list's default for anyone (F90 P0-6).
+// served the default order. The Size sorts (HOLODEX-675) ride along: they need no cache, but
+// a file's size is owner-only (redactFileMetadataForVisitor), so its order is too. A retired
+// Completeness sort key is no longer one: it reads as the list's default for anyone (F90 P0-6).
 func wantsCompleteness(sort string, missingFacets []string) bool {
 	switch sort {
-	case repo.SortEnrichedDesc, repo.SortEnrichedAsc, repo.SortDecisionsDesc:
+	case repo.SortEnrichedDesc, repo.SortEnrichedAsc, repo.SortDecisionsDesc, repo.SortDecisionsAsc,
+		repo.SortSizeDesc, repo.SortSizeAsc:
 		return true
 	}
 	return len(missingFacets) > 0

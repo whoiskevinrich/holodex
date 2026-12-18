@@ -39,6 +39,8 @@
 		cockpitSelection,
 		isBlankCustom,
 		chipFits,
+		dialogGroup,
+		type DialogGroup,
 		isCockpitRow,
 		isImageRow,
 		isUnverifiable,
@@ -176,10 +178,10 @@
 	}
 	const decisionOnlyCount = $derived(rows.filter(rowDecisionOnly).length);
 
-	// The decided rows lead; the undecided provider values follow under a static "Not yet
-	// decided" caption (HOLODEX-434 — the HOLODEX-213 disclosure is gone: every row shows its
-	// chooser, so the owner never clicks before they can act). Splitting on leadRow() means the
-	// first group is exactly the set that writes on open.
+	// Three groups under static captions (HOLODEX-675, docs/design/decide-vs-write-handoff.md):
+	// To write (leadRow — exactly the set that writes on open), To decide (the fields the video's
+	// list count includes, from the server's `to_decide`), then Other values on offer. Every row
+	// shows its chooser (HOLODEX-434 — the HOLODEX-213 disclosure is gone).
 	//
 	// Row order within undecided (R4.4): mapped-and-differing first, then unmapped rows (still
 	// decidable here — the decision lands in Holodex alone), then rows that already match the
@@ -203,8 +205,12 @@
 		if (!isCockpitRow(row.field)) return needsWriteback(row.field);
 		return !!row.field.decision?.standing && rowClass(row.field, row.originalValue) === 'write';
 	}
-	const decided = $derived(rows.filter(leadRow));
-	const undecided = $derived(rows.filter((r) => !leadRow(r)).sort((a, b) => rowTier(a) - rowTier(b)));
+	const groupOf = (row: Row) => dialogGroup(row.field, leadRow(row));
+	const inGroup = (group: DialogGroup) =>
+		rows.filter((r) => groupOf(r) === group).sort((a, b) => rowTier(a) - rowTier(b));
+	const toWrite = $derived(rows.filter((r) => groupOf(r) === 'write'));
+	const toDecide = $derived(inGroup('decide'));
+	const otherValues = $derived(inGroup('other'));
 
 	// A staged pick changed — the owner acted on this row, so it is now decided-in-dialog
 	// (touched) and, if it differs from the file, will be written. Clicking the already
@@ -334,25 +340,31 @@
 		<!-- File path -->
 		<p class="mb-3 truncate font-mono text-xs text-muted" title={filePath}>{filePath}</p>
 
-		<!-- Decisions: the rows the file lags. These write on open, unconditionally. -->
-		{#if decided.length > 0}
-			<div class="space-y-3" data-wb-rows>
-				{#each decided as row (row.field.canonical)}{@render fieldRow(row)}{/each}
+		<!-- To write: the rows the file lags. These write on open, unconditionally. -->
+		{#if toWrite.length > 0}
+			<p class="text-xs text-muted">To write</p>
+			<div class="mt-3 space-y-3" data-wb-rows>
+				{#each toWrite as row (row.field.canonical)}{@render fieldRow(row)}{/each}
 			</div>
 		{:else}
-			<p class="text-xs text-muted">
-				No decisions to write — nothing in this file lags a source you picked.
-			</p>
+			<p class="text-xs text-muted">Nothing to write — the file has every value you picked.</p>
 		{/if}
 
-		<!-- Undecided provider values, always shown, under a caption that is information rather
-		     than a control (HOLODEX-434). No "Select all": each row here is a decision the owner
-		     has not made, and a chip pick — one row at a time, eyes on the value — is the only
-		     way to make it. A bulk verdict belongs to the review queues (ADR-090), not here. -->
-		{#if undecided.length > 0}
-			<p class="mt-3 border-t border-rule pt-3 text-xs text-muted">Not yet decided</p>
+		<!-- The undecided rows, under captions that are information rather than controls
+		     (HOLODEX-434). No "Select all": a chip pick — one row at a time, eyes on the value —
+		     is the only way to decide. A bulk verdict belongs to the review queues (ADR-090).
+		     To decide is the list's count, fixed at open (HOLODEX-675): a pick isn't a decision
+		     until Write, so the caption never counts down. -->
+		{#if toDecide.length > 0}
+			<p class="mt-3 border-t border-rule pt-3 text-xs text-muted">To decide · {toDecide.length}</p>
 			<div class="mt-3 space-y-3" data-wb-rows>
-				{#each undecided as row (row.field.canonical)}{@render fieldRow(row)}{/each}
+				{#each toDecide as row (row.field.canonical)}{@render fieldRow(row)}{/each}
+			</div>
+		{/if}
+		{#if otherValues.length > 0}
+			<p class="mt-3 border-t border-rule pt-3 text-xs text-muted">Other values on offer</p>
+			<div class="mt-3 space-y-3" data-wb-rows>
+				{#each otherValues as row (row.field.canonical)}{@render fieldRow(row)}{/each}
 			</div>
 		{/if}
 	</div>
