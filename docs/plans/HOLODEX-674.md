@@ -7,7 +7,7 @@ release_note: The darkened edges and film grain that sat over every page are gon
 approved:
   design:
     on: 2026-12-17
-    at: 27c40efc
+    at: 1b356d33
 ---
 
 # HOLODEX-674 · Remove the atmosphere overlay
@@ -37,4 +37,4 @@ Owner decision, 2026-12-17: remove all of it (vignette and grain), not the vigne
 
 ### 2026-12-17 · build
 - skills: holodex-jira, code-review, holodex-ship, handoff, implement
-- handoff: Crossed into build — design signed off at c2b48942 (the owner: "Matches, ship it" against the before/after mockup); every gate is settled and PR #648 is open, with main (#647) merged in; sign-off re-pinned to 27c40efc on the owner's yes (the delta was #647's own design files). Next: merge once CI passes.
+- handoff: Crossed into build — design signed off at c2b48942 (the owner: "Matches, ship it" against the before/after mockup); every gate is settled and PR #648 is open, with main (#647) merged in; sign-off re-pinned to 27c40efc, then to 1b356d33 after merging #649, each on the owner's yes (the deltas were #647's and #649's own design files). Next: squash-merge once CI passes.
