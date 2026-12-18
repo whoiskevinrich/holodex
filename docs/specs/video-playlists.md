@@ -260,7 +260,7 @@ the URL), then navigates to the new playlist page. Reports the item count.
 - [ ] Last item ends → playback stops; the next-up surface says so; no navigation.
 - [ ] Leaving `/media/*` still tears the player down (no change — the mini-player is a non-goal).
 - [ ] Behaviour outside a playlist context is byte-for-byte today's (no `?playlist=` → no surface, no
-      handlers, `ended` only clears the atmosphere class).
+      handlers).
 
 **P0-10 — Cinémathèque.** Every new surface (P0-5..P0-9) is tokens-only and QA'd in Cinémathèque
 per `.claude/rules/frontend-theming.md`.

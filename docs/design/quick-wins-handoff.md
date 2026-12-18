@@ -13,13 +13,15 @@ atmosphere overlay fix**, the **search-history dropdown** (QW1), and the shared
 never in component markup.
 
 > **Theme reminder for these surfaces:** Cinémathèque sets `--radius: 2px`
-> (everything `rounded-theme` is slightly rounded) and draws grain + vignette over
-> `.app-atmosphere::after` and letterbox bars on `.video-frame`.
+> (everything `rounded-theme` is slightly rounded) and draws letterbox bars on `.video-frame`.
 > Each surface below calls out where these interact.
 
 ---
 
 ## Surface 1 — Atmosphere overlay fix (media playback)
+
+> **Superseded (HOLODEX-674).** The overlay itself is gone: `.app-atmosphere`, its grain and
+> vignette, and the `.is-playing` toggle below were removed. Nothing paints over the player now.
 
 **The bug.** `.app-atmosphere::after` ([`app.css:112`](../../web/src/app.css)) is a
 `position: fixed; inset: 0; z-index: 40; pointer-events: none` pseudo-element on
@@ -111,11 +113,8 @@ handoff covers only the **panel UI**.
 | Footer | "Clear history" row |
 | Empty history | **No panel at all** (never an empty floating box) |
 
-**Positioning & z-index.** The panel sits in normal header flow (the header is **not**
-inside `.app-atmosphere`'s stacking trap — the overlay is `position: fixed` and
-`pointer-events: none`, so it never intercepts clicks). A local `z-50` on the panel
-keeps it above page content and above the `z-40` atmosphere overlay; `pointer-events`
-on the overlay is `none` regardless, so interaction is safe either way.
+**Positioning & z-index.** The panel sits in normal header flow. A local `z-50` on the
+panel keeps it above page content.
 
 **Markup (token-only) — replaces the bare `<form>` block:**
 ```svelte

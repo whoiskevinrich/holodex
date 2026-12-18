@@ -11,7 +11,7 @@ Legend: **[auto]** = verified programmatically this session (`preview_eval` / sc
 ---
 
 ## 1. Overlay on playback (media detail page)
-- [x] **[auto]** Playing the media `<video>` adds `body.is-playing` and `.app-atmosphere::after` computes `display:none`; pausing/ending removes the class and restores it.
+- [x] **[auto]** ~~Playing the media `<video>` adds `body.is-playing` and `.app-atmosphere::after` computes `display:none`; pausing/ending removes the class and restores it.~~ Superseded by HOLODEX-674: the overlay was removed, so there is nothing to suppress.
 - [x] *(Retired with the Broadcast/Brutalist skins: Cinémathèque is the only look.)*
 - [ ] **[eye]** **Cinémathèque**: grain + vignette gone during playback, restored on pause.
 - [ ] **[eye]** Confirm play/pause causes no flicker or layout shift.

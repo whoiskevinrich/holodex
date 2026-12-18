@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" role="img">
+  <title>Atmosphere overlay removal (HOLODEX-674)</title>
+  <desc>Left: the browse grid with the full-screen vignette darkening the edges. Right: the same grid with the overlay removed; letterbox bars on the cards stay.</desc>
+  <defs>
+    <radialGradient id="vig" cx="50%" cy="50%" r="70%">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+  <style>text{font-family:Archivo,sans-serif}.cap{font-size:13px;fill:#78716c}.h{font-family:Fraunces,Georgia,serif;font-size:18px;fill:#e7e0d6}</style>
+  <text class="cap" x="0" y="16">Before: vignette and grain</text>
+  <text class="cap" x="352" y="16">After: overlay removed</text>
+  <g transform="translate(0,28)">
+    <rect width="328" height="236" rx="12" fill="#0c0a09"/>
+    <text class="h" x="16" y="34">Films</text>
+    <g transform="translate(16,52)">
+      <rect width="90" height="135" fill="#3a2f25"/><rect width="90" height="9" fill="#000"/><rect y="126" width="90" height="9" fill="#000"/>
+      <rect x="103" width="90" height="135" fill="#2c3540"/><rect x="103" width="90" height="9" fill="#000"/><rect x="103" y="126" width="90" height="9" fill="#000"/>
+      <rect x="206" width="90" height="135" fill="#463a2a"/><rect x="206" width="90" height="9" fill="#000"/><rect x="206" y="126" width="90" height="9" fill="#000"/>
+    </g>
+    <rect width="328" height="236" rx="12" fill="url(#vig)"/>
+  </g>
+  <g transform="translate(352,28)">
+    <rect width="328" height="236" rx="12" fill="#0c0a09"/>
+    <text class="h" x="16" y="34">Films</text>
+    <g transform="translate(16,52)">
+      <rect width="90" height="135" fill="#3a2f25"/><rect width="90" height="9" fill="#000"/><rect y="126" width="90" height="9" fill="#000"/>
+      <rect x="103" width="90" height="135" fill="#2c3540"/><rect x="103" width="90" height="9" fill="#000"/><rect x="103" y="126" width="90" height="9" fill="#000"/>
+      <rect x="206" width="90" height="135" fill="#463a2a"/><rect x="206" width="90" height="9" fill="#000"/><rect x="206" y="126" width="90" height="9" fill="#000"/>
+    </g>
+  </g>
+</svg>
