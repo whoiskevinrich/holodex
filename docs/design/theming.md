@@ -38,7 +38,7 @@ mapped Tailwind utilities, never a literal palette.
 
 | Skin | Display / UI font | Background | Accent | Signature |
 |---|---|---|---|---|
-| **Cinémathèque** | Fraunces / Archivo | `#0c0a09` warm-black + film grain + vignette | `#e8a33d` ember | letterbox bars on cards |
+| **Cinémathèque** | Fraunces / Archivo | `#0c0a09` warm-black (no full-screen overlay: the grain and vignette were removed in HOLODEX-674, [mockup](atmosphere-overlay-removal-mockup.svg)) | `#e8a33d` ember | letterbox bars on cards |
 
 Broadcast (VT323 / Share Tech Mono, cyan, scanlines) and Brutalist (Spline Sans Mono,
 acid-lime, zero radii) were **retired** by ADR-115 and removed in HOLODEX-476, along with their
@@ -46,7 +46,6 @@ fonts. They're named here only so older docs that mention them make sense.
 
 ## Shared hook classes (the skin owns the look)
 
-- `.app-atmosphere` (on `<body>`) — grain / vignette overlay.
 - `.video-frame` — the 16:9 thumbnail well; the letterbox bars attach here.
 - `.video-grid` — grid wrapper; the staggered load animation (disabled under
   `prefers-reduced-motion`).

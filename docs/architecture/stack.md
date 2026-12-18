@@ -264,7 +264,7 @@ set and no theme selector: no `data-theme`, no runtime switch, no server-held th
 - **Components never name a palette.** No hex, `zinc-*` or other raw scale values in a component.
   A colour change is an edit to the `:root` block and nothing else.
 - **Visual flourishes live in CSS, not markup.** Components opt in by carrying a stable hook class
-  (`.app-atmosphere`, `.video-frame`, `.video-grid`, `.skin-title`); `app.css` owns what the hook
+  (`.video-frame`, `.video-grid`, `.skin-title`); `app.css` owns what the hook
   looks like.
 - **Fonts are bundled offline** as `@fontsource-variable/*` npm dependencies imported in `app.css`,
   so the image never fetches a font at runtime.

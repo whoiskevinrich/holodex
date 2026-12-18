@@ -1336,17 +1336,6 @@
 		};
 	}
 
-	// Hide the full-viewport atmosphere overlay (.app-atmosphere::after, z-40) while a
-	// video plays so the grain/vignette flourishes don't sit on top of the picture.
-	// Pure-CSS-gated: we only toggle the class; app.css owns the rule.
-	function setPlaying(on: boolean) {
-		document.body?.classList.toggle('is-playing', on);
-	}
-	// Restore the atmosphere on teardown (navigate away mid-play). The data-load effect
-	// below also resets it per id — this route's component is REUSED across /media/[id]
-	// param changes, so a play state from the previous item would otherwise linger.
-	$effect(() => () => setPlaying(false));
-
 	// Run playback (F69 P0-9 / ADR-104 D4, generalised by F75 / ADR-121 D7). `?run=` with a
 	// source — `from=<query>` for a grid's Play all, `playlist=<id>` for a playlist (and
 	// F69's older `?playlist=` links) — puts the page in a run: its play order, the
@@ -1443,7 +1432,6 @@
 	// there; at the end of the pass it stops (the strip says so) unless repeat is on,
 	// which starts a new pass over the re-read source (spec RD12).
 	async function onEnded() {
-		setPlaying(false);
 		const r = run;
 		const v = video;
 		if (!r || !v) return;
@@ -1499,7 +1487,6 @@
 		refreshStatus = null; // a freshly-opened item starts with no refresh outcome
 		enrichStatus.show(''); // nor another video's enrich line
 		writtenBackProvider = '';
-		setPlaying(false); // a freshly-opened item starts with the atmosphere visible
 		// A pending title-collision verdict is scoped to the video that produced it — carrying
 		// it across navigation would let "Save anyway" commit the old value onto the new id.
 		pendingTitleValue = '';
@@ -1812,8 +1799,6 @@
 						controls
 						preload="metadata"
 						class="aspect-video w-full bg-black"
-						onplay={() => setPlaying(true)}
-						onpause={() => setPlaying(false)}
 						onended={onEnded}
 						ontimeupdate={(e) => playCounter.timeupdate(e.currentTarget.currentTime, e.currentTarget.duration)}
 						onseeking={() => playCounter.seeking()}
