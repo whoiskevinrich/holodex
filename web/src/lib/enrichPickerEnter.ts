@@ -21,3 +21,19 @@ export function enterAction(query: string, searched: string, loading: boolean): 
 	if (q === searched && q !== '') return 'apply';
 	return canSearch(q) ? 'search' : 'none';
 }
+
+/**
+ * Whether the picker's Search button searches: exactly when Enter would. For a
+ * dismissed provider Enter is "Search {provider} again", which needs only searchable
+ * text. When Enter would apply the highlighted match the button is disabled — a
+ * button labelled Search never applies.
+ */
+export function searchButtonEnabled(
+	query: string,
+	searched: string,
+	loading: boolean,
+	dismissed: boolean
+): boolean {
+	if (dismissed) return !loading && canSearch(query);
+	return enterAction(query, searched, loading) === 'search';
+}

@@ -54,9 +54,27 @@ clears on the first keystroke, as it does today, so nothing claims the list matc
   opens in the **Open** state above, with an empty list, and no match ever applies itself: a lone
   strong match is still labelled "Strong match" and waits for a click or Enter.
 
+## Search button (HOLODEX-673)
+
+![Search button states](enrich-picker-search-button-mockup.svg)
+
+A **Search** button sits right of the box on the same row, the box taking the rest of the width. It
+is `btn-accent`, at the box's own size (`px-3 py-1.5 text-sm`), so both are one height. Its
+accessible name is "Search {provider}"; the visible label stays "Search" so a long provider name
+never squeezes the box.
+
+- **Enabled** exactly when Enter would search: the **Open**, **Box edited, not searched** and
+  **Error** states, and **Dismissed** (where it is "Search {provider} again", as Enter is).
+- **Disabled** (the `btn-accent` withdrawn look, label at full contrast) while a search runs, under
+  two characters, and while results show for the box's text. Enter applies there; the button never
+  does.
+- A click puts focus back in the box, so ↓ and Enter carry on from there.
+- The "Search {provider} again" button under the dismissed notice stays as it is.
+
 ## Tokens
 
-No new tokens or classes. It uses the existing status-line, caption and row treatments.
+No new tokens or classes. It uses the existing status-line, caption and row treatments, and
+`btn-accent` for the Search button.
 
 ## Accessibility
 

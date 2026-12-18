@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSearch, enterAction } from './enrichPickerEnter.ts';
+import { canSearch, enterAction, searchButtonEnabled } from './enrichPickerEnter.ts';
 
 // F96 (testing-strategy §51 W1).
 describe('canSearch', () => {
@@ -26,5 +26,22 @@ describe('enterAction', () => {
 	it('does nothing for one non-digit character', () => {
 		expect(enterAction('a', '', false)).toBe('none');
 		expect(enterAction('', '', false)).toBe('none');
+	});
+});
+
+describe('searchButtonEnabled', () => {
+	it('searches exactly when Enter would search', () => {
+		expect(searchButtonEnabled('Film title 1999', 'Film title', false, false)).toBe(true);
+		expect(searchButtonEnabled('603', '', false, false)).toBe(true);
+	});
+	it('never applies: disabled where Enter applies or does nothing', () => {
+		expect(searchButtonEnabled(' 603 ', '603', false, false)).toBe(false);
+		expect(searchButtonEnabled('603', '', true, false)).toBe(false);
+		expect(searchButtonEnabled('a', '', false, false)).toBe(false);
+	});
+	it('is "Search again" for a dismissed provider, like Enter', () => {
+		expect(searchButtonEnabled('603', '603', false, true)).toBe(true);
+		expect(searchButtonEnabled('603', '', true, true)).toBe(false);
+		expect(searchButtonEnabled('a', '', false, true)).toBe(false);
 	});
 });

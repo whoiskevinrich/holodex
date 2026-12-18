@@ -633,17 +633,32 @@
 	}
 	.crop-frame--1x1 {
 		aspect-ratio: 1 / 1;
+		--crop-ratio: 1;
 	}
 	.crop-frame--16x9 {
 		aspect-ratio: 16 / 9;
+		--crop-ratio: 16 / 9;
 	}
 	.crop-frame--2x3 {
 		aspect-ratio: 2 / 3;
+		--crop-ratio: 2 / 3;
 	}
 	/* Banner crop frame: matches the rendered hero band's 8:3 ratio (.portrait-frame--banner)
 	   so the crop preview reflects what the hero will actually show. */
 	.crop-frame--banner {
 		aspect-ratio: 8 / 3;
+		--crop-ratio: 8 / 3;
+	}
+	/* Fit the frame to the viewport (HOLODEX-676): the frame's height is what the modal panel
+	   (max-h 80vh) has left once the editor's chrome (padding, title, hint, zoom, buttons) is
+	   taken, and its width follows from the role's ratio — so Save and the whole frame stay on
+	   screen at any viewport height. dvh tracks a phone's toolbars. The 8rem height floor keeps
+	   a usable frame on a very short window; below it the editor's middle region scrolls while
+	   the buttons stay pinned. */
+	.crop-frame--fit {
+		--crop-chrome: 13rem;
+		width: min(100%, calc(max(8rem, 80dvh - var(--crop-chrome)) * var(--crop-ratio)));
+		margin-inline: auto;
 	}
 	.crop-frame > img {
 		display: block;
