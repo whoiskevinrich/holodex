@@ -5,7 +5,7 @@ status: in-progress
 profile: feature             # a product rule changed (the lock no longer hides the match), so it needs
                              # a little backend as well as the row; no technology fork
 depends-on: []
-release_note: ""
+release_note: "The video page's File name row now always shows whether the name matches your templates and whether it is locked, on one line."
 approved:
   design:
     on: 2026-12-18
@@ -27,18 +27,16 @@ the latest rename show in a hover card. It follows HOLODEX-602 (F86).
 
 - [x] spec `write-spec` → `docs/specs/**` — P0-13: the lock never hides the match; P1-2: the latest rename only
 - [x] design `design-handoff` → `docs/design/**` — status line, hover cards, fourteen-panel mockup; hover card vocabulary entry
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**` — a plan asked for one video reports the name state behind a lock or held original
+- [/] frontend → `web/src/**` — built and checked in the app; held for the owner's comparison with the mockup
+- [x] testing `testing-strategy` — §39 W5 and W6 rewritten; `TestUnmasked` and the one-video plan case
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Report the name state of a locked or held video, counting a clash's id name as a match — `internal/rename/plan.go`
-2. [ ] [frontend] Rebuild the row to the state tables, with the hover card opening from a button or text — `web/src/lib/components/rename/FileNameRow.svelte`
-3. [ ] [testing] Rewrite §39 W5 and W6 for the new states, and add the locked-and-matching plan cases — `docs/testing-strategy.md`
+1. [ ] [frontend] Owner compares the built row with the approved mockup, then tick frontend and mark the PR ready — `docs/design/file-rename-video-mockup.svg`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-18 · design phase
-- skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff, implement
-- handoff: Crossed into build — design signed off at d7d7f7b0; the draft PR is open. Start at the name state behind a lock in internal/rename/plan.go.
+- skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff, implement, holodex-preview, code-review
+- handoff: The row is built, reviewed and pushed on draft PR #651; only the owner's comparison with the mockup is open. On a yes, tick frontend and mark the PR ready.
