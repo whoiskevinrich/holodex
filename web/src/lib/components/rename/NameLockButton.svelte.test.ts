@@ -25,6 +25,13 @@ describe('NameLockButton', () => {
 		expect(glyph(u.element())).toBe('open');
 	});
 
+	it('link: plain Lock or Unlock, with no glyph', async () => {
+		const screen = await render(NameLockButton, { videoId: 1, title: 'Ada', locked: true, link: true });
+		const b = screen.getByRole('button', { name: 'Unlock name for Ada' });
+		await expect.element(b).toHaveTextContent('Unlock');
+		expect(b.element().querySelector('svg')).toBeNull();
+	});
+
 	it('icon-only: shows the state with aria-pressed and toggles at once', async () => {
 		const onchange = vi.fn();
 		const screen = await render(NameLockButton, { videoId: 9, title: 'Ada', locked: false, onchange });

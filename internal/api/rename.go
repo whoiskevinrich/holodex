@@ -287,14 +287,17 @@ func (h *Handlers) RenameTemplateSet() ([]*rename.Template, string, []string) {
 
 // planRowView is one plan row on the wire. Owner-only: it carries file names.
 type planRowView struct {
-	VideoID  int64               `json:"video_id"`
-	Title    string              `json:"title"`
-	Current  string              `json:"current"`
-	Name     string              `json:"name,omitempty"`
-	Template *int                `json:"template"`
-	Reason   string              `json:"reason"`
-	BadName  string              `json:"bad_name,omitempty"`
-	Parsed   map[string][]string `json:"parsed,omitempty"`
+	VideoID  int64  `json:"video_id"`
+	Title    string `json:"title"`
+	Current  string `json:"current"`
+	Name     string `json:"name,omitempty"`
+	Template *int   `json:"template"`
+	Reason   string `json:"reason"`
+	// NameReason is the reason a locked or held video would have without its lock or held original,
+	// sent when the plan is asked for one video. The name fields then describe that reason.
+	NameReason string              `json:"name_reason,omitempty"`
+	BadName    string              `json:"bad_name,omitempty"`
+	Parsed     map[string][]string `json:"parsed,omitempty"`
 	// Written is the value each token put into the name, sent beside Parsed so a won't-read-back
 	// row can say which value didn't survive.
 	Written  map[string][]string `json:"written,omitempty"`
@@ -435,13 +438,20 @@ func (h *Handlers) writePlan(w http.ResponseWriter, r *http.Request, texts []str
 		if view.Filtered <= offset || len(view.Rows) >= limit {
 			continue
 		}
+		nameReason := ""
+		if onlyID != 0 && (row.Reason == rename.ReasonLocked || row.Reason == rename.ReasonHeld) {
+			if u, ok := rename.Unmasked(list, h.renameDelimiter(), chars, st.inputs, st.disk, onlyID); ok {
+				nameReason, u.Reason = u.Reason, row.Reason
+				row = u
+			}
+		}
 		rv := planRowView{VideoID: row.VideoID, Title: st.titles[row.VideoID], Current: row.Current, Name: row.Name,
-			Reason: row.Reason, BadName: row.BadName, Parsed: row.Parsed, HolderID: row.HolderID, Changes: row.Changes}
+			Reason: row.Reason, NameReason: nameReason, BadName: row.BadName, Parsed: row.Parsed, HolderID: row.HolderID, Changes: row.Changes}
 		if row.Template >= 0 {
 			t := row.Template
 			rv.Template = &t
 		}
-		if row.Reason == rename.ReasonWontReadBack {
+		if row.Reason == rename.ReasonWontReadBack || nameReason == rename.ReasonWontReadBack {
 			rv.Written = row.Written
 		}
 		if ls := st.locks[row.VideoID]; ls.Locked {
