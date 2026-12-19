@@ -6,6 +6,10 @@ profile: feature             # a product rule changed (the lock no longer hides 
                              # a little backend as well as the row; no technology fork
 depends-on: []
 release_note: ""
+approved:
+  design:
+    on: 2026-12-18
+    at: d7d7f7b0
 ---
 
 # HOLODEX-677 · File name row on one status line
@@ -29,13 +33,12 @@ the latest rename show in a hover card. It follows HOLODEX-602 (F86).
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner sign-off on the mockup, then `/implement` — `docs/design/file-rename-video-mockup.svg`
-2. [ ] [backend] Report the name state of a locked or held video, counting a clash's id name as a match — `internal/rename/plan.go`
-3. [ ] [frontend] Rebuild the row to the state tables, with the hover card opening from a button or text — `web/src/lib/components/rename/FileNameRow.svelte`
-4. [ ] [testing] Rewrite §39 W5 and W6 for the new states, and add the locked-and-matching plan cases — `docs/testing-strategy.md`
+1. [ ] [backend] Report the name state of a locked or held video, counting a clash's id name as a match — `internal/rename/plan.go`
+2. [ ] [frontend] Rebuild the row to the state tables, with the hover card opening from a button or text — `web/src/lib/components/rename/FileNameRow.svelte`
+3. [ ] [testing] Rewrite §39 W5 and W6 for the new states, and add the locked-and-matching plan cases — `docs/testing-strategy.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-18 · design phase
-- skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff
-- handoff: Design and spec are written and waiting on the owner's sign-off (labelled fp:ready-to-build). The owner chose the layout, text links and Rename's hover card in mockups, but hasn't yet seen the states drawn last: Plan mode, held, refused, failed, undo refused and 375 px. Next is that yes, then `/implement`.
+- skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff, implement
+- handoff: Crossed into build — design signed off at d7d7f7b0; the draft PR is open. Start at the name state behind a lock in internal/rename/plan.go.
