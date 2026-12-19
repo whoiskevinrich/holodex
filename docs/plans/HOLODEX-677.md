@@ -39,4 +39,5 @@ the latest rename show in a hover card. It follows HOLODEX-602 (F86).
 
 ### 2026-12-18 · design phase
 - skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff, implement, holodex-preview, code-review
+- differs from the mockup (owner to confirm): Undo rename also shows beside Can't rename and No template fits, and on touch beside Rename, because P0-14 keeps undo available and no card opens on touch.
 - handoff: The row is built, reviewed and pushed on draft PR #651; only the owner's comparison with the mockup is open. On a yes, tick frontend and mark the PR ready.
