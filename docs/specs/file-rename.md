@@ -305,6 +305,9 @@ for free on writeback (P0-7). Locked and refused videos don't appear as drift.
   without changing its name is not a hand edit. Neither is a rename Holodex started and is completing
   after a stop (P0-9): a file that took the name Holodex was writing is not locked.
 - A locked video keeps its name through every trigger until the owner unlocks it.
+- **The lock never hides whether the name matches** (decided 2026-12-18). The video's page always says
+  both whether its name matches the templates and whether it is locked. A locked video that doesn't
+  match still shows the name it would get.
 
 **P0-14. Undo.** The owner can undo a video's **latest** rename while the file still has the name
 Holodex wrote (decided 2026-10-27). Undo restores the previous name, is itself recorded, and locks
@@ -320,7 +323,8 @@ refused (by reason) and how many were skipped as locked or held.
 **P1-1. Plan filters.** Filter the plan by reason: will rename, already named, no fitting template,
 would not read back, collision with an untracked file, locked, held.
 
-**P1-2. Per-video history.** A video shows its recorded names, oldest to newest.
+**P1-2. The latest rename.** A video's page shows its latest rename: the date and the name it had
+before. It doesn't list older names (decided 2026-12-18), though every rename stays recorded (P0-10).
 
 ### Future Considerations (P2)
 

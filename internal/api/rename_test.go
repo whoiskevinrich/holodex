@@ -393,6 +393,13 @@ func TestRenameLockAndHistory(t *testing.T) {
 	}
 	if row := body["rows"].([]any)[0].(map[string]any); row["lock_source"] != repo.LockOwner || row["locked_at"] == nil {
 		t.Errorf("locked row = %v", row)
+	} else if row["name_reason"] != nil {
+		t.Errorf("the list sends name_reason: %v", row)
+	}
+	// Asked for one video, the lock doesn't hide whether the name matches (P0-13).
+	row := f.plan(t, "?video_id="+itoa(id))["rows"].([]any)[0].(map[string]any)
+	if row["reason"] != rename.ReasonLocked || row["name_reason"] != rename.ReasonWillRename || row["name"] != "Ada Lovelace.mkv" {
+		t.Errorf("one locked video = %v", row)
 	}
 	doJSON(t, http.MethodPut, url, "secret", map[string]bool{"locked": false})
 	st, _ = f.r.FileNameStates(context.Background())

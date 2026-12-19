@@ -31,6 +31,7 @@
 		key,
 		load,
 		wrapClass = 'relative inline-block',
+		trigger = 'a',
 		children,
 		card: cardSnippet
 	}: {
@@ -40,6 +41,8 @@
 		load: () => CardLease<T>;
 		/** `relative inline-block` for an inline chip; a block consumer passes `relative block`. */
 		wrapClass?: string;
+		/** Selects the trigger inside `children`, when it isn't a link (the File name row's actions). */
+		trigger?: string;
 		/** The consumer's own `<a>` — the trigger. */
 		children: Snippet;
 		/** The entity's card, given the payload (null while loading) and the card's DOM id. */
@@ -85,7 +88,7 @@
 		});
 	});
 
-	const linkEl = () => wrapEl?.querySelector('a') ?? null;
+	const linkEl = () => wrapEl?.querySelector<HTMLElement>(trigger) ?? null;
 
 	// aria-describedby lives on the consumer's link, so it is set from here rather
 	// than in markup; removed again on close.

@@ -65,3 +65,47 @@ func TestPlanReasons(t *testing.T) {
 		t.Errorf("changes = %+v", rows[8].Changes)
 	}
 }
+
+// A lock or a held original doesn't hide whether the name matches (P0-13).
+func TestUnmasked(t *testing.T) {
+	list := mustList(t, "{title} - {studio}", "{title}")
+	p := func(dir, n string) string { return filepath.Join("lib", dir, n) }
+	inputs := []Input{
+		{ID: 1, Path: p("a", "Bob.mkv"), Values: Values{"title": {"Bob"}}},
+		{ID: 2, Path: p("a", "Bob {hx-2}.mkv"), Values: Values{"title": {"Bob"}}, Locked: true},
+		{ID: 3, Path: p("a", "Ada.mkv"), Values: Values{"title": {"Ada"}}, Locked: true},
+		{ID: 4, Path: p("a", "mine.mkv"), Values: Values{"title": {"Cy"}}, Locked: true},
+		{ID: 5, Path: p("a", "x5.mkv"), Values: Values{"title": {"Taken"}}, Locked: true},
+		{ID: 6, Path: p("a", "x6.mkv"), Values: Values{"title": {"D - E"}, "studio": {"Acme"}}, Held: true},
+		{ID: 7, Path: p("a", "x7.mkv"), Values: Values{"studio": {"Acme"}}, Locked: true, Held: true},
+		{ID: 8, Path: p("b", "Cy.mkv"), Values: Values{"title": {"Cy"}}},
+	}
+	disk := Disk{Paths: map[int64]string{}, ListDir: func(dir string) []string {
+		if filepath.Base(dir) == "a" {
+			return []string{"Bob.mkv", "Bob {hx-2}.mkv", "Ada.mkv", "mine.mkv", "x5.mkv", "x6.mkv", "x7.mkv", "Taken.mkv"}
+		}
+		return []string{"Cy.mkv"}
+	}}
+	for _, in := range inputs {
+		disk.Paths[in.ID] = in.Path
+	}
+	for id, want := range map[int64]struct{ reason, name string }{
+		2: {ReasonAlreadyNamed, "Bob {hx-2}.mkv"}, // the id settled its clash: still a match
+		3: {ReasonAlreadyNamed, "Ada.mkv"},
+		4: {ReasonWillRename, "Cy.mkv"}, // the other Cy.mkv is in another folder
+		5: {ReasonClash, "Taken.mkv"},
+		6: {ReasonWontReadBack, "D - E - Acme.mkv"},
+		7: {ReasonNoTemplate, ""},
+	} {
+		got, ok := Unmasked(list, "", nil, inputs, disk, id)
+		if !ok || got.VideoID != id || got.Reason != want.reason || got.Name != want.name {
+			t.Errorf("video %d: %v %q %q, want %q %q", id, ok, got.Reason, got.Name, want.reason, want.name)
+		}
+	}
+	if _, ok := Unmasked(list, "", nil, inputs, disk, 99); ok {
+		t.Error("an unknown video has a row")
+	}
+	if !inputs[1].Locked {
+		t.Error("Unmasked changed its inputs")
+	}
+}
