@@ -82,6 +82,9 @@ at a time; the link inside stays the navigation and the card adds facts plus a f
 it. It is *chrome around a link*, not a control — nothing in it edits. First instance: the person
 hover card (F68, `person/PersonLinkChip` + `PersonHoverCard`); the studio hover card (F94,
 `entity/StudioLinkChip` + `StudioHoverCard`) rides the same trigger, `entity/EntityHoverChip`.
+The video page's File name row (F86) opens the same card from an action or a state instead of an
+entity link. Its card explains that action and is the one hover card that may hold an action of its
+own (Undo rename).
 → [person-hover-card-handoff.md](../design/person-hover-card-handoff.md) ·
 [studio-hover-card-handoff.md](../design/studio-hover-card-handoff.md)
 

@@ -178,6 +178,34 @@ func Plan(list []*Template, delimiter string, chars Characters, inputs []Input, 
 	return rows
 }
 
+// Unmasked is the row a locked or held video would have without its lock or held original: whether
+// its name matches, what it would be, or why it can't have one (P0-13). Names settle per folder, so
+// only that folder is planned again.
+func Unmasked(list []*Template, delimiter string, chars Characters, inputs []Input, disk Disk, id int64) (Row, bool) {
+	dir, ok := "", false
+	for _, in := range inputs {
+		if in.ID == id {
+			dir, ok = filepath.Dir(in.Path), true
+		}
+	}
+	if !ok {
+		return Row{}, false
+	}
+	var folder []Input
+	at := 0
+	for _, in := range inputs {
+		if filepath.Dir(in.Path) != dir {
+			continue
+		}
+		if in.ID == id {
+			in.Locked, in.Held = false, false
+			at = len(folder)
+		}
+		folder = append(folder, in)
+	}
+	return Plan(list, delimiter, chars, folder, disk, nil)[at], true
+}
+
 func changes(recorded, current map[string][]string) []Change {
 	keys := map[string]bool{}
 	for k := range recorded {

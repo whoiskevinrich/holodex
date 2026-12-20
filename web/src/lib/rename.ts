@@ -32,6 +32,8 @@ export interface RenamePlanRow {
 	name?: string;
 	template: number | null;
 	reason: RenameReason;
+	// The reason without the lock or the held original, sent when the plan is asked for one video.
+	name_reason?: RenameReason;
 	bad_name?: string;
 	parsed?: Record<string, string[]>;
 	written?: Record<string, string[]>;
@@ -149,6 +151,30 @@ export function reasonChip(row: Pick<RenamePlanRow, 'reason' | 'bad_name'>): { l
 			return { label: 'held', refusal: false };
 		case 'no-template':
 			return { label: 'no template', refusal: false };
+		default:
+			return null;
+	}
+}
+
+const BAD_NAME_SHORT: Record<string, string> = {
+	reserved: 'name is reserved',
+	trailing: 'name ends in a dot or space',
+	'too-long': 'name is too long',
+	'invalid-text': "name isn't valid text",
+	'bad-char': 'name holds a bad character',
+	empty: 'name is empty',
+	'not-local': 'name points outside its folder'
+};
+
+// cantRename is the video page's short refusal ("name is taken"), or null when the name isn't refused.
+export function cantRename(reason: RenameReason, badName?: string): string | null {
+	switch (reason) {
+		case 'wont-read-back':
+			return "name won't read back";
+		case 'clash':
+			return 'name is taken';
+		case 'bad-name':
+			return BAD_NAME_SHORT[badName ?? ''] ?? "name isn't valid";
 		default:
 			return null;
 	}
