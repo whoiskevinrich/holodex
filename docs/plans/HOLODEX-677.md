@@ -28,16 +28,16 @@ the latest rename show in a hover card. It follows HOLODEX-602 (F86).
 - [x] spec `write-spec` → `docs/specs/**` — P0-13: the lock never hides the match; P1-2: the latest rename only
 - [x] design `design-handoff` → `docs/design/**` — status line, hover cards, fourteen-panel mockup; hover card vocabulary entry
 - [x] backend → `{cmd,internal,providers}/**` — a plan asked for one video reports the name state behind a lock or held original
-- [/] frontend → `web/src/**` — built and checked in the app; held for the owner's comparison with the mockup
+- [x] frontend → `web/src/**` — built, checked in the app, and confirmed against the mockup by the owner 2026-12-19
 - [x] testing `testing-strategy` — §39 W5 and W6 rewritten; `TestUnmasked` and the one-video plan case
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built row with the approved mockup, then tick frontend and mark the PR ready — `docs/design/file-rename-video-mockup.svg`
+1. [ ] [—] Squash-merge PR #651 once CI is green; CI then moves HOLODEX-677 to Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-18 · design phase
 - skills: design-critique, design-handoff, holodex-jira, holodex-ship, handoff, implement, holodex-preview, code-review
-- differs from the mockup (owner to confirm): Undo rename also shows beside Can't rename and No template fits, and on touch beside Rename, because P0-14 keeps undo available and no card opens on touch.
-- handoff: The row is built, reviewed and pushed on draft PR #651; only the owner's comparison with the mockup is open. On a yes, tick frontend and mark the PR ready.
+- differs from the mockup (confirmed by the owner 2026-12-19): Undo rename also shows beside Can't rename and No template fits, and on touch beside Rename, because P0-14 keeps undo available and no card opens on touch.
+- handoff: Every gate is settled and the owner confirmed the build against the mockup; PR #651 is ready for review. Next: squash-merge it once CI is green.
