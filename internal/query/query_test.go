@@ -121,6 +121,7 @@ func FuzzParse(f *testing.F) {
 		`person:(age:<30)`, `-person:(age:>30 age:<40)`, `person:((age:1 OR -name:x) nationality:y)`,
 		`person:(person:(age:1))`, `person:()`, `person:(`, `person:(age:<30))`, `(person:(age:1)`,
 		`person:(age:1..2) OR person:(name:"a b")`, `NOT person:(NOT age:5)`,
+		`director:"the "*`, `-tag:*a*"b*"`, `person:(name:" a"*""*b)`, `studio:a*" "*`,
 	} {
 		f.Add(s)
 	}
