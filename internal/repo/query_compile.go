@@ -93,14 +93,61 @@ var queryWordTagSeed = fmt.Sprintf(
 // name or alias is exactly it, descendants included. A Tag created later widens it.
 func wordClause(text string) (string, []any) {
 	title, args := titleClause(text)
-	tags := `EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (
+	return "(" + title + " OR " + seededTagClause(queryWordTagSeed) + ")", append(args, text, text)
+}
+
+// seededTagClause is tagClause for every Tag the seed query selects. The seed is SQL built
+// here, never input.
+func seededTagClause(seed string) string {
+	return `EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (
 		WITH RECURSIVE tag_subtree(id) AS (
-			` + queryWordTagSeed + `
+			` + seed + `
 			UNION
 			SELECT t.id FROM tags t JOIN tag_subtree s ON t.parent_tag_id = s.id
 		)
 		SELECT id FROM tag_subtree))`
-	return "(" + title + " OR " + tags + ")", append(args, text, text)
+}
+
+// namePatternClause is a star pattern on `tag`, `person`, `studio` or `category` (P0-14):
+// each matches as its own clause above does, for every entity whose name key, or an
+// alias's, matches the pattern. Except for Tags, case is left to LIKE, which folds ASCII
+// only, exactly as the key does; lower-casing here would lose a person called "École". Any
+// other field takes no pattern and matches nothing.
+func namePatternClause(c *query.Cond) (string, []any) {
+	table, entityType, keyType, err := queryKind(c.Field)
+	if err != nil {
+		return "0", nil
+	}
+	pattern, ok := likePattern(c.Parts, func(part string) string {
+		part = collapseSpaces(part)
+		if keyType == model.EntityTag { // the key drops spaces
+			part = strings.ReplaceAll(part, " ", "")
+		}
+		if entityType == model.EntityTag { // stored lower-cased, accents too (tagNorm)
+			part = strings.ToLower(part)
+		}
+		return part
+	})
+	if !ok {
+		return "0", nil
+	}
+	ids := `SELECT id FROM ` + table + ` WHERE ` + nameKeyExpr(keyType, "name") + ` LIKE ? ESCAPE '\'`
+	args := []any{pattern}
+	if entityType != "" {
+		ids += ` UNION SELECT entity_id FROM entity_aliases WHERE entity_type = ? AND alias_key LIKE ? ESCAPE '\'`
+		args = append(args, entityType, pattern)
+	}
+	switch c.Field {
+	case query.FieldTag:
+		return seededTagClause(ids), args
+	case query.FieldPerson:
+		return "EXISTS (SELECT 1 FROM video_people vp WHERE vp.video_id = v.id AND vp.person_id IN (" + ids + "))", args
+	case query.FieldStudio:
+		return "EXISTS (SELECT 1 FROM video_studios vs WHERE vs.video_id = v.id AND vs.studio_id IN (" + ids + "))", args
+	case query.FieldCategory:
+		return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (SELECT tag_id FROM category_tags WHERE category_id IN (" + ids + ")))", args
+	}
+	return "0", nil
 }
 
 // matchedClause is `matched:` (F87 P0-3, F90 P0-1): the video has enrichment rows in the
@@ -338,6 +385,9 @@ func (e compileEnv) playlistClause(ref *PlaylistRef) (string, []any) {
 }
 
 func compileCond(c *query.Cond) (string, []any) {
+	if c.Op == query.OpPattern {
+		return namePatternClause(c)
+	}
 	switch c.Field {
 	case query.FieldTag:
 		return tagClause(c.ID)
