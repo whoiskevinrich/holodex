@@ -68,7 +68,7 @@ playlist reads unchanged.
   lookup's own name and alias keys ([entity-identity.md](entity-identity.md)). `ExactEntityMatch`
   stops at the canonical name, so the query resolver reads the name and every alias match to tell
   ambiguity apart. Unknown or ambiguous names are typed errors carrying the input offset. A
-  canonical printer writes ids (`tag:12`), seconds for durations and a fixed spacing, and that
+  canonical printer writes ids (`tag:12`; a star pattern such as `tag:sci*` stays text), seconds for durations and a fixed spacing, and that
   string is what goes into the URL and the stored query. An unquoted number is an id (falling back
   to a name of those digits only when no such id exists); a name made of digits is quoted
   (`tag:"2001"`). A stored query is only parsed, never re-canonicalised, so a deleted id there is a

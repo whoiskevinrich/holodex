@@ -244,7 +244,7 @@ arrives from visitors, shared links, stored playlists and the MCP tool alike, an
 through the same parser and the same checks.
 
 - **Caps in the parser, for owner and visitor alike:** input at most 1,000 bytes, nesting depth at
-  most 8, at most 64 conditions. Past a cap the parse fails before any name lookup or SQL is built.
+  most 8, at most 64 conditions, at most 3 stars in one value. Past a cap the parse fails before any name lookup or SQL is built.
   The SQL a valid tree compiles to is bounded by those caps, and every value is a bound parameter.
 - **Owner-only conditions** (`matched:`) are refused for a visitor by one check in `internal/query`
   that takes the caller's owner status, and every entry point calls it: `mediaFilterFor` (browse,

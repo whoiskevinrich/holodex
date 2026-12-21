@@ -41,6 +41,22 @@ help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net
 
 ![F87 person bracket chip: one person box with an Age chip per condition, and the accent-outlined no one box](query-language-person-chip-mockup.svg)
 
+## Decided with owner (2026-12-21): star patterns
+
+- **A pattern's chip shows it as typed** (option A): `Title: star*`, `Title: star*hope`. Quotes around a
+  phrase are dropped in the chip and kept by `Edit as text`. Tag and person chips, which otherwise show
+  only a name, name their field on a pattern: `Tag: sci*`, `not Person: *ford`. *Rejected*: words
+  (option B, `Title starts with star`), which is longer, truncates sooner and has no natural wording
+  for `star*hope`.
+- **The help gains one line and one example**, under the operators sentence: `* stands for any text:
+  star* starts with, *wars ends with`, and `title:"star wars"* -tag:sci*`.
+- **While the caret is in a pattern no names are suggested**: a suggestion would replace the pattern
+  with one exact name.
+- **Refused**: `title: needs some text beside the star.` and `title: takes up to 3 stars.`, in the
+  error state below.
+
+![F87 star pattern mockup: a pattern in the search box, the help line, a refused star, and the chips as typed](query-language-star-mockup.svg)
+
 ## Mockup
 
 ![F87 query language mockup: query mode, error, browse chips, advanced row, empty state, 375px](query-language-mockup.svg)
