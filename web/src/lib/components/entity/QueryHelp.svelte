@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The search help (F87 P0-12, query-language-handoff.md "the search help"): every field
 	// the reader may name, in three groups, built from GET /query/fields alone so it can't
-	// drift from what the server accepts; then the operators and two examples. One rendering
-	// for both mounts, the query panel and the recent-searches dropdown.
+	// drift from what the server accepts; then the operators, the star and three examples.
+	// One rendering for both mounts, the query panel and the recent-searches dropdown.
 	import { coverageText, helpGroups } from '#lib/query.ts';
 	import { queryFieldList } from '#lib/queryAssist.svelte.ts';
 
@@ -58,9 +58,14 @@
 			Next to each other = all must match · <span class="font-mono">OR</span> · <span class="font-mono">-</span> or
 			<span class="font-mono">NOT</span> excludes · ( ) groups · quote names with spaces
 		</p>
+		<p class="mt-0.5">
+			<span class="font-mono">*</span> stands for any text: <span class="font-mono">star*</span> starts with,
+			<span class="font-mono">*wars</span> ends with
+		</p>
 		<ul class="mt-1 space-y-0.5 font-mono text-[13px] text-ink">
 			<li>person:(age:&gt;30 age:&lt;40) -tag:comedy</li>
 			<li>tag:comedy duration:&lt;2m</li>
+			<li>title:"star wars"* -tag:sci*</li>
 		</ul>
 	</div>
 </div>
