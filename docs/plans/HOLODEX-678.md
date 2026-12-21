@@ -23,20 +23,20 @@ written, a pattern survives chips and Edit as text, and the search help explains
 
 - [x] spec `write-spec` → `docs/specs/**` — query-language P0-14, RD9, RD10
 - [x] design `design-handoff` → `docs/design/**` — star patterns section + mockup, chips option A
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy` — §53 written; tests to land with the build
+- [x] backend → `{cmd,internal,providers}/**` — grammar, matching, the MCP description
+- [/] frontend → `web/src/**` — built and tried in the app; waits on the owner comparing it to the mockup
+- [x] testing `testing-strategy` — §53 L1–L6, W1–W2 pass; tried on the stress fixture: counts, chips, Edit as text, help, refusal
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Build grammar, matching and web in parallel, then merge them here
-2. [ ] [—] End-to-end tests, the MCP `expr` description, and a run in the app
+1. [ ] [frontend] Owner compares the built search box, help and chips with the approved mockup
+2. [ ] [—] Owner decides on queries saved before this change whose text holds a literal star: they now read as patterns
 3. [ ] [—] On merge: confirm HOLODEX-678 reaches Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-21 · session
-- skills: implement
-- handoff: Design approved by the owner on the rendered mockup (chips option A); the contract types are in, so next is the three parallel pieces.
+- skills: implement, code-review, handoff
+- handoff: Built in three parallel sessions, merged, reviewed and tried in the app; next is the owner comparing it with the mockup, then ready and merge. Name lookup gaps found on the way (accented capitals, doubled spaces) are HOLODEX-679.
 
 ## Dropped — newest first (the reason is the point)

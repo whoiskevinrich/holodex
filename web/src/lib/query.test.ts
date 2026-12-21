@@ -316,7 +316,7 @@ describe('libraryFields', () => {
 	});
 });
 
-// §53.2 W1. The nodes are the server's own JSON (docs/plans/query-wildcards-contract.md §4).
+// §53.2 W1. The nodes are the server's own JSON (internal/query DisplayNode).
 describe('star patterns (P0-14)', () => {
 	const phrase: QueryNode = { kind: 'cond', expr: 'title:"star wars"*', field: 'title', op: '*', value: '"star wars"*', label: 'star wars*', field_label: 'Title' };
 	const sci: QueryNode = { kind: 'cond', expr: 'tag:sci*', field: 'tag', op: '*', value: 'sci*', label: 'sci*' };

@@ -312,7 +312,9 @@ fields inside `person:( … )`, and in `tag`, `person`, `studio` and `category` 
 
 - [ ] The pattern is measured against the whole value; in a list field, against each item. `*star*`
       means contains.
-- [ ] Case and runs of spaces don't matter. Tag and category names also ignore spaces, as their lookup does.
+- [ ] Case and runs of spaces don't matter, as far as the exact condition on that field ignores them.
+      Tag and category names also ignore spaces. Person, studio and category names ignore case for
+      unaccented letters only, exact or pattern: `person:él*` doesn't find "Élise".
 - [ ] A star inside quotes is a literal star: `title:"m*a*s*h"`.
 - [ ] `-title:the*` keeps every video whose title doesn't start with "the".
 - [ ] A name pattern that matches nothing returns no videos, not an error, so a saved smart playlist
