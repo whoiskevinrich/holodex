@@ -109,6 +109,8 @@ needs a well-defined query to translate into, and today there isn't one.
     the Tag whose name or alias is exactly that word (with that Tag's descendants). A bare word
     never matches a person or a studio; those need `person:` and `studio:`. Quote a phrase to
     treat it as one word: `"science-fiction"`.
+  - **Star patterns**: in a text, list or name condition, a star outside quotes stands for any
+    text: `title:star*` starts with, `title:*wars` ends with (P0-14).
 - **Combining**: conditions next to each other must all match (AND). `OR` between two parts means
   either may match. A leading `-` (or `NOT`) means the part must not match. Parentheses group.
 - **The query**: the whole expression. It is stored by identity (Tag, person and studio by their
@@ -294,6 +296,36 @@ read from the promotions as they stand.
 - [ ] A field the owner has not promoted can't be searched, even if a provider sends it.
 - [ ] A promoted field follows the same visitor rule as the page that shows it (P0-8).
 
+**P0-14 Starts with and ends with.** A star outside quotes stands for any text, so the side it is on is
+the open side. It works in the owner's text and list fields (mapped or promoted), in the text and list
+fields inside `person:( … )`, and in `tag`, `person`, `studio` and `category` names, aliases included.
+
+| Query | Matches | Doesn't match |
+|---|---|---|
+| `title:star*` | Star Wars, Starship | A Star Is Born |
+| `title:*wars` | Star Wars | Wars of the Roses |
+| `title:"star wars"*` | Star Wars: A New Hope | Starship |
+| `title:star*hope` | Star Wars: A New Hope | Star Wars |
+| `title:"the "*` | The Matrix | Theory of Everything |
+| `director:*nolan` | Christopher Nolan | Nolan Ryan |
+| `tag:sci*` | a video with any Tag starting with "sci", or a descendant of one | |
+
+- [ ] The pattern is measured against the whole value; in a list field, against each item. `*star*`
+      means contains.
+- [ ] Case and runs of spaces don't matter, as far as the exact condition on that field ignores them.
+      Tag and category names also ignore spaces. Person, studio and category names ignore case for
+      unaccented letters only, exact or pattern: `person:él*` doesn't find "Élise".
+- [ ] A star inside quotes is a literal star: `title:"m*a*s*h"`. A query saved or bookmarked before
+      stars had a meaning is read by today's rule too, so an unquoted star in it is now a pattern.
+- [ ] `-title:the*` keeps every video whose title doesn't start with "the".
+- [ ] A name pattern that matches nothing returns no videos, not an error, so a saved smart playlist
+      picks up a name added later. It is stored as the pattern, not by identity: a rename can move a
+      Tag, person, studio or category in or out of it.
+- [ ] A star with no text beside it, and more than 3 stars in one value, are refused with a message (P0-7).
+- [ ] `playlist:`, dates, numbers and the other fixed-value fields don't take a star. In a bare word a
+      star is ignored.
+- [ ] Visitor rules follow the field (P0-8): a pattern on an owner-only field is refused.
+
 ### P1: nice to have
 
 - **P1-1 Syntax help.** Now a must-have: P0-12.
@@ -362,6 +394,12 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
   doesn't show); Holodex calculating new fields to order (each needs its own formula, so it can't
   follow a provider). Number and date comparisons wait for the owner to be able to say a promoted
   field's kind.
+- **RD9 Starts with and ends with are a star, literal inside quotes** (2026-12-21). *Why*: the star is
+  the wildcard people already know, and quotes keep a real star findable. *Rejected*: `^star` and
+  `wars$` (less familiar, and suggests full regex works); `starts(star)` (longest to type).
+- **RD10 A pattern is measured against the whole value, and works on names too** (2026-12-21). *Why*:
+  matching any word would be close to contains and couldn't ask for titles that begin with "The".
+  *Rejected*: text fields only; `playlist:` patterns (loop, depth and privacy checks for little use).
 
 ## Timeline Considerations
 

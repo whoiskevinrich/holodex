@@ -7914,3 +7914,36 @@ undo the write; each step keeps the paragraphs.
 
 - An operator mapping that sets `display: long_text` on its own field still collapses line breaks:
   the rule follows the registry's long-text fields only (HOLODEX-670).
+
+## 53. Starts with and ends with in the query language (F87 P0-14, HOLODEX-678)
+
+Spec [query-language.md](specs/query-language.md) P0-14. Risks, highest first:
+
+1. A star reaches SQL as something other than a bound, escaped argument, so `%` or `_` in the typed
+   text matches more than it says.
+2. A pattern doesn't survive the canonical text or Edit as text: `"star wars"*` comes back as a literal,
+   or a literal star comes back as a pattern, so a saved smart playlist changes meaning.
+3. A pattern gets around a rule the field carries: owner-only, or an unknown field.
+4. A name pattern misses an alias or a descendant Tag, or is refused as an unknown name.
+
+### 53.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `internal/query`: every row of the contract parses to its parts; a quoted star is a literal; parse, print, parse gives the same bytes, in and out of `person:( … )` and in a stored definition whose field is gone | risk 2 |
+| L2 | `internal/query`: a lone star and a fourth star are refused with offsets; `playlist:`, dates, numbers keep their messages; canonicalising a name pattern looks nothing up | risks 3, 4 |
+| L3 | `internal/repo`: each row of the spec's table against a real SQLite fixture, for a text field, a list field and a Person field | risk 1 |
+| L4 | `internal/repo`: `%`, `_` and a backslash in the text match only themselves | risk 1 |
+| L5 | `internal/repo`: tag (alias, descendant, spaces), person (alias), studio, category; no match gives no videos and its negation gives all | risk 4 |
+| L6 | `internal/api`: `/media?expr=` and `/query/parse` end to end; a visitor's pattern on an owner-only field is refused; a saved smart playlist picks up a Tag added later | risks 2, 3, 4 |
+
+### 53.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `query.test.ts` | Chip text for each pattern, plain and NOT; Edit as text returns the server's own text; a suggested name with a real star is quoted; no suggestions inside a pattern |
+| W2 | `QueryHelp` test | The star line and example show |
+
+### 53.3 QA
+
+Tried on the stress fixture in the running app: see the HOLODEX-678 worklog.

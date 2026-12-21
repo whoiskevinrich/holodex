@@ -11,7 +11,9 @@ import {
 	insertAt,
 	isQueryMode,
 	libraryFields,
+	printNames,
 	printTree,
+	quoteValue,
 	toChips,
 	type QueryNode
 } from './query';
@@ -311,5 +313,67 @@ describe('libraryFields', () => {
 			{ field: 'director', group: 'library', kind: 'text', label: 'Director' }
 		]);
 		expect(got.map((f) => f.field)).toEqual(['director']);
+	});
+});
+
+// §53.2 W1. The nodes are the server's own JSON (internal/query DisplayNode).
+describe('star patterns (P0-14)', () => {
+	const phrase: QueryNode = { kind: 'cond', expr: 'title:"star wars"*', field: 'title', op: '*', value: '"star wars"*', label: 'star wars*', field_label: 'Title' };
+	const sci: QueryNode = { kind: 'cond', expr: 'tag:sci*', field: 'tag', op: '*', value: 'sci*', label: 'sci*' };
+	const named = (field: string, v: string): QueryNode => ({ kind: 'cond', expr: `${field}:${v}`, field, op: '*', value: v, label: v });
+	const labels = (n: QueryNode) => {
+		const m = toChips(n);
+		if (m.kind !== 'chips') throw new Error('not chips');
+		return m.items.flatMap((i) => (i.kind === 'chip' ? [i.chip.label] : i.members.flat().map((c) => c.label)));
+	};
+
+	it('shows the pattern as typed, a Tag or person chip naming its field', () => {
+		expect(condLabel(phrase)).toBe('Title: star wars*');
+		expect(condLabel(sci)).toBe('Tag: sci*');
+		expect(condLabel(named('person', 'har*'))).toBe('Person: har*');
+		expect(condLabel(named('studio', 'para*'))).toBe('Studio: para*');
+		expect(condLabel(named('category', 'sci*'))).toBe('Category: sci*');
+		expect(labels(fill(and(phrase, not(named('person', '*ford')), not(sci))))).toEqual(['Title: star wars*', 'not Person: *ford', 'not Tag: sci*']);
+	});
+
+	it('leaves the chip of an exact name with a real star as the name alone', () => {
+		expect(condLabel(tag(9, 'm*a*s*h'))).toBe('m*a*s*h');
+	});
+
+	it('keeps the server text in Edit as text, quotes included', () => {
+		const tree = fill(and(phrase, or(sci, action), not(named('person', '"harrison f"*'))));
+		expect(printNames(tree)).toBe('title:"star wars"* (tag:sci* OR tag:action) -person:"harrison f"*');
+		// A phrase pattern on a name: its label alone would come back as the literal "star wars*".
+		expect(printNames({ ...sci, expr: 'tag:"star wars"*', value: '"star wars"*', label: 'star wars*' })).toBe('tag:"star wars"*');
+	});
+
+	it('keeps a real star literal in Edit as text and in a suggestion', () => {
+		expect(printNames(tag(9, 'm*a*s*h'))).toBe('tag:"m*a*s*h"');
+		expect(printNames({ kind: 'cond', expr: 'title:"star*"', field: 'title', op: '=', value: 'star*', label: 'star*', field_label: 'Title' })).toBe('title:"star*"');
+		expect(quoteValue('m*a*s*h')).toBe('"m*a*s*h"');
+		expect(quoteValue('mash')).toBe('mash');
+	});
+
+	it('draws and prints a pattern inside a person bracket', () => {
+		const name: QueryNode = { ...named('name', '"harrison f"*'), label: 'harrison f*', field_label: 'Name' };
+		const born: QueryNode = { ...named('birthplace', '*york'), field_label: 'Birthplace' };
+		const tree = fill(and(comedy, { kind: 'person', expr: '', items: [and(name, not(born))] }));
+		expect(labels(tree)).toEqual(['comedy', 'Name: harrison f*', 'not Birthplace: *york']);
+		expect(printNames(tree)).toBe('tag:comedy person:(name:"harrison f"* -birthplace:*york)');
+		expect(exprWithout(tree, [1, 0, 1])).toBe('tag:4 person:(name:"harrison f"*)');
+	});
+
+	it('suggests nothing in a pattern, wherever the caret is in its value', () => {
+		const at = (text: string, caret = text.length) => caretContext(text, caret);
+		for (const s of ['tag:sci*', 'tag:*', '-person:*ford', 'tag:"star wars"*', 'tag:*"star wars', 'tag:"m*a"*', 'person:(name:har*']) {
+			expect(at(s), s).toEqual({ kind: 'none' });
+		}
+		expect(at('tag:sci*', 6)).toEqual({ kind: 'none' }); // before the star
+		expect(at('tag:"star wars"*', 9)).toEqual({ kind: 'none' });
+	});
+
+	it('still suggests for a quoted star, and for a term beside a pattern', () => {
+		expect(caretContext('tag:"m*a', 8)).toMatchObject({ kind: 'value', field: 'tag', prefix: 'm*a' });
+		expect(caretContext('title:star* tag:co', 18)).toMatchObject({ kind: 'value', field: 'tag', prefix: 'co' });
 	});
 });

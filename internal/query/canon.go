@@ -32,11 +32,13 @@ var kindLabel = map[string]string{
 // Canonicalize binds every entity condition to an id (an unquoted number names an id
 // that must exist, falling back to a name of those digits), and checks `matched:`
 // providers. It stops at the first name that is unknown or ambiguous, returning an
-// *Error at its offset with suggestions or the candidates. Bare words stay text (RD1).
+// *Error at its offset with suggestions or the candidates. Bare words stay text (RD1), and
+// star patterns stay patterns (P0-14).
 func (q *Query) Canonicalize(ctx context.Context, r Resolver) error {
 	var providers []string
 	for _, c := range Conds(q.Root) {
 		switch {
+		case c.Op == OpPattern: // stored as the pattern, matched at read time (P0-14)
 		case c.Field == FieldMatched && c.Value != MatchedAny:
 			if providers == nil {
 				var err error

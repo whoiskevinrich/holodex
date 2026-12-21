@@ -318,15 +318,27 @@ func (p *parser) term(t token) (Node, error) {
 	default:
 		c.Kind = KindGone
 	}
-	if len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"' {
-		value, c.Quoted = value[1:len(value)-1], true
-	}
-	value = strings.TrimSpace(strings.ReplaceAll(value, `"`, ""))
 	bad := func(code, msg string) error {
 		e := newError(p.src, code, msg, valPos, t.end)
 		e.Field = field
 		return e
 	}
+	if c.takesPattern() {
+		if parts := starParts(value); parts != nil {
+			if strings.TrimSpace(strings.Join(parts, "")) == "" {
+				return nil, bad(CodeBadValue, field+": needs some text beside the star.")
+			}
+			if len(parts)-1 > MaxStars {
+				return nil, bad(CodeBadValue, fmt.Sprintf("%s: takes up to %d stars.", field, MaxStars))
+			}
+			c.Op, c.Parts, c.Value = OpPattern, parts, strings.Join(parts, "*")
+			return c, nil
+		}
+	}
+	if len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"' {
+		value, c.Quoted = value[1:len(value)-1], true
+	}
+	value = strings.TrimSpace(strings.ReplaceAll(value, `"`, ""))
 	if value == "" {
 		return nil, bad(CodeBadValue, field+": needs a value.")
 	}
@@ -390,6 +402,44 @@ func (p *parser) term(t token) (Node, error) {
 		}
 	}
 	return c, nil
+}
+
+// takesPattern reports whether the condition's value may be a star pattern (P0-14): a text
+// or list field, or an entity's name other than a playlist's.
+func (c *Cond) takesPattern() bool {
+	switch c.Kind {
+	case KindText, KindList, KindGone:
+		return true
+	case "":
+		return entityFields[c.Field] && c.Field != FieldPlaylist
+	}
+	return false
+}
+
+// starParts splits a value, quotes included, at the stars outside its quotes and returns
+// the unquoted text between them, or nil when there is no such star. Stars with nothing
+// between them count as one, so only the first and last parts can be empty. The value's
+// outer whitespace is trimmed; a space beside a star is kept.
+func starParts(value string) []string {
+	var parts []string
+	var part strings.Builder
+	quoted := false
+	for i := 0; i < len(value); i++ {
+		switch c := value[i]; {
+		case c == '"':
+			quoted = !quoted
+		case c != '*' || quoted:
+			part.WriteByte(c)
+		case parts == nil || part.Len() > 0:
+			parts = append(parts, part.String())
+			part.Reset()
+		}
+	}
+	if parts == nil {
+		return nil
+	}
+	parts[0] = strings.TrimLeftFunc(parts[0], unicode.IsSpace)
+	return append(parts, strings.TrimRightFunc(part.String(), unicode.IsSpace))
 }
 
 // hasField binds `has:` to the field it names (F90 P0-2): a queryable mapped or

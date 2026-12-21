@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330" role="img" aria-labelledby="t d">
+  <title id="t">F87 star pattern mockup (HOLODEX-678, owner's pick A)</title>
+  <desc id="d">The nav search box holding title:star* tag:sci* -person:*ford in query mode; the help's operators block with a new line explaining the star and a new example; title:* refused; and the browse chips showing each pattern as typed.</desc>
+  <style>
+    .ui{font-family:'Archivo Variable',Archivo,system-ui,sans-serif;font-size:12px}
+    .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+    .ink{fill:#f3ece1}.mut{fill:#9b9082}.acc{fill:#e8a33d}.aink{fill:#1a1206}.warn{fill:#e2603f}
+  </style>
+  <rect width="600" height="330" fill="#0c0a09"/>
+
+  <rect x="20.5" y="16.5" width="448" height="34" rx="2" fill="#15110e" stroke="#e8a33d"/>
+  <text x="32" y="38" class="mono ink">title:star* tag:sci* -person:*ford</text>
+  <rect x="420.5" y="24.5" width="40" height="18" rx="2" fill="none" stroke="#e8a33d"/>
+  <text x="425" y="37" class="ui acc">query</text>
+
+  <rect x="20.5" y="56.5" width="560" height="112" rx="2" fill="#15110e" stroke="#2a2622"/>
+  <text x="32" y="76" class="ui mut">Next to each other = all must match · OR · - or NOT excludes · ( ) groups · quote names with spaces</text>
+  <text x="32" y="94" class="ui mut">* stands for any text: star* starts with, *wars ends with</text>
+  <text x="32" y="118" class="mono ink">person:(age:&gt;30 age:&lt;40) -tag:comedy</text>
+  <text x="32" y="137" class="mono ink">tag:comedy duration:&lt;2m</text>
+  <text x="32" y="156" class="mono ink">title:"star wars"* -tag:sci*</text>
+
+  <rect x="20.5" y="184.5" width="448" height="54" rx="2" fill="#15110e" stroke="#e2603f"/>
+  <text x="32" y="205" class="mono ink">title:*</text>
+  <path d="M75 209 q2 -3 4 0 t4 0" fill="none" stroke="#e2603f"/>
+  <text x="32" y="227" class="ui warn">title: needs some text beside the star.</text>
+
+  <g>
+    <rect x="20" y="268" width="84" height="22" rx="2" fill="#e8a33d"/><text x="26" y="283" class="ui aink">Title: star*</text><text x="92" y="283" class="ui aink">×</text>
+    <rect x="110" y="268" width="116" height="22" rx="2" fill="#e8a33d"/><text x="116" y="283" class="ui aink">Title: star*hope</text><text x="214" y="283" class="ui aink">×</text>
+    <rect x="232" y="268" width="80" height="22" rx="2" fill="#e8a33d"/><text x="238" y="283" class="ui aink">Tag: sci*</text><text x="300" y="283" class="ui aink">×</text>
+    <rect x="318.5" y="268.5" width="130" height="21" rx="2" fill="none" stroke="#e8a33d"/><text x="325" y="283" class="ui acc">not Person: *ford</text><text x="436" y="283" class="ui acc">×</text>
+  </g>
+</svg>

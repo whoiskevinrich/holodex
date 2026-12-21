@@ -12,7 +12,8 @@ const fields: QueryFieldInfo[] = [
 vi.mock('./api', () => ({
 	api: {
 		queryFields: vi.fn(async () => ({ fields })),
-		parseQuery: vi.fn(async () => ({ ok: true, canonical: '' }))
+		parseQuery: vi.fn(async () => ({ ok: true, canonical: '' })),
+		search: vi.fn(async () => ({ tags: [{ id: 1, name: 'm*a*s*h' }] }))
 	}
 }));
 
@@ -59,5 +60,16 @@ describe('QueryAssist inside a person bracket', () => {
 		a.update(text, text.length, true);
 		await expect.poll(() => a.heading).toBe('Age');
 		expect(a.suggestions).toEqual([]);
+	});
+});
+
+// §53.2 W1: a suggestion would replace a star pattern with one exact name.
+describe('QueryAssist and star patterns', () => {
+	it('quotes a suggested name with a real star, then clears once a star is typed', async () => {
+		const a = new QueryAssist();
+		a.update('tag:m', 5, false);
+		await expect.poll(() => a.suggestions.map((s) => s.insert)).toEqual(['"m*a*s*h"']);
+		a.update('tag:m*', 6, false);
+		await expect.poll(() => a.suggestions).toEqual([]);
 	});
 });

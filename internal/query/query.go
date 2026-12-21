@@ -15,6 +15,7 @@ const (
 	MaxBytes      = 1000
 	MaxDepth      = 8
 	MaxConditions = 64
+	MaxStars      = 3 // stars in one value (P0-14)
 )
 
 // Fields a condition may name.
@@ -91,6 +92,8 @@ const (
 	OpGt    = ">"
 	OpGe    = ">="
 	OpRange = ".."
+	// OpPattern is a star pattern, `star*` or `*wars` (P0-14); the text is in Cond.Parts.
+	OpPattern = "*"
 )
 
 // MatchedAny is `matched:any`: matched to at least one provider.
@@ -151,7 +154,10 @@ type Not struct{ X Node }
 // `any` or a provider name in Value; has carries the field's key in Value and its label in
 // FieldLabel. A mapped field carries its Kind, and its value by
 // kind: text, list or date in Value, a number in Lo (and Hi). Owner marks a condition on a
-// field hidden from visitors. Pos and End are byte offsets into the source.
+// field hidden from visitors. A star pattern (OpPattern) carries the literal text between
+// its stars in Parts, in order, with only the first and last ever empty: `star*` is
+// ["star", ""]. Its Value is display text only, and it never carries an ID. Pos and End are
+// byte offsets into the source.
 type Cond struct {
 	Field      string
 	Op         string
@@ -164,6 +170,7 @@ type Cond struct {
 	Kind       string
 	FieldLabel string
 	Owner      bool
+	Parts      []string
 }
 
 // Word is a bare word or quoted phrase: title text, or the Tag of exactly that name or

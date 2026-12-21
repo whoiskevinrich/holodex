@@ -145,6 +145,13 @@ func resolvedClause(field, kind string, c *query.Cond, now time.Time) (string, [
 }
 
 func resolvedTest(kind string, c *query.Cond, now time.Time) (string, []any) {
+	if c.Op == query.OpPattern {
+		pattern, ok := likePattern(c.Parts, func(part string) string { return strings.ToLower(collapseSpaces(part)) })
+		if !ok || (kind != query.KindText && kind != query.KindList) {
+			return "", nil
+		}
+		return `rv.norm_value LIKE ? ESCAPE '\'`, []any{pattern}
+	}
 	switch kind {
 	case query.KindList:
 		norm, ok := query.NormValue(kind, c.Value)
@@ -190,6 +197,27 @@ func resolvedTest(kind string, c *query.Cond, now time.Time) (string, []any) {
 }
 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+// likePattern is a star pattern's parts (query.Cond.Parts) as one LIKE pattern, for
+// ESCAPE '\', each part put through norm first. ok is false when no text is left, which
+// would otherwise match everything: a Tag key drops spaces, so `tag:" "*` has none.
+func likePattern(parts []string, norm func(string) string) (string, bool) {
+	out := make([]string, len(parts))
+	text := false
+	for i, p := range parts {
+		p = norm(p)
+		text = text || p != ""
+		out[i] = likeEscaper.Replace(p)
+	}
+	return strings.Join(out, "%"), text
+}
+
+// collapseSpaces makes each run of whitespace one space, as query.NormValue does, but
+// keeps one at either edge: `"the "*` must not match "Theory".
+func collapseSpaces(s string) string {
+	s = strings.Join(strings.Fields("."+s+"."), " ")
+	return s[1 : len(s)-1]
+}
 
 // ResolvedFieldValues lists a field's existing values containing text, the most used
 // first, for suggestions after `director:` (P0-6). It reads only videos browse would show:
