@@ -24,19 +24,19 @@ written, a pattern survives chips and Edit as text, and the search help explains
 - [x] spec `write-spec` → `docs/specs/**` — query-language P0-14, RD9, RD10
 - [x] design `design-handoff` → `docs/design/**` — star patterns section + mockup, chips option A
 - [x] backend → `{cmd,internal,providers}/**` — grammar, matching, the MCP description
-- [/] frontend → `web/src/**` — built and tried in the app; waits on the owner comparing it to the mockup
+- [x] frontend → `web/src/**` — built and tried in the app; the owner confirmed it matches the mockup
 - [x] testing `testing-strategy` — §53 L1–L6, W1–W2 pass; tried on the stress fixture: counts, chips, Edit as text, help, refusal
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built search box, help and chips with the approved mockup
-2. [ ] [—] Owner decides on queries saved before this change whose text holds a literal star: they now read as patterns
-3. [ ] [—] On merge: confirm HOLODEX-678 reaches Done
+1. [ ] [—] On merge: confirm HOLODEX-678 reaches Done
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-21 · session
 - skills: implement, code-review, handoff
-- handoff: Built in three parallel sessions, merged, reviewed and tried in the app; next is the owner comparing it with the mockup, then ready and merge. Name lookup gaps found on the way (accented capitals, doubled spaces) are HOLODEX-679.
+- handoff: Built in three parallel sessions, merged, reviewed and tried in the app; the owner confirmed it matches the mockup, so next is merging the PR and confirming Done. Name lookup gaps found on the way (accented capitals, doubled spaces) are HOLODEX-679.
 
 ## Dropped — newest first (the reason is the point)
+
+- [~] [backend] Quote literal stars in playlists saved before this change — dropped 2026-12-21, the owner accepted that they read as patterns: very rare, and quoting the text restores the old meaning

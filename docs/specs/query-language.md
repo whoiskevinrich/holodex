@@ -315,7 +315,8 @@ fields inside `person:( … )`, and in `tag`, `person`, `studio` and `category` 
 - [ ] Case and runs of spaces don't matter, as far as the exact condition on that field ignores them.
       Tag and category names also ignore spaces. Person, studio and category names ignore case for
       unaccented letters only, exact or pattern: `person:él*` doesn't find "Élise".
-- [ ] A star inside quotes is a literal star: `title:"m*a*s*h"`.
+- [ ] A star inside quotes is a literal star: `title:"m*a*s*h"`. A query saved or bookmarked before
+      stars had a meaning is read by today's rule too, so an unquoted star in it is now a pattern.
 - [ ] `-title:the*` keeps every video whose title doesn't start with "the".
 - [ ] A name pattern that matches nothing returns no videos, not an error, so a saved smart playlist
       picks up a name added later. It is stored as the pattern, not by identity: a rename can move a
