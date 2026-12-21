@@ -68,6 +68,15 @@ func printNode(b *strings.Builder, n Node, group bool) {
 }
 
 func condValue(c *Cond) string {
+	if c.Op == OpPattern {
+		parts := make([]string, len(c.Parts))
+		for i, part := range c.Parts {
+			if part != "" {
+				parts[i] = quoteIfNeeded(part, false)
+			}
+		}
+		return strings.Join(parts, "*")
+	}
 	switch c.Kind {
 	case KindDate:
 		return c.Value
@@ -104,10 +113,10 @@ func comparison(c *Cond, unit string) string {
 }
 
 // quoteIfNeeded quotes s when it would not reparse as the same single term: spaces,
-// parentheses, a colon, a leading `-`, a keyword, or (for an entity name) all digits,
+// parentheses, a colon, a star, a leading `-`, a keyword, or (for an entity name) all digits,
 // which would read as an id.
 func quoteIfNeeded(s string, entityName bool) string {
-	need := s == "" || strings.ContainsAny(s, " \t\r\n():") || strings.HasPrefix(s, "-") ||
+	need := s == "" || strings.ContainsAny(s, " \t\r\n():*") || strings.HasPrefix(s, "-") ||
 		s == "OR" || s == "AND" || s == "NOT"
 	if !need && entityName {
 		if _, err := strconv.ParseInt(s, 10, 64); err == nil {
