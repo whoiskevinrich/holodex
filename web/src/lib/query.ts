@@ -175,6 +175,11 @@ function inPersonBracket(ts: Term[], i: number): boolean {
 	return open.includes(true);
 }
 
+/** Whether a term has a star outside quotes, which makes its value a pattern (P0-14). */
+function hasOpenStar(term: string): boolean {
+	return term.replace(/"[^"]*("|$)/g, '').includes('*');
+}
+
 export function caretContext(text: string, caret: number): CaretContext {
 	const ts = terms(text);
 	const i = ts.findIndex((x) => x.start < caret && caret <= x.end);
@@ -191,6 +196,8 @@ export function caretContext(text: string, caret: number): CaretContext {
 	}
 	const field = body.slice(0, colon).toLowerCase();
 	if (!/^\p{L}[\p{L}_]*$/u.test(field)) return { kind: 'none' };
+	// A star pattern (P0-14), wherever the caret is in it: a suggestion would replace it with one exact name.
+	if (hasOpenStar(t.text)) return { kind: 'none' };
 	let value = body.slice(colon + 1);
 	if (value.startsWith('"')) {
 		if (value.length > 1 && value.endsWith('"')) return { kind: 'none' }; // after a closing quote
@@ -199,9 +206,9 @@ export function caretContext(text: string, caret: number): CaretContext {
 	return { kind: 'value', field, prefix: value, start: t.start + neg + colon + 1, end: t.end, ...person };
 }
 
-/** Quotes a value that would not stay one term. */
+/** Quotes a value that would not stay one term, or whose star would read as a pattern. */
 export function quoteValue(v: string): string {
-	return /[\s():]/.test(v) || v.startsWith('-') ? `"${v.replaceAll('"', '')}"` : v;
+	return /[\s():*]/.test(v) || v.startsWith('-') ? `"${v.replaceAll('"', '')}"` : v;
 }
 
 /** Replaces [start, end) with insert and a trailing space; returns the text and caret. */
@@ -257,10 +264,12 @@ const OP_TEXT: Record<string, string> = { '<': '<', '<=': '≤', '>': '>', '>=':
 export function condLabel(n: QueryNode): string {
 	if (n.kind === 'word') return `${n.label} · title or Tag`;
 	const name = n.label ?? n.value ?? '';
+	const pattern = n.op === '*'; // as typed, so a name's chip says which field it is on
 	switch (n.field) {
 		case 'tag':
+			return pattern ? `Tag: ${name}` : name;
 		case 'person':
-			return name;
+			return pattern ? `Person: ${name}` : name;
 		case 'studio':
 			return `Studio: ${name}`;
 		case 'category':
@@ -420,7 +429,8 @@ export function printTree(n: QueryNode, group = false): string {
 const ENTITY_FIELDS = new Set(['tag', 'person', 'studio', 'category', 'playlist']);
 
 /** printTree with each entity named by its current name instead of its id: the text
- * Edit as text puts in the nav box (the server re-binds it on the way back). */
+ * Edit as text puts in the nav box (the server re-binds it on the way back). A star pattern
+ * keeps the server's text: its label has lost the quotes that tell a phrase from a pattern. */
 export function printNames(n: QueryNode, group = false): string {
 	const kids = n.items ?? [];
 	switch (n.kind) {
@@ -435,7 +445,7 @@ export function printNames(n: QueryNode, group = false): string {
 		case 'not':
 			return '-' + printNames(kids[0], kids[0].kind === 'and' || kids[0].kind === 'or');
 		case 'cond':
-			if (n.field && ENTITY_FIELDS.has(n.field) && n.label && !n.missing) {
+			if (n.op !== '*' && n.field && ENTITY_FIELDS.has(n.field) && n.label && !n.missing) {
 				const v = quoteValue(n.label);
 				return `${n.field}:${/^\d+$/.test(v) ? `"${v}"` : v}`;
 			}
