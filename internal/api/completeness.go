@@ -131,7 +131,7 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 	// a video whose Film/Title comes from its linked film scores as missing them.
 	var filmsByVideo map[int64][]repo.FilmAttachment
 	if h.filmsEnabled {
-		if filmsByVideo, err = h.filmsForVideos(ctx, ids); err != nil {
+		if filmsByVideo, err = h.repo.FilmsForVideos(ctx, ids); err != nil {
 			return nil, fmt.Errorf("films for videos: %w", err)
 		}
 	}

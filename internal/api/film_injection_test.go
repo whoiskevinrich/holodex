@@ -171,9 +171,9 @@ func TestFilmSourceInjection_SceneVsFullFilm(t *testing.T) {
 }
 
 // TestFilmSourceInjection_LinkedFilmDecidesByDefault pins ADR-122 end-to-end: with no
-// video decision, the sole linked film's current name — its display spelling when one
-// is decided — is the video's title (full film), a rename flows through on the next
-// read, and a detach falls back to the file.
+// video decision, the sole linked film's canonical name is the video's title (full
+// film), a rename flows through on the next read, a display-name decision doesn't
+// (HOLODEX-680: this value is written to the file), and a detach falls back to the file.
 func TestFilmSourceInjection_LinkedFilmDecidesByDefault(t *testing.T) {
 	srv, h, r, sqlDB := filmInjectionServer(t)
 	h.SetFilmsEnabled(true)
@@ -210,8 +210,8 @@ func TestFilmSourceInjection_LinkedFilmDecidesByDefault(t *testing.T) {
 	if err := r.SetDecision(ctx, model.EnrichEntityFilm, filmID, "name", "manual", "Display Spelling"); err != nil {
 		t.Fatalf("decide film display name: %v", err)
 	}
-	if got := title(); got != "Display Spelling" {
-		t.Errorf("after display-name decision title = %q, want %q", got, "Display Spelling")
+	if got := title(); got != "Renamed Film" {
+		t.Errorf("after display-name decision title = %q, want the canonical %q", got, "Renamed Film")
 	}
 
 	if _, err := sqlDB.ExecContext(ctx, `DELETE FROM film_videos WHERE film_id = ?`, filmID); err != nil {
@@ -223,8 +223,8 @@ func TestFilmSourceInjection_LinkedFilmDecidesByDefault(t *testing.T) {
 }
 
 // TestFilmSourceInjection_TileTitleFollowsFilm pins HOLODEX-514: a list tile resolves
-// its browse title with the same film source as the detail page, display spelling
-// included. A playlist is the list a full-film video can still appear in (browse and
+// its browse title with the same film source as the detail page, the film's canonical
+// name. A playlist is the list a full-film video can still appear in (browse and
 // the entity grids hide it, RD6).
 func TestFilmSourceInjection_TileTitleFollowsFilm(t *testing.T) {
 	srv, h, r, sqlDB := filmInjectionServer(t)
@@ -259,8 +259,8 @@ func TestFilmSourceInjection_TileTitleFollowsFilm(t *testing.T) {
 		return s
 	}
 
-	if got := tileTitle(); got != "Display Spelling" {
-		t.Errorf("tile title = %q, want the film's display spelling %q", got, "Display Spelling")
+	if got := tileTitle(); got != "Test Film" {
+		t.Errorf("tile title = %q, want the film's canonical name %q", got, "Test Film")
 	}
 	h.SetFilmsEnabled(false)
 	if got := tileTitle(); got != "File Title" {

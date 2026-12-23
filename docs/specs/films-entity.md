@@ -297,16 +297,22 @@ asserts and the system must remember durably, distinct from anything a rescan ca
   mechanics: ADR-085 (Open Question).
   **Amended 2026-10-02 (ADR-122, HOLODEX-513):** the linked film *decides by default*. With no
   standing decision, a video's **sole** attached film wins `collection`, and `title` for a
-  full-film link, over the file tag. The value is the film's current display spelling, so a
-  rename or a film display-name decision shows on the media page on the next read. Detaching
+  full-film link, over the file tag. The value is the film's canonical name, so a rename
+  shows on the media page on the next read. Detaching
   falls back to the file at once — the media page's Film and Title rows update without a reload.
   Two or more attached films stay record-first and owner-decided (the
   user story below). A standing `file`/`manual` decision, a manual add or a suppression still
   wins. A film winner that differs from the file's tag reports out of sync for writeback.
-  List tiles (playlists, given RD6) and the film picker's "Also in:" use the same film value and
-  display spelling (HOLODEX-514). So does the completeness score (HOLODEX-515). Search, title sort,
+  List tiles (playlists, given RD6) use the same film value (HOLODEX-514). So does the
+  completeness score (HOLODEX-515). The media page's Films section and the film picker's "Also in:"
+  name the film by its display spelling. Search, title sort,
   MCP and the film page's scene list deliberately read the stored file title (HOLODEX-516, won't do). They hide full-film
   videos, and writeback converges the stored title. See ADR-122's consequences.
+  **Amended 2026-12-23 (HOLODEX-680):** the film value is the canonical name, no longer the display
+  spelling, because Write to file puts it in the file. A film's display name never reaches a file's
+  Film or Title tag, nor a full-film video's resolved title. Given a film named `Star Wars` that
+  displays as `A New Hope`, When the owner opens the Write to file dialog on its full-film video,
+  Then the Film and Title rows offer `Star Wars`.
   **Amended 2026-12-08 (HOLODEX-660):** `collection` is written to the file. Write to file puts it
   in the file's Album tag on every container Holodex writes, so a film winner that differs from
   the file's tag can now be written, not only reported. The owner can also **remove** it from the

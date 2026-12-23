@@ -161,6 +161,11 @@ func (h *Handlers) cascadeFilmStudio(ctx context.Context, filmID int64, field ma
 		case collision != nil:
 			results = append(results, filmStudioCascadeResult{VideoID: videoID, Status: "collision", Conflict: collision})
 		default:
+			// The file gets the canonical name, never an alias (HOLODEX-680).
+			if names, err = h.canonicalStudioNames(ctx, videoID, names); err != nil {
+				results = append(results, errResult(err.Error()))
+				continue
+			}
 			results = append(results, filmStudioCascadeResult{VideoID: videoID, Status: "enqueued"})
 			jf := writequeue.JobField{Field: "studio", Values: names, Source: source}
 			if clearing {

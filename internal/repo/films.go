@@ -28,6 +28,10 @@ type FilmAttachment struct {
 	FilmID     int64  `json:"film_id"`
 	FilmName   string `json:"film_name"`
 	IsFullFilm bool   `json:"is_full_film"`
+	// CanonicalName is films.name, which AttachFilmDisplayNames never overwrites: the
+	// spelling the video's "collection"/"title" candidates carry, because writeback
+	// writes it to the file (HOLODEX-680). FilmName is for display.
+	CanonicalName string `json:"-"`
 	// SceneNumber is nil for an unnumbered scene (or a full-film attachment, which
 	// carries no scene number) -- added for the media detail page's Films section
 	// pill badge (design handoff §3a), which needs "#6" or "Full film", not just the
@@ -84,6 +88,7 @@ func (r *Repo) FilmsForVideos(ctx context.Context, ids []int64) (map[int64][]Fil
 			return nil, err
 		}
 		fa.IsFullFilm = isFull != 0
+		fa.CanonicalName = fa.FilmName
 		out[vid] = append(out[vid], fa)
 	}
 	return out, rows.Err()
@@ -116,10 +121,10 @@ func (r *Repo) AttachFilmPosters(ctx context.Context, films []FilmAttachment) er
 
 // AttachFilmDisplayNames replaces each attachment's FilmName with the film's display
 // spelling when a standing `name` decision picks one (F60 RD9), so the media page's
-// chip and the film's "collection"/"title" candidate read what the film page shows
-// (ADR-122). Takes any number of attachment slices — one per video — so a page of
-// videos costs one query. Like AttachFilmPosters, kept out of FilmsForVideos: the
-// studio cascade's membership check reads FilmID alone and runs once per video.
+// chip reads what the film page shows (ADR-122). Takes any number of attachment
+// slices — one per video — so a page of videos costs one query. Like
+// AttachFilmPosters, kept out of FilmsForVideos: the studio cascade's membership
+// check reads FilmID alone and runs once per video.
 func (r *Repo) AttachFilmDisplayNames(ctx context.Context, groups ...[]FilmAttachment) error {
 	empty := true
 	for _, films := range groups {

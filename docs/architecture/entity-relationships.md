@@ -173,8 +173,10 @@ Decided in [`1d83511b`](https://github.com/whoiskevinrich/holodex/commit/1d83511
 
 The caller assembling a video's resolver inputs, not `internal/resolver`, injects each attached film
 as enrichment-shaped candidates under namespace `film:<id>`: `collection` for every attachment, and
-`title` only for an `is_full_film` link. The value is the film's decided display spelling
-(`repo.AttachFilmDisplayNames`). Injection happens on the media-detail read and on list tiles
+`title` only for an `is_full_film` link. The value is the film's canonical name
+(`FilmAttachment.CanonicalName`), since writeback puts it in the file; the display spelling
+(`repo.AttachFilmDisplayNames`) reaches only `FilmName`, which the page's Films section shows.
+Injection happens on the media-detail read and on list tiles
 (`applyBrowseTitles`, one batched `FilmsForVideos` lookup per page). Search, title sort, MCP and the
 film's scene list read the file title, because full-film videos are hidden from those surfaces when
 films are on.
