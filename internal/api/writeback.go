@@ -389,6 +389,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// HOLODEX-680: a studio is written by its canonical name, whatever spelling the
+	// client sent (a Custom value is submitted as typed).
+	for i, f := range body.Fields {
+		if registry.Lookup(f.Field).EntityKind != registry.EntityKindStudio || len(f.Values) == 0 {
+			continue
+		}
+		if body.Fields[i].Values, err = h.canonicalStudioNames(r.Context(), id, f.Values); err != nil {
+			h.fail(w, "canonical studio name for writeback", err)
+			return
+		}
+	}
+
 	// Queued path (F30, ADR-048): when the durable queue is wired, sanitize and
 	// enqueue one batch job (202). Tag-name resolution + the actual write happen in
 	// the worker so the request returns immediately and writes are throttled.

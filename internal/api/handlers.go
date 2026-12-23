@@ -896,8 +896,8 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 				h.log.Warn("film posters for media detail", "id", id, "err", perr)
 			}
 			setFilmAttachmentPosterURLs(fa)
-			// The film's display spelling is what decides the video's Film row
-			// (ADR-122); on failure the canonical name still serves.
+			// The Films section shows the film's display spelling; on failure the
+			// canonical name still serves.
 			if derr := h.repo.AttachFilmDisplayNames(r.Context(), fa); derr != nil {
 				h.log.Warn("film display names for media detail", "id", id, "err", derr)
 			}
@@ -1020,6 +1020,11 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			if authorized {
 				markReadbackGaps(resolved, gaps)
 				markToDecide(resolved, mfields, cur)
+			}
+			// HOLODEX-680: after markToDecide, which must judge the same spellings the
+			// list's decisions-left count does.
+			if serr := h.canonicalizeStudio(r.Context(), enrichRows, mfields, opts, resolved); serr != nil {
+				h.log.Warn("canonicalize studio for detail", "id", id, "err", serr)
 			}
 			// The summary's `part` (HOLODEX-389) rides the same model.Video the lists
 			// stamp, so the detail's `video` object carries it too rather than only
@@ -1729,7 +1734,8 @@ func enrichmentFromRows(rows []repo.EnrichmentRow) resolver.Enrichment {
 // injectFilmSources adds synthetic "film:<id>" resolver-source candidates for a video's
 // film attachments (F56, ADR-085 §4): the film name as a "collection" (Album) candidate
 // for every attachment, plus a "title" candidate when the file represents the entire
-// film. Mirrors enrichmentFromRows' shape so resolveDecided/gather's "film:"-prefixed
+// film. Always the canonical name, since writeback writes these to the file
+// (HOLODEX-680). Mirrors enrichmentFromRows' shape so resolveDecided/gather's "film:"-prefixed
 // branches (internal/resolver/resolver.go) read it the same way they read a provider's
 // enrichment row.
 func injectFilmSources(enr resolver.Enrichment, films []repo.FilmAttachment) resolver.Enrichment {
@@ -1740,9 +1746,9 @@ func injectFilmSources(enr resolver.Enrichment, films []repo.FilmAttachment) res
 		enr = make(resolver.Enrichment, len(films))
 	}
 	for _, f := range films {
-		fields := map[string][]string{"collection": {f.FilmName}}
+		fields := map[string][]string{"collection": {f.CanonicalName}}
 		if f.IsFullFilm {
-			fields["title"] = []string{f.FilmName}
+			fields["title"] = []string{f.CanonicalName}
 		}
 		enr["film:"+strconv.FormatInt(f.FilmID, 10)] = fields
 	}
@@ -1798,7 +1804,7 @@ func decisionsFromRows(rows []repo.DecisionRow) resolver.Decisions {
 }
 
 // filmsForVideos batch-loads a page of videos' film attachments with each film's
-// display spelling overlaid (ADR-122), so every surface names a film the way its
+// display spelling overlaid (ADR-122), so a surface naming the film reads the way its
 // page does. A display-name failure only warns: the canonical name still serves.
 func (h *Handlers) filmsForVideos(ctx context.Context, ids []int64) (map[int64][]repo.FilmAttachment, error) {
 	byVideo, err := h.repo.FilmsForVideos(ctx, ids)
@@ -1859,7 +1865,7 @@ func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, f
 	if h.filmsEnabled && slices.ContainsFunc(browseFields, func(f mapping.Field) bool {
 		return f.Canonical == "title" || f.Canonical == "collection"
 	}) {
-		if batchFilms, err = h.filmsForVideos(ctx, ids); err != nil {
+		if batchFilms, err = h.repo.FilmsForVideos(ctx, ids); err != nil {
 			h.log.Warn("batch films for browse titles", "err", err)
 		}
 	}

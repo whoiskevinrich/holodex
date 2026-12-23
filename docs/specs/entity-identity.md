@@ -299,6 +299,12 @@ quietly fragments identity: two "fox" studios, 41 near-duplicate tags, and no ow
     provider-1 spells `Jane Roe`, and `Jane Roe` is another person's alias, When the owner opens the
     writeback dialog, Then the cast row lists `John Doe` once and not `Jane Roe`, and the rename names
     `John Doe`.
+  - Films and studios follow the same rule (HOLODEX-680). The writeback dialog shows and writes a film's or
+    studio's canonical name, never its display name or an alias, whichever provider, Custom value or film
+    supplies it. A studio credit that carries a provider's id names the studio holding that id. The file's own
+    value is shown as the file spells it. Given studio `Warner Bros.` with alias `WB`, When the owner picks a
+    provider's `WB` or types it as a Custom value and writes, Then the file's studio reads `Warner Bros.`;
+    setting a studio on every video of a film writes the same name.
 - **P0-12 — A multi-word tag gets its dashed alias automatically** (HOLODEX-557, RD13). When a tag whose name
   has more than one word comes into existence (by scan, provider enrichment or the owner), it receives an
   alias that spells the name with each run of spaces replaced by a single dash. A rename does the same for the
