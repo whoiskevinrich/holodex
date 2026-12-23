@@ -6,7 +6,7 @@
 	// studio) — this panel is add/remove/merge only. Reused verbatim on person, studio,
 	// film and tag detail (tag since HOLODEX-507, revised RD7). Tokens only.
 	import { api } from '#lib/api.ts';
-	import { toMessage, videoCount } from '#lib/format.ts';
+	import { toMessage, usageCount } from '#lib/format.ts';
 	import type { EntityKind, EntityRef, PersonAlias, SkippedAlias } from '#lib/types.ts';
 	import EntityPicker from '#lib/components/entity/EntityPicker.svelte';
 	import MergeOfferCard from '#lib/components/entity/MergeOfferCard.svelte';
@@ -289,7 +289,7 @@
 			<div class="space-y-2 rounded-theme border border-rule bg-surface-2 p-3" aria-live="polite">
 				<p class="text-sm text-ink">
 					Saved. Looks a lot like <span class="font-semibold">{nearMiss.name}</span>
-					({videoCount(nearMiss.video_count ?? 0)}) — merge them?
+					({usageCount(nearMiss)}) — merge them?
 				</p>
 				<div class="flex flex-wrap items-center gap-2">
 					<button

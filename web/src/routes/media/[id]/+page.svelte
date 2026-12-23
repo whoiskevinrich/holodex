@@ -7,7 +7,7 @@
 	import { suggestTitleCase } from '#lib/titleCase.ts';
 	import { api, ApiError, collisionMessage } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, EntityRef, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, ResolvedField, Studio, Tag, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
+	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, ResolvedField, Studio, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
 	import {
 		formatBitrate,
 		formatBytes,
@@ -17,8 +17,7 @@
 		personKey,
 		providerFromWinningSource,
 		resolutionBucket,
-		toMessage,
-		videoCount
+		toMessage
 	} from '#lib/format.ts';
 	import { dismissable } from '#lib/actions/dismissable.ts';
 	import { enrichedLine, runEnrichRefresh } from '#lib/enrichRefresh.ts';
@@ -65,8 +64,7 @@
 	import { filmsPeopleLayout } from '#lib/filmsPeopleLayout.ts';
 	import { sceneBadgeLabel } from '#lib/components/film/sceneNumber.ts';
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
-	import TagLinkChip from '#lib/components/entity/TagLinkChip.svelte';
-	import TagAddInput from '#lib/components/entity/TagAddInput.svelte';
+	import TagEditor from '#lib/components/entity/TagEditor.svelte';
 	import { sortTagsByStatus } from '#lib/tagInput.ts';
 	import FilmAttachDialog from '#lib/components/film/FilmAttachDialog.svelte';
 	import EditSceneNumberDialog from '#lib/components/film/EditSceneNumberDialog.svelte';
@@ -240,19 +238,6 @@
 	// the owner reverts the write batch from Status → Recent jobs → Log.
 	let writtenBackProvider = $state('');
 
-	// Video↔tag attach/detach (F50, ADR-075 P0-8) — the owner-only add/remove chips.
-	// tagAddOpen reveals the add-tag input (a UI-only toggle, not a mutation).
-	// tagJustAdded remembers the tag the last successful add resolved to, so "Use
-	// existing" (below) knows which link to drop when swapping onto the near-miss.
-	let tagAddOpen = $state(false);
-	let tagAddValue = $state('');
-	let tagInput = $state<TagAddInput | null>(null);
-	let tagAddButton = $state<HTMLButtonElement | null>(null);
-	let tagBusy = $state(false);
-	let tagError = $state('');
-	let tagNearMiss = $state<EntityRef | null>(null);
-	let tagJustAdded = $state<EntityRef | null>(null);
-
 	// Title composite-key collision verdict (HOLODEX-270). pendingTitleValue remembers the
 	// value that collided so "Save anyway" can resubmit it with override — NameEditControl
 	// clears its own input state as soon as the conflict comes back, so the page must hold it.
@@ -297,7 +282,6 @@
 	// The owner reads tag chips pending-writeback-first (HOLODEX-519 D4); visitors see no
 	// status glyph, so a status order would look random to them — name order stays.
 	const tagChips = $derived(isOwner ? sortTagsByStatus(video?.tags ?? []) : (video?.tags ?? []));
-	const tagIds = $derived(new Set((video?.tags ?? []).map((t) => t.id)));
 	// Prefer the resolved title (may come from an enrichment provider) over the
 	// filename-derived video.title. Falls back gracefully when no mapping is configured.
 	const displayTitle = $derived(
@@ -1590,118 +1574,6 @@
 		if (personConflict) resolvePersonConflict();
 	}
 
-	// Video↔tag attach/detach (F50, ADR-075 P0-8/P0-7).
-
-	function resetTagForm() {
-		tagAddValue = '';
-		tagError = '';
-		tagNearMiss = null;
-		tagJustAdded = null;
-	}
-
-	async function openTagAdd() {
-		resetTagForm();
-		tagAddOpen = true;
-		await tick();
-		tagInput?.focus();
-	}
-
-	// Done or Esc: the form closes and focus goes back to "+ Add tag".
-	async function closeTagAdd() {
-		// Esc reaches here too, so honour Done's disabled-while-busy: an add in flight
-		// would otherwise land its near-miss nudge on a closed form.
-		if (tagBusy) return;
-		resetTagForm();
-		tagAddOpen = false;
-		await tick();
-		tagAddButton?.focus();
-	}
-
-	function dismissTagNearMiss() {
-		tagNearMiss = null;
-		tagJustAdded = null;
-	}
-
-	// Shared busy/error/finally scaffolding for the three tag mutations below.
-	// formatError lets a caller (submitTagAdd) turn a specific status into its own
-	// copy; everything else falls back to the page's usual toMessage(err).
-	async function runTagAction(fn: () => Promise<void>, formatError?: (err: unknown) => string) {
-		if (tagBusy) return;
-		tagBusy = true;
-		tagError = '';
-		try {
-			await fn();
-		} catch (err) {
-			tagError = formatError ? formatError(err) : toMessage(err);
-		} finally {
-			tagBusy = false;
-		}
-	}
-
-	// The form stays open for the next tag (HOLODEX-519 D1): a successful add clears the
-	// input and a failed one keeps the text to correct. Resolves to the attached tag.
-	async function addTag(raw: string): Promise<Tag | undefined> {
-		const name = raw.trim();
-		if (!name || tagBusy) return;
-		// Text typed while the add is in flight is the next tag, not this one — keep it.
-		const typed = tagAddValue;
-		let added: Tag | undefined;
-		dismissTagNearMiss();
-		await runTagAction(
-			async () => {
-				const { tag } = await api.addVideoTag(id, name);
-				added = tag;
-				tagJustAdded = { id: tag.id, name: tag.name };
-				if (tagAddValue === typed) tagAddValue = '';
-				// Fire-and-forget: the detail refetch and the near-miss check are
-				// independent, so don't serialize them (mirrors /tags' reload()-then-
-				// nearMiss() concurrency).
-				void reloadDetail();
-				// Non-blocking near-miss (mirrors /tags' actionNearMiss, F43 P1-5): advisory,
-				// shown after the attach already succeeded.
-				const nm = await api.nearMiss('tag', tag.id, name).then((r) => r.near_miss);
-				if (nm) tagNearMiss = nm;
-			},
-			(err) =>
-				err instanceof ApiError && err.status === 422
-					? `'${name}' is on the deny-list.`
-					: toMessage(err)
-		);
-		return added;
-	}
-
-	function submitTagAdd(e: SubmitEvent) {
-		e.preventDefault();
-		// Through the input, so the Add button refreshes suggestions and announces like Enter.
-		tagInput?.addTyped();
-	}
-
-	// "Use existing": swap this video's just-added tag for the near-miss it looks
-	// like — attach-by-name resolves the near-miss's exact name to its existing id
-	// (no new row), then detach the tag the add just created/resolved. Sequenced,
-	// not concurrent: if the add fails, the just-added tag is left alone (no
-	// data loss); only once the add has actually succeeded does the swap remove
-	// it, so a failure here leaves both tags attached instead of neither.
-	async function useTagNearMiss() {
-		if (!tagNearMiss || !tagJustAdded) return;
-		const nearMissName = tagNearMiss.name;
-		const justAddedId = tagJustAdded.id;
-		await runTagAction(async () => {
-			await api.addVideoTag(id, nearMissName);
-			await api.removeVideoTag(id, justAddedId);
-			await reloadDetail();
-			// The swap only settles the nudge; anything typed since is the next tag.
-			dismissTagNearMiss();
-		});
-	}
-
-	function removeTag(tagId: number) {
-		runTagAction(async () => {
-			await api.removeVideoTag(id, tagId);
-			await reloadDetail();
-		});
-	}
-
 	async function onApplied(f: EnrichedField[], provider: string) {
 		enriched = f;
 		await reloadDetail();
@@ -2149,62 +2021,16 @@
 					     Metadata list no longer carries a Genres row. -->
 					<section id="field-genres" class="space-y-1.5">
 						<h2 class="text-xs uppercase tracking-wide text-muted">Tags</h2>
-						<div class="flex flex-wrap items-center gap-2">
-							{#each tagChips as t (t.id)}
-								<TagLinkChip tag={t} busy={tagBusy} onremove={isOwner ? removeTag : undefined} />
-							{/each}
-
-							{#if isOwner}
-								{#if tagAddOpen}
-									<form onsubmit={submitTagAdd} class="inline-flex items-center gap-2">
-										<TagAddInput
-											bind:this={tagInput}
-											bind:value={tagAddValue}
-											exclude={tagIds}
-											onadd={addTag}
-											onclose={closeTagAdd}
-										/>
-										<button type="submit" disabled={tagBusy} class="btn-accent px-3 py-1.5 text-sm">Add</button>
-										<button type="button" onclick={closeTagAdd} disabled={tagBusy} class="btn-quiet px-3 py-1.5 text-sm">
-											Done
-										</button>
-									</form>
-								{:else}
-									<button
-										type="button"
-										bind:this={tagAddButton}
-										onclick={openTagAdd}
-										class="btn-quiet px-3 py-1.5 text-sm">+ Add tag</button
-									>
-								{/if}
-							{/if}
-						</div>
-
-						{#if tagNearMiss}
-							<!-- Non-blocking near-miss nudge (F43 P1-5, verbatim copy from /tags'
-							     actionNearMiss card) — the attach already succeeded; this only offers
-							     to consolidate onto the look-alike instead. -->
-							<div class="flex flex-wrap items-center gap-2 rounded-theme border border-rule bg-surface-2 px-3 py-2">
-								<p class="text-sm text-ink">
-									Looks a lot like <span class="font-semibold">{tagNearMiss.name}</span>
-									({videoCount(tagNearMiss.video_count ?? 0)}) — use that instead?
-								</p>
-								<button
-									type="button"
-									onclick={useTagNearMiss}
-									disabled={tagBusy}
-									class="btn-accent px-3 py-1.5 text-sm"
-								>
-									Use existing
-								</button>
-								<button type="button" onclick={dismissTagNearMiss} disabled={tagBusy} class="btn-ghost px-3 py-1.5 text-sm">
-									Add as new anyway
-								</button>
-							</div>
-						{/if}
-						{#if tagError}
-							<p class="text-sm text-warn">{tagError}</p>
-						{/if}
+						{#key id}
+							<TagEditor
+								entityId={id}
+								tags={tagChips}
+								{isOwner}
+								attach={api.addVideoTag}
+								detach={api.removeVideoTag}
+								onchanged={reloadDetail}
+							/>
+						{/key}
 					</section>
 				{/if}
 

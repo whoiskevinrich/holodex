@@ -5,7 +5,7 @@
 	import { listScroll } from '#lib/listScroll.svelte.ts';
 	import { activity } from '#lib/activity.svelte.ts';
 	import { navSearch } from '#lib/navSearch.svelte.ts';
-	import { toMessage, videoCount, tagCount } from '#lib/format.ts';
+	import { toMessage, videoCount, tagCount, peopleOnly, usageCount } from '#lib/format.ts';
 	import { PagedList, settledQuery } from '#lib/pagedList.svelte.ts';
 	import { ServerSearch } from '#lib/serverSearch.svelte.ts';
 	import LoadMoreButton from '#lib/components/shared/LoadMoreButton.svelte';
@@ -167,10 +167,10 @@
 	let catActionInput = $state<HTMLInputElement | null>(null);
 	let catDeleting = $state<Category | null>(null); // drives the delete ConfirmDialog
 	let tagDeleting = $state<Tag | null>(null); // drives TagDeleteDialog (HOLODEX-657)
-	// A chip's count. A zero count is omitted from the payload and shows nothing, except
-	// for the owner when videos are hidden: then "0 · 3 missing" (HOLODEX-657).
+	// A chip's count. A zero count is omitted from the payload and shows nothing, except when
+	// something follows it: "0 · 3 people" (F97), or for the owner "0 · 3 missing" (HOLODEX-657).
 	const shownCount = (t: Tag) =>
-		t.video_count ?? (isOwner && (t.missing_count || t.trashed_count) ? 0 : '');
+		t.video_count ?? (peopleOnly(t) || (isOwner && (t.missing_count || t.trashed_count)) ? 0 : '');
 	let catDeleteBusy = $state(false);
 	let catDeleteError = $state('');
 
@@ -856,7 +856,7 @@
 						>
 							{#if selected}<span aria-hidden="true" class="text-accent">✓</span>{/if}
 							{t.name}
-							<span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}</span>
+							<span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}{@render peopleNote(t)}</span>
 						</button>
 						<!-- ⋯ opens the per-tag identity menu (shared with Posters cards and Table rows). -->
 						{@render tagMenuButton(t, 'inline-flex items-center rounded-r-full border-l border-rule px-2 text-muted hover:text-accent')}
@@ -869,7 +869,7 @@
 						href={`/tags/${t.id}`}
 						class="rounded-full border border-rule bg-surface px-3 py-1.5 text-sm text-ink hover:border-accent"
 					>
-					{t.name} <span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}</span>
+					{t.name} <span class="text-xs text-muted">{shownCount(t)}{#if isOwner}<TagHiddenReason tag={t} />{/if}{@render peopleNote(t)}</span>
 					</a>
 				{/if}
 			{/each}
@@ -1182,7 +1182,7 @@
 					{#if actionConflict}
 						<p class="text-sm text-ink">
 							<span class="font-semibold">{actionConflict.name}</span>
-							({videoCount(actionConflict.video_count ?? 0)}) is already a separate tag. Merge
+							({usageCount(actionConflict)}) is already a separate tag. Merge
 							them in?
 						</p>
 						<div class="flex flex-wrap gap-2">
@@ -1246,7 +1246,7 @@
 		<p class="text-sm text-ink">
 			Saved. Looks a lot like
 			<span class="font-semibold">{target.name}</span>
-			({videoCount(target.video_count ?? 0)}) — merge them?
+			({usageCount(target)}) — merge them?
 		</p>
 		<div class="flex flex-wrap gap-2">
 			<button
@@ -1281,11 +1281,15 @@
 	</svg>
 {/snippet}
 
+<!-- The people beside a tag's 0 (F97 P0-5), after the owner's hidden-video notes. -->
+{#snippet peopleNote(t: Tag)}{@const people = peopleOnly(t)}{#if people}{' · '}{people}{/if}{/snippet}
+
 <!-- Table view cells (F82 handoff, "Columns"); the column list is TAG_COLUMNS. A category's
      count is its tags, and it has no parent. -->
 {#snippet nameCell(r: TagRow)}
 	{#if r.kind === 'tag'}
-		{r.tag.name}
+		{@const people = peopleOnly(r.tag)}
+		{r.tag.name}{#if people}{' '}<span class="text-xs text-muted">{people}</span>{/if}
 	{:else}
 		<span class="inline-flex min-w-0 items-center gap-1.5">{@render categoryIcon()}<span class="truncate">{r.cat.name}</span></span>
 	{/if}
@@ -1349,7 +1353,7 @@
 			</span>
 			<span class="skin-title line-clamp-1 pt-1.5 text-sm font-medium text-ink" title={name}>{name}</span>
 		</a>
-		<span class="text-xs text-muted">{count}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}</span>
+		<span class="text-xs text-muted">{count}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}{#if tag}{@render peopleNote(tag)}{/if}</span>
 		{#if manage && tag}
 			<span class="absolute right-1.5 top-1.5 z-10">
 				{@render tagMenuButton(

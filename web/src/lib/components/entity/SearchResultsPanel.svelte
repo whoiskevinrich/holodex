@@ -13,7 +13,7 @@
 	import PersonLinkChip from '#lib/components/person/PersonLinkChip.svelte';
 	import StudioLinkChip from './StudioLinkChip.svelte';
 	import StudioLogoBox from './StudioLogoBox.svelte';
-	import { monogram } from '#lib/format.ts';
+	import { monogram, peopleOnly } from '#lib/format.ts';
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
 
 	let {
@@ -74,7 +74,7 @@
 		return { id: `s${s.id}`, label: s.display_name ?? s.name, sub: `${s.video_count ?? 0}`, href: `/studios/${s.id}`, studio: s };
 	}
 	function tagRow(t: Tag): RowItem {
-		return { id: `t${t.id}`, label: t.name, sub: `${t.video_count ?? 0}`, href: `/tags/${t.id}` };
+		return { id: `t${t.id}`, label: t.name, sub: [`${t.video_count ?? 0}`, peopleOnly(t)].filter(Boolean).join(' · '), href: `/tags/${t.id}` };
 	}
 	// The part rides the sub slot (where people/studios show a count and films a year), so
 	// three parts of one media read apart in the results list (HOLODEX-389 RD9).

@@ -9,7 +9,7 @@
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import { toMessage, tagCount, videoCount } from '#lib/format.ts';
+	import { toMessage, tagCount, usageCount } from '#lib/format.ts';
 	import type { Category, EntityRef } from '#lib/types.ts';
 	import AsyncState from '#lib/components/shared/AsyncState.svelte';
 	import TagLinkChip from '#lib/components/entity/TagLinkChip.svelte';
@@ -254,7 +254,7 @@
 					<div class="flex flex-wrap items-center gap-2 rounded-theme border border-rule bg-surface-2 px-3 py-2">
 						<p class="text-sm text-ink">
 							Looks a lot like <span class="font-semibold">{tagNearMiss.name}</span>
-							({videoCount(tagNearMiss.video_count ?? 0)}) — use that instead?
+							({usageCount(tagNearMiss)}) — use that instead?
 						</p>
 						<button type="button" onclick={useTagNearMiss} disabled={tagBusy} class="btn-accent px-3 py-1.5 text-sm">
 							Use existing

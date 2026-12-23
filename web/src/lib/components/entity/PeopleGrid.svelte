@@ -19,6 +19,7 @@
 	// An EMPTY editable grid renders the bare "+ Add person" CTA with NO section and
 	// NO heading (HOLODEX-328): a heading over nothing reads as a section that failed
 	// to load, and the media detail page positions that CTA itself.
+	import { tick } from 'svelte';
 	import { personKey } from '#lib/format.ts';
 	import type { Person, ResolvedPerson, VideoCollisionRef } from '#lib/types.ts';
 	import PersonPoster from '#lib/components/person/PersonPoster.svelte';
@@ -33,7 +34,8 @@
 		detach,
 		busyKey = $bindable(null),
 		onRemove,
-		removeError = ''
+		removeError = '',
+		limit
 	}: {
 		title: string;
 		people: Person[];
@@ -45,7 +47,22 @@
 		busyKey?: string | null;
 		onRemove?: (p: Person) => void;
 		removeError?: string;
+		// People shown before "Show all N" (F97 D3, the tag page). Absent: all of them.
+		limit?: number;
 	} = $props();
+
+	let showAll = $state(false);
+	let list = $state<HTMLUListElement | null>(null);
+	const capped = $derived(limit !== undefined && !showAll && people.length > limit);
+	const shown = $derived(capped ? people.slice(0, limit) : people);
+
+	// The button goes away, so focus moves to the first person it revealed.
+	async function revealAll() {
+		const first = shown.length;
+		showAll = true;
+		await tick();
+		list?.children[first]?.querySelector('a')?.focus();
+	}
 
 	const editable = $derived(isOwner && !!attach && !!detach);
 	// Editable people always carry a role (attach/detach require one) — cast once here
@@ -77,8 +94,8 @@
 		     each-key (id + role) since a dual-role attachment on a video is two entries
 		     sharing the same id (ADR-072); Cast's people carry no role, so it falls
 		     back to id alone. -->
-		<ul class="flex flex-wrap gap-3">
-			{#each people as p (personKey(p))}
+		<ul bind:this={list} class="flex flex-wrap gap-3">
+			{#each shown as p (personKey(p))}
 				<PosterTile
 					href={`/people/${p.id}`}
 					name={p.display_name ?? p.name}
@@ -99,6 +116,9 @@
 				<li class="w-20 shrink-0">{@render personPicker(true)}</li>
 			{/if}
 		</ul>
+		{#if capped}
+			<button type="button" onclick={revealAll} class="btn-quiet px-3 py-1.5 text-sm">Show all {people.length}</button>
+		{/if}
 		{#if removeError}
 			<p class="text-sm text-warn" aria-live="polite">{removeError}</p>
 		{/if}

@@ -16,7 +16,7 @@ import (
 //
 // The polymorphic rows with no trigger go explicitly, as a merge drops the loser's:
 // enrichment, decisions, curation, review pairs and keep-separate pairs. The FK
-// cascades and the tags_ad_* triggers take the rest: video and category links, the
+// cascades and the tags_ad_* triggers take the rest: video, person and category links, the
 // image row, aliases, alias suppressions, external ids and the FTS entry. Children
 // move to the top level (parent_tag_id ON DELETE SET NULL). The image file on disk is
 // the caller's to remove. Returns ErrNotFound for an unknown id.

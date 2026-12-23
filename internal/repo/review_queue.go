@@ -252,7 +252,14 @@ func (r *Repo) ListReviewPairsPage(ctx context.Context, requested string, limit,
 		p.A.Year, p.B.Year = int(yearA.Int64), int(yearB.Int64)
 		out = append(out, p)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	refs := make([]*model.EntityRef, 0, 2*len(out))
+	for i := range out {
+		refs = append(refs, &out[i].A, &out[i].B)
+	}
+	return out, r.attachRefPeopleCounts(ctx, entityType, refs...)
 }
 
 // ReviewPairCounts returns every named entity type's live pair count — exactly the rows
@@ -409,5 +416,5 @@ func (r *Repo) NearMiss(ctx context.Context, entityType string, selfID int64, na
 		return nil, fmt.Errorf("near-miss (%s): %w", entityType, err)
 	}
 	ref.Year = int(year.Int64)
-	return &ref, nil
+	return &ref, r.attachRefPeopleCounts(ctx, entityType, &ref)
 }

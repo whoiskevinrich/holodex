@@ -530,6 +530,8 @@ func (h *Handlers) Mount(r chi.Router) {
 		h.mountTagWritebackSync(r)
 		// Video↔tag attach/detach — the owner's media-page add/remove tag chips (F50, ADR-075 P0-7).
 		h.mountVideoTags(r)
+		// Person tags — owner-gated attach/detach (F97).
+		h.mountPersonTags(r)
 		// Tag Categories — CRUD + member-tag assign/unassign (HOLODEX-240, ADR-078).
 		h.mountCategoryMutations(r)
 		h.mountPlaylistMutations(r)
@@ -1619,8 +1621,14 @@ func (h *Handlers) getTag(w http.ResponseWriter, r *http.Request) {
 	if !h.auth.authorized(r) {
 		clearTagOwnerCounts(t)
 	}
+	// F97: the people with this tag or one under it, as the People list shows them.
+	people, err := h.repo.ListPeopleFiltered(r.Context(), repo.NamedListFilter{TagID: id})
+	if err != nil {
+		h.fail(w, "get tag people", err)
+		return
+	}
 	// Videos load through GET /media?tag=<id> with paging (ADR-121 D6, HOLODEX-501).
-	writeJSON(w, http.StatusOK, map[string]any{"tag": t})
+	writeJSON(w, http.StatusOK, map[string]any{"tag": t, "people": people})
 }
 
 func (h *Handlers) search(w http.ResponseWriter, r *http.Request) {

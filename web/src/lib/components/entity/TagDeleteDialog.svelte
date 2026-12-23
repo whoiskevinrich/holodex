@@ -7,7 +7,7 @@
 	import { onMount } from 'svelte';
 	import ConfirmDialog from '#lib/components/shared/ConfirmDialog.svelte';
 	import { api } from '#lib/api.ts';
-	import { toMessage, videoCount } from '#lib/format.ts';
+	import { peopleCount, toMessage, videoCount } from '#lib/format.ts';
 	import type { Tag } from '#lib/types.ts';
 
 	let {
@@ -25,6 +25,9 @@
 	const links = $derived(
 		tag ? (tag.video_count ?? 0) + (tag.missing_count ?? 0) + (tag.trashed_count ?? 0) : 0
 	);
+	const people = $derived(tag?.tagged_people_count ?? 0);
+	// "8 videos and 4 people", leaving out whichever is zero (F97).
+	const on = $derived([links && videoCount(links), people && peopleCount(people)].filter(Boolean).join(' and '));
 	const children = $derived(tag?.children?.length ?? 0);
 	const fileTagged = $derived(tag?.file_tagged_count ?? 0);
 
@@ -63,7 +66,7 @@
 			<p class="text-muted">Checking…</p>
 		{:else}
 			<p>
-				{links ? `It comes off ${videoCount(links)}, along with` : "It isn't on any videos. It goes with"} its
+				{on ? `It comes off ${on}, along with` : "It isn't on any videos or people. It goes with"} its
 				aliases, image and settings.
 				{#if children}Its {children} child tag{children === 1 ? '' : 's'} move{children === 1 ? 's' : ''} to the
 					top level.{/if}

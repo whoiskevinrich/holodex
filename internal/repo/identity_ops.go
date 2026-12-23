@@ -70,6 +70,8 @@ var entityIdentityByType = map[string]entityIdentity{
 		// there.
 		moveAssocSQL: `INSERT OR IGNORE INTO video_people (video_id, person_id, role)
 			SELECT video_id, ?, role FROM video_people WHERE person_id = ?`,
+		// A tag both people have stays once: the loser's row cascades away (F97).
+		idMoves: []idMove{{"person_tags", "person_id", false}},
 	},
 	model.EnrichEntityStudio: {
 		table: "studios", assoc: "video_studios", assocFK: "studio_id",
@@ -93,7 +95,8 @@ var entityIdentityByType = map[string]entityIdentity{
 		// (F82 P0-10): tag_images.tag_id is UNIQUE, so OR IGNORE keeps the survivor's own
 		// and the loser's row goes with the loser (ON DELETE CASCADE). The api layer moves
 		// or removes the file to match.
-		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}},
+		// The people move too, once each (F97).
+		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}, {"person_tags", "tag_id", false}},
 	},
 	model.EnrichEntityFilm: {
 		table: "films", assoc: "film_videos", assocFK: "film_id",

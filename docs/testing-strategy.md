@@ -7965,3 +7965,51 @@ still reads as available.
 |---|---|
 | `internal/repo/films_test.go` (`TestFilmHasFullFilm`) | Nothing attached, scene only, full film and scene, full film missing, full film in Trash |
 | `web/src/lib/format.test.ts` (`filmAvailability`) | The four labels, with one scene and two |
+
+## 55. Person tags (F97, HOLODEX-39)
+
+Spec [person-tags.md](specs/person-tags.md). Risks, highest first:
+
+1. Tagging a person changes something about videos: a count, a search, a file write or a completeness
+   re-score.
+2. A person's tag is lost to a cleanup, a merge or a rescan.
+3. A visitor can add or remove a person's tag, or learn of a person the People list hides.
+4. The video page's tag form breaks, because it now shares its code with the person page.
+5. A tag only people have reads as unused.
+
+### 55.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `internal/db` `TestMigration0083PersonTags`: up, down with orphan stamps, up again | risk 2 |
+| L2 | `internal/repo` `TestPersonTags_AttachAndDetach`, `_AttachRefusals`: name, alias, spelling, twice, deny-list, category name, missing person | P0-1, P0-2 |
+| L3 | `internal/repo` `TestPersonTags_VideosUntouched`: video counts, count sort, the genres write set and the re-score queue, before and after | risk 1 |
+| L4 | `internal/repo` `TestPersonTags_RescanKeepsThem`, `_KeepTagAlive`, `_SweepSparesTagAndPerson` | risk 2 |
+| L5 | `internal/repo` `TestPersonTags_MergePeopleKeepsBothSides`, `_MergeTagsMovesPeople`, `_DeleteTagTakesItOffPeople` | risk 2 |
+| L6 | `internal/repo` `TestPersonTags_CountsAndPeopleOfATag`, `_CountedOnMergePrompts`: exact tag for the count, child tags for the list, hidden people | risks 3, 5 |
+| L7 | `internal/api` `TestPersonTagEndpoints`: a visitor's add and remove are refused and change nothing; status codes | risk 3 |
+| L8 | `internal/api` `TestTagPeople`, `TestPersonTagsLeaveVideoReadsAlone` | risks 1, 3 |
+
+### 55.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `TagEditor.svelte.test.ts` | Visitor chips; add, refusals, near-miss swap; focus after a removal and after Done; 8 at rest, **+N more**, **Show less** (focus stays on the button), all while adding; no limit on the video page; "3 people" in a suggestion (risks 4, 5) |
+| W2 | `people/[id]/page.svelte.test.ts` | Tags above the bio; no column for a visitor with neither; owner's empty state; a removal re-reads the person only; moving to another person closes the form and drops a reload still on its way |
+| W3 | `tags/[id]/page.svelte.test.ts` | People count and section, the owner's hidden-video notes first, nothing with no people |
+| W4 | `tags/page.svelte.test.ts` | People beside a 0 on a chip, a poster and a table row; none beside a real count |
+| W5 | `PeopleGrid.svelte.test.ts` | 24, then **Show all N** with focus on the first person revealed |
+| W6 | `TagDeleteDialog.svelte.test.ts` | Each line of copy, counting hidden people |
+| W7 | `format.test.ts` | The count labels every other mount uses |
+
+### 55.3 QA
+
+`[agent]` on the stress fixture, beside the mockup: the person header as owner and visitor, with more
+than 8 tags, the suggestion list open, no bio, and at phone width; the tag page; `/tags`; the delete
+dialog; the video page's tag form. `[human]`: compare the built pages with the mockup.
+
+### 55.4 Standing gaps
+
+- The harness loads no `app.css`, so nothing automated checks that the suggestion list isn't clipped by
+  the header; that is live QA.
+- Merge prompts on the duplicates, category and alias mounts have no test of their own beyond W7.

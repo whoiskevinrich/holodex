@@ -35,6 +35,8 @@ export interface EntityRef {
 	id: number;
 	name: string;
 	video_count?: number;
+	// Tag only (F97): see Tag.people_count.
+	people_count?: number;
 	// Film only (HOLODEX-376): two films may share a title, so a ref needs its year to
 	// be tellable apart. Render through refLabel().
 	year?: number;
@@ -192,6 +194,7 @@ export interface Person {
 	// a person can have one role without the other. Absent/0 = no poster (placeholder).
 	poster_version?: number;
 	aliases?: PersonAlias[]; // present on the person-detail read (F23)
+	tags?: Tag[]; // name-ordered, present on the person-detail read (F97)
 	// role is the video_people link role this person holds on the video being read
 	// (HOLODEX-272). Present only on a video's People list — a dual-role attachment
 	// surfaces as two Person entries sharing the same id. Absent elsewhere.
@@ -245,6 +248,8 @@ export interface Tag {
 	ref: string; // `kind:id` reference handle, server-produced (F60 RD1)
 	name: string;
 	video_count?: number;
+	// How many people have exactly this tag, those hidden from the People list left out (F97).
+	people_count?: number;
 	// Owner-curated alternate names (F43, ADR-061), each searchable. Present on the
 	// tag-detail read only; omitted (undefined) elsewhere, the /tags list included.
 	aliases?: PersonAlias[];
@@ -285,6 +290,9 @@ export interface Tag {
 	// Owner only, detail read only: videos carrying this tag in their file — the delete
 	// confirmation's "Also deny" default.
 	file_tagged_count?: number;
+	// Owner only, detail read only: everyone with this tag, hidden people included (F97) — the
+	// delete confirmation's number.
+	tagged_people_count?: number;
 }
 
 // Category groups tags for browsing without merging or altering them

@@ -6,7 +6,7 @@
 	// passes the chosen `items` and reacts to `onmerged` (reload + clear) / `onclose` (dismiss).
 	// Modal chrome (focus trap, Esc, backdrop, focus-return) delegates to ConfirmDialog.
 	import { api } from '#lib/api.ts';
-	import { toMessage, videoCount } from '#lib/format.ts';
+	import { toMessage, usageCount } from '#lib/format.ts';
 	import type { EntityKind, EntityRef } from '#lib/types.ts';
 	import ConfirmDialog from '../shared/ConfirmDialog.svelte';
 
@@ -71,7 +71,7 @@
 				<label class="flex cursor-pointer items-center gap-3 rounded-theme px-2 py-1.5 text-ink hover:bg-surface-2">
 					<input type="radio" name="merge-canonical" class="accent-accent" value={e.id} checked={canonical === e.id} onchange={() => (canonicalId = e.id)} />
 					<span class="flex-1 truncate">{e.name}</span>
-					<span class="text-xs text-muted">{videoCount(e.video_count ?? 0)}</span>
+					<span class="text-xs text-muted">{usageCount(e)}</span>
 				</label>
 			{/each}
 		</fieldset>

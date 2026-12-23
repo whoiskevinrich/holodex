@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The owner's add-tag input with existing-tag suggestions (HOLODEX-519,
+	// The owner's add-tag input (a video's or a person's) with existing-tag suggestions (HOLODEX-519,
 	// docs/design/media-tag-input-handoff.md). Enter takes the typed text (or the highlighted
 	// row); Tab takes a suggestion (the highlighted one, else the first). A text-input combobox,
 	// so it uses aria-activedescendant — focus must stay in the input while the owner types —
@@ -9,7 +9,7 @@
 	import { api } from '#lib/api.ts';
 	import { matchedAlias, namesTag, suggestTags } from '#lib/tagInput.ts';
 	import { ServerSearch } from '#lib/serverSearch.svelte.ts';
-	import { videoCount } from '#lib/format.ts';
+	import { peopleOnly, videoCount } from '#lib/format.ts';
 	import type { Tag } from '#lib/types.ts';
 
 	let {
@@ -19,7 +19,7 @@
 		onclose
 	}: {
 		value?: string;
-		// Ids of the tags already on the video — never suggested.
+		// Ids of the tags already on it — never suggested.
 		exclude: ReadonlySet<number>;
 		// Adds the name; resolves to the attached tag, or undefined when the add failed.
 		onadd: (name: string) => Promise<Tag | undefined>;
@@ -147,7 +147,7 @@
 					id="{listId}-{i}"
 					role="option"
 					aria-selected={i === active}
-					aria-label="{t.name}{alias ? `, via ${alias}` : ''},{videoCount(t.video_count ?? 0)}"
+					aria-label="{t.name}{alias ? `, via ${alias}` : ''},{peopleOnly(t) || videoCount(t.video_count ?? 0)}"
 					onmousedown={(e) => e.preventDefault()}
 					onmouseenter={() => (active = i)}
 					onclick={() => add(t.name)}
@@ -166,7 +166,7 @@
 							>{t.name.slice(at + typed.length)}</span
 						>
 					{/if}
-					<span class="text-xs tabular-nums text-muted">{t.video_count ?? 0}</span>
+					<span class="text-xs tabular-nums text-muted">{peopleOnly(t) || (t.video_count ?? 0)}</span>
 				</li>
 			{/each}
 			{#if rowCount > matches.length}
