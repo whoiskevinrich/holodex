@@ -51,6 +51,14 @@ export function videoCount(n: number): string {
 	return `${n} video${n === 1 ? '' : 's'}`;
 }
 
+// filmAvailability is what the library holds of a film: the full film, scenes, both or neither.
+export function filmAvailability(f: { video_count?: number; has_full_film?: boolean }): string {
+	const n = f.video_count ?? 0;
+	const scenes = `${n} ${n === 1 ? 'scene' : 'scenes'}`;
+	if (f.has_full_film) return n ? `Full film - ${scenes}` : 'Full film';
+	return n ? scenes : 'Unavailable';
+}
+
 // hiddenReason is why a tag's count leaves videos out (HOLODEX-657): "N missing" (warn —
 // nothing clears it without the owner) and "N in trash", each only when non-zero.
 export function hiddenReason(t: {

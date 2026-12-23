@@ -499,6 +499,9 @@ type Film struct {
 	Name       string `json:"name"`
 	Year       int    `json:"year,omitempty"`
 	VideoCount int    `json:"video_count,omitempty"`
+	// HasFullFilm: at least one active full-film file is attached (HOLODEX-683).
+	// VideoCount leaves those files out.
+	HasFullFilm bool `json:"has_full_film,omitempty"`
 	// DisplayName is the spelling a standing decision on `name` selects (F60 RD9,
 	// HOLODEX-378) — a provider's spelling or the owner's custom one. Populated only
 	// on search results (the row must show what matched); omitted elsewhere, where

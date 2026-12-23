@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import { api } from '#lib/api.ts';
-	import { monogram } from '#lib/format.ts';
+	import { filmAvailability, monogram } from '#lib/format.ts';
 	import type { Film } from '#lib/types.ts';
 	import { shuffleSeed } from '#lib/sortPreference.svelte.ts';
 	import { FILM_SORTS, filmsSchema } from '#lib/listState.ts';
@@ -46,11 +46,6 @@
 		},
 		root: () => listEl
 	});
-
-	function sceneCountLabel(f: Film): string {
-		const n = f.video_count ?? 0;
-		return `${n} ${n === 1 ? 'scene' : 'scenes'}`;
-	}
 </script>
 
 <section class="space-y-4">
@@ -99,7 +94,7 @@
 					<div class="p-2">
 						<p class="truncate text-sm text-ink">{f.name}</p>
 						<p class="truncate text-xs text-muted">
-							{#if f.year}{f.year} · {/if}{sceneCountLabel(f)}
+							{#if f.year}{f.year} · {/if}{filmAvailability(f)}
 						</p>
 					</div>
 				</a>

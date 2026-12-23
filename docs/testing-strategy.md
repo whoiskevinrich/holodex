@@ -7955,3 +7955,13 @@ Spec [query-language.md](specs/query-language.md) P0-14. Risks, highest first:
 ### 53.3 QA
 
 Tried on the stress fixture in the running app: see the HOLODEX-678 worklog.
+
+## 54. Film availability on the films list (HOLODEX-683)
+
+Spec [films-entity.md](specs/films-entity.md) P0-6. Main risk: a full film that is missing or in Trash
+still reads as available.
+
+| File | Case |
+|---|---|
+| `internal/repo/films_test.go` (`TestFilmHasFullFilm`) | Nothing attached, scene only, full film and scene, full film missing, full film in Trash |
+| `web/src/lib/format.test.ts` (`filmAvailability`) | The four labels, with one scene and two |
