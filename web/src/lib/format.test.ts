@@ -8,11 +8,25 @@ import {
 	soleProvider,
 	rowProvenance,
 	calculatedFrom,
+	filmAvailability,
 	filterByName,
 	sortExternalLinks,
 	isHttpUrl
 } from './format';
 import type { ExternalLink } from './types';
+
+describe('filmAvailability', () => {
+	it.each([
+		[{ has_full_film: true }, 'Full film'],
+		[{ has_full_film: true, video_count: 1 }, 'Full film - 1 scene'],
+		[{ has_full_film: true, video_count: 2 }, 'Full film - 2 scenes'],
+		[{ video_count: 1 }, '1 scene'],
+		[{ video_count: 2 }, '2 scenes'],
+		[{}, 'Unavailable']
+	])('%o reads "%s"', (film, want) => {
+		expect(filmAvailability(film)).toBe(want);
+	});
+});
 
 describe('formatYear', () => {
 	// Regression: recorded_at is a UTC instant. Reading the year in local time made

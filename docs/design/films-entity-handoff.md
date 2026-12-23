@@ -55,7 +55,8 @@ closer to a media-browse card than a People/Studio row.
   overflow-hidden hover:border-accent`, poster image at `aspect-[2/3] object-cover` (P1-2's
   portrait role) filling the card top, then a text footer: `<div class="p-2">` with name
   (`text-sm text-ink truncate`), year + scene count on one muted line
-  (`text-xs text-muted`, e.g. `2019 · 6 scenes`).
+  (`text-xs text-muted`, e.g. `2019 · 6 scenes`). With the full film the count reads `Full film` or
+  `Full film - 6 scenes`; with neither, `Unavailable`. Same muted style in every case.
 - **No-poster fallback**: a monogram plate, same construction as Studio's logo well (§1b of the
   studio handoff) but sized to the poster aspect (`aspect-[2/3]`) instead of the fixed 40×26
   well — first glyph of the name, `font-display`, `text-logo-plate-ink` on `bg-logo-plate`. Keeps

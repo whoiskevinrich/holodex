@@ -293,6 +293,63 @@ func TestCountFilmsForStudio(t *testing.T) {
 	}
 }
 
+// TestFilmHasFullFilm: the flag follows an available full-film file only, and scenes
+// never set it (HOLODEX-683).
+func TestFilmHasFullFilm(t *testing.T) {
+	sqlDB, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { sqlDB.Close() })
+	r := repo.New(sqlDB)
+	ctx := context.Background()
+
+	film, err := r.CreateFilm(ctx, "Harbor Lights", 2019)
+	if err != nil {
+		t.Fatalf("create film: %v", err)
+	}
+	attach := func(path string, full bool) int64 {
+		t.Helper()
+		id, err := r.UpsertVideo(ctx, sampleVideo(path, path, nil, nil), nil)
+		if err != nil {
+			t.Fatalf("seed video: %v", err)
+		}
+		if _, err := r.AttachFilmVideo(ctx, film, id, nil, full); err != nil {
+			t.Fatalf("attach: %v", err)
+		}
+		return id
+	}
+	check := func(when string, wantFull bool, wantScenes int) {
+		t.Helper()
+		films, _, err := r.ListFilmsPage(ctx, repo.FilmListFilter{Limit: 50})
+		if err != nil || len(films) != 1 {
+			t.Fatalf("%s: list films = %+v (err=%v)", when, films, err)
+		}
+		if films[0].HasFullFilm != wantFull || films[0].VideoCount != wantScenes {
+			t.Errorf("%s: full=%v scenes=%d, want full=%v scenes=%d",
+				when, films[0].HasFullFilm, films[0].VideoCount, wantFull, wantScenes)
+		}
+	}
+
+	check("nothing attached", false, 0)
+	attach("/m/scene.mkv", false)
+	check("scene only", false, 1)
+	full := attach("/m/full.mkv", true)
+	check("full film and scene", true, 1)
+	for _, c := range []struct{ when, off, on string }{
+		{"full film missing", `active = 0`, `active = 1`},
+		{"full film in trash", `deleted_at = '2026-01-01T00:00:00Z'`, `deleted_at = NULL`},
+	} {
+		if _, err := sqlDB.Exec(`UPDATE videos SET `+c.off+` WHERE id = ?`, full); err != nil {
+			t.Fatalf("%s: %v", c.when, err)
+		}
+		check(c.when, false, 1)
+		if _, err := sqlDB.Exec(`UPDATE videos SET `+c.on+` WHERE id = ?`, full); err != nil {
+			t.Fatalf("%s, undo: %v", c.when, err)
+		}
+	}
+}
+
 func TestListAndSearchFilms(t *testing.T) {
 	sqlDB, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {

@@ -1261,7 +1261,8 @@ export interface Film {
 	// `name` stays canonical everywhere — it is what pickers send back for linking.
 	display_name?: string;
 	year?: number;
-	video_count?: number;
+	video_count?: number; // scenes only; a full-film file sets has_full_film instead
+	has_full_film?: boolean;
 	// Self-hosted poster image (F56/HOLODEX-280, ADR-086; edited in the header,
 	// HOLODEX-307): owner-editable (upload/replace/remove); present only when the
 	// slot is filled. Always populated on both list and detail reads. Mirrors

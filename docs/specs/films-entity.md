@@ -285,10 +285,14 @@ asserts and the system must remember durably, distinct from anything a rescan ca
   `/films/{id}`) surfacing every film that has at least one attached video carrying that
   person/studio/tag (via the resolved values of the film's attached videos) — shown whenever
   `films_enabled` is true and at least one film matches; absent otherwise.
-- **P0-6 — Film API.** `GET /api/v1/films` (name+year list, poster thumb, scene counts),
+- **P0-6 — Film API.** `GET /api/v1/films` (name+year list, poster thumb, scene counts,
+  `has_full_film`),
   `GET /api/v1/films/{id}` (film + `resolved[]` + full-film file(s) + scenes list, each scene
   video's own basic fields + its scene number). Public reads (404 when `films_enabled=false`),
   mirroring people/studios.
+  Each card on the `/films` list says what the library holds: `Full film`, `Full film - 2 scenes`,
+  `2 scenes`, or `Unavailable` when it holds neither. A file that is missing or in Trash doesn't
+  count.
 - **P0-7 — Film resolver source for Album/Title (RD7).** A film's name becomes a candidate
   value for a linked video's `album` field (and `title`, only for that film's full-film-flagged
   video) inside the existing per-field decision precedence (`field_source_decisions`,

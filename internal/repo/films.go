@@ -200,12 +200,12 @@ func nullableYear(year int) any {
 	return year
 }
 
-// scanFilm reads one films row plus its active-video count from a *sql.Row-shaped
+// scanFilm reads one films row plus its scene count and full-film flag from a *sql.Row-shaped
 // scanner, shared by GetFilm/ListFilmsPage/SearchFilms.
 func scanFilm(scan func(...any) error) (model.Film, error) {
 	var f model.Film
 	var year sql.NullInt64
-	if err := scan(&f.ID, &f.Name, &year, &f.VideoCount); err != nil {
+	if err := scan(&f.ID, &f.Name, &year, &f.VideoCount, &f.HasFullFilm); err != nil {
 		return model.Film{}, err
 	}
 	if year.Valid {
@@ -230,10 +230,13 @@ func scanFilms(rows *sql.Rows) ([]model.Film, error) {
 
 // video_count excludes full-film rows — it's rendered client-side as a scene count
 // (the films list's "N scenes" label), and a full-film-only release with no
-// separate scene rips would otherwise be mislabeled "1 scene".
+// separate scene rips would otherwise be mislabeled "1 scene". has_full_film reports
+// those rows instead (HOLODEX-683).
 const filmSelectCols = `f.id, f.name, f.year,
 	(SELECT COUNT(*) FROM film_videos fv JOIN videos v ON v.id = fv.video_id
-	 WHERE fv.film_id = f.id AND fv.is_full_film = 0 AND v.active = 1 AND v.deleted_at IS NULL)`
+	 WHERE fv.film_id = f.id AND fv.is_full_film = 0 AND v.active = 1 AND v.deleted_at IS NULL),
+	EXISTS (SELECT 1 FROM film_videos fv JOIN videos v ON v.id = fv.video_id
+	 WHERE fv.film_id = f.id AND fv.is_full_film = 1 AND v.active = 1 AND v.deleted_at IS NULL)`
 
 // CreateFilm is films' resolve-or-create (ADR-096 D3 / spec RD4), the film-shaped
 // counterpart of resolveOrCreateByName. A `year` of 0 means "no year given". In order:
