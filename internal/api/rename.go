@@ -132,7 +132,7 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 	}
 	var films map[int64][]repo.FilmAttachment
 	if h.filmsEnabled {
-		if films, err = h.filmsForVideos(ctx, ids); err != nil {
+		if films, err = h.repo.FilmsForVideos(ctx, ids); err != nil {
 			return nil, err
 		}
 	}
@@ -198,10 +198,10 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 			}
 			vals[rename.TokStudio] = []string{name}
 		}
-		// FilmsForVideos orders by canonical name, so the first is stable; FilmName then holds the
-		// display spelling filmsForVideos attached.
+		// FilmsForVideos orders by canonical name, so the first is stable. The file carries that
+		// name, as writeback's does, never the display spelling (HOLODEX-682).
 		if fa := films[v.ID]; len(fa) > 0 {
-			vals[rename.TokFilm] = []string{fa[0].FilmName}
+			vals[rename.TokFilm] = []string{fa[0].CanonicalName}
 		}
 		in := rename.Input{ID: v.ID, Path: v.FilePath, Values: vals,
 			Locked: locks[v.ID].Locked, Held: held[v.ID]}
