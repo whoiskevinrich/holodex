@@ -167,6 +167,11 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 		return nil, err
 	}
 
+	studioName, err := h.libraryStudioNamer(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	st := &renameState{titles: map[int64]string{}, locks: locks, disk: rename.Disk{Paths: map[int64]string{}, ListDir: listDirNames}}
 	for _, p := range paths {
 		st.disk.Paths[p.ID] = p.FilePath
@@ -184,6 +189,14 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 		if people, ok := vals[rename.TokPeople]; ok {
 			ids := newPersonCredits(personExternalIDsFromRows(rows), extOwners)
 			vals[rename.TokPeople] = canonicalPeople(people, v.People, aliases, ids)
+		}
+		// A name renders only the first studio.
+		if studios := vals[rename.TokStudio]; len(studios) > 0 {
+			name, err := studioName(rows, studios[0])
+			if err != nil {
+				return nil, err
+			}
+			vals[rename.TokStudio] = []string{name}
 		}
 		// FilmsForVideos orders by canonical name, so the first is stable; FilmName then holds the
 		// display spelling filmsForVideos attached.

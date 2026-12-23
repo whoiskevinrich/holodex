@@ -98,7 +98,8 @@ grammar (F48) can read back, so a name Holodex writes is also a name Holodex can
 
 | Token | Renders | Read back as |
 |---|---|---|
-| `{title}`, `{studio}` | the resolved value | the same field |
+| `{title}` | the resolved value | the same field |
+| `{studio}` | the resolved studio, by its canonical name, never an alias or its display name | the same field |
 | `{people}` | the cast, joined with the configured people delimiter; each person once, by their name, never an alias | the cast |
 | `{year}` | the year of the release date, four digits | the release year |
 | `{edition}`, `{part}` | the F48 markers `{edition-…}` and `{part-N}` | the same field |
@@ -114,6 +115,12 @@ grammar (F48) can read back, so a name Holodex writes is also a name Holodex can
   silently. `!` and `;` are allowed in a template's own text: the owner typed them on purpose.
 - An identity token renders only from an id the video's provider match has confirmed. A video
   without one doesn't fit that template.
+- **The studio token** (HOLODEX-681) names the same studio writeback writes
+  ([entity-identity P0-11](entity-identity.md)). A credit that carries a provider's id names the studio
+  holding that id. A value that names no studio Holodex knows is used as spelled. A file Holodex already
+  named with an alias becomes out of date.
+  - Given studio `Warner Bros.` with alias `WB` and template `[{studio}] {title}`, a video titled
+    `My Title` whose studio reads `WB` is named `[Warner Bros.] My Title`.
 - **The film token** (decided 2026-11-10). `{film}` takes the video's linked film, the owner's
   assertion, never a resolved field, spelled as the film's page shows it. A video linked to more
   than one film takes the first by name. A video with none, or every video while films are turned
