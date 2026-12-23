@@ -48,7 +48,7 @@ func renameServer(t *testing.T, token string) *renameFixture {
 	mpath := filepath.Join(dir, "metadata-mappings.yaml")
 	yaml := "fields:\n" +
 		"  - canonical: title\n    label: Title\n    sources: [file:title]\n" +
-		"  - canonical: studio\n    label: Studio\n    sources: [Publisher]\n" +
+		"  - canonical: studio\n    label: Studio\n    sources: [Publisher, tmdb:studio]\n" +
 		"  - canonical: actors\n    label: Actors\n    sources: [Artist, Performer]\n"
 	if err := os.WriteFile(mpath, []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
@@ -282,6 +282,50 @@ func TestRenamePeopleUseCanonicalName(t *testing.T) {
 	}
 	if name := rows[0].(map[string]any)["name"]; name != "Gala - Jane Doe, Ray Roe.mkv" {
 		t.Errorf("name = %v, want Gala - Jane Doe, Ray Roe.mkv", name)
+	}
+}
+
+// {studio} names the studio by its canonical name, as writeback does (HOLODEX-681): a file tag's or a
+// Custom alias, and a provider credit that names the studio only through the provider's id. A studio
+// Holodex doesn't know keeps its spelling.
+func TestRenameStudioUsesCanonicalName(t *testing.T) {
+	f := renameServer(t, "secret")
+	ctx := context.Background()
+	studio := aliasedStudio(t, f.r)
+	if err := f.r.AttachExternalID(ctx, model.EnrichEntityStudio, studio, "tmdb:7"); err != nil {
+		t.Fatal(err)
+	}
+	f.put(t, rename.KeyTemplates, `["[{studio}] {title}"]`)
+	f.put(t, rename.KeyMode, rename.ModePlan)
+
+	decide := func(vid int64, source, manual string) {
+		t.Helper()
+		if err := f.r.SetDecision(ctx, model.EnrichEntityVideo, vid, "studio", source, manual); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file := seedTaggedStudioVideo(t, f.r, filepath.Join(f.lib, "s1.mkv"), "File", "Publisher", "WB")
+	custom := seedTaggedStudioVideo(t, f.r, filepath.Join(f.lib, "s2.mkv"), "Custom", "Publisher", "Acme")
+	decide(custom, "manual", "wb")
+	byID := seedTaggedStudioVideo(t, f.r, filepath.Join(f.lib, "s3.mkv"), "Provider", "Publisher", "Acme")
+	if err := f.r.UpsertEnrichment(ctx, model.EnrichEntityVideo, byID, "tmdb", "1", map[string][]string{
+		"studio": {"W. Pictures"}, model.StudioExternalIDsField: {"tmdb:7 W. Pictures"}}); err != nil {
+		t.Fatal(err)
+	}
+	decide(byID, "provider:tmdb", "")
+	unknown := seedTaggedStudioVideo(t, f.r, filepath.Join(f.lib, "s4.mkv"), "Unknown", "Publisher", "Acme")
+	decide(unknown, "manual", "Nobody")
+
+	for id, want := range map[int64]string{
+		file:    "[Warner Bros.] File.mkv",
+		custom:  "[Warner Bros.] Custom.mkv",
+		byID:    "[Warner Bros.] Provider.mkv",
+		unknown: "[Nobody] Unknown.mkv",
+	} {
+		rows := f.plan(t, "?reason=all&video_id="+itoa(id))["rows"].([]any)
+		if len(rows) != 1 || rows[0].(map[string]any)["name"] != want {
+			t.Errorf("video %d rows = %v, want %s", id, rows, want)
+		}
 	}
 }
 

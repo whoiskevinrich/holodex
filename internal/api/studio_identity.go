@@ -41,6 +41,40 @@ func (h *Handlers) studioNamer(ctx context.Context, rows []repo.EnrichmentRow) (
 	}, nil
 }
 
+// libraryStudioNamer is studioNamer for a pass over many videos (the rename plan), in the
+// same order: studio names and provider ids are read once, and each spelling is looked up
+// once. The returned function takes the video's enrichment rows beside the value.
+func (h *Handlers) libraryStudioNamer(ctx context.Context) (func([]repo.EnrichmentRow, string) (string, error), error) {
+	names, err := h.repo.EntityNames(ctx, model.EnrichEntityStudio)
+	if err != nil {
+		return nil, err
+	}
+	owners, err := h.repo.ExternalIDOwners(ctx, model.EnrichEntityStudio, slices.Collect(maps.Keys(names)))
+	if err != nil {
+		return nil, err
+	}
+	bySpelling := map[string]string{}
+	return func(rows []repo.EnrichmentRow, name string) (string, error) {
+		ext := repo.NewExtIDIndex(studioExternalIDsFromRows(rows)).For(name)
+		if n := names[owners[ext]]; n != "" {
+			return n, nil
+		}
+		if n, ok := bySpelling[name]; ok {
+			return n, nil
+		}
+		id, _, err := h.repo.LookupEntityIDByName(ctx, model.EnrichEntityStudio, name)
+		if err != nil {
+			return "", err
+		}
+		n := names[id]
+		if n == "" { // names no studio
+			n = name
+		}
+		bySpelling[name] = n
+		return n, nil
+	}, nil
+}
+
 // canonicalStudioNames names each of videoID's studio values by its canonical name.
 func (h *Handlers) canonicalStudioNames(ctx context.Context, videoID int64, names []string) ([]string, error) {
 	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityVideo, videoID)

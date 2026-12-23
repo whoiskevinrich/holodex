@@ -304,7 +304,8 @@ quietly fragments identity: two "fox" studios, 41 near-duplicate tags, and no ow
     supplies it. A studio credit that carries a provider's id names the studio holding that id. The file's own
     value is shown as the file spells it. Given studio `Warner Bros.` with alias `WB`, When the owner picks a
     provider's `WB` or types it as a Custom value and writes, Then the file's studio reads `Warner Bros.`;
-    setting a studio on every video of a film writes the same name.
+    setting a studio on every video of a film writes the same name. The file rename's `{studio}` uses that
+    name too (HOLODEX-681, [file-rename P0-1](file-rename.md)).
 - **P0-12 — A multi-word tag gets its dashed alias automatically** (HOLODEX-557, RD13). When a tag whose name
   has more than one word comes into existence (by scan, provider enrichment or the owner), it receives an
   alias that spells the name with each run of spaces replaced by a single dash. A rename does the same for the
