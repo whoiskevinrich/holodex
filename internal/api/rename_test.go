@@ -329,8 +329,8 @@ func TestRenameStudioUsesCanonicalName(t *testing.T) {
 	}
 }
 
-// {film} renders the first linked film by name as a {film-<name>} marker; a video with no film
-// drops an optional {film?}.
+// {film} renders the first linked film by name as a {film-<name>} marker, by its canonical name and
+// never its display name (HOLODEX-682); a video with no film drops an optional {film?}.
 func TestRenameFilmMarker(t *testing.T) {
 	f := renameServer(t, "secret")
 	ctx := context.Background()
@@ -341,6 +341,9 @@ func TestRenameFilmMarker(t *testing.T) {
 			t.Fatal(err)
 		}
 		if _, err := f.r.AttachFilmVideo(ctx, fid, vid, nil, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.r.SetDecision(ctx, model.EnrichEntityFilm, fid, "name", "manual", "Shown "+name); err != nil {
 			t.Fatal(err)
 		}
 	}
