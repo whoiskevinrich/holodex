@@ -275,8 +275,7 @@ This must be fixed as part of this spec (P0-1), not discovered after ship.
 
 ### Future considerations (P2)
 
-- **P2-1 — Person tags.** New `person_tags` join table + person-page chip UI, reusing this spec's vocabulary,
-  hierarchy, and deny-list unchanged (RD1 is what makes this cheap).
+- **P2-1 — Person tags.** Now its own spec: [person-tags.md](person-tags.md) (F97).
 - **P2-2 — DAG hierarchy** — only if a real multi-parent case arrives.
 - **P2-3 — Subtree deny-listing** — only if exact-string deny-list proves insufficient in practice.
 - **P2-4 — MCP parity** for hierarchy/deny-list.

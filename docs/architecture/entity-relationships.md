@@ -119,6 +119,27 @@ unioned with the deny-filtered resolved `genres`, overriding any client-sent val
 
 Decided in [`f4ec870e`](https://github.com/whoiskevinrich/holodex/commit/f4ec870e).
 
+## Person tags are their own join, read through credits and never copied to videos
+
+`person_tags (person_id, tag_id)` links a person to a tag. Both columns are the primary key and cascade
+on delete. There is no `source` column: every row is the owner's, because no scan or provider writes one.
+Attaching goes through `resolveOrCreateByName`, so aliases, spelling and the deny-list hold with no second
+check. What the feature does belongs to [person-tags.md](../specs/person-tags.md).
+
+- **Orphan stamp.** Two link tables now keep a tag alive. Triggers on `person_tags` stamp and clear
+  `tags.orphaned_at` as the `video_tags` ones do, and both delete triggers stamp only when neither table
+  still links the tag. The sweep re-checks both, so a stale stamp stays harmless. A person's tags count as
+  authored data for the person.
+- **Merge.** `person_tags` is an extra moved reference on both the person and the tag side. A row the
+  survivor already has is ignored, and the loser's copy cascades away.
+- **Completeness.** `person_tags` has no completeness trigger, because no video or person score reads it.
+
+**Rejected:** copying a person's tags into `video_tags`. Every credit change would have to add or remove
+rows, and an inherited row would be hard to tell from the owner's own. Should videos ever match a person's
+tag, `video_people` joined to `person_tags` answers it at read time with no data to undo.
+**Rejected:** one polymorphic `entity_tags (entity_type, entity_id, tag_id)`. It would replace `video_tags`
+under every reader, and lose the foreign-key cascade that purge and merge rely on.
+
 ## Tag hierarchy is a parent pointer; the deny-list is its own table checked in the resolve spine
 
 - **Hierarchy.** `tags.parent_tag_id` (nullable self-reference, `ON DELETE SET NULL`) is a strict
