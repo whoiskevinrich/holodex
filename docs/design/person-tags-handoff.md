@@ -1,6 +1,6 @@
 # Design handoff: Person tags
 
-**Status:** Awaiting owner sign-off
+**Status:** Approved (owner, 2026-12-23)
 **Jira:** [HOLODEX-39](https://whoiskevinrich.atlassian.net/browse/HOLODEX-39)
 **Owner:** Project owner
 **Date:** 2026-12-23

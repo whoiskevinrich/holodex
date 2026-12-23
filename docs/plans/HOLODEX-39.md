@@ -4,6 +4,10 @@ status: in-progress
 profile: full
 depends-on: []
 release_note: You can now add tags to a person, and see everyone who has a tag on that tag's page.
+approved:
+  design:
+    on: 2026-12-23
+    at: 0f249df8
 ---
 
 # HOLODEX-39 · Person tags
@@ -87,12 +91,12 @@ filter code, `web/src/lib/components/sort`, the generated search help, and their
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner signs off the design, then `/implement`
-2. [ ] [backend] Slice 1 child session
+1. [ ] [backend] Slice 1 child session builds it from the spec, architecture and design docs
+2. [ ] [frontend] Owner compares the built pages with the mockup
 3. [ ] [—] On merge: start slice 2 → HOLODEX-684. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-23 · session
-- skills: write-spec, architecture, handoff
-- handoff: Spec, architecture and design are written and pushed; the design awaits the owner's sign-off, then `/implement` opens the draft PR and one child session builds slice 1.
+- skills: write-spec, architecture, handoff, implement
+- handoff: Crossed into build: design signed off at 0f249df8 and the draft PR is open. One child session builds slice 1; start by checking its report.
