@@ -73,7 +73,11 @@
 	async function add(name: string) {
 		active = -1;
 		const tag = await onadd(name);
-		if (!tag) return;
+		if (!tag) {
+			// The list floats over the caller's error line, so close it; typing reopens it.
+			dismissed = true;
+			return;
+		}
 		announcement = `Added ${tag.name}`;
 	}
 
