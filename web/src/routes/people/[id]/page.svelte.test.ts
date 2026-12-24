@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { page as browserPage } from 'vitest/browser';
+import '../../../app.css';
 import * as state from '$app/state';
 import type { PersonDetailResponse, ResolvedField, Tag } from '#lib/types.ts';
 import Page from './+page.svelte';
@@ -44,6 +46,29 @@ const tags = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, re
 const detail = (id: number, t?: Tag[], resolved: ResolvedField[] = []) =>
 	({ person: { id, ref: `person:${id}`, name: `Person ${id}`, tags: t }, resolved }) as PersonDetailResponse;
 const label = (c: HTMLElement) => [...c.querySelectorAll('h3')].find((h) => h.textContent?.trim() === 'Tags');
+const banner = { roles: { banner: { present: true, version: 1 } }, gallery: [] };
+
+// Contrast of el's text over a white photo, through every background between el and `row`.
+function contrastOverWhite(el: Element, row: Element) {
+	const ctx = new OffscreenCanvas(1, 1).getContext('2d')!;
+	const paint = (color: string) => {
+		ctx.fillStyle = color;
+		ctx.fillRect(0, 0, 1, 1);
+		const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => {
+			const c = v / 255;
+			return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const layers: string[] = [];
+	for (let e = el; ; e = e.parentElement!) {
+		layers.unshift(getComputedStyle(e).backgroundColor);
+		if (e === row) break;
+	}
+	const back = ['white', ...layers].map(paint).at(-1)!;
+	const text = paint(getComputedStyle(el).color);
+	return (Math.max(back, text) + 0.05) / (Math.min(back, text) + 0.05);
+}
 
 beforeEach(() => {
 	params.set('id', '1');
@@ -65,6 +90,29 @@ describe('/people/[id] tags (F97)', () => {
 		await expect.element(screen.getByRole('button', { name: /Remove tag/ })).not.toBeInTheDocument();
 		const block = screen.container.querySelector('#field-bio')!;
 		expect(label(screen.container)!.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('keeps the Tags and Bio labels readable over a white banner, on sm and up only', async () => {
+		await browserPage.viewport(1280, 800);
+		api.getPerson.mockResolvedValue({ ...detail(1, tags(2), [bio]), images: banner });
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('link', { name: 'tag 1' })).toBeInTheDocument();
+		const tagsLabel = label(screen.container)!;
+		const labels = [tagsLabel, screen.container.querySelector('#field-bio h3')!];
+		const row = tagsLabel.closest('.relative')!;
+		for (const l of labels) expect(contrastOverWhite(l, row)).toBeGreaterThanOrEqual(4.5);
+
+		await browserPage.viewport(390, 800);
+		for (const l of labels) expect(getComputedStyle(l).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+	});
+
+	it('leaves the Tags and Bio labels plain without a banner', async () => {
+		await browserPage.viewport(1280, 800);
+		api.getPerson.mockResolvedValue(detail(1, tags(2), [bio]));
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('link', { name: 'tag 1' })).toBeInTheDocument();
+		for (const l of [label(screen.container)!, screen.container.querySelector('#field-bio h3')!])
+			expect(getComputedStyle(l).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 	});
 
 	it('leaves the column out for a visitor when there are no tags and no bio', async () => {

@@ -130,6 +130,9 @@
 	const heroMarginClass = $derived(
 		!hasBanner ? (isOwner ? 'mt-3' : '') : posterLed ? '-mt-12 sm:-mt-14' : '-mt-10 sm:-mt-12'
 	);
+	// The column's labels overhang the banner on sm+, where the row's own panel leaves a white
+	// photo too light for any text token (HOLODEX-39), so each label gets a dark plate.
+	const labelPlateClass = $derived(hasBanner ? 'sm:w-fit sm:rounded-theme sm:bg-bg/80' : '');
 	// HOLODEX-119: every person-capable provider gets its own match/enrich/clear
 	// affordance (the backend is already per-provider). Was collapsed to the first.
 	const personProviders = $derived(
@@ -652,7 +655,7 @@
 						<div class="flex min-w-0 flex-1 flex-col gap-3">
 							{#if isOwner || person?.tags?.length}
 								<section class="space-y-1.5">
-									<h3 class="text-xs uppercase tracking-wide text-muted">Tags</h3>
+									<h3 class="text-xs uppercase tracking-wide text-muted {labelPlateClass}">Tags</h3>
 									{#key id}
 										<TagEditor
 											entityId={id}
@@ -668,7 +671,7 @@
 							{/if}
 							{#if bioField}
 								<div class="flex min-w-0 flex-1 flex-col overflow-hidden" id={`field-${bioField.canonical}`}>
-									<h3 class="flex items-center gap-1 text-xs uppercase tracking-wide text-muted">
+									<h3 class="flex items-center gap-1 text-xs uppercase tracking-wide text-muted {labelPlateClass}">
 										{bioField.label}
 										{#if isOwner}
 											{@render bioEditBtn()}
