@@ -397,6 +397,7 @@
 	.portrait-frame--banner {
 		aspect-ratio: 8 / 3;
 		max-height: 540px;
+		isolation: isolate;
 	}
 	/* Legibility fade (HOLODEX-305): the hero row overhangs the banner and paints above it
 	   (see `.media-lift` below + the row's own `relative` in +page.svelte), but the
@@ -411,12 +412,14 @@
 	   for a soft edge into the rest of the photo. Flat, not `%`-scaled: the overhang it protects
 	   is a fixed px value regardless of viewport width, so nothing here needs to grow with the
 	   frame. (Named "fade", not "scrim" — that word is already taken by the unrelated
-	   edit-button backdrop treatment in +page.svelte.) Painting order puts this positioned
-	   `::before` above the `<img>` (a positioned pseudo-element always paints after a
-	   non-positioned in-flow one). */
+	   edit-button backdrop treatment in +page.svelte.) The `z-index` keeps this
+	   `::before` above the `<img>`: the parallax `transform` below paints the image like a
+	   positioned element, so on source order alone it would cover the fade. The frame's
+	   `isolation` keeps that `z-index` from reaching the overhanging row. */
 	.portrait-frame--banner::before {
 		content: '';
 		position: absolute;
+		z-index: 1;
 		inset: auto 0 0 0;
 		height: 128px;
 		background: linear-gradient(to top, var(--bg) 0%, var(--bg) 64px, transparent 100%);

@@ -9,7 +9,7 @@ import Page from './+page.svelte';
 // F97 (testing-strategy §55): the person header's tags column, by who is looking.
 const { api, activity } = vi.hoisted(() => ({
 	api: {
-		personImageURL: () => 'data:,',
+		personImageURL: vi.fn(() => 'data:,'),
 		getPerson: vi.fn<(id: number) => Promise<PersonDetailResponse>>(),
 		listMedia: vi.fn(),
 		listFilms: vi.fn(),
@@ -46,29 +46,6 @@ const tags = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, re
 const detail = (id: number, t?: Tag[], resolved: ResolvedField[] = []) =>
 	({ person: { id, ref: `person:${id}`, name: `Person ${id}`, tags: t }, resolved }) as PersonDetailResponse;
 const label = (c: HTMLElement) => [...c.querySelectorAll('h3')].find((h) => h.textContent?.trim() === 'Tags');
-const banner = { roles: { banner: { present: true, version: 1 } }, gallery: [] };
-
-// Contrast of el's text over a white photo, through every background between el and `row`.
-function contrastOverWhite(el: Element, row: Element) {
-	const ctx = new OffscreenCanvas(1, 1).getContext('2d')!;
-	const paint = (color: string) => {
-		ctx.fillStyle = color;
-		ctx.fillRect(0, 0, 1, 1);
-		const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => {
-			const c = v / 255;
-			return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-		});
-		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-	};
-	const layers: string[] = [];
-	for (let e = el; ; e = e.parentElement!) {
-		layers.unshift(getComputedStyle(e).backgroundColor);
-		if (e === row) break;
-	}
-	const back = ['white', ...layers].map(paint).at(-1)!;
-	const text = paint(getComputedStyle(el).color);
-	return (Math.max(back, text) + 0.05) / (Math.min(back, text) + 0.05);
-}
 
 beforeEach(() => {
 	params.set('id', '1');
@@ -92,27 +69,37 @@ describe('/people/[id] tags (F97)', () => {
 		expect(label(screen.container)!.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
-	it('keeps the Tags and Bio labels readable over a white banner, on sm and up only', async () => {
+	it("paints the banner's fade over the photo, under the header row", async () => {
+		// The parallax transform is what once lifted the photo over the fade.
+		expect(matchMedia('(prefers-reduced-motion: no-preference)').matches).toBe(true);
 		await browserPage.viewport(1280, 800);
-		api.getPerson.mockResolvedValue({ ...detail(1, tags(2), [bio]), images: banner });
+		const white = "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='3'><rect width='8' height='3' fill='white'/></svg>";
+		api.personImageURL.mockReturnValue(`data:image/svg+xml,${encodeURIComponent(white)}`);
+		const images = { roles: { banner: { present: true, version: 1 } }, gallery: [] };
+		api.getPerson.mockResolvedValue({ ...detail(1, tags(2)), images });
 		const screen = await render(Page);
-		await expect.element(screen.getByRole('link', { name: 'tag 1' })).toBeInTheDocument();
-		const tagsLabel = label(screen.container)!;
-		const labels = [tagsLabel, screen.container.querySelector('#field-bio h3')!];
-		const row = tagsLabel.closest('.relative')!;
-		for (const l of labels) expect(contrastOverWhite(l, row)).toBeGreaterThanOrEqual(4.5);
+		await vi.waitFor(() => expect(screen.container.querySelector('.portrait-frame--banner > .is-loaded')).not.toBeNull());
+		await new Promise((r) => setTimeout(r, 300)); // the photo's 0.18s fade-in
 
-		await browserPage.viewport(390, 800);
-		for (const l of labels) expect(getComputedStyle(l).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-	});
+		const shot = await browserPage.screenshot({ element: document.body, base64: true, save: false });
+		const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
+		const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+		ctx.drawImage(bitmap, 0, 0);
+		const body = document.body.getBoundingClientRect();
+		const scale = bitmap.width / body.width;
+		const pixel = (x: number, y: number) =>
+			[...ctx.getImageData(Math.round((x - body.x) * scale), Math.round((y - body.y) * scale), 1, 1).data].slice(0, 3);
 
-	it('leaves the Tags and Bio labels plain without a banner', async () => {
-		await browserPage.viewport(1280, 800);
-		api.getPerson.mockResolvedValue(detail(1, tags(2), [bio]));
-		const screen = await render(Page);
-		await expect.element(screen.getByRole('link', { name: 'tag 1' })).toBeInTheDocument();
-		for (const l of [label(screen.container)!, screen.container.querySelector('#field-bio h3')!])
-			expect(getComputedStyle(l).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		const banner = screen.container.querySelector('.portrait-frame--banner')!.getBoundingClientRect();
+		const row = label(screen.container)!.closest('.relative')!.getBoundingClientRect();
+		const headshot = screen.container.querySelector('#field-photo-upload img')!.getBoundingClientRect();
+		const x = banner.right - 40;
+		expect(pixel(x, banner.top + 20)).toEqual([255, 255, 255]);
+		expect(row.top).toBeLessThan(banner.bottom);
+		expect(Math.max(...pixel(x, row.top - 4))).toBeLessThan(20); // --bg, just above the row's panel
+		expect(Math.max(...pixel(x, row.top + 4))).toBeLessThan(20);
+		expect(headshot.top + 4).toBeLessThan(banner.bottom);
+		expect(pixel(headshot.left + 20, headshot.top + 4)).toEqual([255, 255, 255]);
 	});
 
 	it('leaves the column out for a visitor when there are no tags and no bio', async () => {
