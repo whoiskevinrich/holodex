@@ -7,7 +7,7 @@ release_note: You can now add tags to a person, and see everyone who has a tag o
 approved:
   design:
     on: 2026-12-23
-    at: 0f249df8
+    at: 6a2552a1
 ---
 
 # HOLODEX-39 · Person tags
@@ -31,6 +31,8 @@ Finding people and videos by a person's tag is slice 2, HOLODEX-684, with its ow
   `video_tags`, so a later change can read them through a video's credits with no data to undo. Nothing
   else is built for it now; it is HOLODEX-685.
 - Two slices, one PR each. Slice 2 starts after slice 1 merges.
+- The built pages match, with the banner's dark fade restored rather than dark boxes behind the labels.
+  The fade is left off phones, where it would hide the banner (coordinator, after the live check).
 
 ## Slices
 
@@ -84,19 +86,19 @@ filter code, `web/src/lib/components/sort`, the generated search help, and their
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Slice 1 child session builds it from the spec, architecture and design docs
-2. [ ] [frontend] Owner compares the built pages with the mockup
-3. [ ] [—] On merge: start slice 2 → HOLODEX-684. The epic is Done only when both have merged
+1. [ ] [—] Owner approves merging PR 657 into `main`
+2. [ ] [—] After the merge: pin the "Decided in" line in `docs/architecture/entity-relationships.md`
+3. [ ] [—] Start slice 2 → HOLODEX-684. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-23 · session
-- skills: write-spec, architecture, handoff, implement
-- handoff: Crossed into build: design signed off at 0f249df8 and the draft PR is open. One child session builds slice 1; start by checking its report.
+- skills: write-spec, architecture, handoff, implement, code-review
+- handoff: Slice 1 is built, reviewed and compared with the mockup, and every gate is settled. PR 657 waits for green CI and the owner's yes to merge; after that, start slice 2 (HOLODEX-684).
