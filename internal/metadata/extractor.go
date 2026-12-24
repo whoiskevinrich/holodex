@@ -6,12 +6,14 @@
 package metadata
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -97,6 +99,24 @@ func (e *Extractor) Extract(ctx context.Context, path string) (Extracted, error)
 	}
 	return ex, nil
 }
+
+// FromTags maps the tags of a file this process can't read: raw is exiftool's JSON object for it, and
+// matroska the raw Info and Tags elements of a Matroska file. They get the selection Extract gives a
+// whole file; elements that can't be walked, or none, leave exiftool's values, as there. The bytes
+// are untrusted: the caller bounds their size.
+func FromTags(filename string, raw map[string]any, matroska []byte) Extracted {
+	if len(matroska) > 0 && isMatroska(filename) {
+		file := slices.Concat(matroskaPrefix, matroska)
+		if mt, err := parseMatroskaTags(bytes.NewReader(file), int64(len(file))); err == nil {
+			raw = selectMatroskaTags(raw, mt)
+		}
+	}
+	return mapExiftool(raw)
+}
+
+// matroskaPrefix turns bare level-1 elements into a file the reader can walk: an empty EBML header,
+// then the header of a Segment of unknown size.
+var matroskaPrefix = []byte{0x1A, 0x45, 0xDF, 0xA3, 0x80, 0x18, 0x53, 0x80, 0x67, 0xFF}
 
 // MatroskaSeekArgs returns the exiftool flags that make it read a Matroska
 // file's level-1 elements past the first Cluster (HOLODEX-506). By default

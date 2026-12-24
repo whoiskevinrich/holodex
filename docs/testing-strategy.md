@@ -6226,6 +6226,8 @@ is thin over a computed plan. Risks, ranked by how quietly and how permanently t
 | A7 | Lock and unlock change only `video_file_names`; history lists names oldest to newest with their trigger. A plan asked for one locked or held video also says what its name is like without the lock (`TestUnmasked`: a clash settled by the id still matches); the list does not. | P0-13, P1-2 |
 | A8 | Nothing leaks to a visitor: on a video whose rename failed with a path-bearing error, a visitor's `GET /media/{id}`, the `/media` list and the MCP `get_video` result carry no name state, history, old or new name, or job error. The System activity row holds counts only. Assert on the payload, not on a hidden badge. | P0-5, Users |
 | A9 | The apply body is bounded: an oversized body is refused before any row is enqueued. | P0-5 |
+| A10 | Names for files outside the library (HOLODEX-687, `rename_names_test.go`): the MP4 and MKV cases of the holo title test bench that the server decides, with exiftool's flattened tags beside an MKV's raw elements, so a track's or a collection's tag never names the file (`TestRenameNamesMP4`, `TestRenameNamesMKV`). An alias gives the canonical studio and person. No file, 201 files, a path, bad base64, an oversized body and no templates are each refused, and oversized Matroska elements refuse only their file. Asking changes no row and no file. | P0-16 |
+| A11 | A refusal names the value to fix, not one that only reads back wrong because of it (`TestNameFileNamesTheCause`, `internal/rename`). Bare Matroska elements give the tags the whole file gives (`TestFromTags_MatroskaElementsMatchTheWholeFile`, `internal/metadata`). | P0-16 |
 
 ### 39.6 Frontend (`cd web && npm run test`)
 

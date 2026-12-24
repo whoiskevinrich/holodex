@@ -36,6 +36,7 @@ func (h *Handlers) SetRenamer(rn Renamer) { h.renamer = rn }
 func (h *Handlers) mountRename(r chi.Router) {
 	r.Get("/rename/plan", h.renamePlan)
 	r.Post("/rename/plan/preview", h.renamePlanPreview)
+	r.Post("/rename/names", h.renameNames)
 	r.Put("/media/{id}/name-lock", h.setNameLock)
 	r.Get("/media/{id}/renames", h.renameHistory)
 	h.mountRenameApply(r)
