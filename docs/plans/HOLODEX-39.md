@@ -39,7 +39,7 @@ Finding people and videos by a person's tag is slice 2, HOLODEX-684, with its ow
 Phases: one child session at a time. The coordinator owns this worklog, the spec, architecture and
 design docs, `/implement`, `/handoff`, Jira and merging.
 
-### Slice 1 · Tags on a person (this epic, branch `HOLODEX-39-person-tags`)
+### Slice 1 · Tags on a person (merged 2026-12-23, PR 657, `63a4d698`)
 
 **Goal:** add, remove and show a person's tags; show a tag's people.
 
@@ -93,12 +93,10 @@ filter code, `web/src/lib/components/sort`, the generated search help, and their
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner approves merging PR 657 into `main`
-2. [ ] [—] After the merge: pin the "Decided in" line in `docs/architecture/entity-relationships.md`
-3. [ ] [—] Start slice 2 → HOLODEX-684. The epic is Done only when both have merged
+1. [ ] [—] Start slice 2 → HOLODEX-684: spec edit and filter mockup for the owner first. `NamedListFilter.TagID` already finds people by tag or child tag; the next free migration was 0084 on 2026-12-23. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-23 · session
 - skills: write-spec, architecture, handoff, implement, code-review
-- handoff: Slice 1 is built, reviewed and compared with the mockup, and every gate is settled. PR 657 waits for green CI and the owner's yes to merge; after that, start slice 2 (HOLODEX-684).
+- handoff: Slice 1 merged as 63a4d698 (PR 657). Next is slice 2 (HOLODEX-684), on its own branch: write the spec edit and show the owner a filter mockup before any build.

@@ -143,6 +143,8 @@ tag, `video_people` joined to `person_tags` answers it at read time with no data
 **Rejected:** one polymorphic `entity_tags (entity_type, entity_id, tag_id)`. It would replace `video_tags`
 under every reader, and lose the foreign-key cascade that purge and merge rely on.
 
+Decided in [`63a4d698`](https://github.com/whoiskevinrich/holodex/commit/63a4d698) (HOLODEX-39).
+
 ## Tag hierarchy is a parent pointer; the deny-list is its own table checked in the resolve spine
 
 - **Hierarchy.** `tags.parent_tag_id` (nullable self-reference, `ON DELETE SET NULL`) is a strict
