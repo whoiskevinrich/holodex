@@ -33,7 +33,9 @@ var kindLabel = map[string]string{
 // that must exist, falling back to a name of those digits), and checks `matched:`
 // providers. It stops at the first name that is unknown or ambiguous, returning an
 // *Error at its offset with suggestions or the candidates. Bare words stay text (RD1), and
-// star patterns stay patterns (P0-14).
+// star patterns stay patterns (P0-14). Canonical text can be longer than what was typed
+// (`1h` prints as `3600s`), so it is refused here when it is over MaxBytes: a URL or a saved
+// playlist holding it couldn't be read back.
 func (q *Query) Canonicalize(ctx context.Context, r Resolver) error {
 	var providers []string
 	for _, c := range Conds(q.Root) {
@@ -58,6 +60,9 @@ func (q *Query) Canonicalize(ctx context.Context, r Resolver) error {
 				return err
 			}
 		}
+	}
+	if len(q.String()) > MaxBytes {
+		return q.errAt(CodeTooLong, fmt.Sprintf("This query is too long to run (over %d characters once times and names are filled in). Try splitting it.", MaxBytes), 0, len(q.src))
 	}
 	return nil
 }

@@ -394,6 +394,36 @@ func TestQuerySmartPlaylistSave(t *testing.T) {
 	}
 }
 
+// A8: a query whose canonical text is over the length cap is refused when it's parsed or
+// saved, not accepted and then unreadable; one saved before that check still opens.
+func TestQuerySmartPlaylistLongCanonical(t *testing.T) {
+	fx := newQueryFixture(t)
+	typed := strings.TrimSpace(strings.Repeat("duration:<100h ", query.MaxConditions))
+	canonical := strings.TrimSpace(strings.Repeat("duration:<360000s ", query.MaxConditions))
+	if len(typed) > query.MaxBytes || len(canonical) <= query.MaxBytes {
+		t.Fatalf("fixture: %d bytes typed, %d canonical", len(typed), len(canonical))
+	}
+	code, body := getJSONTok(t, fx.base+"/query/parse?expr="+url.QueryEscape(typed), "")
+	if qe, _ := body["query_error"].(map[string]any); code != http.StatusBadRequest || qe["code"] != query.CodeTooLong {
+		t.Errorf("parse: %d %v, want 400 %s", code, body, query.CodeTooLong)
+	}
+	long := map[string]any{"name": "long", "query": "expr=" + url.QueryEscape(typed)}
+	if code, body := postTok(t, fx.base+"/playlists", filmTok, long); code != http.StatusBadRequest {
+		t.Errorf("save: %d %v, want 400", code, body)
+	}
+
+	plURL, _ := fx.smart(t, "expr="+url.QueryEscape("duration:<100h"), nil)
+	_, body = getJSONTok(t, plURL, filmTok)
+	want := numIDs(body["ids"])
+	if _, err := fx.db.Exec(`UPDATE playlists SET query = ? WHERE query LIKE 'expr=duration%'`, "expr="+url.QueryEscape(canonical)); err != nil {
+		t.Fatal(err)
+	}
+	_, body = getJSONTok(t, plURL, filmTok)
+	if got := numIDs(body["ids"]); len(staleKinds(body)) != 0 || len(want) == 0 || !slices.Equal(got, want) {
+		t.Errorf("already saved: stale %v ids %v, want %v", body["stale_refs"], got, want)
+	}
+}
+
 // A9: stored queries with no expr read exactly as before — the stored string and the ids.
 func TestQueryExistingPlaylistsUnchanged(t *testing.T) {
 	fx := newQueryFixture(t)

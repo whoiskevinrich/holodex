@@ -11,11 +11,16 @@ package query
 import "slices"
 
 // Caps, enforced in Parse before any name lookup or SQL (security-perimeter.md).
+// Canonicalize holds the canonical text to MaxBytes too, so it can always be read back.
 const (
 	MaxBytes      = 1000
 	MaxDepth      = 8
 	MaxConditions = 64
 	MaxStars      = 3 // stars in one value (P0-14)
+
+	// MaxStoredBytes caps a saved definition. It leaves room for one saved before canonical
+	// text was capped, and for a merge that rewrites every condition to a longer id.
+	MaxStoredBytes = 4 * MaxBytes
 )
 
 // Fields a condition may name.
