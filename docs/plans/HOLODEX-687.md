@@ -28,6 +28,7 @@ It is step 1 of `holo title` in the holodex-cli repo (`docs/specs/holo-title.md`
 
 ### 2026-12-24 · names endpoint
 - skills: code-review, handoff
+- Added the two bench films whose edition is only in the filename (Commando, 300) as test cases.
 - handoff: The endpoint, tests and docs are done; the PR needs CI and a merge. The owner decided that an edition or part found only in the filename is kept. A read-only run over the 221 files of the holo title test bench matched the spec's tables and totals. holo's side (reading files, clashes, renaming) and clean imports (S2 of the holo title spec) are separate work.
 
 ## Dropped — newest first (the reason is the point)

@@ -202,6 +202,14 @@ func TestRenameNamesMKV(t *testing.T) {
 			mkvElements(mkvTag(video, false, "TITLE", "Ensemble", "ARTIST", bigCast(), "PUBLISHER", "Acme")),
 			tags{"reason": "bad-name", "bad_name": "too-long", "token": "people"}},
 
+		// The bench films whose edition is only in the name.
+		{"Commando (1985) - {edition-Director's Cut} [Bluray-1080p][AC3 5.1][x264]-ArMor.mkv", tags{"Title": "Commando", "Year": "1985-10-03"},
+			mkvElements(mkvTag(video, false, "TITLE", "Commando", "YEAR", "1985-10-03")),
+			tags{"reason": "will-rename", "name": "Commando 1985 {edition-Director's Cut}.mkv"}},
+		{"300 (2007) Bluray-1080p {edition-Open Matte}.mkv", tags{"Title": 300, "Year": "2007-03-07"},
+			mkvElements(mkvTag(video, false, "TITLE", "300", "YEAR", "2007-03-07")),
+			tags{"reason": "will-rename", "name": "300 2007 {edition-Open Matte}.mkv"}},
+
 		// Without elements, or with some that can't be walked, exiftool's values stand.
 		{"none.mkv", tags{"Title": "Commentary"}, nil, tags{"name": "Commentary.mkv"}},
 		{"bad.mkv", tags{"Title": "Commentary"}, []byte("\x12\x54\xC3\x67\x10\xFF\xFF\xFFshort"), tags{"name": "Commentary.mkv"}},
