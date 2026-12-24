@@ -330,6 +330,27 @@ not, undo is refused; it never adds a disambiguator.
 activity ([system-activity.md](system-activity.md)) how many videos were renamed, how many were
 refused (by reason) and how many were skipped as locked or held.
 
+**P0-16. Names for files outside the library.** The owner can ask what the templates would name files
+that aren't imported yet, from their tags alone, so a tagged file can get its Holodex name first. Holodex
+only answers: it doesn't record the files, rename them, or check whether a name is free.
+- The tags are read, mapped and named by the same rules as an imported file's, aliases included. In a
+  Matroska file, a tag on an audio track or the collection never stands in for the video's own.
+- A file whose name is already the one the templates give keeps it, even if that name would not read
+  back (P0-3).
+- A title tag of `Unknown`, in any case, is refused as a placeholder.
+- **An edition or part marker in the current name is kept** when the tags have no value for it
+  (decided 2026-12-24). A tag wins over the marker. So `Commando - {edition-Director's Cut} rip.mkv`
+  titled `Commando` becomes `Commando {edition-Director's Cut}.mkv`.
+- **A file with no title tag** takes its current name, without those markers, as the title, and the
+  answer says so. There are two exceptions:
+  - If the current name is what the templates give for the file's tags and the title read back from
+    that name, it keeps its name.
+  - Otherwise, if there are other values to add and the current name already reads as more than a
+    title, it is refused. Without this, correcting the studio on `[Acme] junk_rip_01` would give
+    `[Acme Films] [Acme] junk_rip_01`. An edition or part marker doesn't count as more than a title.
+- A refusal names the token and the value that caused it. When no template fits there is no such
+  value, and the answer says only that.
+
 ### Nice-to-Have (P1)
 
 **P1-1. Plan filters.** Filter the plan by reason: will rename, already named, no fitting template,

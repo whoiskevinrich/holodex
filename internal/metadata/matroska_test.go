@@ -225,3 +225,26 @@ func TestSelectMatroskaTags_NoTagsIsIdentity(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// A file sent as its bare Info and Tags elements gives the tags the whole file gives.
+func TestFromTags_MatroskaElementsMatchTheWholeFile(t *testing.T) {
+	info := ebmlEl(ebmlIDInfo, ebmlStr(0x7BA9, "Info Title"))
+	tags := ebmlTags(
+		testTag{level: 30, uidID: ebmlIDTrackUID, uid: 42, pairs: [][2]string{{"ARTIST", "track"}}},
+		testTag{pairs: [][2]string{{"ARTIST", "a"}, {"ARTIST", "b"}}},
+	)
+	raw := map[string]any{"Title": "Info Title", "Artist": "track"}
+	file := mkvFile(info, ebmlEl(ebmlIDCluster, []byte("frames")), tags)
+	mt, err := parseMatroskaTags(bytes.NewReader(file), int64(len(file)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := mapExiftool(selectMatroskaTags(raw, mt))
+	got := FromTags("a.MKV", raw, slices.Concat(info, tags))
+	if !reflect.DeepEqual(got, want) || !slices.Equal(got.People, []string{"a", "b"}) {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+	if got := FromTags("a.mp4", raw, slices.Concat(info, tags)); !slices.Equal(got.People, []string{"track"}) {
+		t.Errorf("elements sent for an MP4 were used: %+v", got)
+	}
+}

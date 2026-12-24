@@ -49,7 +49,10 @@ func renameServer(t *testing.T, token string) *renameFixture {
 	yaml := "fields:\n" +
 		"  - canonical: title\n    label: Title\n    sources: [file:title]\n" +
 		"  - canonical: studio\n    label: Studio\n    sources: [Publisher, tmdb:studio]\n" +
-		"  - canonical: actors\n    label: Actors\n    sources: [Artist, Performer]\n"
+		"  - canonical: actors\n    label: Actors\n    sources: [Artist, Performer]\n" +
+		"  - canonical: release_date\n    sources: [Year]\n" +
+		"  - canonical: edition\n    sources: [Edition]\n" +
+		"  - canonical: part\n    sources: [PartNumber, DiskNumber]\n"
 	if err := os.WriteFile(mpath, []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +141,7 @@ func TestRenameRoutesOwnerGated(t *testing.T) {
 		{http.MethodPut, "/admin/settings/" + rename.KeyTemplates},
 		{http.MethodGet, "/rename/plan"},
 		{http.MethodPost, "/rename/plan/preview"},
+		{http.MethodPost, "/rename/names"},
 		{http.MethodPut, "/media/" + id + "/name-lock"},
 		{http.MethodGet, "/media/" + id + "/renames"},
 		{http.MethodPost, "/rename/apply"},

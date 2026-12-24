@@ -125,7 +125,7 @@ come from a provider or a filename, reaches a filesystem path. Every name passes
 in Go, and the worker runs it again on every job. The checks in the enqueue request are never
 enough on their own.
 
-- **Inputs.** The request carries only video ids. The folder comes from `videos.file_path`, never
+- **Inputs.** A rename request carries only video ids. The folder comes from `videos.file_path`, never
   from a request or a payload. The name is built from the sanitised values the
   [spec](../specs/file-rename.md) defines (P0-4) and must contain no separator. The character and
   reserved-name rules are checked again on the **whole** built name, template text included, not
@@ -133,6 +133,11 @@ enough on their own.
   markers and the ` {hx-<id>}` disambiguator carry them, and template text can't, so a brace in
   the built name came from the builder. The name must be valid UTF-8 and satisfy `filepath.IsLocal(name)`,
   `filepath.Base(name) == name` and `filepath.Dir(join(dir, name)) == dir`.
+- **Names for files outside the library.** One route takes file names and tags from the request, not
+  video ids, and answers with built names. It never opens, stats or renames anything: a name in the
+  body is text, and one with a separator is refused. The body, the number of files, each name and
+  each file's raw Matroska elements are bounded before they are parsed. The caller renames on its own
+  machine and does its own checks there.
 - **Root bound, held to the rename.** The video's folder, resolved with `EvalSymlinks`, must sit
   inside the canonical `MEDIA_PATH` (`filepath.Rel` then `filepath.IsLocal`). With symlinks followed,
   a file's canonical path can resolve outside the library; such a video is refused, never renamed in
