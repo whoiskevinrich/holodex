@@ -7,7 +7,7 @@ release_note: You can now add tags to a person, and see everyone who has a tag o
 approved:
   design:
     on: 2026-12-23
-    at: 6a2552a1
+    at: 63a4d698
 ---
 
 # HOLODEX-39 · Person tags
