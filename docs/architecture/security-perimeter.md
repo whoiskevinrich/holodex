@@ -246,6 +246,11 @@ through the same parser and the same checks.
 - **Caps in the parser, for owner and visitor alike:** input at most 1,000 bytes, nesting depth at
   most 8, at most 64 conditions, at most 3 stars in one value. Past a cap the parse fails before any name lookup or SQL is built.
   The SQL a valid tree compiles to is bounded by those caps, and every value is a bound parameter.
+- **The canonical text has the same 1,000-byte cap**, checked at the end of canonicalisation, because
+  it is what the URL and a saved playlist hold and it can be longer than the typed text. A definition
+  already saved is read under a 4,000-byte cap instead, so one saved before that check, or one a merge
+  rewrote to longer ids, still opens. Only the owner can supply that text, by saving a playlist or by
+  `/query/parse?stored=1`. The depth, condition and star caps are the same for both.
 - **Owner-only conditions** (`matched:`) are refused for a visitor by one check in `internal/query`
   that takes the caller's owner status, and every entry point calls it: `mediaFilterFor` (browse,
   `/media/ids`, smart playlist reads), the parse endpoint, smart playlist save, and the MCP

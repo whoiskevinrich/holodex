@@ -44,12 +44,17 @@ func ParseWith(src string, fields Fields) (*Query, error) { return parse(src, fi
 
 // ParseStored reads a definition already saved. A condition on a field the catalogue
 // doesn't have is kept as KindGone rather than refused, so a field later removed from the
-// mapping is a stale ref naming it, and a merge can rewrite the definition around it.
+// mapping is a stale ref naming it, and a merge can rewrite the definition around it. Its
+// length cap is MaxStoredBytes.
 func ParseStored(src string, fields Fields) (*Query, error) { return parse(src, fields, true) }
 
 func parse(src string, fields Fields, stored bool) (*Query, error) {
-	if len(src) > MaxBytes {
-		return nil, newError(src, CodeTooLong, fmt.Sprintf("This query is too long to run (over %d characters). Try splitting it.", MaxBytes), MaxBytes, len(src))
+	limit := MaxBytes
+	if stored {
+		limit = MaxStoredBytes
+	}
+	if len(src) > limit {
+		return nil, newError(src, CodeTooLong, fmt.Sprintf("This query is too long to run (over %d characters). Try splitting it.", limit), limit, len(src))
 	}
 	if strings.TrimSpace(src) == "" {
 		return nil, newError(src, CodeEmpty, "The query is empty.", 0, len(src))
@@ -523,8 +528,10 @@ func parseNumber(s string) (int64, bool) {
 }
 
 // parseDuration reads a whole number of seconds (s), minutes (m, or no unit, as the
-// browse duration keys count) or hours (h) as seconds.
+// browse duration keys count) or hours (h) as seconds. The cap is on the seconds, whatever
+// the unit, because a duration prints in seconds and has to read back.
 func parseDuration(s string) (int64, bool) {
+	const maxSeconds = 1_000_000 * 3600
 	mult := int64(60)
 	switch {
 	case strings.HasSuffix(s, "s"):
@@ -535,7 +542,7 @@ func parseDuration(s string) (int64, bool) {
 		mult, s = 3600, s[:len(s)-1]
 	}
 	n, err := strconv.ParseInt(s, 10, 64)
-	if err != nil || n < 0 || n > 1_000_000 {
+	if err != nil || n < 0 || n > maxSeconds/mult {
 		return 0, false
 	}
 	return n * mult, true

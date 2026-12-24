@@ -232,6 +232,10 @@ they may ask.
 **P0-9 Limits.** A query has a maximum nesting depth, a maximum number of conditions and a maximum
 length. Past a limit it is refused with a message saying which one (P0-7). The values are set in the
 security review, high enough that no hand-written query reaches them.
+- [ ] The length limit covers the query as typed and the form Holodex stores and puts in the URL,
+      which can be longer (`1h` becomes `3600s`). A query over the limit in either form is refused
+      when it is typed or saved, never accepted and then unreadable.
+- [ ] A smart playlist already saved over the length limit, or pushed over it by a merge, still opens.
 
 **P0-10 Smart playlists store the query.** Save as smart playlist (F75) saves the query. Opening the
 playlist re-runs it; *Edit filter* edits it on the playlist page ([F89](smart-playlist-rules.md) P0-4).
