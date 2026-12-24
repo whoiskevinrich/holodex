@@ -40,6 +40,16 @@ type NameReader interface {
 	Recorded(ctx context.Context, videoID int64, path string) (fields, recorded map[string][]string, ok bool, err error)
 	// Templates reads a name no owner pattern fits with the current template list.
 	Templates(path string) (fields map[string][]string, ok bool)
+	// DropTagEchoes removes the parsed fields that only repeat the file's own tags, for a video with
+	// no rename record.
+	DropTagEchoes(ctx context.Context, v *model.Video, extra []model.ExtraMetadata, fields map[string][]string) (NameFields, error)
+}
+
+// NameFields are the values a file's name adds to its tags.
+type NameFields struct {
+	Values map[string][]string
+	// QuietTitle keeps the title as a stored candidate that is neither reviewed nor written.
+	QuietTitle bool
 }
 
 // dropEchoes removes every parsed field equal to the value Holodex last wrote for it: an echo is
@@ -99,7 +109,16 @@ func (o *Orchestrator) ExtractVideo(ctx context.Context, videoID int64) (Result,
 	if !ok {
 		return Result{Matched: false}, nil
 	}
-	filenameFields = dropEchoes(filenameFields, recorded)
+	quietTitle := false
+	if recorded != nil || o.Names == nil {
+		filenameFields = dropEchoes(filenameFields, recorded)
+	} else {
+		nf, err := o.Names.DropTagEchoes(ctx, v, extra, filenameFields)
+		if err != nil {
+			return Result{}, fmt.Errorf("extract: compare name with tags: %w", err)
+		}
+		filenameFields, quietTitle = nf.Values, nf.QuietTitle
+	}
 
 	if o.Store != nil {
 		if err := Store(ctx, o.Store, model.EnrichEntityVideo, videoID, filenameFields); err != nil {
@@ -112,6 +131,9 @@ func (o *Orchestrator) ExtractVideo(ctx context.Context, videoID int64) (Result,
 
 	fields := make([]string, 0, len(filenameFields))
 	for field := range filenameFields {
+		if field == "title" && quietTitle {
+			continue
+		}
 		fields = append(fields, field)
 	}
 	sort.Strings(fields) // deterministic processing order

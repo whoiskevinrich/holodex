@@ -21,7 +21,11 @@ const exampleTemplate = `[{studio?}] {title} ({people?}) {year?} {part?} {editio
 
 func namesServer(t *testing.T) *renameFixture {
 	t.Helper()
-	f := renameServer(t, "secret")
+	return withExampleTemplate(t, renameServer(t, "secret"))
+}
+
+func withExampleTemplate(t *testing.T, f *renameFixture) *renameFixture {
+	t.Helper()
 	if code, body := f.put(t, rename.KeyTemplates, `["`+exampleTemplate+`"]`); code != http.StatusOK {
 		t.Fatalf("templates = %d %v", code, body)
 	}

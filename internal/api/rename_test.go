@@ -31,11 +31,26 @@ type renameFixture struct {
 	ids   map[string]int64
 	kick  *kickCounter
 	sqldb *sql.DB
+	h     *api.Handlers
+	maps  *mapping.Store
 }
 
 // renameServer seeds a real temp library: each file exists on disk and as a video row whose title
 // and studio come from its file tags.
 func renameServer(t *testing.T, token string) *renameFixture {
+	t.Helper()
+	return renameServerMapped(t, token, renameMapping)
+}
+
+const renameMapping = "fields:\n" +
+	"  - canonical: title\n    label: Title\n    sources: [file:title]\n" +
+	"  - canonical: studio\n    label: Studio\n    sources: [Publisher, tmdb:studio]\n" +
+	"  - canonical: actors\n    label: Actors\n    sources: [Artist, Performer]\n" +
+	"  - canonical: release_date\n    sources: [Year]\n" +
+	"  - canonical: edition\n    sources: [Edition]\n" +
+	"  - canonical: part\n    sources: [PartNumber, DiskNumber]\n"
+
+func renameServerMapped(t *testing.T, token, yaml string) *renameFixture {
 	t.Helper()
 	dir := t.TempDir()
 	database, err := db.Open(filepath.Join(dir, "test.db"))
@@ -46,13 +61,6 @@ func renameServer(t *testing.T, token string) *renameFixture {
 	r := repo.New(database)
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	mpath := filepath.Join(dir, "metadata-mappings.yaml")
-	yaml := "fields:\n" +
-		"  - canonical: title\n    label: Title\n    sources: [file:title]\n" +
-		"  - canonical: studio\n    label: Studio\n    sources: [Publisher, tmdb:studio]\n" +
-		"  - canonical: actors\n    label: Actors\n    sources: [Artist, Performer]\n" +
-		"  - canonical: release_date\n    sources: [Year]\n" +
-		"  - canonical: edition\n    sources: [Edition]\n" +
-		"  - canonical: part\n    sources: [PartNumber, DiskNumber]\n"
 	if err := os.WriteFile(mpath, []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +86,7 @@ func renameServer(t *testing.T, token string) *renameFixture {
 	if err := os.MkdirAll(lib, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	f := &renameFixture{srv: srv, r: r, lib: lib, ids: map[string]int64{}, kick: kick, sqldb: database}
+	f := &renameFixture{srv: srv, r: r, lib: lib, ids: map[string]int64{}, kick: kick, sqldb: database, h: h, maps: store}
 	seed := func(file, title, studio string) {
 		path := filepath.Join(lib, file)
 		if err := os.WriteFile(path, []byte(file), 0o644); err != nil {

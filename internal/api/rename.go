@@ -16,6 +16,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"holodex/internal/mapping"
 	"holodex/internal/model"
 	"holodex/internal/rename"
 	"holodex/internal/repo"
@@ -141,6 +142,10 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 	if err != nil {
 		return nil, err
 	}
+	before, err := h.repo.NamesBeforeRename(ctx)
+	if err != nil {
+		return nil, err
+	}
 	locks, err := h.repo.FileNameStates(ctx)
 	if err != nil {
 		return nil, err
@@ -184,8 +189,11 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 		rows := enr[v.ID]
 		fs, _ := h.mergePromotions(ctx, model.EnrichEntityVideo, fields, rows)
 		fs = h.mergeClaims(ctx, model.EnrichEntityVideo, fs)
-		resolved := resolver.Resolve(v, extra[v.ID], injectFilmSources(enrichmentFromRows(rows), films[v.ID]),
-			curationFromRows(cur[v.ID]), fs, h.resolveOptions(decisionsFromRows(dec[v.ID])))
+		fs, enriched := withNameMarkers(fs, injectFilmSources(enrichmentFromRows(rows), films[v.ID]), v.FilePath, before[v.ID])
+		resolve := func(v *model.Video) []resolver.ResolvedField {
+			return resolver.Resolve(v, extra[v.ID], enriched, curationFromRows(cur[v.ID]), fs, h.resolveOptions(decisionsFromRows(dec[v.ID])))
+		}
+		resolved := resolve(v)
 		vals := renameValues(resolved, rows, providers)
 		if people, ok := vals[rename.TokPeople]; ok {
 			ids := newPersonCredits(personExternalIDsFromRows(rows), extOwners)
@@ -209,10 +217,49 @@ func (h *Handlers) loadRenameState(ctx context.Context, only map[int64]bool) (*r
 		if fr, ok := last[v.ID]; ok {
 			in.Last = &rename.Record{NewName: fr.NewName, TokenValues: fr.TokenValues}
 		}
-		st.inputs = append(st.inputs, in)
 		st.titles[v.ID] = firstResolvedValue(resolved, "title")
+		// A title the owner chose, or a provider's, is a title even on an untagged file.
+		if rename.TitleFromFileName(v) && strings.EqualFold(st.titles[v.ID], v.Title) {
+			in.Untitled = func(title string) rename.Values {
+				titled := *v
+				titled.Title = title
+				out := maps.Clone(vals)
+				out[rename.TokTitle] = resolvedValues(resolve(&titled), "title")
+				return out
+			}
+		}
+		st.inputs = append(st.inputs, in)
 	}
 	return st, nil
+}
+
+// nameMarkerSource is the namespace the plan resolves a file name's own markers under.
+const nameMarkerSource = "file-name"
+
+// withNameMarkers makes an edition or part marker in the file's name the last source of its field,
+// so a rename keeps it when nothing else has a value (P0-16), whatever the field mapping lists. before
+// is the name the file came with, "" when Holodex never renamed it.
+func withNameMarkers(fields []mapping.Field, enr resolver.Enrichment, path, before string) ([]mapping.Field, resolver.Enrichment) {
+	markers := rename.OwnMarkers(path, before)
+	if len(markers) == 0 {
+		return fields, enr
+	}
+	if enr == nil {
+		enr = resolver.Enrichment{}
+	}
+	enr[nameMarkerSource] = map[string][]string{}
+	fields = slices.Clone(fields)
+	for field, value := range markers {
+		enr[nameMarkerSource][field] = []string{value}
+		src := mapping.Source{Namespace: nameMarkerSource, Key: field}
+		i := slices.IndexFunc(fields, func(f mapping.Field) bool { return strings.EqualFold(f.Canonical, field) })
+		if i < 0 {
+			fields = append(fields, mapping.Field{Canonical: field, ParsedSources: []mapping.Source{src}})
+			continue
+		}
+		fields[i].ParsedSources = append(slices.Clone(fields[i].ParsedSources), src)
+	}
+	return fields, enr
 }
 
 // renameValues collects a video's raw token values. An identity token takes only a confirmed
@@ -297,6 +344,19 @@ func (h *Handlers) RenameTemplateSet() ([]*rename.Template, string, []string) {
 	}
 	_, list := h.renameTemplates()
 	return list, h.renameDelimiter(), h.RenameProviders()
+}
+
+// NameReader reads file names for extraction (F86 P0-11).
+func (h *Handlers) NameReader() *rename.NameReader {
+	return &rename.NameReader{Repo: h.repo, Current: h.RenameTemplateSet, Characters: h.renameCharacters,
+		TagValues: func(ctx context.Context, v *model.Video, extra []model.ExtraMetadata) func(string) rename.Values {
+			values := h.fileValuer(ctx)
+			return func(title string) rename.Values {
+				titled := *v
+				titled.Title = title
+				return values(&titled, extra)
+			}
+		}}
 }
 
 // planRowView is one plan row on the wire. Owner-only: it carries file names.

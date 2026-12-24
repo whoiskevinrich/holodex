@@ -82,11 +82,7 @@ func (h *Handlers) renameNames(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	values, err := h.fileValuer(r.Context())
-	if err != nil {
-		h.fail(w, "rename names", err)
-		return
-	}
+	values := h.fileValuer(r.Context())
 	delimiter, chars := h.renameDelimiter(), h.renameCharacters()
 	out := make([]namesResult, len(body.Files))
 	for i, f := range body.Files {
@@ -96,7 +92,11 @@ func (h *Handlers) renameNames(w http.ResponseWriter, r *http.Request) {
 		}
 		ex := metadata.FromTags(f.Filename, f.Tags, f.Matroska)
 		n, err := rename.NameFile(list, delimiter, chars, f.Filename, func(untitled string) (rename.Values, error) {
-			return values(ex, untitled)
+			v := &model.Video{Title: ex.Title}
+			if strings.TrimSpace(v.Title) == "" {
+				v.Title = untitled
+			}
+			return rename.LibraryNames(r.Context(), h.repo, values(v, ex.Extra))
 		})
 		if err != nil {
 			h.fail(w, "rename names", err)
@@ -109,60 +109,11 @@ func (h *Handlers) renameNames(w http.ResponseWriter, r *http.Request) {
 }
 
 // fileValuer returns a function that resolves a file's token values as the plan would once it is
-// scanned: the file layer alone, with no enrichment, curation or decisions, and each studio and
-// person by their canonical name. A file with no title tag takes the title untitled.
-func (h *Handlers) fileValuer(ctx context.Context) (func(ex metadata.Extracted, untitled string) (rename.Values, error), error) {
-	studioName, err := h.libraryStudioNamer(ctx)
-	if err != nil {
-		return nil, err
-	}
-	people, err := h.repo.EntityNames(ctx, model.EnrichEntityPerson)
-	if err != nil {
-		return nil, err
-	}
+// scanned: the file layer alone, with no enrichment, curation or decisions, as the tags spell them.
+func (h *Handlers) fileValuer(ctx context.Context) func(v *model.Video, extra []model.ExtraMetadata) rename.Values {
 	fields, _ := h.mergePromotions(ctx, model.EnrichEntityVideo, h.mappings.Current().Fields(), nil)
 	fields = h.mergeClaims(ctx, model.EnrichEntityVideo, fields)
-
-	return func(ex metadata.Extracted, untitled string) (rename.Values, error) {
-		v := &model.Video{Title: ex.Title}
-		if strings.TrimSpace(v.Title) == "" {
-			v.Title = untitled
-		}
-		vals := renameValues(resolver.Resolve(v, ex.Extra, nil, nil, fields, h.resolveOptions(nil)), nil, nil)
-		if studios := vals[rename.TokStudio]; len(studios) > 0 {
-			name, err := studioName(nil, studios[0])
-			if err != nil {
-				return nil, err
-			}
-			vals[rename.TokStudio] = []string{name}
-		}
-		// A cast of more names than a file name has bytes is too long whatever they are called.
-		if cast := vals[rename.TokPeople]; len(cast) > 0 && len(cast) <= rename.MaxNameBytes {
-			if vals[rename.TokPeople], err = h.libraryPeople(ctx, people, cast); err != nil {
-				return nil, err
-			}
-		}
-		return vals, nil
-	}, nil
-}
-
-// libraryPeople is canonicalPeople for a file with no links yet: the people its cast would link to.
-func (h *Handlers) libraryPeople(ctx context.Context, names map[int64]string, cast []string) ([]string, error) {
-	var linked []model.Person
-	var ids []int64
-	for _, c := range cast {
-		id, ok, err := h.repo.LookupEntityIDByName(ctx, model.EnrichEntityPerson, c)
-		if err != nil {
-			return nil, err
-		}
-		if ok && names[id] != "" {
-			linked = append(linked, model.Person{ID: id, Name: names[id]})
-			ids = append(ids, id)
-		}
+	return func(v *model.Video, extra []model.ExtraMetadata) rename.Values {
+		return renameValues(resolver.Resolve(v, extra, nil, nil, fields, h.resolveOptions(nil)), nil, nil)
 	}
-	aliases, err := h.repo.AliasesForEntities(ctx, model.EnrichEntityPerson, ids)
-	if err != nil {
-		return nil, err
-	}
-	return canonicalPeople(cast, linked, aliases, newPersonCredits(nil, nil)), nil
 }

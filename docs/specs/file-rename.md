@@ -303,9 +303,23 @@ owner's filename patterns come first and the rename templates are tried only whe
   Today Holodex reads one provider's id marker back from a path; this feature reads every identity
   token a template can write.
 - The disambiguator ` {hx-<id>}` is removed before a name is parsed and never becomes a value.
-- With no rename record (a new import, or a library rebuilt from scratch), parsing behaves exactly as
-  it does today for every name an existing filename pattern fits. A name none of them fits is then
-  tried against the rename templates, so a rebuilt library still reads its Holodex-written names.
+- With no rename record (a new import, or a library rebuilt from scratch), a name is parsed with the
+  owner's filename patterns, and one none of them fits is then tried against the rename templates, so
+  a rebuilt library still reads its Holodex-written names.
+- **With no rename record, the file's own tags are the echo baseline** (decided 2026-12-24). A parsed
+  value is ignored when it equals what the file's own tag would have put in the name: the tag as
+  spelled, after the character table (P0-4), or by the canonical name of the studio or person it
+  names. Letter case doesn't count. Everything else is a filename value as before.
+  - Given a file tagged with artist `P!nk` and named `Loud (Pnk).mp4`, no person `Pnk` is created. With
+    `Star Wars: Episode IV` as its title tag and `Star Wars- Episode IV` in its name, the tag is never
+    overwritten.
+  - Given `Loud (Pnk, Ada Lovelace).mp4` with only `P!nk` tagged, the filename value is the whole cast,
+    `P!nk` and `Ada Lovelace`, with the tag's own spelling for the echo.
+  - A file whose whole name is what the templates give for its tags holds only echoes, however one of
+    the owner's own patterns would read it. An edition or part marker no tag has is still a value.
+  - In a file with no title tag whose other values are all echoes, the title read from the name is
+    that name again. It stays available as a filename value for the title, but it isn't sent to review
+    or written to the file.
 
 **P0-12. The drift review queue.** The owner sees every out-of-date video with its current name and
 its desired name, and can apply any of them (Manual mode and above). A drifted name is also fixed
@@ -348,6 +362,16 @@ only answers: it doesn't record the files, rename them, or check whether a name 
   - Otherwise, if there are other values to add and the current name already reads as more than a
     title, it is refused. Without this, correcting the studio on `[Acme] junk_rip_01` would give
     `[Acme Films] [Acme] junk_rip_01`. An edition or part marker doesn't count as more than a title.
+- **The plan treats an imported file the same way** (decided 2026-12-24), so a file named from its tags
+  before import has no rename proposed after it. The two rules above, for a marker and for a file with
+  no title tag, apply in the plan too, with these differences:
+  - A title the owner chose, or one from a provider, counts as a title. A title tag spelled exactly
+    like the file's name can't be told apart from a missing one.
+  - A name that already holds other values is planned as having no fitting template, because the video
+    has no usable title.
+  - The owner's choice for the edition or part wins over a marker, including choosing none.
+  - In a file Holodex has renamed, only a marker the file came with is kept. One Holodex wrote from a
+    value goes when the value does.
 - A refusal names the token and the value that caused it. When no template fits there is no such
   value, and the answer says only that.
 

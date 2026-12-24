@@ -2,6 +2,7 @@ package rename
 
 import (
 	"errors"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -64,36 +65,23 @@ func NameFile(list []*Template, delimiter string, chars Characters, current stri
 		return out, nil
 	}
 
-	ext := filepath.Ext(current)
-	n, buildErr := Build(list, v, delimiter, chars, ext)
+	n, buildErr := Build(list, v, delimiter, chars, filepath.Ext(current))
+	if out.TitleFromName {
+		if n, buildErr, err = checkUntitled(list, delimiter, chars, current, untagged, n, buildErr, values); err != nil {
+			return FileName{}, err
+		}
+	}
 	out.Name = n.Name
 	if n.Name == current {
 		out.Reason = ReasonAlreadyNamed
 		return out, nil
 	}
-	if out.TitleFromName {
-		parsed, _, ok := ReadBack(list, untagged, delimiter)
-		if title := firstValue(parsed[TokTitle]); ok && title != "" {
-			pv, err := values(title)
-			if err != nil {
-				return FileName{}, err
-			}
-			if pn, err := Build(list, pv, delimiter, chars, ext); err == nil && pn.Name == current {
-				out.Reason, out.Name = ReasonAlreadyNamed, current
-				return out, nil
-			}
-		}
-		// Adding values to a name that already holds some would repeat or contradict them. A marker
-		// doesn't count: it is already lifted out of the title.
-		if tok := firstOtherToken(parsed); ok && tok != "" && firstOtherToken(n.Written) != "" {
-			out.Reason, out.Name = ReasonOtherValues, ""
-			out.Token, out.Cause, out.Parsed = tok, parsed[tok], parsed
-			return out, nil
-		}
-	}
 
 	var rb *ReadBackError
+	var other *otherValuesError
 	switch {
+	case errors.As(buildErr, &other):
+		out.Reason, out.Token, out.Cause, out.Parsed = ReasonOtherValues, other.token, other.parsed[other.token], other.parsed
 	case buildErr == nil:
 		out.Reason = ReasonWillRename
 	case errors.Is(buildErr, ErrNoTemplate):
@@ -106,6 +94,54 @@ func NameFile(list []*Template, delimiter string, chars Characters, current stri
 		out.Token, out.Cause = badNameCause(n, buildErr)
 	}
 	return out, nil
+}
+
+// otherValuesError refuses to add values to a name that already holds some.
+type otherValuesError struct {
+	token  string
+	parsed map[string][]string
+}
+
+func (e *otherValuesError) Error() string { return "the name already contains other values" }
+
+// checkUntitled settles the name n built for a file with no title tag from its own name without
+// markers, untagged (P0-16). A current name that is what the templates give for the title read back
+// from it stays. A name that already holds other values is refused, because adding values would
+// repeat or contradict them; a marker doesn't count, as it is already lifted out of the title.
+func checkUntitled(list []*Template, delimiter string, chars Characters, current, untagged string, n Name, buildErr error,
+	values func(title string) (Values, error)) (Name, error, error) {
+	if n.Name == current {
+		return n, buildErr, nil
+	}
+	parsed, _, ok := ReadBack(list, untagged, delimiter)
+	if !ok {
+		return n, buildErr, nil
+	}
+	if title := firstValue(parsed[TokTitle]); title != "" {
+		v, err := values(title)
+		if err != nil {
+			return Name{}, nil, err
+		}
+		if pn, err := Build(list, v, delimiter, chars, filepath.Ext(current)); err == nil && pn.Name == current {
+			return pn, nil, nil
+		}
+	}
+	if tok := firstOtherToken(parsed); tok != "" && firstOtherToken(n.Written) != "" {
+		return Name{}, &otherValuesError{tok, parsed}, nil
+	}
+	return n, buildErr, nil
+}
+
+// OwnMarkers returns the edition and part markers in a file's name that Holodex didn't put there: in a
+// file it has renamed, only one the file came with, before being its name then. A marker Holodex
+// wrote from a tag goes when the tag does.
+func OwnMarkers(path, before string) map[string]string {
+	_, markers := extract.LiftMarkers(stem(path))
+	if before != "" {
+		_, original := extract.LiftMarkers(stem(before))
+		maps.DeleteFunc(markers, func(f, v string) bool { return original[f] != v })
+	}
+	return markers
 }
 
 func firstValue(vals []string) string {
