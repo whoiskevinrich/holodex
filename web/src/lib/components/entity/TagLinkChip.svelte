@@ -67,7 +67,7 @@
 					</svg>
 				</span>
 			{/if}
-			<span>{tag.name}{#if glyph}<span class="sr-only">, {glyph.label}</span>{/if}</span>
+			<span class="wrap-anywhere">{tag.name}{#if glyph}<span class="sr-only">, {glyph.label}</span>{/if}</span>
 		</a>
 		<span class="curation-actions ml-0.5 inline-flex items-center">
 			<button
@@ -87,7 +87,7 @@
 {:else}
 	<a
 		href={`/tags/${tag.id}`}
-		class="rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink hover:text-accent focus-visible:text-accent"
+		class="wrap-anywhere rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink hover:text-accent focus-visible:text-accent"
 	>
 		{tag.name}
 	</a>

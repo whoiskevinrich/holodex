@@ -7994,7 +7994,7 @@ Spec [person-tags.md](specs/person-tags.md). Risks, highest first:
 
 | # | File | Case |
 |---|---|---|
-| W1 | `TagEditor.svelte.test.ts` | Visitor chips; add, refusals, near-miss swap; focus after a removal and after Done; 8 at rest, **+N more**, **Show less** (focus stays on the button), all while adding; no limit on the video page; "3 people" in a suggestion (risks 4, 5) |
+| W1 | `TagEditor.svelte.test.ts` | Visitor chips; add, refusals (the list closes so the reason shows), near-miss swap; focus after a removal and after Done; 8 at rest, **+N more**, **Show less** (focus stays on the button), all while adding; no limit on the video page; "3 people" in a suggestion (risks 4, 5) |
 | W2 | `people/[id]/page.svelte.test.ts` | Tags above the bio; no column for a visitor with neither; owner's empty state; a removal re-reads the person only; moving to another person closes the form and drops a reload still on its way |
 | W3 | `tags/[id]/page.svelte.test.ts` | People count and section, the owner's hidden-video notes first, nothing with no people |
 | W4 | `tags/page.svelte.test.ts` | People beside a 0 on a chip, a poster and a table row; none beside a real count |
@@ -8005,11 +8005,12 @@ Spec [person-tags.md](specs/person-tags.md). Risks, highest first:
 ### 55.3 QA
 
 `[agent]` on the stress fixture, beside the mockup: the person header as owner and visitor, with more
-than 8 tags, the suggestion list open, no bio, and at phone width; the tag page; `/tags`; the delete
+than 8 tags, a 200-character tag name with no spaces, the suggestion list open, a refused name, no
+bio, and at phone width; the tag page; `/tags`; the delete
 dialog; the video page's tag form. `[human]`: compare the built pages with the mockup.
 
 ### 55.4 Standing gaps
 
 - The harness loads no `app.css`, so nothing automated checks that the suggestion list isn't clipped by
-  the header; that is live QA.
+  the header, or that a long tag name wraps inside its chip; that is live QA.
 - Merge prompts on the duplicates, category and alias mounts have no test of their own beyond W7.

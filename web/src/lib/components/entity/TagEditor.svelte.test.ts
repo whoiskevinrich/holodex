@@ -84,6 +84,25 @@ describe('TagEditor', () => {
 		await expect.element(screen.getByText('already a category')).toBeInTheDocument();
 	});
 
+	it('closes the suggestion list on a refusal, so it never covers the reason', async () => {
+		const { screen, attach } = await mount([]);
+		await screen.getByRole('button', { name: '+ Add tag' }).click();
+		const input = screen.getByRole('combobox', { name: 'Add a tag' });
+		const list = screen.getByRole('listbox', { name: 'Existing tags' });
+		await userEvent.type(input, 'hd');
+		await expect.element(list).toBeInTheDocument();
+
+		attach.mockRejectedValueOnce(new ApiError(409, '/people/7/tags', 'already a category'));
+		await userEvent.keyboard('{Enter}');
+		await expect.element(screen.getByText('already a category')).toBeInTheDocument();
+		await expect.element(list).not.toBeInTheDocument();
+		await expect.element(input).toHaveFocus();
+
+		// Correcting the text brings the suggestions back.
+		await userEvent.keyboard('r');
+		await expect.element(list).toBeInTheDocument();
+	});
+
 	it('offers a look-alike, and Use existing swaps onto it', async () => {
 		const look: EntityRef = { id: 50, name: 'stand up', people_count: 3 };
 		api.nearMiss.mockResolvedValueOnce({ near_miss: look });
