@@ -93,6 +93,20 @@ func (r *Repo) LatestDoneRenames(ctx context.Context) (map[int64]FileRename, err
 	return out, nil
 }
 
+// NamesBeforeRename returns, for each video Holodex has renamed, the name it had before the first rename.
+func (r *Repo) NamesBeforeRename(ctx context.Context) (map[int64]string, error) {
+	rows, err := r.queryRenames(ctx, `SELECT `+renameCols+` FROM file_renames
+		WHERE id IN (SELECT MIN(id) FROM file_renames WHERE state = 'done' GROUP BY video_id)`)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]string, len(rows))
+	for _, fr := range rows {
+		out[fr.VideoID] = fr.OldName
+	}
+	return out, nil
+}
+
 // LatestDoneRename returns one video's latest done rename, or nil when it has none.
 func (r *Repo) LatestDoneRename(ctx context.Context, videoID int64) (*FileRename, error) {
 	fr, err := scanRename(r.db.QueryRowContext(ctx, `SELECT `+renameCols+` FROM file_renames

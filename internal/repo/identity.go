@@ -123,6 +123,20 @@ func (r *Repo) LookupEntityIDByName(ctx context.Context, entityType, name string
 	return 0, false, nil
 }
 
+// CanonicalName is the name of the entity a spelling means, by its name or an alias; a spelling that
+// means none comes back unchanged.
+func (r *Repo) CanonicalName(ctx context.Context, entityType, name string) (string, error) {
+	id, ok, err := r.LookupEntityIDByName(ctx, entityType, name)
+	if err != nil || !ok {
+		return name, err
+	}
+	canonical, ok, err := r.QueryNameOf(ctx, entityType, id)
+	if err != nil || !ok {
+		return name, err
+	}
+	return canonical, nil
+}
+
 // resolveOrCreateByName resolves a name to an entity id for person / studio / tag,
 // creating the entity if absent (F43, ADR-061). Resolution order (RD3): external-id
 // (studio ADR-054, person ADR-055/F32) → canonical nameKey → alias key → create.

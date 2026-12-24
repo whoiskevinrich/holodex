@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+
+	"holodex/internal/extract"
 )
 
 // Plan reasons (P0-7, P1-1). Each video has exactly one.
@@ -38,9 +40,11 @@ type Input struct {
 	ID     int64
 	Path   string
 	Values Values
-	Locked bool
-	Held   bool
-	Last   *Record // nil when Holodex never named the file
+	// Untitled is set when the title is only the file's name: it gives the values with another title.
+	Untitled func(title string) Values
+	Locked   bool
+	Held     bool
+	Last     *Record // nil when Holodex never named the file
 }
 
 // Change is one token whose value differs from the one Holodex last wrote (P0-12).
@@ -101,7 +105,7 @@ func Plan(list []*Template, delimiter string, chars Characters, inputs []Input, 
 	for i, in := range inputs {
 		cur := filepath.Base(in.Path)
 		row := Row{VideoID: in.ID, Path: in.Path, Current: cur, Template: -1}
-		n, err := Build(list, in.Values, delimiter, chars, filepath.Ext(cur))
+		n, err := in.build(list, delimiter, chars)
 		row.Written = n.Written
 		if n.Name != "" {
 			row.Name, row.Template = n.Name, n.Index
@@ -176,6 +180,30 @@ func Plan(list []*Template, delimiter string, chars Characters, inputs []Input, 
 		}
 	}
 	return rows
+}
+
+// build gives the video's desired name. A file with no title tag follows the names endpoint's rule
+// (P0-16), so its name is never repeated inside itself. A name that already holds other values has no
+// usable title, so no template fits, unless the name was refused anyway: then that reason stands.
+func (in Input) build(list []*Template, delimiter string, chars Characters) (Name, error) {
+	plain, plainErr := Build(list, in.Values, delimiter, chars, filepath.Ext(in.Path))
+	if in.Untitled == nil {
+		return plain, plainErr
+	}
+	bare := StripDisambiguator(stem(in.Path)) // collisions are settled later
+	untagged, _ := extract.LiftMarkers(bare)
+	ext := filepath.Ext(in.Path)
+	n, buildErr := Build(list, in.Untitled(untagged), delimiter, chars, ext)
+	n, buildErr, _ = checkUntitled(list, delimiter, chars, bare+ext, untagged, n, buildErr,
+		func(title string) (Values, error) { return in.Untitled(title), nil })
+	var other *otherValuesError
+	if !errors.As(buildErr, &other) {
+		return n, buildErr
+	}
+	if plainErr != nil {
+		return plain, plainErr
+	}
+	return Name{}, ErrNoTemplate
 }
 
 // Unmasked is the row a locked or held video would have without its lock or held original: whether

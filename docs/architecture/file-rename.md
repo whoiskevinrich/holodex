@@ -195,6 +195,11 @@ provider whose namespace they name as an identity hint
 [security-perimeter.md](security-perimeter.md#rename-names-metadata-becomes-a-path-component-only-through-one-builder).
 The ` {hx-<id>}` disambiguator is stripped first.
 
+What a parsed value is compared with, to tell an echo from a new value, depends on the video: the
+journal's recorded values when it has a rename record, else the file's own tags put through the same
+character table and canonical names as a render. The tag comparison happens once, at extraction, so an
+echo never reaches the filename shadow store and no reader downstream has to know about it.
+
 **Rejected:** rendering with the provider search-pattern renderer
 ([metadata-providers.md](metadata-providers.md)). Its optional-token grammar has no inverse, and
 here "the first template that fits" already plays the role of optional tokens.

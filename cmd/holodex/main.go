@@ -483,7 +483,7 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 		Mappings: mappings,
 		Patterns: patterns,
 		// F86: names Holodex wrote read back with their templates; echoes are not new values.
-		Names: &rename.NameReader{Repo: repository, Current: handlers.RenameTemplateSet},
+		Names: handlers.NameReader(),
 		Store: repository,
 		Deps: extract.Deps{
 			Resolver:         repository,
