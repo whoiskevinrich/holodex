@@ -161,7 +161,7 @@ func (s *Server) register(m *mcpserver.MCPServer) {
 	), s.listPeople)
 
 	m.AddTool(mcp.NewTool("list_tags",
-		mcp.WithDescription("List tags with their video counts, optionally filtered by a name substring."),
+		mcp.WithDescription("List tags with how many videos (video_count) and people (people_count) have each, optionally filtered by a name substring."),
 		mcp.WithString("query", mcp.Description("Case-insensitive name substring filter")),
 		mcp.WithString("sort", mcp.Description("Sort order"), mcp.Enum("name", "count"), mcp.DefaultString("name")),
 	), s.listTags)
@@ -323,7 +323,7 @@ func (s *Server) listTags(ctx context.Context, req mcp.CallToolRequest) (*mcp.Ca
 		return nil, err
 	}
 	counts := mapSlice(tags, func(t model.Tag) namedCount {
-		return namedCount{ID: t.ID, Ref: model.Ref(model.KindTag, t.ID), Name: t.Name, VideoCount: t.VideoCount}
+		return namedCount{ID: t.ID, Ref: model.Ref(model.KindTag, t.ID), Name: t.Name, VideoCount: t.VideoCount, PeopleCount: &t.PeopleCount}
 	})
 	return jsonResult(filterNamed(counts, req.GetString("query", "")))
 }
@@ -378,6 +378,8 @@ type namedCount struct {
 	Ref        string `json:"ref"`
 	Name       string `json:"name"`
 	VideoCount int    `json:"video_count"`
+	// PeopleCount is set by list_tags only, 0 included; nil keeps it out of list_people.
+	PeopleCount *int `json:"people_count,omitempty"`
 }
 
 type videoDetail struct {

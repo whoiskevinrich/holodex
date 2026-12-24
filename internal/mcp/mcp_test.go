@@ -350,6 +350,30 @@ func TestListPeopleAndTags(t *testing.T) {
 	}
 }
 
+// list_tags counts people as well as videos, and says 0 rather than leaving a count out;
+// list_people has no such field.
+func TestListTagsCountsPeople(t *testing.T) {
+	s, r := newTestServer(t)
+	seed(t, r, "/m/a.mkv", "A", 60, 1920, []string{"Alice"}, []string{"nature"})
+	alice, ok, err := r.PersonIDByName(context.Background(), "Alice")
+	if err != nil || !ok {
+		t.Fatalf("find Alice: ok=%v err=%v", ok, err)
+	}
+	if _, err := r.AttachTagToPerson(context.Background(), alice, "comedian"); err != nil {
+		t.Fatal(err)
+	}
+
+	want := `[{"id":2,"ref":"tag:2","name":"comedian","video_count":0,"people_count":1},` +
+		`{"id":1,"ref":"tag:1","name":"nature","video_count":1,"people_count":0}]`
+	if got := resultText(t, call(t, s.listTags, nil)); got != want {
+		t.Errorf("list_tags = %s\nwant %s", got, want)
+	}
+	want = `[{"id":1,"ref":"person:1","name":"Alice","video_count":1}]`
+	if got := resultText(t, call(t, s.listPeople, nil)); got != want {
+		t.Errorf("list_people = %s\nwant %s", got, want)
+	}
+}
+
 // get_video takes the `video:N` reference every result carries as well as a
 // bare id; a foreign kind is rejected naming the expected one (F60 RD1).
 func TestGetVideoAcceptsRef(t *testing.T) {
