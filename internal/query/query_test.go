@@ -94,6 +94,7 @@ var corpus = []string{
 	"a b OR c", "-a b", "-(a OR b)", "-(a b)", "--a", `"or" "AND" "-x" "a:b"`,
 	"tag:12 person:3 studio:4 category:5 resolution:4K year:2001 year:1990..1999 duration:>=30s",
 	"matched:provider-1 OR -matched:any", `tag:"2001"`, "(a OR (b c)) d", "é ü 中文",
+	"duration:20000 duration:<1000000h", // over a million seconds
 }
 
 // Q2: parse → print → parse gives an equal tree, and printing is idempotent.
@@ -111,10 +112,11 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// Q3: never panics; anything that parses round-trips. It parses against a catalogue with
-// Person fields, so `person:( … )` brackets are fuzzed too (§42 Q6).
+// Q3: never panics; anything that parses round-trips. Canonical text is re-read as a stored
+// definition, since it can be longer than a typed query may be (Q4). It parses against a
+// catalogue with Person fields, so `person:( … )` brackets are fuzzed too (§42 Q6).
 func FuzzParse(f *testing.F) {
-	for _, s := range corpus {
+	for _, s := range append([]string{growing()}, corpus...) {
 		f.Add(s)
 	}
 	for _, s := range []string{
@@ -131,7 +133,7 @@ func FuzzParse(f *testing.F) {
 			return
 		}
 		once := q.String()
-		q2, err := ParseWith(once, personTestFields)
+		q2, err := ParseStored(once, personTestFields)
 		if err != nil {
 			t.Fatalf("%q printed as %q, which doesn't parse: %v", in, once, err)
 		}
@@ -192,6 +194,44 @@ func TestCaps(t *testing.T) {
 		if _, err := Parse(in); err != nil {
 			t.Errorf("%d-byte input at the cap refused: %v", len(in), err)
 		}
+	}
+}
+
+// growing is a query under MaxBytes whose canonical text is over it: 100 hours prints as
+// 360000 seconds, three bytes longer each time.
+func growing() string {
+	return strings.TrimSpace(strings.Repeat("duration:100h ", MaxConditions))
+}
+
+// Q4: a query whose canonical text is over the cap is refused where that text is made,
+// since a URL carrying it would be refused as typed. A definition already saved still reads,
+// and has a cap of its own.
+func TestCapOnCanonicalText(t *testing.T) {
+	in := growing()
+	q := mustParse(t, in)
+	once := q.String()
+	if len(in) > MaxBytes || len(once) <= MaxBytes {
+		t.Fatalf("fixture: %d bytes typed, %d canonical; want the cap between them", len(in), len(once))
+	}
+	err := q.Canonicalize(context.Background(), newStub())
+	if err == nil {
+		t.Fatalf("%d bytes of canonical text accepted", len(once))
+	}
+	if e := asErr(t, err); e.Code != CodeTooLong || e.Start != 0 || e.End != len(in) {
+		t.Errorf("refusal = %+v, want %s over the whole query", e, CodeTooLong)
+	}
+	stored, err := ParseStored(once, nil)
+	if err != nil {
+		t.Fatalf("stored definition of %d bytes: %v", len(once), err)
+	}
+	if stored.String() != once {
+		t.Errorf("stored definition reprints as %q", stored.String())
+	}
+	if _, err := ParseStored(strings.Repeat("a", MaxStoredBytes), nil); err != nil {
+		t.Errorf("stored definition at its cap refused: %v", err)
+	}
+	if _, err := ParseStored(strings.Repeat("a", MaxStoredBytes+1), nil); err == nil || asErr(t, err).Code != CodeTooLong {
+		t.Errorf("stored definition past its cap: %v, want %s", err, CodeTooLong)
 	}
 }
 
