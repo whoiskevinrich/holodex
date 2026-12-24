@@ -7989,13 +7989,14 @@ Spec [person-tags.md](specs/person-tags.md). Risks, highest first:
 | L6 | `internal/repo` `TestPersonTags_CountsAndPeopleOfATag`, `_CountedOnMergePrompts`: exact tag for the count, child tags for the list, hidden people | risks 3, 5 |
 | L7 | `internal/api` `TestPersonTagEndpoints`: a visitor's add and remove are refused and change nothing; status codes | risk 3 |
 | L8 | `internal/api` `TestTagPeople`, `TestPersonTagsLeaveVideoReadsAlone` | risks 1, 3 |
+| L9 | `internal/mcp` `TestListTagsCountsPeople`: `list_tags` counts people, 0 included; `list_people` is unchanged | risk 5 |
 
 ### 55.2 Frontend (`cd web && npm run test`)
 
 | # | File | Case |
 |---|---|---|
 | W1 | `TagEditor.svelte.test.ts` | Visitor chips; add, refusals (the list closes so the reason shows), near-miss swap; focus after a removal and after Done; 8 at rest, **+N more**, **Show less** (focus stays on the button), all while adding; no limit on the video page; "3 people" in a suggestion (risks 4, 5) |
-| W2 | `people/[id]/page.svelte.test.ts` | Tags above the bio; no column for a visitor with neither; owner's empty state; a removal re-reads the person only; moving to another person closes the form and drops a reload still on its way |
+| W2 | `people/[id]/page.svelte.test.ts` | Tags above the bio; no column for a visitor with neither; owner's empty state; a removal re-reads the person only; moving to another person closes the form and drops a reload still on its way; the banner's fade paints over the photo and under the header, and not at phone width |
 | W3 | `tags/[id]/page.svelte.test.ts` | People count and section, the owner's hidden-video notes first, nothing with no people |
 | W4 | `tags/page.svelte.test.ts` | People beside a 0 on a chip, a poster and a table row; none beside a real count |
 | W5 | `PeopleGrid.svelte.test.ts` | 24, then **Show all N** with focus on the first person revealed |

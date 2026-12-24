@@ -34,10 +34,8 @@ architecture decision — this is a pure display-markup consolidation. Per the p
 change-routing table this is a UX/component change → `/design-handoff` + `/testing-strategy`
 only. Mirrors [HOLODEX-290's `StudioLinkCard`](studio-link-card-handoff.md) precedent exactly.
 
-**People details is explicitly out of scope.** `Person` has no tags relation today (no
-`person_tags` table, no `Tags` field on the `Person` struct) — wiring tags onto People would be
-a new backend capability requiring its own spec/ADR, not a display refactor. Tracked separately
-in the backlog (HOLODEX-39) if/when that feature is built.
+**People details is explicitly out of scope here.** A person's own tags came later and use the same
+chip: [person-tags-handoff.md](person-tags-handoff.md) (HOLODEX-39).
 
 ![Before/after of the three inconsistent tag chip styles, the unified TagLinkChip across all three skins in both variants, its provenance/busy/hover states, and the unchanged call-site surroundings](tag-link-chip-mockup.svg)
 

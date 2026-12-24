@@ -76,6 +76,10 @@ tag's page. Only the owner can change them.
 people, the people are counted beside it: "0 · 3 people". This is for everyone, not only the owner. The
 number counts people who have that exact tag, as the video count beside it does.
 
+- [ ] People the People list hides aren't counted. A tag held only by hidden people shows a plain 0, and the
+      owner still sees them counted when deleting it (P0-8).
+- [ ] The tag list that AI tools read gives the people count for every tag, 0 included.
+
 **P0-6 Nothing about videos changes.** After any person tag is added or removed:
 
 - [ ] `tag:` search, the tag filter and smart playlists return the same videos.

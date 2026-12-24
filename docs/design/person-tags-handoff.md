@@ -33,7 +33,7 @@ A tag used only by people says so wherever it would show a bare 0.
 | `entity/TagEditor.svelte` (**new**) | The chips, `+ Add tag`, the open form, the near-miss offer and the error line, moved out of `media/[id]/+page.svelte`. Takes the tags, `isOwner`, attach and detach functions, and an optional `limit` (D2). The caller keeps the heading and the chip order |
 | `media/[id]/+page.svelte` | Uses `TagEditor` with no `limit`. **Looks and behaves exactly as today** |
 | `people/[id]/+page.svelte` | Mounts `TagEditor` above the bio with `limit={8}`, chips in name order |
-| `TagLinkChip`, `TagAddInput` | No visual change. A person's chips carry no on-file glyph, because the chip draws one only when it knows the file's tags |
+| `TagLinkChip`, `TagAddInput` | No change, except that a long name wraps inside its chip and a refused name closes the suggestion list, on every page that uses them. A person's chips carry no on-file glyph, because the chip draws one only when it knows the file's tags |
 | `tags/[id]/+page.svelte` | People section and the people count in the header line |
 | `PeopleGrid.svelte` | Reused read-only, titled "People". Gains an optional `limit` with a **Show all N** button |
 | `TagHiddenReason` and its callers | People counted beside a 0 |
@@ -48,7 +48,8 @@ The column wrapper has `overflow-hidden` today, which would cut off the suggesti
 to the bio block alone.
 
 The header grows to fit its content. With a poster, one row of tags fits beside the images. With only a
-headshot, the header gets about 25px taller. Eight tags can take three rows, which adds about 75px.
+headshot, the header gets about 64px taller when the bio fills its four lines. Eight tags can take three
+rows, which adds about 75px.
 
 **Tag page.** The People section is the last block before the videos. It uses the same 80px poster tiles as
 a video's People section, wrapping, with the first **24** shown.
@@ -60,11 +61,11 @@ a video's People section, wrapping, with the first **24** shown.
 | State | What shows |
 |---|---|
 | Owner, no tags | "Tags" label and `+ Add tag` |
-| Owner, 1 to 8 tags | Every chip with its ×, then `+ Add tag` |
+| Owner, 1 to 8 tags | Every chip, then `+ Add tag`. A chip's × shows on hover or focus, and always on a touch screen, as on the video page |
 | More than 8 | The first 8, **+N more**, then `+ Add tag`. **+N more** shows every chip and becomes **Show less** |
 | Adding | The form replaces `+ Add tag`, as on the video page. Every chip shows while the form is open, so a tag just added is always visible |
 | Near-miss, error, busy | As on the video page. The near-miss card and error line sit under the chips, above the bio |
-| Name used by a category | The error line shows the server's message, as on the video page |
+| Name refused (deny-list, or used by a category) | The error line says why, as on the video page. The suggestion list closes so it doesn't cover the reason, and typing reopens it |
 | Visitor with tags | Plain chips, no × and no `+ Add tag`. **+N more** works |
 | Visitor, no tags | No Tags block. With no bio either, no column |
 | Moving to another person | The form closes, and the list goes back to 8 |
@@ -103,7 +104,8 @@ The rest of the dialog doesn't change. One person reads "1 person".
 ## Design tokens used
 
 Existing classes only: the chip and form from the video page, `text-xs uppercase tracking-wide text-muted`
-for labels, `btn-quiet` for **+N more**, **Show less** and **Show all N**. No new tokens.
+for labels, `btn-quiet` for `+ Add tag`, **+N more**, **Show less** and **Show all N**. `btn-quiet` has no
+border, although the mockup draws one on the first two. No new tokens.
 
 ## Responsive behaviour
 
@@ -114,8 +116,10 @@ for labels, `btn-quiet` for **+N more**, **Show less** and **Show all N**. No ne
 
 ## Edge cases
 
-- **Banner behind the header:** the column already sits on the header's dark panel. Chips keep their own
-  surface, so they stay readable over any image.
+- **Banner behind the header:** the column sits on the header's dark panel, which alone is too light over a
+  pale image. From `sm` up, the bottom of every person's banner fades to the page background, so the
+  labels, buttons and bio stay readable over any image (owner, 2026-12-23). Below `sm` there is no fade:
+  the text sits under the banner, and the fade would hide the picture.
 - **A long tag name** wraps inside its chip rather than widening the column.
 - **Expanding the bio** never moves the tags (D1).
 
