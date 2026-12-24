@@ -100,6 +100,10 @@ describe('/people/[id] tags (F97)', () => {
 		expect(Math.max(...pixel(x, row.top + 4))).toBeLessThan(20);
 		expect(headshot.top + 4).toBeLessThan(banner.bottom);
 		expect(pixel(headshot.left + 20, headshot.top + 4)).toEqual([255, 255, 255]);
+
+		// A phone's banner is about as tall as the fade, and no text overlaps it: no fade there.
+		await browserPage.viewport(390, 800);
+		expect(getComputedStyle(screen.container.querySelector('.portrait-frame--banner')!, '::before').content).toBe('none');
 	});
 
 	it('leaves the column out for a visitor when there are no tags and no bio', async () => {
