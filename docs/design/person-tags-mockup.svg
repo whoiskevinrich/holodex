@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1766" width="960" height="1766" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
+<title>Person tags: header, tag page, counts and delete dialog</title>
+<desc>Seven panels: the owner's person header with tags above the bio; adding a tag with the suggestion list open; more than eight tags; a visitor's view with no bio; a tag's page with a People section; tag counts of 0; the delete confirmation.</desc>
+<rect width="960" height="1766" fill="#0c0a09"/>
+<text x="24" y="34" font-size="12" fill="#e8a33d" >1 · Owner. Tags above the bio</text>
+<rect x="24" y="46" width="912" height="212" rx="2" fill="#0c0a09" stroke="#2a2622" />
+<rect x="48" y="66" width="118" height="176" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="93" y="142" font-size="18" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<rect x="38" y="168" width="84" height="84" rx="2" fill="#0c0a09"  />
+<rect x="40" y="170" width="80" height="80" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="68" y="216" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<text x="182" y="210" font-size="36" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Mara Ellison</text>
+<text x="182" y="236" font-size="14" fill="#9b9082" >24 videos</text>
+<rect x="452" y="62" width="1" height="180" rx="0" fill="#2a2622"  />
+<text x="472" y="76" font-size="12" fill="#9b9082" letter-spacing="0.3">TAGS</text>
+<rect x="472" y="86" width="100" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="482" y="105" font-size="14" fill="#f3ece1" >comedian</text>
+<text x="553" y="105" font-size="14" fill="#9b9082" >×</text>
+<rect x="580" y="86" width="77" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="590" y="105" font-size="14" fill="#f3ece1" >singer</text>
+<text x="638" y="105" font-size="14" fill="#9b9082" >×</text>
+<rect x="665" y="86" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="675" y="105" font-size="14" fill="#f3ece1" >stage actor</text>
+<text x="758" y="105" font-size="14" fill="#9b9082" >×</text>
+<rect x="785" y="85" width="87" height="30" rx="2" fill="none" stroke="#2a2622" />
+<text x="797" y="105" font-size="14" fill="#9b9082" >+ Add tag</text>
+<text x="472" y="142" font-size="12" fill="#9b9082" letter-spacing="0.3">BIO</text>
+<text x="500" y="142" font-size="12" fill="#9b9082" >✎</text>
+<text x="472" y="164" font-size="14" fill="#9b9082" >Mara Ellison began on stage before moving to film, and is best known for</text>
+<text x="472" y="187" font-size="14" fill="#9b9082" >playing dry, quick-witted leads. She has recorded two albums and toured</text>
+<text x="472" y="210" font-size="14" fill="#9b9082" >with a small theatre company for several years, returning to the screen</text>
+<text x="472" y="233" font-size="14" fill="#9b9082" >between tours. She lives by the sea and still performs live most winters.</text>
+<text x="24" y="294" font-size="12" fill="#e8a33d" >2 · Adding a tag. The list opens over the bio and is never cut off</text>
+<rect x="24" y="306" width="912" height="250" rx="2" fill="#0c0a09" stroke="#2a2622" />
+<rect x="48" y="364" width="118" height="176" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="93" y="440" font-size="18" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<rect x="38" y="466" width="84" height="84" rx="2" fill="#0c0a09"  />
+<rect x="40" y="468" width="80" height="80" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="68" y="514" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<text x="182" y="508" font-size="36" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Mara Ellison</text>
+<text x="182" y="534" font-size="14" fill="#9b9082" >24 videos</text>
+<rect x="452" y="322" width="1" height="218" rx="0" fill="#2a2622"  />
+<text x="472" y="336" font-size="12" fill="#9b9082" letter-spacing="0.3">TAGS</text>
+<rect x="472" y="346" width="100" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="482" y="365" font-size="14" fill="#f3ece1" >comedian</text>
+<text x="553" y="365" font-size="14" fill="#9b9082" >×</text>
+<rect x="580" y="346" width="77" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="590" y="365" font-size="14" fill="#f3ece1" >singer</text>
+<text x="638" y="365" font-size="14" fill="#9b9082" >×</text>
+<rect x="665" y="346" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="675" y="365" font-size="14" fill="#f3ece1" >stage actor</text>
+<text x="758" y="365" font-size="14" fill="#9b9082" >×</text>
+<rect x="472" y="382" width="200" height="32" rx="2" fill="#15110e" stroke="#e8a33d" />
+<text x="484" y="403" font-size="14" fill="#f3ece1" >vo</text>
+<rect x="501" y="390" width="2" height="16" rx="0" fill="#e8a33d"  />
+<rect x="680" y="382" width="50" height="32" rx="2" fill="#e8a33d" stroke="#e8a33d" />
+<text x="693" y="403" font-size="14" fill="#1a1206" >Add</text>
+<rect x="738" y="382" width="60" height="32" rx="2" fill="none" stroke="#2a2622" />
+<text x="751" y="403" font-size="14" fill="#9b9082" >Done</text>
+<text x="472" y="438" font-size="12" fill="#9b9082" letter-spacing="0.3">BIO</text>
+<text x="472" y="460" font-size="14" fill="#9b9082" >Mara Ellison began on stage before moving to film, and is best known for</text>
+<text x="472" y="483" font-size="14" fill="#9b9082" >playing dry, quick-witted leads. She has recorded two albums and toured</text>
+<text x="472" y="506" font-size="14" fill="#9b9082" >with a small theatre company for several years, returning to the screen</text>
+<text x="472" y="529" font-size="14" fill="#9b9082" >between tours. She lives by the sea and still performs live most winters.</text>
+<rect x="472" y="418" width="256" height="108" rx="2" fill="#15110e" stroke="#2a2622" />
+<rect x="473" y="423" width="254" height="32" rx="0" fill="#181310"  />
+<rect x="473" y="423" width="2" height="32" rx="0" fill="#e8a33d"  />
+<text x="487" y="444" font-size="14" fill="#f3ece1" >voice actor</text>
+<text x="667" y="444" font-size="12" fill="#9b9082" text-anchor="start">3 people</text>
+<text x="487" y="477" font-size="14" fill="#f3ece1" >vocal coach</text>
+<text x="711" y="477" font-size="12" fill="#9b9082" >2</text>
+<path d="M473 490h254" stroke="#2a2622"/>
+<text x="487" y="511" font-size="14" fill="#9b9082" >Add “vo” as a new tag</text>
+<text x="24" y="592" font-size="12" fill="#e8a33d" >3 · Many tags. 8 show at rest; “+6 more” shows the rest</text>
+<rect x="24" y="604" width="912" height="286" rx="2" fill="#0c0a09" stroke="#2a2622" />
+<rect x="48" y="698" width="118" height="176" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="93" y="774" font-size="18" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<rect x="38" y="800" width="84" height="84" rx="2" fill="#0c0a09"  />
+<rect x="40" y="802" width="80" height="80" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="68" y="848" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<text x="182" y="842" font-size="36" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Mara Ellison</text>
+<text x="182" y="868" font-size="14" fill="#9b9082" >24 videos</text>
+<rect x="452" y="620" width="1" height="254" rx="0" fill="#2a2622"  />
+<text x="472" y="634" font-size="12" fill="#9b9082" letter-spacing="0.3">TAGS</text>
+<rect x="472" y="644" width="79" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="482" y="663" font-size="14" fill="#f3ece1" >author</text>
+<text x="532" y="663" font-size="14" fill="#9b9082" >×</text>
+<rect x="559" y="644" width="100" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="569" y="663" font-size="14" fill="#f3ece1" >comedian</text>
+<text x="640" y="663" font-size="14" fill="#9b9082" >×</text>
+<rect x="667" y="644" width="81" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="677" y="663" font-size="14" fill="#f3ece1" >dancer</text>
+<text x="729" y="663" font-size="14" fill="#9b9082" >×</text>
+<rect x="756" y="644" width="89" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="766" y="663" font-size="14" fill="#f3ece1" >director</text>
+<text x="826" y="663" font-size="14" fill="#9b9082" >×</text>
+<rect x="472" y="680" width="103" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="482" y="699" font-size="14" fill="#f3ece1" >podcaster</text>
+<text x="556" y="699" font-size="14" fill="#9b9082" >×</text>
+<rect x="583" y="680" width="95" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="593" y="699" font-size="14" fill="#f3ece1" >producer</text>
+<text x="659" y="699" font-size="14" fill="#9b9082" >×</text>
+<rect x="686" y="680" width="77" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="696" y="699" font-size="14" fill="#f3ece1" >singer</text>
+<text x="744" y="699" font-size="14" fill="#9b9082" >×</text>
+<rect x="771" y="680" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="781" y="699" font-size="14" fill="#f3ece1" >stage actor</text>
+<text x="864" y="699" font-size="14" fill="#9b9082" >×</text>
+<rect x="472" y="715" width="77" height="30" rx="2" fill="none" stroke="#2a2622" />
+<text x="484" y="735" font-size="14" fill="#9b9082" >+6 more</text>
+<rect x="557" y="715" width="87" height="30" rx="2" fill="none" stroke="#2a2622" />
+<text x="569" y="735" font-size="14" fill="#9b9082" >+ Add tag</text>
+<text x="472" y="770" font-size="12" fill="#9b9082" letter-spacing="0.3">BIO</text>
+<text x="500" y="770" font-size="12" fill="#9b9082" >✎</text>
+<text x="472" y="792" font-size="14" fill="#9b9082" >Mara Ellison began on stage before moving to film, and is best known for</text>
+<text x="472" y="815" font-size="14" fill="#9b9082" >playing dry, quick-witted leads. She has recorded two albums and toured</text>
+<text x="472" y="838" font-size="14" fill="#9b9082" >with a small theatre company for several years, returning to the screen</text>
+<text x="472" y="861" font-size="14" fill="#9b9082" >between tours. She lives by the sea and still performs live most winters.</text>
+<text x="24" y="926" font-size="12" fill="#e8a33d" >4 · Visitor, person with no bio and no poster</text>
+<rect x="24" y="938" width="912" height="176" rx="2" fill="#0c0a09" stroke="#2a2622" />
+<rect x="40" y="954" width="144" height="144" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="100" y="1032" font-size="20" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">ME</text>
+<text x="200" y="1066" font-size="36" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Mara Ellison</text>
+<text x="200" y="1092" font-size="14" fill="#9b9082" >24 videos</text>
+<rect x="452" y="954" width="1" height="144" rx="0" fill="#2a2622"  />
+<text x="472" y="968" font-size="12" fill="#9b9082" letter-spacing="0.3">TAGS</text>
+<rect x="472" y="978" width="84" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="482" y="997" font-size="14" fill="#f3ece1" >comedian</text>
+<rect x="564" y="978" width="61" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="574" y="997" font-size="14" fill="#f3ece1" >singer</text>
+<rect x="633" y="978" width="96" height="28" rx="14" fill="#181310" stroke="#2a2622" />
+<text x="643" y="997" font-size="14" fill="#f3ece1" >stage actor</text>
+<text x="24" y="1150" font-size="12" fill="#e8a33d" >5 · A tag’s page. People sit directly above the videos</text>
+<rect x="24" y="1162" width="912" height="262" rx="2" fill="#0c0a09" stroke="#2a2622" />
+<text x="40" y="1196" font-size="24" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">comedian</text>
+<text x="40" y="1220" font-size="14" fill="#9b9082" >8 videos · 4 people</text>
+<text x="40" y="1254" font-size="12" fill="#9b9082" letter-spacing="0.3">PEOPLE</text>
+<rect x="40" y="1264" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="80" y="1330" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600" text-anchor="middle">IV</text>
+<text x="40" y="1404" font-size="12" fill="#f3ece1" >Ines Vidal</text>
+<rect x="132" y="1264" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="172" y="1330" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600" text-anchor="middle">ME</text>
+<text x="132" y="1404" font-size="12" fill="#f3ece1" >Mara Ellison</text>
+<rect x="224" y="1264" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="264" y="1330" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600" text-anchor="middle">SO</text>
+<text x="224" y="1404" font-size="12" fill="#f3ece1" >Sam Okoro</text>
+<rect x="316" y="1264" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622" />
+<text x="356" y="1330" font-size="16" fill="#9b9082" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600" text-anchor="middle">TR</text>
+<text x="316" y="1404" font-size="12" fill="#f3ece1" >Tom Reyes</text>
+<text x="24" y="1460" font-size="12" fill="#e8a33d" >6 · Tags list. A tag used only by people isn’t a bare 0</text>
+<rect x="24" y="1474" width="102" height="30" rx="15" fill="#181310" stroke="#2a2622" />
+<text x="36" y="1494" font-size="14" fill="#f3ece1" >comedian</text>
+<text x="108" y="1494" font-size="12" fill="#9b9082">8</text>
+<rect x="136" y="1474" width="172" height="30" rx="15" fill="#181310" stroke="#2a2622" />
+<text x="148" y="1494" font-size="14" fill="#f3ece1" >voice actor</text>
+<text x="231" y="1494" font-size="12" fill="#9b9082">0 · 3 people</text>
+<rect x="318" y="1474" width="239" height="30" rx="15" fill="#181310" stroke="#2a2622" />
+<text x="330" y="1494" font-size="14" fill="#f3ece1" >understudy</text>
+<text x="412" y="1494" font-size="12" fill="#9b9082">0 · <tspan fill="#e2603f">3 missing</tspan> · 1 person</text>
+<text x="24" y="1540" font-size="12" fill="#e8a33d" >7 · Deleting a tag names its people</text>
+<rect x="24" y="1552" width="512" height="190" rx="2" fill="#15110e" stroke="#2a2622" />
+<text x="44" y="1586" font-size="18" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Delete “comedian”?</text>
+<text x="44" y="1616" font-size="14" fill="#f3ece1" >It comes off 8 videos and 4 people, along with its aliases,</text>
+<text x="44" y="1637" font-size="14" fill="#f3ece1" >image and settings. This can’t be undone.</text>
+<rect x="44" y="1656" width="14" height="14" rx="2" fill="none" stroke="#9b9082" />
+<text x="68" y="1668" font-size="14" fill="#f3ece1" >Also deny “comedian” so a rescan doesn’t bring it back</text>
+<rect x="356" y="1694" width="74" height="32" rx="2" fill="none" stroke="#2a2622" />
+<text x="370" y="1715" font-size="14" fill="#9b9082" >Cancel</text>
+<rect x="440" y="1694" width="76" height="32" rx="2" fill="#e2603f"  />
+<text x="456" y="1715" font-size="14" fill="#170e08" >Delete</text>
+</svg>

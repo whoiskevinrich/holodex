@@ -46,5 +46,5 @@ func (h *Handlers) deleteTag(w http.ResponseWriter, r *http.Request) {
 // clearTagOwnerCounts drops the owner-only counts (HOLODEX-657) from a visitor's view
 // of a tag.
 func clearTagOwnerCounts(t *model.Tag) {
-	t.MissingCount, t.TrashedCount, t.FileTaggedCount = 0, 0, 0
+	t.MissingCount, t.TrashedCount, t.FileTaggedCount, t.TaggedPeopleCount = 0, 0, 0, 0
 }

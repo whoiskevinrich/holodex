@@ -47,6 +47,7 @@
 	import AutoFieldRows from '#lib/components/curation/AutoFieldRows.svelte';
 	import PromotedFieldEdit from '#lib/components/curation/PromotedFieldEdit.svelte';
 	import CompletenessPanel from '#lib/components/completeness/CompletenessPanel.svelte';
+	import TagEditor from '#lib/components/entity/TagEditor.svelte';
 	import NameEditControl from '#lib/components/entity/NameEditControl.svelte';
 	import DisplayNameLine from '#lib/components/entity/DisplayNameLine.svelte';
 	import MergeOfferCard from '#lib/components/entity/MergeOfferCard.svelte';
@@ -284,10 +285,15 @@
 	// Refetch-after-mutate (cf. the media page's applyMediaDetail idiom): re-read the
 	// person so resolved[] reflects a new decision/curation/enrichment without flashing
 	// the whole page through the AsyncState loading view. Non-fatal on error.
-	async function reloadDetail() {
+	// refreshGrid is false for a change that can't touch the video set (the person's own tags).
+	async function reloadDetail(refreshGrid = true) {
+		const current = id;
 		try {
-			applyPersonDetail(await api.getPerson(id));
-			gridRefresh++;
+			const res = await api.getPerson(current);
+			// The owner moved to another person meanwhile: this answer isn't about them.
+			if (current !== id) return;
+			applyPersonDetail(res);
+			if (refreshGrid) gridRefresh++;
 		} catch {
 			// Non-fatal — the mutation already succeeded; a full reload reconciles.
 		}
@@ -639,24 +645,46 @@
 						/>
 					</div>
 					</div>
-					{#if bioField}
+					{#if isOwner || person?.tags?.length || bioField}
 						<div class="hidden w-px shrink-0 bg-rule sm:block" aria-hidden="true"></div>
-						<div class="flex min-w-0 flex-1 flex-col overflow-hidden" id={`field-${bioField.canonical}`}>
-							<h3 class="flex items-center gap-1 text-xs uppercase tracking-wide text-muted">
-								{bioField.label}
-								{#if isOwner}
-									{@render bioEditBtn()}
-								{/if}
-							</h3>
-							<div class="mt-1 flex-1 overflow-hidden">
-								{#if bioField.values[0]?.trim()}
-									{@const provider = !isOwner ? winnerProvider(bioField) : ''}
-									<ExpandableText text={bioField.values[0]} lines={4} chevronLabel="bio" />
-									{#if provider}
-										<ProvenanceBadge {provider} label={provider} />
-									{/if}
-								{/if}
-							</div>
+						<!-- Tags, then bio (F97 D1). The wrapper doesn't clip: the add form's suggestion
+						     list hangs below it. Only the bio block does. -->
+						<div class="flex min-w-0 flex-1 flex-col gap-3">
+							{#if isOwner || person?.tags?.length}
+								<section class="space-y-1.5">
+									<h3 class="text-xs uppercase tracking-wide text-muted">Tags</h3>
+									{#key id}
+										<TagEditor
+											entityId={id}
+											tags={person?.tags ?? []}
+											{isOwner}
+											attach={api.addPersonTag}
+											detach={api.removePersonTag}
+											onchanged={() => reloadDetail(false)}
+											limit={8}
+										/>
+									{/key}
+								</section>
+							{/if}
+							{#if bioField}
+								<div class="flex min-w-0 flex-1 flex-col overflow-hidden" id={`field-${bioField.canonical}`}>
+									<h3 class="flex items-center gap-1 text-xs uppercase tracking-wide text-muted">
+										{bioField.label}
+										{#if isOwner}
+											{@render bioEditBtn()}
+										{/if}
+									</h3>
+									<div class="mt-1 flex-1 overflow-hidden">
+										{#if bioField.values[0]?.trim()}
+											{@const provider = !isOwner ? winnerProvider(bioField) : ''}
+											<ExpandableText text={bioField.values[0]} lines={4} chevronLabel="bio" />
+											{#if provider}
+												<ProvenanceBadge {provider} label={provider} />
+											{/if}
+										{/if}
+									</div>
+								</div>
+							{/if}
 						</div>
 					{/if}
 				</div>

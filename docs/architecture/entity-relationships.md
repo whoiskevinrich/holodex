@@ -49,7 +49,8 @@ tags each carry an `orphaned_at` column, and one sweep deletes them later under 
   stamp. A delete that leaves the entity with no link stamps `orphaned_at`, keeping the earliest
   stamp. An insert clears it. A tag insert stamps a bare tag. No Go path stamps. That covers
   reconcile, tag attach and detach, rescan, merge, and the FK cascade of a purged video (cascade
-  deletes fire child-table triggers), plus any link path added later.
+  deletes fire child-table triggers), plus any link path added later. A tag has a second link table,
+  `person_tags`; see [Person tags are their own join](#person-tags-are-their-own-join-read-through-credits-and-never-copied-to-videos).
 - **FTS.** The `people_au`, `studios_au` and `tags_au` name mirrors fire only on `UPDATE OF name`.
   Unscoped, every stamp would rewrite the FTS entry. The bare-tag stamp would also run before
   `tags_ai` indexes the new row, which corrupts the index. For the same reason the completeness
@@ -62,8 +63,8 @@ tags each carry an `orphaned_at` column, and one sweep deletes them later under 
   - **all three:** an alias (which covers merge history), a keep-separate pair, a field decision, or
     a curation row
   - **person:** an owner-made person image (`upload` or `promoted`), a rejected headshot
-    (`person_image_suppressions`), or a film credit (`film_people_roles`, which would otherwise
-    cascade away)
+    (`person_image_suppressions`), a film credit (`film_people_roles`, which would otherwise
+    cascade away), or a tag of their own (`person_tags`, likewise)
   - **studio:** an uploaded studio image, or a halo choice (`studio_image_halo`)
 
   A provider-downloaded image (`source = 'enrichment'`) is not authored data: the next enrich fetches
@@ -118,6 +119,29 @@ unioned with the deny-filtered resolved `genres`, overriding any client-sent val
 **Rejected:** a separate curated-tags table — every `video_tags` reader would need a second join.
 
 Decided in [`f4ec870e`](https://github.com/whoiskevinrich/holodex/commit/f4ec870e).
+
+## Person tags are their own join, read through credits and never copied to videos
+
+`person_tags (person_id, tag_id)` links a person to a tag. Both columns are the primary key and cascade
+on delete. There is no `source` column: every row is the owner's, because no scan or provider writes one.
+Attaching goes through `resolveOrCreateByName`, so aliases, spelling and the deny-list hold with no second
+check. What the feature does belongs to [person-tags.md](../specs/person-tags.md).
+
+- **Orphan stamp.** Two link tables now keep a tag alive. Triggers on `person_tags` stamp and clear
+  `tags.orphaned_at` as the `video_tags` ones do, and both delete triggers stamp only when neither table
+  still links the tag. The sweep re-checks both, so a stale stamp stays harmless. A person's tags count as
+  authored data for the person.
+- **Merge.** `person_tags` is an extra moved reference on both the person and the tag side. A row the
+  survivor already has is ignored, and the loser's copy cascades away. The move updates `tag_id` in place,
+  which is no insert, so `person_tags` also has an update trigger that clears the stamp. Without it, an
+  unused tag that gains people in a merge would keep its old date.
+- **Completeness.** `person_tags` has no completeness trigger, because no video or person score reads it.
+
+**Rejected:** copying a person's tags into `video_tags`. Every credit change would have to add or remove
+rows, and an inherited row would be hard to tell from the owner's own. Should videos ever match a person's
+tag, `video_people` joined to `person_tags` answers it at read time with no data to undo.
+**Rejected:** one polymorphic `entity_tags (entity_type, entity_id, tag_id)`. It would replace `video_tags`
+under every reader, and lose the foreign-key cascade that purge and merge rely on.
 
 ## Tag hierarchy is a parent pointer; the deny-list is its own table checked in the resolve spine
 

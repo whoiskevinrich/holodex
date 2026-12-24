@@ -47,7 +47,7 @@ Expose the full library query capability via a Model Context Protocol (MCP) serv
 | F10.2 | `search_videos` tool: accepts `query` (title substring), `people` (array), `tags` (array), `duration_min` (seconds), `duration_max`, `resolution` (SD/HD/FHD/4K), `date_from` (ISO date), `date_to`, `page`, `page_size`; returns array of video objects + pagination | Claude Desktop can call this tool and receive results |
 | F10.3 | `get_video` tool: accepts `id`; returns full video metadata object including file path, all people, all tags, technical metadata | Returns 404-equivalent error for unknown ID |
 | F10.4 | `list_people` tool: accepts optional `query` (name substring), `sort` (name/count); returns array of `{id, name, video_count}` | Returns all people when no query provided |
-| F10.5 | `list_tags` tool: accepts optional `query` (name substring), `sort` (name/count); returns array of `{id, name, video_count}` | Returns all tags when no query provided |
+| F10.5 | `list_tags` tool: accepts optional `query` (name substring), `sort` (name/count); returns array of `{id, ref, name, video_count, people_count}`, where `people_count` is how many people have the tag ([person tags](person-tags.md)) | Returns all tags when no query provided |
 | F10.6 | MCP transport: stdio for local desktop use | Claude Desktop config with `command: docker exec -i holodex mcp` works |
 | F10.7 | MCP transport: HTTP/SSE on `MCP_PORT` (default 7801) for networked clients | curl to `/mcp/sse` establishes SSE connection |
 | F10.8 | MCP server shares the same database/index as the web server; no duplication | Changes from scanner appear in both web and MCP queries |

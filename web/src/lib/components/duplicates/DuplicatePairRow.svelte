@@ -18,7 +18,7 @@
 	// **The row owns every verdict, `busy` and the confirm** (the duplicates folder rule):
 	// the panel renders the `verdicts` and `mergeInto` snippets it is handed.
 	// Tokens only; QA Cinémathèque.
-	import { videoCount, toMessage, refLabel } from '#lib/format.ts';
+	import { videoCount, toMessage, refLabel, usageCount } from '#lib/format.ts';
 	import type { DuplicatePair, EntityRef } from '#lib/types.ts';
 	import ConfirmDialog from '#lib/components/shared/ConfirmDialog.svelte';
 	import { invalidatePersonCard, loadPersonCard } from '#lib/components/person/personCard.svelte.ts';
@@ -260,10 +260,10 @@
 	     makes the root's `flex-wrap` fire and drop the verdicts to their own line. -->
 	<div class="flex min-w-64 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
 		{@render name(pair.a)}
-		<span class="shrink-0 text-xs text-muted">{videoCount(pair.a.video_count ?? 0)}</span>
+		<span class="shrink-0 text-xs text-muted">{usageCount(pair.a)}</span>
 		<span aria-hidden="true" class="shrink-0 text-muted">↔</span>
 		{@render name(pair.b)}
-		<span class="shrink-0 text-xs text-muted">{videoCount(pair.b.video_count ?? 0)}</span>
+		<span class="shrink-0 text-xs text-muted">{usageCount(pair.b)}</span>
 		<!-- The strongest signal the queue carries names its asserter instead of printing the
 		     variation slug (F71 P0-6). Accent, not `text-warn`: on this surface warn already
 		     means *weak*, which is the opposite of what a provider asserting one record means.

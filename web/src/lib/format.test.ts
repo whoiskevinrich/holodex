@@ -199,6 +199,19 @@ describe('releaseYear', () => {
 	}
 });
 
+describe('people beside a tag count (F97)', () => {
+	it('counts people only where the video count is 0', async () => {
+		const { peopleCount, peopleOnly, usageCount } = await import('./format');
+		expect(peopleCount(1)).toBe('1 person');
+		expect(peopleOnly({ people_count: 3 })).toBe('3 people');
+		expect(peopleOnly({ video_count: 1, people_count: 3 })).toBe('');
+		expect(peopleOnly({})).toBe('');
+		expect(usageCount({ people_count: 3 })).toBe('0 videos · 3 people');
+		expect(usageCount({ video_count: 8, people_count: 3 })).toBe('8 videos');
+		expect(usageCount({})).toBe('0 videos');
+	});
+});
+
 describe('hiddenReason', () => {
 	it('is empty with nothing hidden', async () => {
 		const { hiddenReason } = await import('./format');

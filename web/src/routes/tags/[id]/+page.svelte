@@ -3,12 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import { toMessage, videoCount, tagCount, aliasHint } from '#lib/format.ts';
+	import { toMessage, videoCount, peopleCount, usageCount, tagCount, aliasHint } from '#lib/format.ts';
 	import { findTagByName, cycleMessage } from '#lib/tagHierarchy.ts';
-	import type { EntityRef, PersonAlias, Tag, Video } from '#lib/types.ts';
+	import type { EntityRef, Person, PersonAlias, Tag, Video } from '#lib/types.ts';
 	import AsyncState from '#lib/components/shared/AsyncState.svelte';
 	import EntityVideos from '#lib/components/entity/EntityVideos.svelte';
 	import EntityImageSlot from '#lib/components/entity/EntityImageSlot.svelte';
+	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
 	import FilmsRow from '#lib/components/entity/FilmsRow.svelte';
 	import { filmsRow } from '#lib/filmsRow.svelte.ts';
 	import { ServerSearch } from '#lib/serverSearch.svelte.ts';
@@ -22,6 +23,8 @@
 	import TagDeleteDialog from '#lib/components/entity/TagDeleteDialog.svelte';
 
 	let tag = $state<Tag | null>(null);
+	// Everyone with this tag or one under it, as the videos below are counted (F97).
+	let people = $state<Person[]>([]);
 	// Read from the tag payload and bound into AliasPanel (F43 RD7, HOLODEX-507), which
 	// owns add/remove/merge-in; a rename turns the old name into one, so reloadTag resets it.
 	let aliases = $state<PersonAlias[]>([]);
@@ -49,6 +52,7 @@
 			.getTag(current)
 			.then((res) => {
 				tag = res.tag;
+				people = res.people ?? [];
 				aliases = res.tag.aliases ?? [];
 			})
 			.catch((e) => (error = toMessage(e)))
@@ -64,6 +68,7 @@
 		try {
 			const res = await api.getTag(tag.id);
 			tag = res.tag;
+			people = res.people ?? [];
 			aliases = res.tag.aliases ?? [];
 			if (refreshGrid) gridRefresh++;
 		} catch {
@@ -438,7 +443,7 @@
 				<div class="space-y-2 rounded-theme border border-rule bg-surface-2 p-3" aria-live="polite">
 					<p class="text-sm text-ink">
 						Saved. Looks a lot like <span class="font-semibold">{nearMiss.name}</span>
-						({videoCount(nearMiss.video_count ?? 0)}) — merge them?
+						({usageCount(nearMiss)}) — merge them?
 					</p>
 					<div class="flex flex-wrap items-center gap-2">
 						<button onclick={mergeNearMiss} disabled={nearMissBusy} class="btn-accent px-3 py-1.5 text-sm">
@@ -457,7 +462,7 @@
 					{/if}
 				</div>
 			{/if}
-			{#if videoTotal != null}<p class="text-sm text-muted">{videoCount(videoTotal)}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}</p>{/if}
+			{#if videoTotal != null}<p class="text-sm text-muted">{videoCount(videoTotal)}{#if isOwner && tag}<TagHiddenReason {tag} />{/if}{#if people.length}{' · '}{peopleCount(people.length)}{/if}</p>{/if}
 		{/snippet}
 
 		{#snippet detail()}
@@ -736,6 +741,10 @@
 					</button>
 				</section>
 			{/if}
+
+			{#key id}
+				<PeopleGrid title="People" {people} limit={24} />
+			{/key}
 		{/snippet}
 		{#snippet footer()}
 			<FilmsRow films={filmsState.films} />

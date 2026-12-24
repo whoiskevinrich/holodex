@@ -71,9 +71,9 @@ This must be fixed as part of this spec (P0-1), not discovered after ship.
 
 - **A per-field decision/curation model for tags** — unchanged from F43 RD7. Tags remain a single-field
   identity entity; this spec adds governance and structure, not `BaselineSource`/source-chips.
-- **Person tags.** Explicitly deferred — no `person_tags` join table, no person-page UI, in this spec. The
-  denylist and hierarchy tables are **not** entity-typed (see Data model) precisely so a future `person_tags`
-  join table needs zero core-system change — the owner's own call: a shared vocabulary, not separate pools.
+- **Person tags.** Not in this spec: they are their own feature, [person-tags.md](person-tags.md) (F97). They
+  use this same vocabulary, deny-list and hierarchy — the owner's own call: a shared vocabulary, not separate
+  pools.
 - **DAG / multi-parent hierarchy.** v1 is a strict tree — one parent per tag. A tag needing two "broader"
   concepts is out of scope until a real case demands it.
 - **Hierarchy-aware or subtree deny-listing.** The deny-list is exact-string match only (case-insensitive,
@@ -275,8 +275,7 @@ This must be fixed as part of this spec (P0-1), not discovered after ship.
 
 ### Future considerations (P2)
 
-- **P2-1 — Person tags.** New `person_tags` join table + person-page chip UI, reusing this spec's vocabulary,
-  hierarchy, and deny-list unchanged (RD1 is what makes this cheap).
+- **P2-1 — Person tags.** Now its own spec: [person-tags.md](person-tags.md) (F97).
 - **P2-2 — DAG hierarchy** — only if a real multi-parent case arrives.
 - **P2-3 — Subtree deny-listing** — only if exact-string deny-list proves insufficient in practice.
 - **P2-4 — MCP parity** for hierarchy/deny-list.
@@ -317,6 +316,9 @@ is never deleted automatically. This applies however the tag lost its videos (de
 file tag, a purged video), and to a tag created on `/tags` that was never attached. People and studios follow
 the same rule.
 
+A tag on a person counts as used too, so its 30 days start only when its last video and last person are
+both gone ([person-tags.md](person-tags.md), P0-7).
+
 A video in Trash, or one the last scan couldn't find on disk, still holds its tags. Its tag counts as
 used, and the 30 days don't start. Trash empties itself, which releases the video's tags. A missing file
 may come back, so its tags stay until the owner removes the video or deletes the tag (below).
@@ -332,7 +334,7 @@ reason.
 ### Deleting a tag by hand (HOLODEX-657)
 The owner can delete any tag, from its ⋯ menu in Manage mode on `/tags` or from the Manage section at the
 foot of the tag's page. A confirmation names what goes. The tag comes off every video it's on, including
-any in Trash or missing from disk, and its aliases, image, categories, settings, decisions and curation go
+any in Trash or missing from disk, and every person who has it. Its aliases, image, categories, settings, decisions and curation go
 with it. Its child tags move to the top level. Nothing is kept: there is no Trash for tags, and it can't be
 undone. Deleting a tag never edits a file.
 

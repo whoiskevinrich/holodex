@@ -125,6 +125,8 @@ type Person struct {
 	// Aliases are owner-curated alternate names (F23, ADR-036), each searchable.
 	// Populated only on the person-detail read; omitted (nil) elsewhere.
 	Aliases []PersonAlias `json:"aliases,omitempty"`
+	// Tags are the person's own tags (F97), name-ordered. Person-detail read only.
+	Tags []Tag `json:"tags,omitempty"`
 	// Role is the video_people link role ('actor' | 'director') this person holds on
 	// the video being read (HOLODEX-272). Populated only on a video's People list —
 	// a video_people row is scoped to one role, so a dual-role attachment surfaces as
@@ -160,6 +162,8 @@ type EntityRef struct {
 	ID         int64  `json:"id"`
 	Name       string `json:"name"`
 	VideoCount int    `json:"video_count,omitempty"`
+	// PeopleCount is Tag.PeopleCount, on a tag ref in a near-miss or review pair (F97).
+	PeopleCount int `json:"people_count,omitempty"`
 	// Year disambiguates a film ref (HOLODEX-376): two films may legitimately share a
 	// title, so a review pair / near-miss / picker row needs it to be tellable apart.
 	// Zero for every other kind.
@@ -291,6 +295,13 @@ type Tag struct {
 	// FileTaggedCount is how many videos carry this tag in their file, the delete
 	// confirmation's "Also deny" default (HOLODEX-657). Owner only; detail read only.
 	FileTaggedCount int `json:"file_tagged_count,omitempty"`
+	// PeopleCount is how many people have exactly this tag (F97), leaving out those the
+	// People list hides, so a tag only people use doesn't read as unused. For everyone.
+	// Set on the /tags list, the detail read and search hits.
+	PeopleCount int `json:"people_count,omitempty"`
+	// TaggedPeopleCount is PeopleCount with the hidden people included: how many the delete
+	// takes the tag off. Owner only; detail read only.
+	TaggedPeopleCount int `json:"tagged_people_count,omitempty"`
 }
 
 // Category groups tags for browsing without merging or altering them

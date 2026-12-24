@@ -12,7 +12,8 @@ import (
 // Orphan lifecycle (HOLODEX-535, docs/architecture/entity-relationships.md "one
 // orphan stamp and one sweep"). People, studios and tags carry orphaned_at, which
 // the migration-0059 triggers stamp when an entity's last video link goes (any
-// path, including a purge cascade) and clear when a link returns. SweepOrphans is
+// path, including a purge cascade) and clear when a link returns. A person's link keeps a
+// tag alive too (migration 0083). SweepOrphans is
 // the only place an orphan is deleted, and it never deletes one carrying authored
 // data.
 
@@ -32,6 +33,7 @@ var orphanAuthoredSQL = map[string]string{
 		OR EXISTS(SELECT 1 FROM person_images WHERE person_id = e.id AND source != 'enrichment')
 		OR EXISTS(SELECT 1 FROM person_image_suppressions WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM film_people_roles WHERE person_id = e.id)
+		OR EXISTS(SELECT 1 FROM person_tags WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM field_source_decisions WHERE entity_type = 'person' AND entity_id = e.id)
 		OR EXISTS(SELECT 1 FROM metadata_curation WHERE entity_type = 'person' AND entity_id = e.id)`,
 	model.EnrichEntityStudio: `
@@ -51,6 +53,12 @@ var orphanAuthoredSQL = map[string]string{
 		OR EXISTS(SELECT 1 FROM tags WHERE parent_tag_id = e.id)
 		OR EXISTS(SELECT 1 FROM tag_images WHERE tag_id = e.id) -- an owner upload (F82)
 		OR e.parent_tag_id IS NOT NULL OR e.writeback_enabled = 0`,
+}
+
+// orphanExtraLinkSQL is, per entity type, the links besides its video junction that keep it
+// alive, as a predicate over the candidate row `e` that is true when there is none.
+var orphanExtraLinkSQL = map[string]string{
+	model.EntityTag: ` AND NOT EXISTS (SELECT 1 FROM person_tags WHERE tag_id = e.id)`,
 }
 
 // orphanSweepOrder is the order SweepOrphans visits entity types (deterministic).
@@ -96,7 +104,7 @@ func sweepOrphansOfType(ctx context.Context, tx *sql.Tx, entityType, cutoff stri
 	rows, err := tx.QueryContext(ctx, `SELECT e.id, `+orphanAuthoredSQL[entityType]+`
 		FROM `+cfg.table+` e
 		WHERE e.orphaned_at IS NOT NULL AND e.orphaned_at < ?
-		  AND NOT EXISTS (SELECT 1 FROM `+cfg.assoc+` WHERE `+cfg.assocFK+` = e.id)`,
+		  AND NOT EXISTS (SELECT 1 FROM `+cfg.assoc+` WHERE `+cfg.assocFK+` = e.id)`+orphanExtraLinkSQL[entityType],
 		cutoff)
 	if err != nil {
 		return 0, 0, fmt.Errorf("find orphaned %s: %w", entityType, err)

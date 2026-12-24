@@ -1350,6 +1350,9 @@ type NamedListFilter struct {
 	// must show or must not. The api layer allowlists the field keys (SEC-14).
 	Link         string
 	Has, Missing []string
+	// TagID keeps the people with this tag or one under it (F97, the tag page); 0 for any.
+	// People only.
+	TagID int64
 	// Seed fixes the "random" sort's shuffle (ADR-045), so pages tile.
 	Seed int64
 	// Limit pages the read (F80); zero reads every row. Offset skips rows.
@@ -1386,6 +1389,10 @@ func (f NamedListFilter) build(entityType, idCol string, declared []string) (str
 	}
 	for _, k := range f.Missing {
 		clauses, args = append(clauses, "NOT "+shownClause(entityType, idCol)), append(args, k)
+	}
+	if f.TagID != 0 {
+		clauses = append(clauses, "EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = "+idCol+" AND pt.tag_id IN ("+tagSubtreeQuery+"))")
+		args = append(args, f.TagID)
 	}
 	if len(f.IDs) > 0 {
 		clauses = append(clauses, idCol+" IN ("+placeholders(len(f.IDs))+")")
@@ -1635,9 +1642,14 @@ func (r *Repo) ListTagsFiltered(ctx context.Context, f NamedListFilter) ([]model
 	if err != nil {
 		return nil, err
 	}
+	people, err := r.tagPeopleCounts(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
 	for i := range out {
 		h := hidden[out[i].ID]
 		out[i].MissingCount, out[i].TrashedCount = h.missing, h.trashed
+		out[i].PeopleCount = people[out[i].ID]
 	}
 	return out, nil
 }
@@ -1780,6 +1792,9 @@ func (r *Repo) GetPerson(ctx context.Context, id int64) (*model.Person, error) {
 	if p.Aliases, err = r.AliasesForPerson(ctx, id); err != nil {
 		return nil, err
 	}
+	if p.Tags, err = r.tagsForPerson(ctx, id); err != nil {
+		return nil, err
+	}
 	return &p, nil
 }
 
@@ -1838,6 +1853,15 @@ func (r *Repo) GetTag(ctx context.Context, id int64) (*model.Tag, error) {
 	if err := r.db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM video_tags WHERE tag_id = ? AND source = 'file'`, id).Scan(&t.FileTaggedCount); err != nil {
 		return nil, fmt.Errorf("tag file-tagged count: %w", err)
+	}
+	people, err := r.tagPeopleCounts(ctx, []int64{id})
+	if err != nil {
+		return nil, err
+	}
+	t.PeopleCount = people[id]
+	if err := r.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM person_tags WHERE tag_id = ?`, id).Scan(&t.TaggedPeopleCount); err != nil {
+		return nil, fmt.Errorf("tagged people count: %w", err)
 	}
 	return &t, nil
 }
@@ -2226,6 +2250,13 @@ func (r *Repo) Search(ctx context.Context, query string, limit int, filmsEnabled
 	}
 	if err := fillSearchVideoCounts(ctx, r, "video_tags", "tag_id", res.Tags, func(t *model.Tag) (int64, *int) { return t.ID, &t.VideoCount }); err != nil {
 		return res, err
+	}
+	tagPeople, err := r.tagPeopleCounts(ctx, tagHitIDs)
+	if err != nil {
+		return res, err
+	}
+	for i := range res.Tags {
+		res.Tags[i].PeopleCount = tagPeople[res.Tags[i].ID]
 	}
 	if err := fillSearchVideoCounts(ctx, r, "video_studios", "studio_id", res.Studios, func(s *model.Studio) (int64, *int) { return s.ID, &s.VideoCount }); err != nil {
 		return res, err

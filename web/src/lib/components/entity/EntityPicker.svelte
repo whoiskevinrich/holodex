@@ -8,7 +8,7 @@
 	// results, Enter/Space/click pick, Esc closes. Tokens only; QA Cinémathèque.
 	import { onDestroy, onMount } from 'svelte';
 	import { api } from '#lib/api.ts';
-	import { toMessage, videoCount, refLabel } from '#lib/format.ts';
+	import { toMessage, refLabel, usageCount } from '#lib/format.ts';
 	import { ServerSearch } from '#lib/serverSearch.svelte.ts';
 	import type { EntityKind, EntityRef, SearchResponse } from '#lib/types.ts';
 	import PickerShell, { focusOptionIn } from './PickerShell.svelte';
@@ -172,14 +172,14 @@
 						: 'border-transparent'}"
 				>
 					<span class="truncate text-sm text-ink">{refLabel(e)}</span>
-					<span class="shrink-0 text-xs text-muted">{videoCount(e.video_count ?? 0)}</span>
+					<span class="shrink-0 text-xs text-muted">{usageCount(e)}</span>
 				</li>
 			{/each}
 		</ul>
 	{:else}
 		<!-- Step 2: informed confirm -->
 		<p class="text-sm text-ink">
-			Merge <span class="font-semibold">{refLabel(selected)}</span> ({videoCount(selected.video_count ?? 0)})
+			Merge <span class="font-semibold">{refLabel(selected)}</span> ({usageCount(selected)})
 			into <span class="font-semibold">{canonicalName}</span>?
 		</p>
 		<p class="mt-2 text-xs text-muted">

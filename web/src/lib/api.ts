@@ -636,7 +636,7 @@ export const api = {
 		get<EntityListPage<Tag>>(`/tags${entityListQuery(opts)}`, fetchFn),
 
 	getTag: (id: number, fetchFn?: typeof fetch) =>
-		get<{ tag: Tag }>(`/tags/${id}`, fetchFn),
+		get<{ tag: Tag; people: Person[] }>(`/tags/${id}`, fetchFn),
 
 	// Owner-only manual delete (HOLODEX-657); deny also deny-lists the name.
 	deleteTag: (id: number, deny: boolean) =>
@@ -1108,6 +1108,12 @@ export const api = {
 
 	removeVideoTag: (videoId: number, tagId: number) =>
 		sendAuthed<Record<string, never>>('DELETE', `/media/${videoId}/tags/${tagId}`),
+
+	// The same pair for a person (F97), with addVideoTag's status contract.
+	addPersonTag: (personId: number, name: string) =>
+		sendAuthed<{ tag: Tag }>('POST', `/people/${personId}/tags`, { name }),
+	removePersonTag: (personId: number, tagId: number) =>
+		sendAuthed<Record<string, never>>('DELETE', `/people/${personId}/tags/${tagId}`),
 
 	// Shared entity name-identity mutations (F43, ADR-061) — one owner-gated client trio
 	// over the per-entity routes (people | studios | tags), mirroring the F23 person shape.

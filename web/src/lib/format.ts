@@ -51,6 +51,23 @@ export function videoCount(n: number): string {
 	return `${n} video${n === 1 ? '' : 's'}`;
 }
 
+// peopleCount is the "N person/people" label beside a tag's video count (F97).
+export function peopleCount(n: number): string {
+	return `${n} ${n === 1 ? 'person' : 'people'}`;
+}
+
+// peopleOnly is "3 people" for a tag that is on people but no videos, else '' (F97 P0-5): what
+// goes beside a video count that would otherwise read as a bare 0.
+export function peopleOnly(t: { video_count?: number; people_count?: number }): string {
+	return !t.video_count && t.people_count ? peopleCount(t.people_count) : '';
+}
+
+// usageCount is videoCount with the people beside a 0: "0 videos · 3 people".
+export function usageCount(t: { video_count?: number; people_count?: number }): string {
+	const people = peopleOnly(t);
+	return videoCount(t.video_count ?? 0) + (people && ` · ${people}`);
+}
+
 // filmAvailability is what the library holds of a film: the full film, scenes, both or neither.
 export function filmAvailability(f: { video_count?: number; has_full_film?: boolean }): string {
 	const n = f.video_count ?? 0;
