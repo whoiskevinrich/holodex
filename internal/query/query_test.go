@@ -128,6 +128,16 @@ func FuzzParse(f *testing.F) {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, in string) {
+		if p, err := ParsePeople(in); err == nil {
+			for _, c := range Conds(p.Root) {
+				if c.Field != FieldTag || !c.InPerson {
+					t.Fatalf("%q: the People list took %s", in, Print(c))
+				}
+			}
+			if again, err := ParsePeople(p.String()); err != nil || sexp(again.Root) != sexp(p.Root) {
+				t.Fatalf("%q: People round trip %q (%v)", in, p, err)
+			}
+		}
 		q, err := ParseWith(in, personTestFields)
 		if err != nil {
 			return

@@ -114,3 +114,26 @@ describe('QueryAssist and star patterns', () => {
 		await expect.poll(() => a.suggestions).toEqual([]);
 	});
 });
+
+// §57 W3 (P0-16): on the People page a tag query suggests the Tags people have with no
+// bracket, and is parsed as the People list's.
+describe('QueryAssist for the People list', () => {
+	it('counts people for tag: and asks for the People parse', async () => {
+		const { api } = await import('./api');
+		const a = new QueryAssist();
+		a.update('tag:sto', 7, true, true);
+		await expect.poll(() => a.suggestions.map((s) => [s.label, s.sub])).toEqual([
+			['story time', '9 people'],
+			['raconteur', 'alias: storyteller · 1 person']
+		]);
+		await expect.poll(() => vi.mocked(api.parseQuery).mock.lastCall).toEqual(['tag:sto', false, true]);
+		expect(a.accept('tag:sto', 0)?.text).toBe('tag:"story time" ');
+	});
+	it('leaves a video query as it was', async () => {
+		const { api } = await import('./api');
+		const a = new QueryAssist();
+		a.update('tag:m', 5, true);
+		await expect.poll(() => a.suggestions.map((s) => s.label)).toEqual(['m*a*s*h']);
+		await expect.poll(() => vi.mocked(api.parseQuery).mock.lastCall).toEqual(['tag:m', false, false]);
+	});
+});

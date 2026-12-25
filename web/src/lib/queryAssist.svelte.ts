@@ -100,21 +100,22 @@ export class QueryAssist {
 		return this.parsedText === text && this.parse && !this.parse.ok ? this.parse.error : null;
 	}
 
-	/** Every keystroke or caret move in query mode. */
-	update(text: string, caret: number, isOwner: boolean) {
+	/** Every keystroke or caret move in query mode. `people`: the text filters the People list
+	 * (P0-16), so it is read, and its Tags suggested, as inside person:( … ). */
+	update(text: string, caret: number, isOwner: boolean, people = false) {
 		clearTimeout(this.parseTimer);
-		this.parseTimer = setTimeout(() => void this.runParse(text, caret, isOwner), PARSE_MS);
+		this.parseTimer = setTimeout(() => void this.runParse(text, caret, isOwner, people), PARSE_MS);
 		clearTimeout(this.suggestTimer);
-		this.suggestTimer = setTimeout(() => void this.suggest(text, caret, isOwner), SUGGEST_MS);
+		this.suggestTimer = setTimeout(() => void this.suggest(text, caret, isOwner, people), SUGGEST_MS);
 	}
 
 	/** Parses now (Enter): the parse the caller acts on, never a stale one. */
-	async parseNow(text: string): Promise<QueryParseResult> {
+	async parseNow(text: string, people = false): Promise<QueryParseResult> {
 		clearTimeout(this.parseTimer);
 		const seq = ++this.parseSeq;
 		let r: QueryParseResult;
 		try {
-			r = await api.parseQuery(text);
+			r = await api.parseQuery(text, false, people);
 		} catch (e) {
 			r = { ok: false, error: { code: 'error', message: toMessage(e), start: 0, end: 0 } };
 		}
@@ -125,8 +126,8 @@ export class QueryAssist {
 		return r;
 	}
 
-	private async runParse(text: string, caret: number, isOwner: boolean) {
-		await this.parseNow(text);
+	private async runParse(text: string, caret: number, isOwner: boolean, people: boolean) {
+		await this.parseNow(text, people);
 		const err = this.errorFor(text);
 		// An unknown or ambiguous name offers its fixes in place of value suggestions.
 		if (err && (err.suggestions?.length || err.candidates?.length)) {
@@ -139,38 +140,39 @@ export class QueryAssist {
 				: (err.suggestions ?? []).map((s) => ({ label: s, insert: quoteValue(s), start: err.start, end: err.end }));
 		} else if (this.fixing) {
 			this.fixing = false;
-			void this.suggest(text, caret, isOwner);
+			void this.suggest(text, caret, isOwner, people);
 		}
 	}
 
-	private async suggest(text: string, caret: number, isOwner: boolean) {
+	private async suggest(text: string, caret: number, isOwner: boolean, people: boolean) {
 		const seq = ++this.suggestSeq;
 		const ctx = caretContext(text, caret);
 		let rows: QuerySuggestion[] = [];
 		let heading = ctx.kind === 'field' ? 'Fields' : ctx.kind === 'value' ? (HEADINGS[ctx.field] ?? '') : '';
 		const at = (label: string, insert = quoteValue(label), sub?: string): QuerySuggestion =>
 			ctx.kind === 'none' ? { label, insert, start: 0, end: 0 } : { label, sub, insert, start: ctx.start, end: ctx.end };
+		// The Tags people have (P0-15), each with how many. An alias shows only when it is what
+		// matched: every Tag of two words has a dashed one.
+		const personTagRows = async (p: string) =>
+			(await api.queryPersonTags(p)).tags.map((t) => {
+				const alias = t.name.toLowerCase().includes(p.toLowerCase()) ? undefined : matchedAlias(t, p);
+				return at(t.name, undefined, [alias ? `alias: ${alias}` : '', peopleCount(t.people_count ?? 0)].filter(Boolean).join(' · '));
+			});
 		try {
 			if (ctx.kind !== 'none' && ctx.inPerson) {
 				// Inside person:( … ) the fields are a person's, each with how often it is known
 				// (§42 W2). A video field typed here gets the parse's own "isn't a person field".
 				// The owner previewing the visitor view holds the owner's list: drop owner-only ones, as the help does.
-				const people = personFields(await queryFieldList.load(isOwner)).filter((f) => isOwner || !f.owner_only);
+				const fields = personFields(await queryFieldList.load(isOwner)).filter((f) => isOwner || !f.owner_only);
 				if (ctx.kind === 'field') {
 					heading = 'Person fields';
-					rows = people
+					rows = fields
 						.filter((f) => f.field.startsWith(ctx.prefix))
 						.map((f) => ({ ...at(`${f.field}:`, `${f.field}:`, coverageText(f) || undefined), field: true }));
 				} else if (ctx.field === 'tag') {
-					// The Tags people have (P0-15), each with how many. An alias shows only when it is what
-					// matched: every Tag of two words has a dashed one.
-					const p = ctx.prefix.trim();
-					rows = (await api.queryPersonTags(p)).tags.map((t) => {
-						const alias = t.name.toLowerCase().includes(p.toLowerCase()) ? undefined : matchedAlias(t, p);
-						return at(t.name, undefined, [alias ? `alias: ${alias}` : '', peopleCount(t.people_count ?? 0)].filter(Boolean).join(' · '));
-					});
+					rows = await personTagRows(ctx.prefix.trim());
 				} else {
-					heading = people.find((f) => f.field === ctx.field)?.label ?? '';
+					heading = fields.find((f) => f.field === ctx.field)?.label ?? '';
 				}
 			} else if (ctx.kind === 'field') {
 				const mapped = libraryFields(await queryFieldList.load(isOwner));
@@ -181,7 +183,8 @@ export class QueryAssist {
 				const p = ctx.prefix.trim();
 				switch (ctx.field) {
 					case 'tag':
-						if (p) {
+						if (people) rows = await personTagRows(p);
+						else if (p) {
 							const tags = (await api.search(p)).tags ?? [];
 							rows = tags.map((t) => {
 								const alias = matchedAlias(t, p);

@@ -93,6 +93,17 @@ func (r QueryResolver) Suggest(ctx context.Context, kind, name string, n int) ([
 // catalogue; with none, naming a mapped field is an unknown field.
 func ParseExpr(ctx context.Context, r *repo.Repo, src string, fields query.Fields, isOwner bool) (*query.Query, error) {
 	q, err := query.ParseWith(src, fields)
+	return bindExpr(ctx, r, q, err, isOwner)
+}
+
+// parsePeopleExpr is ParseExpr for the People list's query (P0-16): `tag` alone, the owner's.
+func parsePeopleExpr(ctx context.Context, r *repo.Repo, src string, isOwner bool) (*query.Query, error) {
+	q, err := query.ParsePeople(src)
+	return bindExpr(ctx, r, q, err, isOwner)
+}
+
+// bindExpr takes a parser's answer through the owner check and canonicalisation.
+func bindExpr(ctx context.Context, r *repo.Repo, q *query.Query, err error, isOwner bool) (*query.Query, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -163,11 +174,14 @@ func (h *Handlers) applyExpr(ctx context.Context, f *repo.VideoFilter, q url.Val
 // parseQuery handles GET /query/parse?expr= (F87): the canonical string and a display
 // tree with current names for the chips, or the error with its offsets. Ungated, and
 // it runs the same owner check as /media, so a visitor's `matched:` is refused here too.
+// list=people reads expr as GET /people does (P0-16).
 func (h *Handlers) parseQuery(w http.ResponseWriter, r *http.Request) {
 	isOwner := h.auth.authorized(r)
 	var q *query.Query
 	var err error
-	if isOwner && r.URL.Query().Get("stored") != "" {
+	if r.URL.Query().Get("list") == "people" {
+		q, err = parsePeopleExpr(r.Context(), h.repo, r.URL.Query().Get("expr"), isOwner)
+	} else if isOwner && r.URL.Query().Get("stored") != "" {
 		// A stored definition is already canonical (ids): it is parsed, never re-bound, so
 		// a deleted entity reads as itself, marked missing, not as a name of those digits
 		// (F89 "in: #14"). The owner's only: a visitor never sees a definition.

@@ -164,10 +164,10 @@ type Not struct{ X Node }
 // `any` or a provider name in Value; has carries the field's key in Value and its label in
 // FieldLabel. A mapped field carries its Kind, and its value by
 // kind: text, list or date in Value, a number in Lo (and Hi). Owner marks a condition on a
-// field hidden from visitors. A star pattern (OpPattern) carries the literal text between
+// field hidden from visitors, or one on the People list (ParsePeople). A star pattern (OpPattern) carries the literal text between
 // its stars in Parts, in order, with only the first and last ever empty: `star*` is
 // ["star", ""]. Its Value is display text only, and it never carries an ID. InPerson marks a
-// condition inside `person:( … )`, which is on the person. Pos and End are byte offsets
+// condition inside `person:( … )` or on the People list, which is on the person. Pos and End are byte offsets
 // into the source.
 type Cond struct {
 	Field      string

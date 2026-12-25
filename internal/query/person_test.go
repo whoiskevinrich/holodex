@@ -249,3 +249,34 @@ func (s suggestSpy) Suggest(_ context.Context, kind, _ string, _ int) ([]string,
 	*s.kinds = append(*s.kinds, kind)
 	return nil, nil
 }
+
+// P0-16 (testing-strategy §57 P1): the People list's query is the inside of a bracket, `tag`
+// alone, and every condition is the owner's.
+func TestParsePeople(t *testing.T) {
+	for _, src := range []string{`tag:12`, `tag:12 -tag:"a b"`, `tag:com* OR tag:12`, `-(tag:1 OR (tag:2 tag:3))`} {
+		q, err := ParsePeople(src)
+		if err != nil {
+			t.Fatalf("%s: %v", src, err)
+		}
+		inside, err := Parse(`person:(` + src + `)`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, want := sexp(q.Root), sexp(inside.Root.(*Person).X); got != want {
+			t.Errorf("%s = %s, but %s inside a bracket", src, got, want)
+		}
+		for _, c := range Conds(q.Root) {
+			if !c.InPerson {
+				t.Errorf("%s: %s isn't on the person", src, c.Value)
+			}
+		}
+		if q.CheckOwner(true) != nil || !isCode(q.CheckOwner(false), CodeOwnerOnly) {
+			t.Errorf("%s: want the owner let in and a visitor refused", src)
+		}
+	}
+	for _, src := range []string{`name:x`, `tag:a age:<30`, `comedian`, `"tag:a"`, `person:(tag:a)`, `tag:a OR -matched:any`} {
+		if _, err := ParsePeople(src); !isCode(err, CodeUnknownField) {
+			t.Errorf("%s: %v, want it refused as not a tag condition", src, err)
+		}
+	}
+}

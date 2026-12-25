@@ -24,6 +24,7 @@ import {
 	type ListState
 } from './listState';
 import { MEDIA_SORTS } from './filters';
+import { withEntityConds } from './fieldConditions';
 
 function memoryStorage(): Storage {
 	const m = new Map<string, string>();
@@ -290,5 +291,25 @@ describe('S1–S3 sort lists', () => {
 	});
 	it('S3 a page state has exactly one sort field', () => {
 		expectTypeOf<keyof ListState<'a' | 'b', object>>().toEqualTypeOf<'sort' | 'query'>();
+	});
+});
+
+// §57 W2 (F87 P0-16): the People list's tag query is in the URL beside its filters and sort.
+describe('People tag query', () => {
+	it('round-trips ?expr= with the filters and sort, and keys the saved scroll by it', () => {
+		const { state } = parseList(peopleSchema, q('expr=tag%3A12+-tag%3A3&link=linked&sort=count'), true);
+		expect(state).toEqual({ sort: 'count', query: { link: 'linked', expr: 'tag:12 -tag:3' } });
+		expect(parseList(peopleSchema, serialize(peopleSchema, state), true).state).toEqual(state);
+		expect(stateKey(peopleSchema, state)).not.toBe(stateKey(peopleSchema, { ...state, query: { link: 'linked' } }));
+	});
+	it('leaves a bare list bare', () => {
+		expect(parseList(peopleSchema, q('expr='), true).state.query).toEqual({});
+	});
+	it('survives a filter change', () => {
+		const next = withEntityConds(parseList(peopleSchema, q('expr=tag%3A12'), true).state.query, [{ key: 'bio', has: true }]);
+		expect(next).toEqual({ expr: 'tag:12', has: ['bio'] });
+	});
+	it('is not a Studios key', () => {
+		expect(parseList(studiosSchema, q('expr=tag%3A12'), true).state.query).toEqual({});
 	});
 });

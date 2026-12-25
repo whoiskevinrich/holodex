@@ -11,7 +11,7 @@
 	import SearchResultsPanel from '#lib/components/entity/SearchResultsPanel.svelte';
 	import QuerySuggestPanel from '#lib/components/entity/QuerySuggestPanel.svelte';
 	import QueryHelp from '#lib/components/entity/QueryHelp.svelte';
-	import { isQueryMode } from '#lib/query.ts';
+	import { isQueryMode, isTagQuery } from '#lib/query.ts';
 	import { queryAssist } from '#lib/queryAssist.svelte.ts';
 	import HotkeySheet from '#lib/components/shared/HotkeySheet.svelte';
 	import { guardKeydown, fire, hotkeys, SHEET_KEY } from '#lib/actions/hotkey.svelte.ts';
@@ -55,7 +55,7 @@
 	});
 	function assistUpdate() {
 		if (queryMode && searchInput) {
-			queryAssist.update(navSearch.query, searchInput.selectionStart ?? navSearch.query.length, activity.effectiveOwner);
+			queryAssist.update(navSearch.query, searchInput.selectionStart ?? navSearch.query.length, activity.effectiveOwner, peopleQuery);
 		}
 	}
 	function applySuggestion(i: number) {
@@ -68,17 +68,22 @@
 		});
 		return true;
 	}
-	// Enter in query mode: parse now; a valid query opens browse with its canonical form,
-	// an invalid one runs nothing and keeps its error showing.
+	// Enter in query mode: parse now; a valid query opens browse with its canonical form, or
+	// filters the People list beside its filters and sort (P0-16); an invalid one runs
+	// nothing and keeps its error showing.
 	async function runQuery(text: string) {
-		const r = await queryAssist.parseNow(text);
+		const people = peopleQuery;
+		const r = await queryAssist.parseNow(text, people);
 		if (!r.ok) {
 			boxOpen = true;
 			return;
 		}
 		searchHistory.record(text.trim());
 		closeBox();
-		goto(`/?expr=${encodeURIComponent(r.canonical)}`);
+		// Read after the parse, so a filter changed meanwhile is kept.
+		const params = new URLSearchParams(people ? location.search : '');
+		params.set('expr', r.canonical);
+		goto(`${people ? '/people' : '/'}?${params}`);
 	}
 
 	// NS2: the current page's own scope (null on pages with no single-entity list,
@@ -88,6 +93,11 @@
 	// handoff's Part A) instead of the full results body.
 	const pageScope = $derived(pageScopeFor(page.route.id));
 	const inPlaceActive = $derived(pageScope !== null && navSearch.activeTab === pageScope);
+	// The owner's tag query on the People page filters that list; every other query, and all
+	// of a visitor's, searches videos (F87 P0-16).
+	const peopleQuery = $derived(
+		inPlaceActive && pageScope === 'people' && activity.effectiveOwner && isTagQuery(navSearch.query)
+	);
 
 	$effect(() => {
 		navSearch.setInPlace(inPlaceActive);
@@ -432,6 +442,7 @@
 				listId="query-suggestions"
 				errorId="query-error"
 				isOwner={activity.effectiveOwner}
+				enterHint={peopleQuery ? 'Enter filters people' : undefined}
 				bind:helpOpen
 				onpick={(i) => {
 					applySuggestion(i);
