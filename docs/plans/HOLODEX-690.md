@@ -8,8 +8,8 @@ release_note: You can now choose which of a person's tags are saved to the files
 
 # HOLODEX-690 · Save chosen person tags to files
 
-A second switch on each tag, "Save from people", decides whether it is saved to the files of videos whose
-actors have it. Done when every P0 line of the spec has a test and no existing file or pending write
+File writeback on each tag becomes two independent switches: save it when the video is tagged with it (today's
+switch), and save it when an actor in the video is. Done when every P0 line of the spec has a test and no existing file or pending write
 changes on upgrade.
 
 **Design package:** [person-tag-writeback.md](../specs/person-tag-writeback.md) ·
@@ -17,21 +17,24 @@ changes on upgrade.
 
 ## Decisions (owner, 2026-12-25)
 
-- A second switch per tag, off by default. Not the File writeback switch, and not a choice per person.
+- Two independent File writeback switches per tag: when the video is tagged, and when an actor in it is. The
+  tag is saved if either applies. The actor switch is off by default. Not a choice per person.
+- The two sit under one "File writeback" heading, each line naming the tag (the owner's layout).
 - Written to Genre with the video's own tags.
 - File only: in Holodex the tag stays the person's. HOLODEX-685 keeps the wider question.
 - Actors only.
 
 ## For the architecture gate
 
-Holodex must remember which tags it wrote to a file only because of a person. Without that record, each of
-these turns the tag into the video's own, or keeps writing it for good:
+Holodex must remember which tags it wrote to a file only because of a person. These are
+the places that go wrong without that record, or that must allow for the actor switch:
 
 | Where | What goes wrong |
 |---|---|
 | The re-read after a write, and any rescan (`replaceAssociations`) | Links every name in the file's tag keys to the video |
 | Enrichment (`MaterializeVideoTags`) | Attaches the resolved `genres`, which can include the file's own Genre |
 | The next write (`genreWritebackItemsFrom`) | Adds the file's raw genres back, so a tag no longer saved never leaves |
+| Dropping tags whose video switch is off (`genreWritebackItemsFrom` and the other tag keys) | Must not drop one that the actor switch saves |
 | Undoing a writeback (`Queue.Revert`) | Restores the file's names, so the record must go back with them |
 | Moving or folding a video (`video_move.go`, `video_fold.go`) | The record must follow the video, as `file_tags` does |
 
@@ -49,7 +52,7 @@ Completeness and the video page also read the write set, so they need the person
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [spec] Owner reviews the spec and mockup — `docs/specs/person-tag-writeback.md`
+1. [ ] [spec] Owner reviews the revised spec and mockup — `docs/specs/person-tag-writeback.md`
 2. [ ] [—] `/architecture`: how the record above is kept
 3. [ ] [—] `/design-handoff` from the approved mockup
 
@@ -57,4 +60,4 @@ Completeness and the video page also read the write set, so they need the person
 
 ### 2026-12-25 · session
 - skills: write-spec, handoff
-- handoff: Spec drafted from the owner's four choices, with a mockup. Next: the owner's review of both, then `/architecture` for how Holodex remembers which file tags came from people.
+- handoff: Spec and mockup revised to the owner's layout: two independent File writeback switches per tag. Next: the owner's review of both, then `/architecture` for how Holodex remembers which file tags came from people.

@@ -28,7 +28,7 @@ can be saved, short of tagging every video by hand.
 
 - **Videos matching a person's tag in Holodex.** Search, counts and smart playlists don't change.
   HOLODEX-685 tracks that.
-- **A choice per person or per video.** One switch per tag. "british" can't be saved for one person and
+- **A choice per person or per video.** The choice is made per tag. "british" can't be saved for one person and
   not another.
 - **Credits other than actors.** A director's tags are never saved.
 - **Writing files automatically.** As today, a file changes only when the owner writes it.
@@ -37,8 +37,9 @@ can be saved, short of tagging every video by hand.
 
 ## Resolved Decisions (owner, 2026-12-25)
 
-- **RD1. A second switch, off by default.** The File writeback switch is on by default, so reusing it
-  would have saved every tag already on a person.
+- **RD1. File writeback becomes two independent switches.** One saves the tag when the video has it, the
+  other when an actor does. Neither overrides the other. The actor switch is off by default, so no tag
+  already on a person is saved until the owner asks.
 - **RD2. Saved with the video's own tags,** so other players and tools show them.
 - **RD3. File only.** Inside Holodex the tag stays the person's.
 - **RD4. Actors only.**
@@ -47,7 +48,7 @@ can be saved, short of tagging every video by hand.
 
 - **Own tag**: a tag on the video itself, whether the owner, the file or a provider put it there.
 - **Saved person tag**: a tag that should be on the video's file because of its actors. An actor on the
-  video has the tag or one of its child tags, and the tag has both switches on (P0-1).
+  video has the tag or one of its child tags, and the tag's actor switch is on (P0-1).
 
 ## User Stories
 
@@ -60,16 +61,35 @@ can be saved, short of tagging every video by hand.
 
 ### Must-Have (P0)
 
-**P0-1 A switch on each tag: "Save from people".** It sits beside File writeback on the tag's page.
+**P0-1 Two File writeback switches on each tag.** The tag's page asks when to save the tag to a video's
+file, and names the tag in both answers:
 
-- [ ] It is off for every existing and every new tag.
-- [ ] Changing it writes no files.
-- [ ] While File writeback is off, the tag is never saved from any source. "Save from people" is then
-      unavailable, says why, and keeps its setting.
-- [ ] Each tag follows its own switch, parents included. With "british" on and its parent "european" off,
-      only "british" is saved.
-- [ ] Only the owner sees or changes it.
-- [ ] Merging two tags keeps the surviving tag's setting.
+> **File writeback**
+> Save "british" to a video's file:
+> - when the video is tagged "british" (the **video switch**)
+> - when an actor in it is tagged "british" (the **actor switch**)
+
+The tag is saved if either switch that is on applies to the video:
+
+| Video switch | Actor switch | Saved to the files of |
+|---|---|---|
+| On | Off | videos with the tag, as today |
+| On | On | videos with the tag, and videos with an actor who has it |
+| Off | On | only videos with an actor who has it |
+| Off | Off | no videos |
+
+- [ ] The video switch is today's File writeback switch. Every tag keeps its current setting.
+- [ ] The actor switch is off for every existing and every new tag.
+- [ ] Either can be changed whatever the other is set to. Changing one never changes the other.
+- [ ] With the video switch off and the actor switch on, a video that has the tag itself still gets it if
+      one of its actors has it too.
+- [ ] Changing either writes no files.
+- [ ] Each tag follows its own switches, parents included. With the actor switch on for "british" and off
+      for its parent "european", only "british" is saved from an actor.
+- [ ] The existing actions that turn writeback on or off for several tags change only the video switch, and
+      say so.
+- [ ] Only the owner sees or changes them.
+- [ ] Merging two tags keeps the surviving tag's settings.
 
 **P0-2 A writeback saves the tags.** Writing a video's tags writes its own tags, as today, plus its saved
 person tags.
@@ -85,18 +105,19 @@ write, and on every rescan. It remembers which tags it wrote only because of a p
 
 - [ ] After a write, a rescan, a refresh or a provider enrichment, the video's own tags are the same as
       before.
-- [ ] This still holds if the person loses the tag, or the tag's switch is turned off, before the file is
+- [ ] This still holds if the person loses the tag, or the actor switch is turned off, before the file is
       next written.
 - [ ] It still holds after a writeback is undone, and after the file is renamed or moved.
 - [ ] A tag that was already the video's own stays its own when an actor also has it.
 - [ ] A tag that another tool put on the file is still read as the video's own, as today.
 
 **P0-4 A tag that is no longer saved comes off.** The next time the video's tags are written, a tag saved
-from a person is removed if any of these happened. If it is also the video's own tag, it stays.
+from a person is removed if any of these happened. It stays if it is also the video's own tag and the
+video switch is on.
 
 - [ ] The tag was taken off the person.
 - [ ] The person was removed from the video's actors.
-- [ ] Either switch was turned off.
+- [ ] The actor switch was turned off.
 - [ ] The tag was deleted.
 
 **P0-5 Nothing else about videos changes.** With a tag saved to files:
@@ -120,13 +141,14 @@ from a person is removed if any of these happened. If it is also the video's own
 **P0-7 Sync covers people's videos.** "Sync writeback now" on a tag also writes:
 
 - [ ] videos with an actor whose tags save it, and
-- [ ] videos whose file still has it from a person, so turning the switch off and syncing cleans up.
+- [ ] videos whose file still has it from a person, so turning the actor switch off and syncing
+      cleans up.
 - [ ] Each video is written once. The count shown before confirming includes them all.
 - [ ] It is available for a tag used only by people.
 
 ### Nice-to-Have (P1)
 
-- **P1-1** Turn "Save from people" on or off for several selected tags on the Tags page.
+- **P1-1** Turn the actor switch on or off for several selected tags on the Tags page.
 - **P1-2** On a person's page, the owner sees which of their tags are saved to files.
 
 ### Future Considerations (P2)
@@ -135,8 +157,8 @@ from a person is removed if any of these happened. If it is also the video's own
 
 ## Example
 
-Actor One has "british" and "blonde". "Save from people" is on for "british" only. Their video has one tag
-of its own, "heist".
+Actor One has "british" and "blonde". The actor switch is on for "british" only. Their video has one tag of
+its own, "heist".
 
 1. The owner writes the video. The file has "heist" and "british".
 2. After a rescan, the video's own tag is still only "heist", and `tag:british` doesn't find it.
@@ -153,12 +175,11 @@ of its own, "heist".
 ## Success Metrics
 
 - Every P0-5 check gives identical results before and after a tag is saved.
-- Turning a tag off and syncing leaves none of its person-saved copies on any file.
+- Turning a tag's actor switch off and syncing leaves none of its person-saved copies on any file.
 - Upgrading changes no file and no pending write.
 
 ## Open Questions
 
-- **Design**: the wording of the switch, and where saved person tags sit on the video page. The mockup is
-  a proposal. Not blocking.
+- **Design**: where saved person tags sit on the video page. The mockup is a proposal. Not blocking.
 - **Engineering, blocks the build**: how Holodex remembers which file tags came from people (P0-3).
   Settle it in the architecture docs first.
