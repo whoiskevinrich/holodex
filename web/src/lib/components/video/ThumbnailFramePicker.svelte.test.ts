@@ -97,6 +97,85 @@ describe('ThumbnailFramePicker', () => {
 		expect(screen.getByRole('dialog').element()).toBeTruthy();
 	});
 
+	it('steps with A and D like the arrows, but not with Ctrl held (C5)', async () => {
+		const { screen, sets } = await mount();
+		sets.length = 0;
+		screen.getByRole('slider').element().focus();
+		await userEvent.keyboard('d');
+		expect(sets).toHaveLength(1);
+		expect(sets[0]).toBeCloseTo(10 + 1.5 / 30, 6);
+		await userEvent.keyboard('A');
+		expect(sets).toHaveLength(2);
+		expect(sets[1]).toBeCloseTo(10 + 0.5 / 30, 6);
+		for (const key of ['a', 'd']) {
+			screen.getByRole('slider').element().dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true }));
+		}
+		expect(sets).toHaveLength(2);
+	});
+
+	it('uses the frame once on E, ignoring key repeat, Ctrl and a focused button (C6)', async () => {
+		const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockImplementation(() => {});
+		onTestFinished(() => draw.mockRestore());
+		const { screen, onuse } = await mount();
+		const slider = screen.getByRole('slider').element();
+		const cancel = screen.getByRole('button', { name: 'Cancel' }).element();
+		const press = (el: Element, init: KeyboardEventInit = {}) =>
+			el.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true, ...init }));
+		press(slider, { repeat: true });
+		press(slider, { ctrlKey: true });
+		press(cancel);
+		// None of those started a save, so the button never left its resting label.
+		await expect.element(screen.getByRole('button', { name: 'Use this frame' })).toBeEnabled();
+		press(slider);
+		await vi.waitFor(() => expect(onuse).toHaveBeenCalled());
+		expect(onuse).toHaveBeenCalledOnce();
+		expect(onuse.mock.calls[0][0].type).toBe('image/jpeg');
+	});
+
+	it('holds the frame while E saves in the middle of a drag (C6)', async () => {
+		const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockImplementation(() => {});
+		onTestFinished(() => draw.mockRestore());
+		const { screen, sets, onuse } = await mount();
+		const slider = screen.getByRole('slider').element();
+		slider.hasPointerCapture = () => true; // a drag in progress
+		const drag = () => slider.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, bubbles: true }));
+		drag();
+		expect(sets.length).toBeGreaterThan(0);
+		sets.length = 0;
+		slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
+		drag();
+		expect(sets).toHaveLength(0);
+		await vi.waitFor(() => expect(onuse).toHaveBeenCalledOnce());
+	});
+
+	it("keeps a held E from reaching the page's own E hotkey once the dialog closes (C6)", async () => {
+		const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockImplementation(() => {});
+		onTestFinished(() => draw.mockRestore());
+		const { screen, onuse } = await mount();
+		const press = (el: Element, repeat = false) => {
+			const e = new KeyboardEvent('keydown', { key: 'e', repeat, bubbles: true, cancelable: true });
+			el.dispatchEvent(e);
+			return e.defaultPrevented; // what the page's hotkey guard checks
+		};
+		press(screen.getByRole('slider').element());
+		await vi.waitFor(() => expect(onuse).toHaveBeenCalledOnce());
+		await screen.unmount();
+		expect(press(document.body, true)).toBe(true);
+		expect(press(document.body)).toBe(false);
+	});
+
+	it('does nothing on E when the video cannot be decoded (C6)', async () => {
+		const onuse = vi.fn(async (_f: File, _at: number) => {});
+		const screen = await render(ThumbnailFramePicker, { src: '/no-video.mp4', onuse, onreset() {}, onclose() {} });
+		const video = document.querySelector('video')!;
+		video.dispatchEvent(new Event('error')); // before fakeVideo, which swallows errors
+		fakeVideo(video);
+		await expect.element(screen.getByText("This browser can't decode this file's codec.")).toBeVisible();
+		screen.getByRole('slider').element().focus();
+		await userEvent.keyboard('e');
+		expect(onuse).not.toHaveBeenCalled();
+	});
+
 	it('cancels and resets without saving (C4)', async () => {
 		const { screen, onuse, onreset, onclose } = await mount();
 		await screen.getByRole('button', { name: 'Reset to automatic' }).click();

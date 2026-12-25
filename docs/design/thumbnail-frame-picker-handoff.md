@@ -65,7 +65,9 @@ wheel accumulator and the timecode lives in `video/framePicker.ts`, which is uni
 - **Pointer:** on `pointerdown` the bar captures the pointer, so a drag that leaves the bar keeps
   scrubbing. The position follows the pointer, and while dragging the seek is coalesced to the
   latest target.
-- **Keys** work anywhere in the dialog except while a button has focus: ← and → step one frame.
+- **Keys** work anywhere in the dialog except while a button has focus: ← and → (or A and D) step
+  one frame, and E triggers Use this frame. The letters do nothing with Ctrl, Alt or Cmd held, and
+  holding E down neither saves again nor sets off the media page's own E hotkey (Sync).
   On the slider, Home and End jump to the first and last frame.
 - **Wheel** over the video or the bar: `preventDefault`, then one step for each 50px of
   accumulated delta (a line-mode notch counts as 100px). The accumulator resets on direction change.

@@ -114,16 +114,33 @@
 	}
 
 	function onBarMove(e: PointerEvent) {
-		if (bar?.hasPointerCapture(e.pointerId)) seekToPointer(e);
+		if (!saving && bar?.hasPointerCapture(e.pointerId)) seekToPointer(e);
 	}
 
-	// ← → step anywhere in the dialog except on a button (handoff, "Scrub bar").
+	// ← → (or A D) step and E uses the frame, anywhere in the dialog except on a button
+	// (handoff, "Scrub bar"). The letters leave browser shortcuts such as Ctrl+D alone.
 	function onKeydown(e: KeyboardEvent) {
 		if (!ready || e.target instanceof HTMLButtonElement) return;
-		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+		const letter = e.ctrlKey || e.metaKey || e.altKey ? '' : e.key.toLowerCase();
+		if (e.key === 'ArrowLeft' || letter === 'a') {
 			e.preventDefault();
-			step(e.key === 'ArrowRight' ? 1 : -1);
+			step(-1);
+		} else if (e.key === 'ArrowRight' || letter === 'd') {
+			e.preventDefault();
+			step(1);
+		} else if (letter === 'e') {
+			e.preventDefault();
+			if (!canUse || e.repeat) return;
+			window.addEventListener('keydown', swallowRepeat, true);
+			useFrame();
 		}
+	}
+
+	// A save closes the dialog, and the media page has its own E hotkey (Sync). Claim the repeats
+	// of a held E until the next fresh key press, so they can't reach it.
+	function swallowRepeat(e: KeyboardEvent) {
+		if (e.repeat) e.preventDefault();
+		else window.removeEventListener('keydown', swallowRepeat, true);
 	}
 
 	function onBarKeydown(e: KeyboardEvent) {

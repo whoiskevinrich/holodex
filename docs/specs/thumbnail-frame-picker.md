@@ -50,6 +50,7 @@ tool and upload it as a poster.
 - **P0-3 Drag to scrub.** Pressing on the progress bar jumps to that point. Dragging along it
   follows the pointer, including when the pointer leaves the bar.
 - **P0-4 One frame per key.** The left and right arrow keys step back or forward exactly one frame.
+  A and D do the same.
 - **P0-5 One frame per wheel notch.** Each notch of a mouse wheel over the video or the bar steps
   one frame (down or toward the owner is forward). A trackpad steps one frame per short swipe
   distance, not one per event. The page doesn't scroll while the wheel steps.
@@ -75,7 +76,7 @@ tool and upload it as a poster.
 ### P1
 
 - **P1-1 Keyboard parity.** The progress bar is a focusable slider that announces the position. Home
-  and End jump to the first and last frame.
+  and End jump to the first and last frame. E does what Use this frame does.
 
 ## Rationale: capture in the browser, not by timestamp
 
