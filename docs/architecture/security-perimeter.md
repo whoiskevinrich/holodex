@@ -262,6 +262,10 @@ through the same parser and the same checks.
   `search_videos` tool, which builds its filter without `mediaFilterFor`. REST callers get the same
   `401` as `missing_facet`. Saving a public smart playlist whose `expr` holds an owner-only condition
   is refused, as for today's owner-only keys.
+- **A person's Tags are open to visitors inside `person:( … )`**, because the person's page shows them.
+  The same conditions as `GET /people?expr=` are owner-only: that handler refuses the key for a visitor
+  before parsing, with the [SEC-13](#field-and-link-filters-has-the-enriched-sort-and-the-people-and-studios-filters-are-owner-only)
+  check and its `401`. It accepts only `tag` conditions, under the caps above.
 - **Name resolution answers alike for every reader.** No Tag, person or studio is hidden from
   visitors, so unknown and ambiguous names report the same way to both. Any future per-entity
   visibility must make a hidden name resolve as unknown for a visitor.

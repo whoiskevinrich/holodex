@@ -67,8 +67,8 @@ fields answers some of this, but it's a queue for working through gaps, not a wa
 - **Filters on the Films list.** It's the one entity list left without them, deliberately. *Why*: it
   follows from having no movie concept, and it's easy to add later.
 - **The full query language on People and Studios.** They get the Filters control only, so conditions
-  narrow with AND. F87's Non-Goal on querying people or studios as results stands. *Why*: no question
-  here needs OR or NOT on those lists.
+  narrow with AND. The one query People takes is a Tag query typed in the search box
+  ([F87 P0-16](query-language.md)). *Why*: no question here needs OR or NOT on those lists.
 - **"Which source supplied this field" conditions.** F87 and F89's Non-Goal stands. `has` asks whether
   a value exists, not where it came from.
 - **Numeric conditions on the enriched count**, such as fewer than 3. It's a sort and a column for now.

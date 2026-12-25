@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 664" width="680" height="664" role="img" aria-labelledby="t d">
+  <title id="t">F87 person Tag mockup (HOLODEX-684)</title>
+  <desc id="d">Three panels in Cinémathèque. 1: person:(tag:sto typed in the search box, with the Tags story time, 9 people, and storyteller, 2 people, suggested. 2: browse for person:(tag:"story time" age:&lt;40), with one person: story time + Age: &lt;40 as an inset box and Edit as text. 3: the People page with tag:"story time" in the box, a footer saying Enter filters people, a story time chip with the owner key, and 9 people.</desc>
+  <style>
+    text{font-family:'Archivo Variable',Archivo,system-ui,sans-serif;font-size:12px;fill:#f3ece1}
+    .b{font-size:14px}.m{fill:#9b9082}.a{fill:#e8a33d}.k{fill:#1a1206}.u{text-decoration:underline}
+    .q{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+    .w{font-family:'Fraunces Variable',Fraunces,Georgia,serif;font-size:20px;font-weight:600}
+    .h{font-size:24px;font-weight:600}
+    .f{fill:#15110e;stroke:#2a2622}.fa{fill:#15110e;stroke:#e8a33d}.n{fill:none;stroke:#e8a33d}
+  </style>
+  <rect width="680" height="664" fill="#0c0a09"/>
+
+  <text x="20" y="24" class="a">1. Search box: a Tag inside person:( … )</text>
+  <text x="20" y="62" class="w">Holodex</text>
+  <rect x="140.5" y="38.5" width="448" height="34" rx="2" class="fa"/>
+  <text x="153" y="60" class="q">person:(tag:sto</text>
+  <rect x="520.5" y="46.5" width="42" height="18" rx="2" class="n"/><text x="526" y="60" class="a">query</text>
+  <text x="572" y="60" class="m">×</text>
+  <rect x="140.5" y="76.5" width="448" height="122" rx="2" class="f"/>
+  <text x="153" y="96" class="m">TAGS</text>
+  <rect x="141" y="104" width="447" height="32" fill="#181310"/>
+  <text x="153" y="125" class="b">story time</text><text x="576" y="125" class="m" text-anchor="end">9 people</text>
+  <text x="153" y="157" class="b">storyteller</text><text x="576" y="157" class="m" text-anchor="end">2 people</text>
+  <path d="M141 168.5h447" stroke="#2a2622"/>
+  <text x="153" y="188" class="m">Enter searches videos · Tab inserts suggestion</text>
+  <text x="576" y="188" class="m u" text-anchor="end">Syntax</text>
+
+  <text x="20" y="236" class="a">2. Browse after Enter</text>
+  <text x="20" y="274" class="w">Holodex</text>
+  <rect x="140.5" y="250.5" width="448" height="34" rx="2" class="fa"/>
+  <text x="153" y="272" class="q">person:(tag:"story time" age:&lt;40)</text>
+  <rect x="520.5" y="258.5" width="42" height="18" rx="2" class="n"/><text x="526" y="272" class="a">query</text>
+  <text x="572" y="272" class="m">×</text>
+  <rect x="20.5" y="300.5" width="186" height="32" rx="2" class="f"/><text x="33" y="321" class="b">Date added — newest</text>
+  <path d="M187 314l4 4 4-4" fill="none" stroke="#f3ece1" stroke-width="1.4"/>
+  <rect x="214.5" y="300.5" width="66" height="32" rx="2" class="f"/><text x="227" y="321" class="b">Filters</text>
+  <rect x="20.5" y="342.5" width="262" height="29" rx="2" fill="#181310" stroke="#2a2622"/>
+  <text x="27" y="361" class="m">one person:</text>
+  <rect x="94" y="346" width="80" height="22" rx="2" fill="#e8a33d"/><text x="100" y="361" class="k">story time</text><text x="162" y="361" class="k">×</text>
+  <text x="179" y="361" class="m">+</text>
+  <rect x="190" y="346" width="70" height="22" rx="2" fill="#e8a33d"/><text x="196" y="361" class="k">Age: &lt;40</text><text x="248" y="361" class="k">×</text>
+  <text x="267" y="361">×</text>
+  <text x="292" y="361" class="u">Edit as text</text>
+  <text x="20" y="394" class="b m">22 videos</text>
+
+  <text x="20" y="432" class="a">3. People page (owner): a Tag query filters the list</text>
+  <text x="20" y="470" class="w">Holodex</text>
+  <rect x="140.5" y="446.5" width="448" height="34" rx="2" class="fa"/>
+  <text x="153" y="468" class="q">tag:"story time"</text>
+  <rect x="520.5" y="454.5" width="42" height="18" rx="2" class="n"/><text x="526" y="468" class="a">query</text>
+  <text x="572" y="468" class="m">×</text>
+  <rect x="140.5" y="484.5" width="448" height="30" rx="2" class="f"/>
+  <text x="153" y="504" class="m">Enter filters people · Tab inserts suggestion</text>
+  <text x="576" y="504" class="m u" text-anchor="end">Syntax</text>
+  <text x="20" y="544" class="h">People</text>
+  <rect x="20.5" y="556.5" width="90" height="32" rx="2" class="f"/><text x="33" y="577" class="b">Name</text>
+  <path d="M91 570l4 4 4-4" fill="none" stroke="#f3ece1" stroke-width="1.4"/>
+  <rect x="118.5" y="556.5" width="66" height="32" rx="2" class="f"/><text x="131" y="577" class="b">Filters</text>
+  <rect x="20" y="600" width="94" height="22" rx="2" fill="#e8a33d"/>
+  <g transform="translate(26 605)" fill="none" stroke="#1a1206" stroke-width="1.4"><circle cx="4" cy="6" r="2.6"/><path d="M6.6 6h4.4M9.4 6v2.2"/></g>
+  <text x="40" y="615" class="k">story time</text><text x="102" y="615" class="k">×</text>
+  <text x="124" y="615" class="u">Edit as text</text>
+  <text x="20" y="646" class="b m">9 people</text>
+</svg>

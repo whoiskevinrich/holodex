@@ -94,7 +94,15 @@ playlist reads unchanged.
   gains an `expr` argument next to its existing name arguments; a tool sends names and gets back
   the canonical string, under the same limits and owner gate.
 
-**Rejected:** a JSON rule tree as the stored or exchanged form — a second grammar to keep in step
+- **The People list takes the inside of a `person:( … )` bracket.** `GET /people?expr=` holds
+  conditions on one person, `tag` only, parsed by the same parser starting inside the bracket and
+  compiled by the same person compiler against the listed person instead of a credited one. So
+  `/people?expr=tag:12` and `person:(tag:12)` cannot drift. Inside a bracket `tag` compiles to an
+  `EXISTS` on `person_tags` over the tag's subtree, never to the video fragment, and its ids join the
+  stale-ref check and `rewriteSmartPlaylistRefs`.
+
+**Rejected:** a flat `tag` parameter on `/people` — it can't say OR or NOT, and it would be a second
+meaning of a tag filter beside the bracket's. **Rejected:** a JSON rule tree as the stored or exchanged form — a second grammar to keep in step
 with the text (the smart-playlist section's rejection stands). **Rejected:** a TypeScript parser
 mirroring Go's — two implementations of one grammar. **Rejected:** grouped flat keys (`tag_any`,
 `tag_not`) — they cannot nest, and the spec's first query needs nesting. **Rejected:** giving `q` the

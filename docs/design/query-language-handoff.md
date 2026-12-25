@@ -57,6 +57,29 @@ help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net
 
 ![F87 star pattern mockup: a pattern in the search box, the help line, a refused star, and the chips as typed](query-language-star-mockup.svg)
 
+## Decided with owner (2026-12-24): a person's Tags
+
+- **Inside `person:( … )`, `tag:` suggests Tags that people have**, each with a people count
+  (`9 people`). The chip shows the Tag's name alone, as a video Tag chip does, in the `one person:` box.
+- **On the People page, a Tag query filters the People list** (panel 3): the same box, chips and `Edit as
+  text` as browse. *Rejected*: a `Tag: Any` dropdown in the People Filters panel, and an `Add a tag…`
+  dropdown for several Tags.
+- **The panel footer says what Enter does.** `Enter filters people` for a query of Tags only on the
+  People page; `Enter searches videos` for anything else, and always for a visitor.
+- **On the People page each query chip carries the owner key**, like the other chips in that row.
+
+![F87 person Tag mockup: suggestions inside person brackets, the one person box on browse, and a Tag query filtering the People list](query-language-person-tag-mockup.svg)
+
+| Element | State | Behaviour |
+|---|---|---|
+| Nav input on People | Tag query, Enter | Filters the list in place; the box keeps its text, the panel closes |
+| Chips row on People | query active | Query chips first, then the Filters panel's chips, then `Clear` (at 2+ chips), then `Edit as text` |
+| `Clear` | click | Clears the query and the filters, not the sort |
+| Filters button | query active | Its count covers the panel's filters only, as on browse |
+| People list | query matches nobody | Chips stay; `No people match this query.` and the `Edit query` button |
+| People list | query refused (a deleted Tag, a visitor's link) | Browse's refused-query notice in place of the list |
+| A–Z index | query active | Stays: it follows the filtered list, as it does with the Filters panel |
+
 ## Mockup
 
 ![F87 query language mockup: query mode, error, browse chips, advanced row, empty state, 375px](query-language-mockup.svg)
@@ -164,7 +187,7 @@ does not run (panel 2).
 - Unknown name: `No Tag called "sciencefiction".` (and `No person called …`, `No studio called …`)
 - Ambiguous: `More than one person is called "Sam Lee". Pick one.`
 - Unknown field: `"genre" isn't something you can search by.` then the link `See what you can search`
-- A video field inside `person:( … )`: `"tag" isn't a person field. Use it outside the brackets.`
+- A video field inside `person:( … )`: `"duration" isn't a person field. Use it outside the brackets.`
 - Field hint: `Search by field: tag: person: studio: year: and more` · link `What can I search?`
 - Coverage: `known for 64% of people` (whole percent; `known for under 1% of people` below 1%)
 - Brackets: `This query has an unclosed bracket.`
@@ -231,3 +254,7 @@ None new. Chips appear and disappear without transitions, as F73 chips do.
 12. `[agent]` `genre:drama` shows the unknown-field sentence and `See what you can search`, which opens the help; Enter does nothing.
 13. `[agent]` 375px: the help fits the full-width sheet with no sideways scroll; coverage text doesn't collide with long field names.
 14. `[agent]` Browse for `tag:comedy person:(age:>30 age:<40) -person:(age:<30)` draws the `one person:` box (30px, two Age chips joined by `+`, no `( )`) and the accent-outlined `no one:` box; removing `Age: <40` leaves `person:(age:>30)`, and the box `×` removes the bracket.
+15. `[agent]` `person:(tag:` suggests only Tags people have, each with `N people`; `person:(tag:"story time" age:<40)` draws the `one person:` box with `story time` and `Age: <40`.
+16. `[agent]` On People, `tag:"story time"` shows `Enter filters people`; adding `duration:<2m` changes it to `Enter searches videos`. Enter does what it says.
+17. `[agent]` People filtered by a Tag query plus `Linked`: both chips carry the key, `Clear` removes both, Back restores both.
+18. `[agent]` As a visitor on People, `tag:"story time"` shows `Enter searches videos`; opening an owner's filtered People link shows the refused-query notice, not the full list.
