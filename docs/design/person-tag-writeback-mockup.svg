@@ -12,17 +12,15 @@
 <text x="40" y="102">File writeback</text>
 <text x="40" y="121" font-size="12" fill="#9b9082">Save “british” to a video's file:</text>
 <text x="56" y="153">when the video is tagged “british”</text>
-<rect x="408" y="134" width="44" height="28" rx="2" fill="none" stroke="#e8a33d"/>
-<text x="421" y="153" font-size="12" fill="#e8a33d">On</text>
+<rect x="408.5" y="143.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="422" cy="149" r="4" fill="#e8a33d"/><text x="434" y="153" font-size="12" fill="#e8a33d">On</text>
 <text x="56" y="189">when an actor in it is tagged “british”</text>
-<rect x="408" y="170" width="44" height="28" rx="2" fill="none" stroke="#e8a33d"/>
-<text x="421" y="189" font-size="12" fill="#e8a33d">On</text>
+<rect x="408.5" y="179.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="422" cy="185" r="4" fill="#e8a33d"/><text x="434" y="189" font-size="12" fill="#e8a33d">On</text>
 <path d="M40 218H452" stroke="#2a2622"/>
 <text x="40" y="246">Sync to files</text>
 <text x="40" y="265" font-size="12" fill="#9b9082">Writes 41 videos: 12 with this tag,</text>
 <text x="40" y="281" font-size="12" fill="#9b9082">29 through their actors.</text>
-<rect x="308" y="242" width="144" height="32" rx="2" fill="#e8a33d"/>
-<text x="321" y="263" fill="#1a1206">Sync writeback now</text>
+<rect x="308" y="242" width="144" height="32" rx="2" fill="none" stroke="#e8a33d"/>
+<text x="321" y="263" fill="#e8a33d">Sync writeback now</text>
 
 <text x="492" y="34" font-size="12" fill="#e8a33d">2 · Tag page, “blonde”. Not saved from actors (the default)</text>
 <rect x="492" y="46" width="444" height="256" rx="2" fill="#15110e" stroke="#2a2622"/>
@@ -30,16 +28,14 @@
 <text x="508" y="102">File writeback</text>
 <text x="508" y="121" font-size="12" fill="#9b9082">Save “blonde” to a video's file:</text>
 <text x="524" y="153">when the video is tagged “blonde”</text>
-<rect x="876" y="134" width="44" height="28" rx="2" fill="none" stroke="#e8a33d"/>
-<text x="889" y="153" font-size="12" fill="#e8a33d">On</text>
+<rect x="876.5" y="143.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="890" cy="149" r="4" fill="#e8a33d"/><text x="902" y="153" font-size="12" fill="#e8a33d">On</text>
 <text x="524" y="189">when an actor in it is tagged “blonde”</text>
-<rect x="876" y="170" width="44" height="28" rx="2" fill="none" stroke="#2a2622"/>
-<text x="888" y="189" font-size="12" fill="#9b9082">Off</text>
+<rect x="876.5" y="179.5" width="19" height="11" rx="5.5" fill="none" stroke="#9b9082"/><circle cx="882" cy="185" r="4" fill="#9b9082"/><text x="902" y="189" font-size="12" fill="#9b9082">Off</text>
 <path d="M508 218H920" stroke="#2a2622"/>
 <text x="508" y="246">Sync to files</text>
 <text x="508" y="265" font-size="12" fill="#9b9082">Writes 5 videos with this tag.</text>
-<rect x="776" y="242" width="144" height="32" rx="2" fill="#e8a33d"/>
-<text x="789" y="263" fill="#1a1206">Sync writeback now</text>
+<rect x="776" y="242" width="144" height="32" rx="2" fill="none" stroke="#e8a33d"/>
+<text x="789" y="263" fill="#e8a33d">Sync writeback now</text>
 
 <text x="24" y="340" font-size="12" fill="#e8a33d">3 · Video page, owner. “heist” is the video's own tag, “british” comes from an actor</text>
 <rect x="24" y="352" width="912" height="152" rx="2" fill="#15110e" stroke="#2a2622"/>
@@ -47,7 +43,6 @@
 <rect x="40" y="390" width="92" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
 <g transform="translate(50 397) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
 <text x="69" y="409">heist</text><text x="113" y="409" fill="#9b9082">×</text>
-<rect x="142" y="389" width="87" height="30" rx="2" fill="none" stroke="#2a2622"/>
 <text x="155" y="409" fill="#9b9082">+ Add tag</text>
 <path d="M40 434H920" stroke="#2a2622"/>
 <text x="40" y="458" font-size="12" fill="#9b9082">Saved to the file from actors</text>
@@ -62,7 +57,6 @@
 <rect x="40" y="592" width="92" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
 <g transform="translate(50 599) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
 <text x="69" y="611">heist</text><text x="113" y="611" fill="#9b9082">×</text>
-<rect x="142" y="591" width="87" height="30" rx="2" fill="none" stroke="#2a2622"/>
 <text x="155" y="611" fill="#9b9082">+ Add tag</text>
 <path d="M40 636H920" stroke="#2a2622"/>
 <text x="40" y="660" font-size="12" fill="#9b9082">Saved to the file from actors</text>

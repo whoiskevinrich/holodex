@@ -13,7 +13,7 @@ switch), and save it when an actor in the video is. Done when every P0 line of t
 changes on upgrade.
 
 **Design package:** [person-tag-writeback.md](../specs/person-tag-writeback.md) ·
-[person-tag-writeback-mockup.svg](../design/person-tag-writeback-mockup.svg) (proposal, no handoff yet)
+[person-tag-writeback-handoff.md](../design/person-tag-writeback-handoff.md)
 
 ## Decisions (owner, 2026-12-25)
 
@@ -46,8 +46,8 @@ For the build:
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**`
-- [/] architecture `architecture` → `docs/architecture/**`
-- [ ] design `design-handoff` → `docs/design/**`
+- [x] architecture `architecture` → `docs/architecture/**`
+- [/] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -55,11 +55,11 @@ For the build:
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [architecture] Owner reads the decision — `docs/architecture/writeback.md`
-2. [ ] [design] `/design-handoff` from the approved mockup
+1. [ ] [design] Owner signs off the handoff and its two mockups — `docs/design/person-tag-writeback-handoff.md`
+2. [ ] [—] `/implement` once design is signed off
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-25 · session
-- skills: write-spec, handoff, architecture
-- handoff: Spec and mockup are settled. The architecture decision is written (a per-video record of tags written because of an actor). Next: the owner's yes on it, then `/design-handoff` from the mockup.
+- skills: write-spec, handoff, architecture, design-handoff
+- handoff: Spec and architecture are settled (owner's yes on both). The design handoff is written, with a second mockup for the remaining states. Next: the owner's sign-off on the design, then `/implement`.

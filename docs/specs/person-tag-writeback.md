@@ -9,7 +9,7 @@
 **Feature block**: **F98**. The owner chooses, tag by tag, whether a person's tag is saved to the files
 of the videos that person acts in.
 
-**Mockup**: [person-tag-writeback-mockup.svg](../design/person-tag-writeback-mockup.svg)
+**Design**: [person-tag-writeback-handoff.md](../design/person-tag-writeback-handoff.md)
 
 ## Problem Statement
 
@@ -193,6 +193,7 @@ its own, "heist".
 
 ## Open Questions
 
-- **Design**: where saved person tags sit on the video page. The mockup is a proposal. Not blocking.
+- **Design, settled**: where saved person tags sit on the video page is in the
+  [design handoff](../design/person-tag-writeback-handoff.md).
 - **Engineering, settled**: how Holodex remembers which file tags came from people (P0-3) is in
   [writeback.md](../architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
