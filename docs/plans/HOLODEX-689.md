@@ -26,22 +26,18 @@ ownership, the decisions and the notes from slice 2.
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Filter `GET /people` by a Tag query, owner only — `internal/api`, `internal/repo/repo.go`
-2. [ ] [frontend] Query mode, chips and hint line on the People page — `web/src/routes/people/+page.svelte`
-3. [ ] [testing] Cover every P0-16 line — `docs/testing-strategy.md`
-4. [ ] [security] Review the owner check on `GET /people?expr=`
-5. [ ] [—] Owner compares the built page with mockup panel 3, then merges
+1. [ ] [—] Owner says merge, then squash PR 663, check the ticket reached Done, and move HOLODEX-39 to Done by hand
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-24 · session
-- handoff: The owner approved this design with slice 2's, and it merged in PR 662. A child session is building P0-16 for this branch. Next: check its report against the diff, then the owner's look at the built page.
+- handoff: P0-16 is built and in PR 663 (cb3fb472). The build session reported passing tests, clean code and security reviews, and a repeat check in the running app; the owner confirmed the built page matches the mockup. Next: merge on the owner's yes, then close HOLODEX-39.
 
 ## Dropped — newest first (the reason is the point)
