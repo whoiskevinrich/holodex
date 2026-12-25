@@ -138,6 +138,8 @@ video switch is on.
       - "From provider-1", with the provider's name
       - "Set in Holodex", for any other tag of the video's own
       - both sources, when it is the video's own and also saved from an actor
+- [ ] For any tag that will be added to the file on the next writeback, the hover text says "Pending file
+      write".
 - [ ] The same text shows on keyboard focus and is read by screen readers.
 - [ ] A tag still on the file that is no longer saved shows that the next writeback removes it. Its hover
       text says it came from an actor.

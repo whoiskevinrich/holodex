@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 932" width="960" height="932" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" font-size="14" fill="#f3ece1" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 914" width="960" height="914" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" font-size="14" fill="#f3ece1" role="img">
 <title>Save person tags to files: the tag page and the video page</title>
 <desc>Five panels. A tag's Details card with both File writeback switches on, one for videos with the tag and one for actors with it; the same card for a tag with only the video switch on; the owner's video page with the video's own tags and a row of tags saved from actors; the same row after a tag was taken off the actor; the hover text on tags from the file, an actor, Holodex and a provider.</desc>
 <defs>
 <path id="doc" d="M9 1H3.5A1.5 1.5 0 0 0 2 2.5v11A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V6z"/>
 </defs>
-<rect width="960" height="932" fill="#0c0a09"/>
+<rect width="960" height="914" fill="#0c0a09"/>
 
 <text x="24" y="34" font-size="12" fill="#e8a33d">1 · Tag page, “british”. Also saved from actors</text>
 <rect x="24" y="46" width="444" height="256" rx="2" fill="#15110e" stroke="#2a2622"/>
@@ -72,31 +72,30 @@
 <text x="134" y="687" font-size="12" fill="#9b9082">No longer saved · removed on the next writeback</text>
 
 <text x="24" y="742" font-size="12" fill="#e8a33d">5 · Video page, owner. Hovering a tag says where it came from, then whether it is on the file</text>
-<rect x="24" y="754" width="912" height="154" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="24" y="754" width="912" height="136" rx="2" fill="#15110e" stroke="#2a2622"/>
 <text x="40" y="778" font-size="12" fill="#9b9082" letter-spacing="0.6">ONE HOVER AT A TIME, ALL SHOWN HERE</text>
 <rect x="40" y="790" width="92" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
 <g transform="translate(50 797) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
 <text x="69" y="809">heist</text><text x="113" y="809" fill="#9b9082">×</text>
-<rect x="40" y="826" width="204" height="66" rx="2" fill="#0c0a09" stroke="#9b9082"/>
+<rect x="40" y="826" width="204" height="48" rx="2" fill="#0c0a09" stroke="#9b9082"/>
 <text x="50" y="845" font-size="12">From the media file</text>
 <text x="50" y="862" font-size="12" fill="#9b9082">On the file</text>
 <rect x="265" y="790" width="84" height="28" rx="14" fill="none" stroke="#2a2622"/>
 <g transform="translate(275 797) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
 <text x="294" y="809">british</text>
-<rect x="265" y="826" width="204" height="66" rx="2" fill="#0c0a09" stroke="#9b9082"/>
+<rect x="265" y="826" width="204" height="48" rx="2" fill="#0c0a09" stroke="#9b9082"/>
 <text x="275" y="845" font-size="12">From Mara Ellison, an actor</text>
-<text x="275" y="862" font-size="12" fill="#9b9082">Not on the file yet — added on</text>
-<text x="275" y="879" font-size="12" fill="#9b9082">the next writeback</text>
+<text x="275" y="862" font-size="12" fill="#9b9082">Pending file write</text>
 <rect x="490" y="790" width="110" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
 <g transform="translate(500 797) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
 <text x="519" y="809">favorite</text><text x="581" y="809" fill="#9b9082">×</text>
-<rect x="490" y="826" width="204" height="66" rx="2" fill="#0c0a09" stroke="#9b9082"/>
+<rect x="490" y="826" width="204" height="48" rx="2" fill="#0c0a09" stroke="#9b9082"/>
 <text x="500" y="845" font-size="12">Set in Holodex</text>
 <text x="500" y="862" font-size="12" fill="#9b9082">On the file</text>
 <rect x="715" y="790" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
 <g transform="translate(725 797) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
 <text x="744" y="809">comedy</text><text x="808" y="809" fill="#9b9082">×</text>
-<rect x="715" y="826" width="204" height="66" rx="2" fill="#0c0a09" stroke="#9b9082"/>
+<rect x="715" y="826" width="204" height="48" rx="2" fill="#0c0a09" stroke="#9b9082"/>
 <text x="725" y="845" font-size="12">From provider-1</text>
 <text x="725" y="862" font-size="12" fill="#9b9082">On the file</text>
 </svg>

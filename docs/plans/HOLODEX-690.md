@@ -25,6 +25,7 @@ changes on upgrade.
 - Actors only.
 - Hovering a tag on the video page says where it came from. HOLODEX-401 dropped the visible source label from
   the owner's chips; this brings the source back on hover only.
+- The hover text for a tag not on the file yet is "Pending file write" (the owner's wording).
 - "Set in Holodex", not "Added by you": a writeback turns a file tag into a manual one when its video switch is
   off, so a manual tag wasn't always added by the owner.
 

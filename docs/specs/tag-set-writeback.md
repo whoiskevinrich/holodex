@@ -139,6 +139,7 @@ from P0-3. This is the 2B treatment (owner, 2026-09-26):
 Visitors see the plain link chip, unchanged.
 
 [F98](person-tag-writeback.md) P0-6 puts the tag's source before this text and shows both for the whole chip.
+It also shortens the "Not on the file yet" text to "Pending file write".
 
 ### P0-6 · Record the file's cast
 Every scan and re-extract records Fc, the names in the cast tag, in file order and without
