@@ -61,6 +61,7 @@ cast edits are the only ones that never reach the file.
 - **W (written set)**: what a genres write puts on the file. It is the existing
   `genreWritebackItems` union: attached tags, ancestor-expanded, minus writeback-off tags; plus the raw
   resolved genres, minus denied and writeback-off names.
+  [F98](person-tag-writeback.md) adds the tags saved from the video's actors.
 - **F (file set)**: the tag names the extractor last read from the file's
   Genre/Genres/Keywords/Category/Categories. It is recorded at every scan and re-extract
   (`videos.file_tags`). Unknown (`NULL`) until the video's first scan after this ships.

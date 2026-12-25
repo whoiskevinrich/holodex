@@ -24,7 +24,8 @@ every one. There is also no way to see everyone who shares a trait.
 1. The owner can add or remove a person's tag without leaving the person's page.
 2. A tag's page answers "who has this tag?"
 3. A tag means the same thing on a person and on a video: one name, one set of aliases, one page.
-4. Nothing about videos changes: the same counts, search results and files as before.
+4. Nothing about videos changes: the same counts, search results and files as before. The one exception
+   is a tag the owner chooses to save to files ([F98](person-tag-writeback.md)).
 
 ## Non-Goals
 
@@ -39,7 +40,7 @@ every one. There is also no way to see everyone who shares a trait.
 ## Resolved Decisions (owner, 2026-12-23)
 
 - **RD1. One vocabulary.** Restates F50 RD1: there is no separate list of person tags.
-- **RD2. No effect on videos for now.** See Non-Goals.
+- **RD2. No effect on videos for now.** See Non-Goals. [F98](person-tag-writeback.md) adds saving chosen tags to files.
 - **RD3. Visitors see a person's tags**, read-only, as they do a video's.
 
 ## User Stories
@@ -85,7 +86,7 @@ number counts people who have that exact tag, as the video count beside it does.
 
 - [ ] `tag:` search, the tag filter and smart playlists return the same videos.
 - [ ] Every tag's video count is the same, and so is the sort by count.
-- [ ] Tags written to files are the same.
+- [ ] Tags written to files are the same, unless the owner saves that tag from people ([F98](person-tag-writeback.md)).
 - [ ] No video's completeness is worked out again.
 
 **P0-7 Person tags survive.**

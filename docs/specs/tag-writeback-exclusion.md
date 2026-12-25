@@ -4,6 +4,7 @@
 which changes the meaning of "excluded" from *not written to Genre* to *UI-only: removed from the file*
 **Epic**: [HOLODEX-239](https://whoiskevinrich.atlassian.net/browse/HOLODEX-239)
 **Owner**: Project owner
+**Extended by**: [F98](person-tag-writeback.md), a second switch per tag for saving it from the people who have it
 **Date**: 2026-07-31
 
 **Depends on**: Only shipped surfaces —
