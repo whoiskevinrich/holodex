@@ -23,6 +23,10 @@ changes on upgrade.
 - Written to Genre with the video's own tags.
 - File only: in Holodex the tag stays the person's. HOLODEX-685 keeps the wider question.
 - Actors only.
+- Hovering a tag on the video page says where it came from. HOLODEX-401 dropped the visible source label from
+  the owner's chips; this brings the source back on hover only.
+- "Set in Holodex", not "Added by you": a writeback turns a file tag into a manual one when its video switch is
+  off, so a manual tag wasn't always added by the owner.
 
 ## For the architecture gate
 
@@ -60,4 +64,4 @@ Completeness and the video page also read the write set, so they need the person
 
 ### 2026-12-25 · session
 - skills: write-spec, handoff
-- handoff: Spec and mockup revised to the owner's layout: two independent File writeback switches per tag. Next: the owner's review of both, then `/architecture` for how Holodex remembers which file tags came from people.
+- handoff: Spec and mockup revised to the owner's layout: two independent File writeback switches per tag, and hover text that names a tag's source. Next: the owner's review of both, then `/architecture` for how Holodex remembers which file tags came from people.

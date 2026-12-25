@@ -129,10 +129,19 @@ video switch is on.
 
 **P0-6 The owner sees where a tag comes from.**
 
-- [ ] The video page lists saved person tags apart from the video's own tags, and names the actors each
+- [ ] The video page lists saved person tags after the video's own tags, and names the actors each
       comes from. It also shows whether each is on the file yet.
-- [ ] A tag still on the file that is no longer saved shows that the next writeback removes it.
-- [ ] They can't be removed on the video page. Each links to its tag.
+- [ ] A tag that is both the video's own and saved from an actor is listed once, with the video's own tags.
+- [ ] Hovering anywhere on a tag says where it came from, then whether it is on the file:
+      - "From the media file"
+      - "From Mara Ellison, an actor", naming every actor it comes from
+      - "From provider-1", with the provider's name
+      - "Set in Holodex", for any other tag of the video's own
+      - both sources, when it is the video's own and also saved from an actor
+- [ ] The same text shows on keyboard focus and is read by screen readers.
+- [ ] A tag still on the file that is no longer saved shows that the next writeback removes it. Its hover
+      text says it came from an actor.
+- [ ] Tags listed as saved from actors can't be removed on the video page. Each links to its tag.
 - [ ] The writeback dialog includes them in what will be written, marked as coming from a person.
 - [ ] A video whose saved person tags differ from its file shows as having something to write.
 - [ ] Visitors don't see them on the video page, because searching for the tag there wouldn't find the
