@@ -266,6 +266,8 @@ through the same parser and the same checks.
   The same conditions as `GET /people?expr=` are owner-only: that handler refuses the key for a visitor
   before parsing, with the [SEC-13](#field-and-link-filters-has-the-enriched-sort-and-the-people-and-studios-filters-are-owner-only)
   check and its `401`. It accepts only `tag` conditions, under the caps above.
+  `/query/parse?list=people` marks every condition owner-only, so a visitor gets a syntax error or the
+  `401`, never a looked-up name.
 - **Name resolution answers alike for every reader.** No Tag, person or studio is hidden from
   visitors, so unknown and ambiguous names report the same way to both. Any future per-entity
   visibility must make a hidden name resolve as unknown for a visitor.
