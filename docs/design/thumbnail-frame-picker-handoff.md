@@ -50,7 +50,7 @@ wheel accumulator and the timecode lives in `video/framePicker.ts`, which is uni
     `aspect-video bg-black border border-rule` frame, `object-contain`, with no native `controls`.
     Under it sit the scrub bar, then a row with the position on the left (`13:04 · frame 12`) and
     the length on the right (`text-xs text-muted tabular-nums`), then the hint line
-    "Drag to scrub · ← → or the mouse wheel step one frame".
+    "Drag to scrub · ← → (or A D) or the mouse wheel step one frame · E uses this frame".
   - **Current:** the current thumbnail `<img>` in the same frame chrome.
 - **Footer:** "Reset to automatic" on the left, as `btn-quiet`. Cancel (`btn-ghost`) and
   "Use this frame" (solid `bg-accent text-accent-ink`, the dialog's one primary action) are on the

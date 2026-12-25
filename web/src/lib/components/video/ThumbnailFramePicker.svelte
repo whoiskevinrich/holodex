@@ -236,7 +236,7 @@
 					<span>{position}</span>
 					<span>{formatDuration(duration)}</span>
 				</div>
-				<p class="mt-1 text-xs text-muted">Drag to scrub · ← → or the mouse wheel step one frame</p>
+				<p class="mt-1 text-xs text-muted">Drag to scrub · ← → (or A D) or the mouse wheel step one frame · E uses this frame</p>
 			</div>
 
 			<div>

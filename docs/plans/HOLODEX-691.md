@@ -18,7 +18,7 @@ Use this frame does, and everything else behaves as before.
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/**` — F84 P0-4 and P1-1
-- [~] design `design-handoff` → `docs/design/**` — no mockup: nothing on screen changes; the handoff's Keys line is updated
+- [~] design `design-handoff` → `docs/design/**` — no new mockup: only the hint line changes, at the owner's request; the handoff and its mockup carry the new wording
 - [~] backend → `{cmd,internal,providers}/**` — no backend change
 - [x] frontend → `web/src/**` — `ThumbnailFramePicker`; checked live on a real 25 fps clip
 - [x] testing `testing-strategy` — §36.2 C5, C6
@@ -31,6 +31,6 @@ Use this frame does, and everything else behaves as before.
 
 ### 2026-12-25 · session
 - skills: code-review, handoff
-- handoff: A, D and E work in the frame picker, built and tested. The hint line under the scrub bar still names only ← →, since the request was keys only. The PR just needs CI and a merge.
+- handoff: A, D and E work in the frame picker, built and tested. The hint line under the scrub bar names them. The PR just needs CI and a merge.
 
 ## Dropped — newest first (the reason is the point)
