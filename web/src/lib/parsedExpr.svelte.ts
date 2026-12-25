@@ -5,8 +5,8 @@ import { api } from './api';
 import { toMessage } from './format';
 import { exprWithout, toChips, type QueryParseResult } from './query';
 
-/** `stored` reads expr as a saved definition (api.parseQuery). */
-export function parsedExpr(expr: () => string | undefined, stored = false) {
+/** `stored` reads expr as a saved definition, `people` as the People list's (api.parseQuery). */
+export function parsedExpr(expr: () => string | undefined, stored = false, people = false) {
 	let parsed = $state<QueryParseResult | null>(null);
 	// The expr `parsed` belongs to: the previous parse stays on screen while the next loads.
 	let parsedFor = $state<string | undefined>();
@@ -19,7 +19,7 @@ export function parsedExpr(expr: () => string | undefined, stored = false) {
 			return;
 		}
 		api
-			.parseQuery(e, stored)
+			.parseQuery(e, stored, people)
 			.then((r) => {
 				if (mine === seq) {
 					parsed = r;

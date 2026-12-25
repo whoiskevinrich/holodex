@@ -8066,3 +8066,51 @@ with the mockup.
 - Compile the bracket's `tag` with the video clause → L4 fails.
 - Treat `tag` in a stored bracket as a removed field → L1 and L5's merge step fail.
 - Drop the child Tags from the bracket → L4 fails.
+
+## 57. People by a tag query on the People page (F87 P0-16, HOLODEX-689)
+
+Spec [query-language.md](specs/query-language.md) P0-16. `GET /people?expr=` takes the inside of a
+`person:( … )` bracket, `tag` alone, from the owner. Risks, highest first:
+
+1. A visitor's link shows an unfiltered list, or an answer that depends on what the query says.
+2. The list and `person:( … )` disagree about who matches, or the list shows a person it hides.
+3. The box says one thing and Enter does the other, or a video query stops working on this page.
+4. The query text is sent as a name search while it is typed, emptying the list.
+5. The query drops the Filters or the sort, or Back and reload lose it.
+
+### 57.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| P1 | `internal/query` `TestParsePeople`: the same tree as inside a bracket; `tag` alone; the owner's. `FuzzParse` also holds a People query to `tag` and to its round trip | risks 1, 2 |
+| P2 | `internal/api` `TestPeopleListTagQuery`: child Tag, id, alias, AND, OR, NOT, parentheses, patterns | P0-16 |
+| P3 | `internal/api` `TestPeopleListAgreesWithPersonBracket`: ten queries, each against the people whose own video `person:( … )` matches | risk 2 |
+| P4 | `internal/api` `TestPeopleListTagQueryKeepsHiddenPeopleHidden`: with the Tag, and under a NOT | risk 2 |
+| P5 | `internal/api` `TestPeopleListTagQueryWithFiltersAndSort`: Filters, name search, sort, paging and A–Z letters around an OR | risk 5 |
+| P6 | `internal/api` `TestPeopleListTakesOnlyTagConditions`: other fields, bare words, a bracket, the caps, a deleted Tag; the offsets | risk 3 |
+| P7 | `internal/api` `TestPeopleListTagQueryIsOwnerOnly`: valid, broken and over-long queries get one bare `401`; the plain list still opens | risk 1 |
+| P8 | `internal/api` `TestPeopleListParse`: the chip's name and key, fixes from Tags people have, a visitor refused, the default parse unchanged | risks 1, 3 |
+
+Slice 2's §56 tests and the F90 filter tests hold video search, `person:( … )` and the plain list as they were.
+
+### 57.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `query.test.ts` | `isTagQuery`: Tags only, however combined, against a bare word, another field or a bracket. `hasFieldCondition`: a query, against a name with parentheses or a dash |
+| W2 | `listState.test.ts` | `?expr=` round-trips with filters and sort, survives a filter change and is part of the saved-scroll key; Studios ignores it (risk 5) |
+| W3 | `queryAssist.svelte.test.ts` | People counts without a bracket and the People parse; a video query unchanged |
+| W4 | `routes/people/page.svelte.test.ts` | Chip order and key, `Clear`, one chip removed, Edit as text, nobody matches, a refused query, a visitor's link, the visitor view; query text never sent as `q`, a name with parentheses still is (risks 1, 4, 5) |
+| W5 | `routes/layout.svelte.test.ts` | The footer and Enter agree for the owner, a visitor, other pages, another tab, and other queries (risk 3); a filter changed during the parse is kept (risk 5) |
+
+### 57.3 QA
+
+`[agent]` handoff QA items 16 to 18 on the stress fixture, beside mockup panel 3; then Back, reload, and
+Back to a scrolled list. `[human]`: compare the built page with the mockup.
+
+### 57.4 Mutation checks
+
+- Drop the owner check in `listPeople` → P7 fails.
+- Compile the list's query without its parentheses → P5 fails.
+- Take any Person field in `ParsePeople` → P1 and P6 fail.
+- Send query text as `q`, or leave `expr` out for a visitor → W4 fails.

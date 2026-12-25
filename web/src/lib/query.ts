@@ -152,6 +152,26 @@ export function isQueryMode(text: string): boolean {
 	);
 }
 
+/** True once the text holds a field condition. Narrower than query mode: a name can have
+ * parentheses or start with a dash, and People still searches names for it. */
+export function hasFieldCondition(text: string): boolean {
+	return terms(text).some((t) => FIELD_TERM.test(t.text));
+}
+
+/** True for a query made only of `tag:` conditions, however combined: typed on the People page
+ * it filters that list (P0-16), and anything else searches videos. Read from the text, so the
+ * footer can say what Enter does before the server has parsed it. */
+export function isTagQuery(text: string): boolean {
+	const ts = terms(text);
+	let tags = 0;
+	for (const t of ts) {
+		const body = t.text.replace(/^-+/, '');
+		if (/^tag:/i.test(body)) tags++;
+		else if (!(['(', ')', 'OR', 'AND', 'NOT'].includes(body) || (body === '' && text[t.end] === '('))) return false;
+	}
+	return tags > 0;
+}
+
 /** What the caret is in, for suggestions: a field name being typed, a value after
  * `field:` (quotes stripped from the partial value), or nothing. start/end span the
  * part a suggestion replaces. `inPerson` (present only when true) says the term sits inside

@@ -163,11 +163,21 @@ const noQuery = {
 // People and Studios carry the owner's F90 filters (?link=&has=&missing=); a visitor's
 // page sends none of them (the server 401s them).
 const entityFilters = { parseQuery: parseEntityFilters, toParams: entityFiltersToParams };
-export const peopleSchema: ListSchema<EntitySort, EntityFilterQuery> = {
+/** People's query: the filters plus the owner's tag query (F87 P0-16), ?expr=. */
+export type PeopleQuery = EntityFilterQuery & { expr?: string };
+export const peopleSchema: ListSchema<EntitySort, PeopleQuery> = {
 	page: 'people',
 	sorts: ENTITY_SORTS,
 	defaultSort: 'name',
-	...entityFilters
+	parseQuery: (p) => {
+		const expr = p.get('expr');
+		return { ...parseEntityFilters(p), ...(expr ? { expr } : {}) };
+	},
+	toParams: (q) => {
+		const p = entityFiltersToParams(q);
+		if (q.expr) p.set('expr', q.expr);
+		return p;
+	}
 };
 export const studiosSchema: ListSchema<EntitySort, EntityFilterQuery> = {
 	page: 'studios',

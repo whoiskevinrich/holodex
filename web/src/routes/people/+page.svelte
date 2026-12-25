@@ -21,8 +21,11 @@
 	import AlphaIndex from '#lib/components/entity/AlphaIndex.svelte';
 	import FilterPanel from '#lib/components/sort/FilterPanel.svelte';
 	import FilterChip from '#lib/components/sort/FilterChip.svelte';
+	import QueryChips from '#lib/components/sort/QueryChips.svelte';
 	import LinkFieldFilters from '#lib/components/sort/LinkFieldFilters.svelte';
 	import { EntityFilters } from '#lib/entityFilters.svelte.ts';
+	import { parsedExpr } from '#lib/parsedExpr.svelte.ts';
+	import { hasFieldCondition, printNames } from '#lib/query.ts';
 	import DuplicatesBanner from '#lib/components/duplicates/DuplicatesBanner.svelte';
 	import SweepStatusLine from '#lib/components/activity/SweepStatusLine.svelte';
 	import { shuffleSeed } from '#lib/sortPreference.svelte.ts';
@@ -52,8 +55,31 @@
 	// NS2: `navSearch.inPlace` is only true while this route is mounted AND the box's
 	// tab matches this page's own scope (People) — otherwise it's previewing another
 	// type via the overlay panel and this grid stays unfiltered.
-	const search = settledQuery(() => (navSearch.inPlace ? navSearch.query : ''));
+	// An F87 field condition in the box is not a name search: it runs on Enter.
+	const search = settledQuery(() => (navSearch.inPlace && !hasFieldCondition(navSearch.query) ? navSearch.query : ''));
 	const query = $derived(search.value);
+
+	// The owner's tag query (F87 P0-16), ?expr=: its chips come from the server's parse. It is
+	// sent whoever is looking, so the server refuses a visitor's link; a refused query shows
+	// its notice in place of the list, never the list without it.
+	const expr = $derived(list.state.query.expr);
+	const parsedQuery = parsedExpr(() => (isOwner ? expr : undefined), false, true);
+	const refused = $derived(
+		isOwner
+			? parsedQuery.refused?.message
+			: expr && activity.caps
+				? 'Part of this query is only available to the owner.'
+				: undefined
+	);
+	function editQueryText() {
+		const tree = parsedQuery.tree;
+		void navSearch.editQuery(tree ? printNames(tree) : (expr ?? ''));
+	}
+	// Clears the query, with its text in the box, and the filters; not the sort or a name search.
+	function clearAll() {
+		if (hasFieldCondition(navSearch.query)) navSearch.query = '';
+		ownerFilters.clear();
+	}
 
 	// One list as tall as the whole library, fetched a page at a time where it's viewed
 	// (F80 EL11, HOLODEX-601): name, count, enriched, or Random with the session seed so
@@ -67,7 +93,8 @@
 			limit,
 			offset,
 			letters: fresh && sortBy === 'name' && !query,
-			...ownerFilters.query
+			...ownerFilters.query,
+			expr
 		})
 	);
 	const showIndex = $derived(sortBy === 'name' && !query);
@@ -112,6 +139,7 @@
 			void sortBy;
 			void query;
 			void ownerFilters.query;
+			void expr;
 			if (sortBy === 'random') void shuffleSeed.value;
 		},
 		root: () => listEl
@@ -148,23 +176,33 @@
 		actions={isOwner && !selecting ? [{ label: 'Merge people…', onselect: startSelect }] : []}
 		count={selecting ? selectHint : countLine}
 		mode={selecting ? selectBar : undefined}
-		chipCount={ownerFilters.chips.length}
-		onclear={ownerFilters.clear}
+		chipCount={parsedQuery.count + ownerFilters.chips.length}
+		onclear={clearAll}
 	>
 		{#snippet sort()}
 			<SortDropdown compact owner={isOwner} options={ENTITY_SORTS} sort={list.state.sort} onchange={(v) => list.setSort(v)} />
 		{/snippet}
 		{#snippet filters()}
 			{#if isOwner}
-				<FilterPanel count={ownerFilters.count} resultLabel={people.loading ? '' : peopleCount(people.total)} onclear={ownerFilters.clear}>
+				<FilterPanel count={ownerFilters.count} resultLabel={people.loading ? '' : peopleCount(people.total)} onclear={clearAll}>
 					<LinkFieldFilters list="people" link={ownerFilters.link} conds={ownerFilters.conds} onlink={ownerFilters.setLink} onconds={ownerFilters.setConds} />
 				</FilterPanel>
 			{/if}
 		{/snippet}
 		{#snippet chips()}
+			<QueryChips
+				model={parsedQuery.chips}
+				onremove={(path) => list.setQuery({ ...list.state.query, expr: parsedQuery.without(path) })}
+				onedit={editQueryText}
+			/>
 			{#each ownerFilters.chips as c (c.id)}
 				<FilterChip label={c.label} negated={c.negated} ownerOnly onremove={c.remove} />
 			{/each}
+		{/snippet}
+		{#snippet chipsEnd()}
+			{#if parsedQuery.chips?.kind === 'chips'}
+				<button type="button" onclick={editQueryText} class="btn-quiet shrink-0 text-xs underline">Edit as text</button>
+			{/if}
 		{/snippet}
 		{#snippet view()}
 			<ViewToggle options={PAGE_VIEWS.people} bind:view={activeView} onchange={(v) => writeView('people', v)} />
@@ -175,7 +213,7 @@
 	</ListToolbar>
 
 	{#snippet countLine()}
-		{#if !people.loading && !people.error}{peopleCount(people.total)}{/if}<DuplicatesBanner
+		{#if !people.loading && !people.error && !refused}{peopleCount(people.total)}{/if}<DuplicatesBanner
 			entityType="person"
 			inline
 		/>
@@ -200,10 +238,23 @@
 	     Shown only while a sweep runs or just finished, so it isn't a standing row. -->
 	<SweepStatusLine kind="person" onfinished={() => people.refresh()} />
 
-	{#if people.loading && people.total === 0}
+	{#if refused}
+		<div
+			class="flex flex-wrap items-center gap-3 rounded-theme border border-warn bg-surface px-3 py-2 text-sm text-ink"
+			role="alert"
+		>
+			<span>{refused}</span>
+			<button type="button" onclick={editQueryText} class="btn-ghost px-3 py-1.5 text-sm">Edit query</button>
+		</div>
+	{:else if people.loading && people.total === 0}
 		<p class="py-16 text-center text-sm text-muted">Loading…</p>
 	{:else if people.error}
 		<p class="py-16 text-center text-sm text-warn">Couldn’t load people: {people.error}</p>
+	{:else if people.total === 0 && expr}
+		<p class="py-16 text-center text-sm text-muted">No people match this query.</p>
+		<div class="flex justify-center">
+			<button type="button" onclick={editQueryText} class="btn-ghost px-3 py-1.5 text-sm">Edit query</button>
+		</div>
 	{:else if people.total === 0 && ownerFilters.count}
 		<div class="py-16 text-center text-sm text-muted">
 			<p>No people match these filters.</p>

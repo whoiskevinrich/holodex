@@ -1,0 +1,110 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet } from 'svelte';
+import { render } from 'vitest-browser-svelte';
+import { userEvent } from 'vitest/browser';
+import type { QueryParseResult } from '#lib/query.ts';
+import { navSearch } from '#lib/navSearch.svelte.ts';
+import Layout from './+layout.svelte';
+
+// F87 P0-16 (testing-strategy §57 W5): what Enter does in the nav box, by page, reader and
+// query, and that the panel's footer says the same.
+const { goto, route, activity, parseQuery } = vi.hoisted(() => ({
+	goto: vi.fn(),
+	route: { id: '/people' as string },
+	activity: { data: null, caps: null, effectiveOwner: true, isOwner: false, needToken: false, start: () => {}, stop: () => {} },
+	parseQuery: vi.fn<(...a: unknown[]) => Promise<QueryParseResult>>()
+}));
+vi.mock('$app/navigation', () => ({ goto, afterNavigate: vi.fn(), onNavigate: vi.fn(), beforeNavigate: vi.fn(), replaceState: vi.fn() }));
+vi.mock('$app/state', () => ({
+	page: {
+		get route() {
+			return route;
+		},
+		url: new URL('http://localhost/people')
+	}
+}));
+vi.mock('#lib/activity.svelte.ts', () => ({ activity }));
+vi.mock('#lib/api.ts', async (importOriginal) => {
+	const real = await importOriginal<typeof import('#lib/api.ts')>();
+	const empty = { queryPersonTags: async () => ({ tags: [] }), search: async () => ({}), queryFields: async () => ({ fields: [] }) };
+	return { ...real, api: { ...real.api, ...empty, parseQuery } };
+});
+
+const PEOPLE = 'Enter filters people · Tab inserts suggestion';
+const VIDEOS = 'Enter searches videos · Tab inserts suggestion';
+const TAG = 'tag:"story time"';
+
+async function type(text: string, { at = '/people', owner = true, search = '' } = {}) {
+	route.id = at;
+	activity.effectiveOwner = owner;
+	history.replaceState(null, '', at + search);
+	const screen = await render(Layout, { children: createRawSnippet(() => ({ render: () => '<p>page</p>' })) });
+	await screen.getByLabelText('Search everything').fill(text);
+	return screen;
+}
+
+beforeEach(() => {
+	localStorage.clear();
+	navSearch.clear();
+	navSearch.activeTab = 'all';
+	goto.mockReset();
+	parseQuery.mockReset().mockResolvedValue({ ok: true, canonical: 'tag:12', tree: { kind: 'cond', expr: 'tag:12' } });
+});
+
+describe('Enter in the nav box', () => {
+	it("filters the People list with the owner's tag query, keeping the filters and sort", async () => {
+		const screen = await type(TAG, { search: '?link=linked&sort=count&expr=tag%3A9' });
+		await expect.element(screen.getByText(PEOPLE)).toBeInTheDocument();
+		await userEvent.keyboard('{Enter}');
+		await expect.poll(() => goto.mock.calls).toEqual([['/people?link=linked&sort=count&expr=tag%3A12']]);
+		expect(parseQuery).toHaveBeenLastCalledWith(TAG, false, true);
+		expect(navSearch.query).toBe(TAG);
+		await expect.element(screen.getByText(PEOPLE)).not.toBeInTheDocument(); // the panel closed
+	});
+
+	it.each([
+		['a query with another field', `${TAG} duration:<2m`, {}],
+		['a query with a bare word', `${TAG} funny`, {}],
+		['a visitor', TAG, { owner: false }],
+		['another page', TAG, { at: '/studios' }],
+		['browse', TAG, { at: '/' }],
+		["a person's page", TAG, { at: '/people/[id]' }]
+	])('searches videos for %s', async (_, text, opts) => {
+		const screen = await type(text, { search: '?link=linked', ...opts });
+		await expect.element(screen.getByText(VIDEOS)).toBeInTheDocument();
+		await userEvent.keyboard('{Enter}');
+		await expect.poll(() => goto.mock.calls).toEqual([['/?expr=tag%3A12']]);
+		expect(parseQuery).toHaveBeenLastCalledWith(text, false, false);
+	});
+
+	it('searches videos when the box is set to another tab', async () => {
+		const screen = await type(TAG);
+		navSearch.activeTab = 'videos';
+		await expect.element(screen.getByText(VIDEOS)).toBeInTheDocument();
+	});
+
+	it('changes the footer as the query stops being Tags only', async () => {
+		const screen = await type(TAG);
+		await expect.element(screen.getByText(PEOPLE)).toBeInTheDocument();
+		await screen.getByLabelText('Search everything').fill(`${TAG} duration:<2m`);
+		await expect.element(screen.getByText(VIDEOS)).toBeInTheDocument();
+	});
+
+	it('keeps a filter changed while the query is being read', async () => {
+		let answer!: (r: QueryParseResult) => void;
+		await type(TAG, { search: '?sort=count' });
+		parseQuery.mockReturnValue(new Promise((r) => (answer = r)));
+		await userEvent.keyboard('{Enter}');
+		history.replaceState(null, '', '/people?sort=count&link=linked');
+		answer({ ok: true, canonical: 'tag:12', tree: { kind: 'cond', expr: 'tag:12' } });
+		await expect.poll(() => goto.mock.calls).toEqual([['/people?sort=count&link=linked&expr=tag%3A12']]);
+	});
+
+	it('runs nothing for a refused query', async () => {
+		parseQuery.mockResolvedValue({ ok: false, error: { code: 'unknown_name', message: 'No Tag called "x".', start: 4, end: 5 } });
+		const screen = await type('tag:x');
+		await userEvent.keyboard('{Enter}');
+		await expect.element(screen.getByText('No Tag called "x".')).toBeInTheDocument();
+		expect(goto).not.toHaveBeenCalled();
+	});
+});

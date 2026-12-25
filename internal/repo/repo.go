@@ -1353,6 +1353,9 @@ type NamedListFilter struct {
 	// TagID keeps the people with this tag or one under it (F97, the tag page); 0 for any.
 	// People only.
 	TagID int64
+	// Expr is the People list's tag query (F87 P0-16), a canonical query.ParsePeople tree;
+	// nil for none. People only.
+	Expr query.Node
 	// Seed fixes the "random" sort's shuffle (ADR-045), so pages tile.
 	Seed int64
 	// Limit pages the read (F80); zero reads every row. Offset skips rows.
@@ -1391,8 +1394,12 @@ func (f NamedListFilter) build(entityType, idCol string, declared []string) (str
 		clauses, args = append(clauses, "NOT "+shownClause(entityType, idCol)), append(args, k)
 	}
 	if f.TagID != 0 {
-		clauses = append(clauses, "EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = "+idCol+" AND pt.tag_id IN ("+tagSubtreeQuery+"))")
-		args = append(args, f.TagID)
+		clause, a := personTagClause(&query.Cond{Field: query.FieldTag, ID: f.TagID}, idCol)
+		clauses, args = append(clauses, clause), append(args, a...)
+	}
+	if f.Expr != nil {
+		clause, a := compileEnv{personCol: idCol}.expr(f.Expr)
+		clauses, args = append(clauses, "("+clause+")"), append(args, a...)
 	}
 	if len(f.IDs) > 0 {
 		clauses = append(clauses, idCol+" IN ("+placeholders(len(f.IDs))+")")
