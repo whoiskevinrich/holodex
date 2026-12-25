@@ -26,24 +26,21 @@ ownership and the decisions.
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Accept, compile and suggest `tag` inside `person:( … )`, and keep smart playlists valid on rename and merge — `internal/query`, `internal/repo/query_compile.go`
-2. [ ] [frontend] Suggestions, chips and help for the bracket's `tag` — `web/src/lib/queryAssist.svelte.ts`
-3. [ ] [testing] Cover every P0-15 line — `docs/testing-strategy.md`
-4. [ ] [security] Review the new visitor-readable condition
-5. [ ] [—] Owner compares the built page with the mockup, then merges
+1. [ ] [—] Owner says merge, then squash PR 662 and check the ticket reached Done
+2. [ ] [—] Start the People page after the merge → HOLODEX-689
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-24 · design
 - skills: handoff, implement
-- handoff: Crossed into build. The owner signed off the design at 61309e41, and a child session is building P0-15 for this branch. Next: check its report against the diff, then the security review and the owner's look at the built page. The People page (P0-16) is HOLODEX-689.
+- handoff: P0-15 is built and in PR 662 (4cb1205d). The build session reported passing tests and clean code and security reviews, and the owner confirmed the built page matches the mockup. Next: merge on the owner's yes, then start HOLODEX-689.
 
 ## Dropped — newest first (the reason is the point)
 

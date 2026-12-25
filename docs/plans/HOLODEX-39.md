@@ -68,7 +68,7 @@ design docs, `/implement`, `/handoff`, Jira and merging.
 **Done when:** each row above has a test; Go and web suites pass; the owner confirms the built page
 matches the mockup.
 
-### Slice 2 · Videos by a person's tag (HOLODEX-684, own branch and PR, in build)
+### Slice 2 · Videos by a person's tag (HOLODEX-684, PR 662, built, not merged)
 
 **Goal:** `person:(tag:comedian)` in video search and smart playlists
 ([F87 P0-15](../specs/query-language.md)).
@@ -94,6 +94,17 @@ pass; the security review of the new condition is done; handoff QA item 15 passe
 `web/src/routes/+layout.svelte`, `web/src/lib/navSearch.svelte.ts`, `web/src/lib/entityFilters.svelte.ts`,
 the People schema in `web/src/lib/listState.ts`, `docs/testing-strategy.md`, and their tests.
 
+**From slice 2:**
+
+- The parser has no way to start inside a bracket; `parser.inPerson` must begin true. It also accepts
+  other Person fields there, so P0-16 needs its own `tag`-only check.
+- A bracket of Tags alone isn't owner-only (`OwnerOnly` is false), so the visitor refusal on
+  `GET /people?expr=` is a separate check before parsing.
+- `personTagClause`, `personCond` and `person()` in `query_compile.go` hard-code `vp.person_id`. Make it
+  a parameter. `NamedListFilter.TagID` builds the same SQL for one Tag and could share it.
+- `GET /query/person-tags` already gives suggestions with people counts, but `queryAssist` calls it only
+  inside a bracket. `newPersonTagFixture` in `query_person_tag_test.go` is a ready test library.
+
 **Done when:** every P0-16 line has a test, including the visitor refusal; People results equal
 `person:( … )` for the same conditions; handoff QA items 16 to 18 pass; the owner confirms the built page.
 
@@ -109,13 +120,13 @@ the People schema in `web/src/lib/listState.ts`, `docs/testing-strategy.md`, and
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Integrate slice 2: check the build, security review, owner's look at the page, merge → HOLODEX-684
+1. [ ] [—] Merge slice 2 on the owner's yes (PR 662) → HOLODEX-684
 2. [ ] [—] Start slice 3 once slice 2 merges → HOLODEX-689. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-24 · session
-- handoff: The owner approved the slice 2 and 3 design at 61309e41. Slice 2 (HOLODEX-684) is being built in a child session. Next: check its report and integrate it, then start slice 3 (HOLODEX-689) after the merge.
+- handoff: Slice 2 (HOLODEX-684) is built, matched to the mockup by the owner, and in PR 662. Next: merge it on the owner's yes, then start slice 3 (HOLODEX-689) from the notes in its section.
 
 ### 2026-12-23 · session
 - skills: write-spec, architecture, handoff, implement, code-review
