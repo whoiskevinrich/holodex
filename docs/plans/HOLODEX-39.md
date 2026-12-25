@@ -16,7 +16,7 @@ A person carries tags of their own, from the same tag vocabulary as videos. Done
 and remove a person's tags on the person page, a tag's page shows its people, and no existing video
 count, search result or file write has changed.
 
-Finding videos (slice 2, HOLODEX-684) and people (slice 3) by a person's tag have their own PRs.
+Finding videos (slice 2, HOLODEX-684) and people (slice 3, HOLODEX-689) by a person's tag have their own PRs.
 
 **Design package:** [person-tags.md](../specs/person-tags.md) ·
 [entity-relationships.md, "Person tags are their own join"](../architecture/entity-relationships.md) ·
@@ -68,7 +68,7 @@ design docs, `/implement`, `/handoff`, Jira and merging.
 **Done when:** each row above has a test; Go and web suites pass; the owner confirms the built page
 matches the mockup.
 
-### Slice 2 · Videos by a person's tag (HOLODEX-684, own branch and PR)
+### Slice 2 · Videos by a person's tag (HOLODEX-684, own branch and PR, in build)
 
 **Goal:** `person:(tag:comedian)` in video search and smart playlists
 ([F87 P0-15](../specs/query-language.md)).
@@ -84,7 +84,7 @@ endpoints in `internal/api`, the smart-playlist ref rewrite, `web/src/lib/query.
 **Done when:** every P0-15 line has a test; `tag:comedian` returns what it did before; Go and web suites
 pass; the security review of the new condition is done; handoff QA item 15 passes.
 
-### Slice 3 · People by tag on the People page (own ticket, branch and PR)
+### Slice 3 · People by tag on the People page (HOLODEX-689, own branch and PR)
 
 **Goal:** a Tag query typed on the People page filters that list ([F87 P0-16](../specs/query-language.md)).
 
@@ -109,11 +109,13 @@ the People schema in `web/src/lib/listState.ts`, `docs/testing-strategy.md`, and
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner approves the slice 2 and 3 design, then start slice 2 → HOLODEX-684
-2. [ ] [—] Create slice 3's ticket under HOLODEX-39 and take the People list line out of HOLODEX-684
-3. [ ] [—] Start slice 3 once slice 2 merges. The epic is Done only when both have merged
+1. [ ] [—] Integrate slice 2: check the build, security review, owner's look at the page, merge → HOLODEX-684
+2. [ ] [—] Start slice 3 once slice 2 merges → HOLODEX-689. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-24 · session
+- handoff: The owner approved the slice 2 and 3 design at 61309e41. Slice 2 (HOLODEX-684) is being built in a child session. Next: check its report and integrate it, then start slice 3 (HOLODEX-689) after the merge.
 
 ### 2026-12-23 · session
 - skills: write-spec, architecture, handoff, implement, code-review

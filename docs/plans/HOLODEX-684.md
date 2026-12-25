@@ -4,6 +4,10 @@ status: in-progress
 profile: full
 depends-on: []
 release_note: Search and smart playlists can find videos by a tag on someone in them, such as person:(tag:comedian).
+approved:
+  design:
+    on: 2026-12-24
+    at: 61309e41
 ---
 
 # HOLODEX-684 · Videos by a person's tag
@@ -29,13 +33,17 @@ ownership and the decisions.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Get the owner's sign-off on the mockup, then run `/implement` — `docs/design/query-language-person-tag-mockup.svg`
+1. [ ] [backend] Accept, compile and suggest `tag` inside `person:( … )`, and keep smart playlists valid on rename and merge — `internal/query`, `internal/repo/query_compile.go`
+2. [ ] [frontend] Suggestions, chips and help for the bracket's `tag` — `web/src/lib/queryAssist.svelte.ts`
+3. [ ] [testing] Cover every P0-15 line — `docs/testing-strategy.md`
+4. [ ] [security] Review the new visitor-readable condition
+5. [ ] [—] Owner compares the built page with the mockup, then merges
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-24 · design
-- skills: handoff
-- handoff: The spec, architecture and design for finding videos and people by a person's tag are written; nothing is built. Next: get the owner's sign-off on the mockup, then build P0-15 here. The People page (P0-16) is slice 3 in HOLODEX-39, with its own ticket.
+- skills: handoff, implement
+- handoff: Crossed into build. The owner signed off the design at 61309e41, and a child session is building P0-15 for this branch. Next: check its report against the diff, then the security review and the owner's look at the built page. The People page (P0-16) is HOLODEX-689.
 
 ## Dropped — newest first (the reason is the point)
 
