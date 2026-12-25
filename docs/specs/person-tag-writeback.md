@@ -182,6 +182,8 @@ its own, "heist".
   reads "british" as the video's own tag.
 - If another tool also adds "british" to a file after Holodex saved it from a person, Holodex can't tell
   the two apart. It treats the tag as the person's.
+- Undoing the first writeback of a file that had no tags leaves the saved tags on it, as it does for any tag
+  today (HOLODEX-495). They still don't become the video's own.
 
 ## Success Metrics
 
@@ -192,5 +194,5 @@ its own, "heist".
 ## Open Questions
 
 - **Design**: where saved person tags sit on the video page. The mockup is a proposal. Not blocking.
-- **Engineering, blocks the build**: how Holodex remembers which file tags came from people (P0-3).
-  Settle it in the architecture docs first.
+- **Engineering, settled**: how Holodex remembers which file tags came from people (P0-3) is in
+  [writeback.md](../architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).

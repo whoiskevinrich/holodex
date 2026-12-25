@@ -29,26 +29,24 @@ changes on upgrade.
 - "Set in Holodex", not "Added by you": a writeback turns a file tag into a manual one when its video switch is
   off, so a manual tag wasn't always added by the owner.
 
-## For the architecture gate
+## Architecture
 
-Holodex must remember which tags it wrote to a file only because of a person. These are
-the places that go wrong without that record, or that must allow for the actor switch:
+A per-video record of the names written only because of an actor, checked where file tags become links:
+[writeback.md](../architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
 
-| Where | What goes wrong |
-|---|---|
-| The re-read after a write, and any rescan (`replaceAssociations`) | Links every name in the file's tag keys to the video |
-| Enrichment (`MaterializeVideoTags`) | Attaches the resolved `genres`, which can include the file's own Genre |
-| The next write (`genreWritebackItemsFrom`) | Adds the file's raw genres back, so a tag no longer saved never leaves |
-| Dropping tags whose video switch is off (`genreWritebackItemsFrom` and the other tag keys) | Must not drop one that the actor switch saves |
-| Undoing a writeback (`Queue.Revert`) | Restores the file's names, so the record must go back with them |
-| Moving or folding a video (`video_move.go`, `video_fold.go`) | The record must follow the video, as `file_tags` does |
+For the build:
 
-Completeness and the video page also read the write set, so they need the person tags kept apart from it.
+- `replaceAssociations` is the only place that links file tags. The extractor keeps the tag keys out of
+  `video_metadata`, so enrichment and the raw-genres union, listed here earlier as risks, are not.
+- The extra tag keys filter and the ignored-tag drop must keep a name the actor switch saves.
+- `TestCloneClassifiesEveryTable` covers tables, not columns, so it won't notice if a trim's edition fails to
+  copy the record. It needs its own test.
+- Today a visitor's media read carries the genres row's `file_only`. It must not name a person's tag.
 
 ## Gates — definition of done
 
-- [/] spec `write-spec` → `docs/specs/**`
-- [ ] architecture `architecture` → `docs/architecture/**`
+- [x] spec `write-spec` → `docs/specs/**`
+- [/] architecture `architecture` → `docs/architecture/**`
 - [ ] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
@@ -57,12 +55,11 @@ Completeness and the video page also read the write set, so they need the person
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [spec] Owner reviews the revised spec and mockup — `docs/specs/person-tag-writeback.md`
-2. [ ] [—] `/architecture`: how the record above is kept
-3. [ ] [—] `/design-handoff` from the approved mockup
+1. [ ] [architecture] Owner reads the decision — `docs/architecture/writeback.md`
+2. [ ] [design] `/design-handoff` from the approved mockup
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-25 · session
-- skills: write-spec, handoff
-- handoff: Spec and mockup revised to the owner's layout: two independent File writeback switches per tag, and hover text that names a tag's source. Next: the owner's review of both, then `/architecture` for how Holodex remembers which file tags came from people.
+- skills: write-spec, handoff, architecture
+- handoff: Spec and mockup are settled. The architecture decision is written (a per-video record of tags written because of an actor). Next: the owner's yes on it, then `/design-handoff` from the mockup.

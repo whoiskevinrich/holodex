@@ -136,6 +136,8 @@ check. What the feature does belongs to [person-tags.md](../specs/person-tags.md
   which is no insert, so `person_tags` also has an update trigger that clears the stamp. Without it, an
   unused tag that gains people in a merge would keep its old date.
 - **Completeness.** `person_tags` has no completeness trigger, because no video or person score reads it.
+- **Files.** A person's tag can be written to a video's file without becoming a `video_tags` row: see
+  [writeback.md](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
 
 **Rejected:** copying a person's tags into `video_tags`. Every credit change would have to add or remove
 rows, and an inherited row would be hard to tell from the owner's own. Should videos ever match a person's
