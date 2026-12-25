@@ -5896,6 +5896,8 @@ tests (F52) still cover storage. Risks, ranked by how quietly they would fail:
 | C2 | ArrowRight and ArrowLeft each set `currentTime` once, to the middle of the neighbouring frame. | 1 |
 | C3 | Use this frame waits for a pending seek, then calls `onuse` with a JPEG `File`. A rejected `onuse` keeps the dialog open and shows the message. | 1, 4 |
 | C4 | Cancel calls `onclose`, and Reset to automatic calls `onreset`. Neither calls `onuse`. | — |
+| C5 | D and A seek to the same targets as ArrowRight and ArrowLeft, and do nothing with Ctrl held. | 1 |
+| C6 | E calls `onuse` once with a JPEG `File`. A repeated keydown, Ctrl+E and E on a focused button don't save. A drag in progress stops moving the frame once E is pressed, and a held E stays claimed after the dialog closes. | — |
 
 ### 36.3 QA checklist (`[smoke]` / `[agent]` / `[human]`)
 

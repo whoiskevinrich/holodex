@@ -50,7 +50,7 @@ wheel accumulator and the timecode lives in `video/framePicker.ts`, which is uni
     `aspect-video bg-black border border-rule` frame, `object-contain`, with no native `controls`.
     Under it sit the scrub bar, then a row with the position on the left (`13:04 · frame 12`) and
     the length on the right (`text-xs text-muted tabular-nums`), then the hint line
-    "Drag to scrub · ← → or the mouse wheel step one frame".
+    "Drag to scrub · ← → (or A D) or the mouse wheel step one frame · E uses this frame".
   - **Current:** the current thumbnail `<img>` in the same frame chrome.
 - **Footer:** "Reset to automatic" on the left, as `btn-quiet`. Cancel (`btn-ghost`) and
   "Use this frame" (solid `bg-accent text-accent-ink`, the dialog's one primary action) are on the
@@ -65,7 +65,9 @@ wheel accumulator and the timecode lives in `video/framePicker.ts`, which is uni
 - **Pointer:** on `pointerdown` the bar captures the pointer, so a drag that leaves the bar keeps
   scrubbing. The position follows the pointer, and while dragging the seek is coalesced to the
   latest target.
-- **Keys** work anywhere in the dialog except while a button has focus: ← and → step one frame.
+- **Keys** work anywhere in the dialog except while a button has focus: ← and → (or A and D) step
+  one frame, and E triggers Use this frame. The letters do nothing with Ctrl, Alt or Cmd held, and
+  holding E down neither saves again nor sets off the media page's own E hotkey (Sync).
   On the slider, Home and End jump to the first and last frame.
 - **Wheel** over the video or the bar: `preventDefault`, then one step for each 50px of
   accumulated delta (a line-mode notch counts as 100px). The accumulator resets on direction change.
