@@ -65,6 +65,11 @@ const PersonFieldPrefix = "person."
 // birthdate and deathdate rather than read from the index.
 const FieldAge = "age"
 
+// PersonTag is `tag` inside `person:( … )` (P0-15): the person's own Tags, never the video's.
+// It is part of the grammar, so it wins over a promoted Person field of the same name, and
+// it is the Resolver.Suggest kind for one.
+const PersonTag = PersonFieldPrefix + FieldTag
+
 // A mapped field's kind (F89 P0-6), which decides how its value parses and compares.
 const (
 	KindText   = "text"   // contains the words, ignoring case
@@ -161,8 +166,9 @@ type Not struct{ X Node }
 // kind: text, list or date in Value, a number in Lo (and Hi). Owner marks a condition on a
 // field hidden from visitors. A star pattern (OpPattern) carries the literal text between
 // its stars in Parts, in order, with only the first and last ever empty: `star*` is
-// ["star", ""]. Its Value is display text only, and it never carries an ID. Pos and End are
-// byte offsets into the source.
+// ["star", ""]. Its Value is display text only, and it never carries an ID. InPerson marks a
+// condition inside `person:( … )`, which is on the person. Pos and End are byte offsets
+// into the source.
 type Cond struct {
 	Field      string
 	Op         string
@@ -176,6 +182,7 @@ type Cond struct {
 	FieldLabel string
 	Owner      bool
 	Parts      []string
+	InPerson   bool
 }
 
 // Word is a bare word or quoted phrase: title text, or the Tag of exactly that name or
@@ -186,8 +193,8 @@ type Word struct {
 }
 
 // Person is `person:( … )` (P0-11): at least one person credited on the video, in any
-// role, meets X. X holds only Person-field conditions, never another Person. Pos and End
-// span the whole bracket.
+// role, meets X. X holds only Person-field conditions and the person's own Tags (P0-15),
+// never another Person. Pos and End span the whole bracket.
 type Person struct {
 	X        Node
 	Pos, End int

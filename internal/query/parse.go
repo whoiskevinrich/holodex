@@ -296,10 +296,12 @@ func (p *parser) term(t token) (Node, error) {
 		return &Word{Text: text, Pos: t.pos, End: t.end}, nil
 	}
 	spec, mapped := p.fields[field]
+	builtin := knownFields[field]
 	if p.inPerson {
 		spec, mapped = p.fields[PersonFieldPrefix+field]
+		builtin = field == FieldTag // the person's own Tags (P0-15)
 	}
-	if !mapped && !p.stored && (p.inPerson || !knownFields[field]) {
+	if !mapped && !p.stored && !builtin {
 		msg := fmt.Sprintf("%q isn't something you can search by.", field)
 		if _, videoField := p.fields[field]; p.inPerson && (knownFields[field] || videoField) {
 			msg = fmt.Sprintf("%q isn't a person field. Use it outside the brackets.", field)
@@ -309,15 +311,11 @@ func (p *parser) term(t token) (Node, error) {
 		return nil, e
 	}
 	valPos := t.pos + len(field) + 1
-	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end}
+	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end, InPerson: p.inPerson}
 	switch {
-	case p.inPerson && mapped:
-		c.Kind, c.FieldLabel, c.Owner = spec.Kind, spec.Label, spec.OwnerOnly
-	case p.inPerson:
-		c.Kind = KindGone
-	case field == FieldReleased:
+	case !p.inPerson && field == FieldReleased:
 		c.Owner = spec.OwnerOnly
-	case knownFields[field]:
+	case builtin:
 	case mapped:
 		c.Kind, c.FieldLabel, c.Owner = spec.Kind, spec.Label, spec.OwnerOnly
 	default:

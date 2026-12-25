@@ -7,13 +7,20 @@ const fields: QueryFieldInfo[] = [
 	{ field: 'age', group: 'person', kind: 'number', label: 'Age', known: 64, of: 100 },
 	{ field: 'name', group: 'person', kind: 'text', label: 'Name', known: 0, of: 0 },
 	{ field: 'notes', group: 'person', kind: 'text', label: 'Notes', owner_only: true },
+	{ field: 'tag', group: 'person', label: 'Tag', known: 3, of: 12 },
 	{ field: 'actors', group: 'library', kind: 'list', label: 'Actors' }
 ];
 vi.mock('./api', () => ({
 	api: {
 		queryFields: vi.fn(async () => ({ fields })),
 		parseQuery: vi.fn(async () => ({ ok: true, canonical: '' })),
-		search: vi.fn(async () => ({ tags: [{ id: 1, name: 'm*a*s*h' }] }))
+		search: vi.fn(async () => ({ tags: [{ id: 1, name: 'm*a*s*h' }] })),
+		queryPersonTags: vi.fn(async () => ({
+			tags: [
+				{ id: 2, name: 'story time', people_count: 9, aliases: [{ id: 2, alias: 'story-time' }] },
+				{ id: 3, name: 'raconteur', people_count: 1, aliases: [{ id: 1, alias: 'storyteller' }] }
+			]
+		}))
 	}
 }));
 
@@ -60,6 +67,40 @@ describe('QueryAssist inside a person bracket', () => {
 		a.update(text, text.length, true);
 		await expect.poll(() => a.heading).toBe('Age');
 		expect(a.suggestions).toEqual([]);
+	});
+});
+
+// §56 W1 (P0-15): `tag:` inside person:( … ) suggests the Tags people have.
+describe("QueryAssist and a person's Tags", () => {
+	it('offers tag among the Person fields', async () => {
+		const a = new QueryAssist();
+		a.update('person:(t', 9, false);
+		await expect.poll(() => a.suggestions.map((s) => [s.label, s.sub])).toEqual([['tag:', 'known for 25% of people']]);
+	});
+
+	it('counts people, never videos, and says which alias matched', async () => {
+		const { api } = await import('./api');
+		const a = new QueryAssist();
+		const text = 'person:(tag:sto';
+		a.update(text, text.length, false);
+		await expect.poll(() => a.suggestions.map((s) => [s.label, s.sub])).toEqual([
+			['story time', '9 people'],
+			['raconteur', 'alias: storyteller · 1 person']
+		]);
+		expect(a.heading).toBe('Tags');
+		expect(api.queryPersonTags).toHaveBeenLastCalledWith('sto');
+		expect(a.accept(text)).toEqual({ text: 'person:(tag:"story time" ', caret: 25 });
+	});
+
+	it('suggests before anything is typed, and videos\' Tags again outside', async () => {
+		const { api } = await import('./api');
+		const a = new QueryAssist();
+		a.update('person:(tag:', 12, false);
+		await expect.poll(() => a.suggestions.length).toBe(2);
+		expect(api.queryPersonTags).toHaveBeenLastCalledWith('');
+		const text = 'person:(tag:x) tag:m';
+		a.update(text, text.length, false);
+		await expect.poll(() => a.suggestions.map((s) => s.label)).toEqual(['m*a*s*h']);
 	});
 });
 

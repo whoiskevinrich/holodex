@@ -213,7 +213,7 @@ export function quoteValue(v: string): string {
 
 /** Replaces [start, end) with insert and a trailing space; returns the text and caret. */
 export function insertAt(text: string, start: number, end: number, insert: string): { text: string; caret: number } {
-	const after = text.slice(end).replace(/^\S*/, '');
+	const after = text.slice(end).replace(/^[^\s()]*/, ''); // a closing bracket stays
 	const spaced = after.startsWith(' ') ? insert : insert + ' ';
 	return { text: text.slice(0, start) + spaced + after, caret: start + spaced.length };
 }
@@ -450,6 +450,8 @@ export function printNames(n: QueryNode, group = false): string {
 				return `${n.field}:${/^\d+$/.test(v) ? `"${v}"` : v}`;
 			}
 			return n.expr;
+		case 'person': // a Tag inside is named too (P0-15)
+			return `person:(${printNames(kids[0])})`;
 		default:
 			return n.expr;
 	}

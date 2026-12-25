@@ -17,7 +17,8 @@ type Resolver interface {
 	Lookup(ctx context.Context, kind, name string) ([]Candidate, error)
 	// NameOf returns an entity's current name; ok is false when it no longer exists.
 	NameOf(ctx context.Context, kind string, id int64) (name string, ok bool, err error)
-	// Suggest returns up to n names close to an unknown name.
+	// Suggest returns up to n names close to an unknown name. kind may also be PersonTag,
+	// for the Tags people have.
 	Suggest(ctx context.Context, kind, name string, n int) ([]string, error)
 	// Providers returns the provider names a `matched:` condition may name.
 	Providers(ctx context.Context) ([]string, error)
@@ -55,7 +56,7 @@ func (q *Query) Canonicalize(ctx context.Context, r Resolver) error {
 				return e
 			}
 			c.Value = providers[i]
-		case entityFields[c.Field]:
+		case entityFields[c.Field] && c.Kind == "": // not a promoted Person field of that name
 			if err := q.bind(ctx, r, c); err != nil {
 				return err
 			}
@@ -90,7 +91,11 @@ func (q *Query) bind(ctx context.Context, r Resolver, c *Cond) error {
 	case 0:
 		e := q.errAt(CodeUnknownName, fmt.Sprintf("No %s called %q.", kindLabel[c.Field], c.Value), valPos, c.End)
 		e.Field = c.Field
-		if e.Suggestions, err = r.Suggest(ctx, c.Field, c.Value, maxSuggestions); err != nil {
+		kind := c.Field
+		if c.InPerson {
+			kind = PersonFieldPrefix + c.Field
+		}
+		if e.Suggestions, err = r.Suggest(ctx, kind, c.Value, maxSuggestions); err != nil {
 			return err
 		}
 		return e

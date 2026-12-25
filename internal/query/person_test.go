@@ -1,6 +1,7 @@
 package query
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -68,7 +69,7 @@ func TestPersonBracketRefusals(t *testing.T) {
 		src, code, at string
 	}{
 		{`person:(director:x)`, CodeUnknownField, "director"},
-		{`person:(tag:comedy)`, CodeUnknownField, "tag"},
+		{`person:(studio:x)`, CodeUnknownField, "studio"},
 		{`person:(eye:grey)`, CodeUnknownField, "eye"},
 		{`person:(age_at_death:<30)`, CodeUnknownField, "age_at_death"},
 		{`person:(comedy)`, CodeSyntax, "comedy"},
@@ -145,7 +146,7 @@ func TestPersonBracketOwnerOnly(t *testing.T) {
 // nobody has gets the plain unknown-field sentence, which the panel follows with its help link.
 func TestPersonBracketMessages(t *testing.T) {
 	for src, want := range map[string]string{
-		`person:(tag:comedy)`: `"tag" isn't a person field. Use it outside the brackets.`,
+		`person:(studio:x)`:   `"studio" isn't a person field. Use it outside the brackets.`,
 		`person:(director:x)`: `"director" isn't a person field. Use it outside the brackets.`,
 		`person:(eye:grey)`:   `"eye" isn't something you can search by.`,
 	} {
@@ -165,4 +166,86 @@ func TestPersonBracketStored(t *testing.T) {
 	if got := GoneFields(q.Root); len(got) != 1 || got[0] != "eye" {
 		t.Errorf("gone fields %v, want [eye]", got)
 	}
+}
+
+// P0-15 (testing-strategy §56 L1): `tag` inside a bracket is the grammar's own, so it needs
+// no catalogue, wins over a promoted Person field called tag, and is open to visitors.
+func TestPersonBracketTag(t *testing.T) {
+	promoted := Fields{PersonTag: {Kind: KindText, OwnerOnly: true}}
+	for src, want := range map[string]string{
+		`person:(tag:12)`:                    `(person tag#12)`,
+		`person:(tag:comedian -tag:"a b")`:   `(person (and tag:comedian (not tag:"a b")))`,
+		`-person:(tag:com* OR tag:12)`:       `(not (person (or tag:com* tag#12)))`,
+		`tag:comedian person:(tag:comedian)`: `(and tag:comedian (person tag:comedian))`,
+	} {
+		for name, parse := range map[string]func() (*Query, error){
+			"plain":    func() (*Query, error) { return Parse(src) },
+			"promoted": func() (*Query, error) { return ParseWith(src, promoted) },
+			"stored":   func() (*Query, error) { return ParseStored(src, nil) },
+		} {
+			q, err := parse()
+			if err != nil {
+				t.Fatalf("%s %s: %v", name, src, err)
+			}
+			if got := sexp(q.Root); got != want {
+				t.Errorf("%s %s = %s, want %s", name, src, got, want)
+			}
+			if again, err := Parse(q.String()); err != nil || sexp(again.Root) != want {
+				t.Errorf("%s %s: printed %s, which reads back differently (%v)", name, src, q, err)
+			}
+			if q.CheckOwner(false) != nil || NeedsIndex(q.Root) || len(GoneFields(q.Root)) != 0 {
+				t.Errorf("%s %s: refused to a visitor, reads the index or is gone", name, src)
+			}
+		}
+	}
+}
+
+// Names bind to ids inside the bracket as outside it, so a rename, a merge and the
+// stale-ref check all follow them; an unknown one asks for the names of Tags people have.
+func TestPersonBracketTagBinds(t *testing.T) {
+	q := mustParse(t, `person:(tag:sci-fi) -tag:comedy`)
+	if err := q.Canonicalize(context.Background(), newStub()); err != nil {
+		t.Fatal(err)
+	}
+	if got := q.String(); got != `person:(tag:12) -tag:3` {
+		t.Errorf("canonical = %s", got)
+	}
+	if ids := EntityIDs(q.Root)[FieldTag]; len(ids) != 2 || ids[0] != 12 {
+		t.Errorf("entity ids = %v, want 12 and 3", ids)
+	}
+	if !RewriteID(q.Root, FieldTag, 12, 40) || q.String() != `person:(tag:40) -tag:3` {
+		t.Errorf("after a merge: %s", q)
+	}
+
+	var kinds []string
+	r := suggestSpy{newStub(), &kinds}
+	for _, src := range []string{`person:(tag:nobody)`, `tag:nobody`} {
+		if err := mustParse(t, src).Canonicalize(context.Background(), r); !isCode(err, CodeUnknownName) {
+			t.Errorf("%s: %v, want an unknown name", src, err)
+		}
+	}
+	if len(kinds) != 2 || kinds[0] != PersonTag || kinds[1] != FieldTag {
+		t.Errorf("suggested from %v, want %s then %s", kinds, PersonTag, FieldTag)
+	}
+}
+
+// A promoted Person field that shares an entity field's name is a value, never a name to bind.
+func TestPersonBracketFieldNamedLikeAnEntity(t *testing.T) {
+	q, err := ParseWith(`person:(category:lead)`, Fields{PersonFieldPrefix + FieldCategory: {Kind: KindText}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := q.Canonicalize(context.Background(), newStub()); err != nil {
+		t.Errorf("looked up as a category: %v", err)
+	}
+}
+
+type suggestSpy struct {
+	stubResolver
+	kinds *[]string
+}
+
+func (s suggestSpy) Suggest(_ context.Context, kind, _ string, _ int) ([]string, error) {
+	*s.kinds = append(*s.kinds, kind)
+	return nil, nil
 }

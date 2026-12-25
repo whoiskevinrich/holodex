@@ -3,7 +3,7 @@
 // the caret, and the highlighted row. The nav box owns `queryAssist`; a page-owned field
 // (sort/QueryField, the playlist editor) makes its own, so it never touches the nav box's.
 import { api } from './api';
-import { toMessage } from './format';
+import { peopleCount, toMessage } from './format';
 import { caretContext, coverageText, fieldsFor, insertAt, libraryFields, personFields, quoteValue, type QueryError, type QueryFieldInfo, type QueryParseResult } from './query';
 import { matchedAlias } from './tagInput';
 
@@ -161,6 +161,14 @@ export class QueryAssist {
 					rows = people
 						.filter((f) => f.field.startsWith(ctx.prefix))
 						.map((f) => ({ ...at(`${f.field}:`, `${f.field}:`, coverageText(f) || undefined), field: true }));
+				} else if (ctx.field === 'tag') {
+					// The Tags people have (P0-15), each with how many. An alias shows only when it is what
+					// matched: every Tag of two words has a dashed one.
+					const p = ctx.prefix.trim();
+					rows = (await api.queryPersonTags(p)).tags.map((t) => {
+						const alias = t.name.toLowerCase().includes(p.toLowerCase()) ? undefined : matchedAlias(t, p);
+						return at(t.name, undefined, [alias ? `alias: ${alias}` : '', peopleCount(t.people_count ?? 0)].filter(Boolean).join(' · '));
+					});
 				} else {
 					heading = people.find((f) => f.field === ctx.field)?.label ?? '';
 				}
