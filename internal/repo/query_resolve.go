@@ -91,17 +91,28 @@ func (r *Repo) QueryNameOf(ctx context.Context, kind string, id int64) (string, 
 }
 
 // QueryNames returns every name and alias of kind, deduplicated: the pool an unknown
-// name's suggestions are ranked from.
+// name's suggestions are ranked from. query.PersonTag is the Tags people have.
 func (r *Repo) QueryNames(ctx context.Context, kind string) ([]string, error) {
+	onPeople := kind == query.PersonTag
+	if onPeople {
+		kind = query.FieldTag
+	}
 	table, entityType, _, err := queryKind(kind)
 	if err != nil {
 		return nil, err
 	}
 	q := `SELECT name FROM ` + table
 	var args []any
+	const tagged = ` IN (SELECT t.id FROM tags t JOIN ` + personHasTag + `)`
+	if onPeople {
+		q += ` WHERE id` + tagged
+	}
 	if entityType != "" {
 		q += ` UNION SELECT alias FROM entity_aliases WHERE entity_type = ?`
 		args = append(args, entityType)
+		if onPeople {
+			q += ` AND entity_id` + tagged
+		}
 	}
 	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
@@ -117,6 +128,54 @@ func (r *Repo) QueryNames(ctx context.Context, kind string) ([]string, error) {
 		out = append(out, s)
 	}
 	return out, rows.Err()
+}
+
+// personHasTag is one Tag's link to a person the People list shows, the people
+// tagPeopleCounts counts, so a suggestion never tells a visitor of a hidden one.
+const personHasTag = `person_tags pt ON pt.tag_id = t.id AND EXISTS (
+	SELECT 1 FROM video_people vp JOIN videos v ON v.id = vp.video_id
+	WHERE vp.person_id = pt.person_id AND v.active = 1 AND v.deleted_at IS NULL)`
+
+// QueryPersonTags returns up to limit Tags people have, each with its people count and
+// aliases: what `tag:` suggests inside `person:( … )` (F87 P0-15). text matches names and
+// aliases as Search does, a name match before an alias one; empty text lists every such Tag.
+func (r *Repo) QueryPersonTags(ctx context.Context, text string, limit int) ([]model.Tag, error) {
+	where, order, args := "", "", []any{}
+	if text = strings.TrimSpace(text); text != "" {
+		const named = `t.id IN (SELECT rowid FROM tags_fts WHERE tags_fts MATCH ?)`
+		match := ftsPrefixQuery(text)
+		where = ` WHERE ` + named + ` OR t.id IN (SELECT a.entity_id FROM entity_aliases_fts f
+			JOIN entity_aliases a ON a.id = f.rowid AND a.entity_type = '` + model.EntityTag + `'
+			WHERE entity_aliases_fts MATCH ?)`
+		order = `t.name = ? COLLATE NOCASE DESC, ` + named + ` DESC, `
+		args = append(args, match, match, text, match)
+	}
+	rows, err := r.db.QueryContext(ctx, `SELECT t.id, t.name, COUNT(*) FROM tags t JOIN `+personHasTag+where+`
+		GROUP BY t.id ORDER BY `+order+`t.name COLLATE NOCASE LIMIT ?`, append(args, limit)...)
+	if err != nil {
+		return nil, fmt.Errorf("query person tags: %w", err)
+	}
+	defer rows.Close()
+	out := []model.Tag{}
+	var ids []int64
+	for rows.Next() {
+		var t model.Tag
+		if err := rows.Scan(&t.ID, &t.Name, &t.PeopleCount); err != nil {
+			return nil, err
+		}
+		out, ids = append(out, t), append(ids, t.ID)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	aliases, err := r.AliasesForEntities(ctx, model.EntityTag, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		out[i].Aliases = aliases[out[i].ID]
+	}
+	return out, nil
 }
 
 // QueryLookupPlaylists returns every playlist a name means for a `playlist:` condition

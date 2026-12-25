@@ -903,6 +903,8 @@ export const api = {
 		getAuthed<{ fields: FilterField[] }>(`/filter-fields?list=${list}`),
 	queryValues: (field: string, q: string) =>
 		get<{ values: string[] }>(`/query/values?${new URLSearchParams({ field, q })}`),
+	// The Tags people have, each with its people count: `tag:` inside person:( … ) (F87 P0-15).
+	queryPersonTags: (q: string) => get<{ tags: Tag[] }>(`/query/person-tags?${new URLSearchParams({ q })}`),
 	parseQuery: async (expr: string, stored = false): Promise<QueryParseResult> => {
 		const path = `/query/parse?expr=${encodeURIComponent(expr)}${stored ? '&stored=1' : ''}`;
 		const res = await fetch(`${BASE}${path}`, { redirect: 'manual' });

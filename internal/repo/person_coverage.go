@@ -12,7 +12,7 @@ import (
 // people with a value, out of of. Both count only people credited on an active video,
 // the people the person index holds (field-resolution.md, "A person's winning values get
 // a sibling index"). `age` counts the people its SQL gives an age at now, the same set a
-// person:(age:…) condition can match.
+// person:(age:…) condition can match, and `tag` those with a Tag of their own (P0-15).
 func (r *Repo) PersonFieldCoverage(ctx context.Context, now time.Time) (known map[string]int, of int, err error) {
 	const credited = `EXISTS (SELECT 1 FROM video_people vp JOIN videos v ON v.id = vp.video_id
 		WHERE vp.person_id = %s AND v.active = 1 AND v.deleted_at IS NULL)`
@@ -50,5 +50,12 @@ func (r *Repo) PersonFieldCoverage(ctx context.Context, now time.Time) (known ma
 		return nil, 0, fmt.Errorf("person field coverage: age: %w", err)
 	}
 	known[query.FieldAge] = withAge
+
+	var tagged int
+	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(DISTINCT pt.person_id) FROM person_tags pt
+		WHERE `+fmt.Sprintf(credited, "pt.person_id")).Scan(&tagged); err != nil {
+		return nil, 0, fmt.Errorf("person field coverage: tags: %w", err)
+	}
+	known[query.FieldTag] = tagged
 	return known, of, nil
 }

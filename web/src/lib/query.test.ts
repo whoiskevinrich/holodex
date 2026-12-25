@@ -136,6 +136,9 @@ describe('query-mode lexer (W4)', () => {
 	it('inserts a suggestion with a trailing space', () => {
 		expect(insertAt('tag:sci', 4, 7, 'science-fiction')).toEqual({ text: 'tag:science-fiction ', caret: 20 });
 	});
+	it('keeps a bracket that closes right after the replaced part', () => {
+		expect(insertAt('person:(tag:sto) x', 12, 15, '"story time"')).toEqual({ text: 'person:(tag:"story time" ) x', caret: 25 });
+	});
 	it('never offers matched to a visitor', () => {
 		expect(fieldsFor(false)).not.toContain('matched');
 		expect(fieldsFor(true)).toContain('matched');
@@ -278,6 +281,19 @@ describe('person brackets in the chips', () => {
 		const lone = and(tag, not(person(age('<', 30))));
 		expect(exprWithout(lone, [1, 0, 0])).toBe('tag:5');
 		expect(printTree(lone)).toBe('tag:5 -person:(age:<30)');
+	});
+
+	// P0-15: a Tag inside shows its name alone, and Edit as text names it.
+	it("draws a person's Tag by its name and names it in Edit as text", () => {
+		const story: QueryNode = { ...tag, id: 7, label: 'story time', expr: 'tag:7' };
+		const tree = and(tag, person(and(story, age('<', 40))));
+		const m = toChips(tree);
+		if (m.kind !== 'chips' || m.items[1].kind !== 'person') throw new Error('not a box');
+		expect(m.items[1].members.map((s) => s.map((c) => c.label))).toEqual([['story time', 'Age: <40']]);
+		expect(m.items[1].members[0][0]).not.toHaveProperty('ownerOnly');
+		expect(printNames(tree)).toBe('tag:comedy person:(tag:"story time" age:<40)');
+		expect(printNames(not(person(or(story, tag))))).toBe('-person:(tag:"story time" OR tag:comedy)');
+		expect(exprWithout(tree, [1, 0, 1])).toBe('tag:5 person:(tag:7)');
 	});
 });
 

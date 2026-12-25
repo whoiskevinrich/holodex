@@ -257,6 +257,7 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, row{Field: field, Group: fieldGroupVideo, OwnerOnly: owner})
 	}
+	fields[query.PersonTag] = query.FieldSpec{Label: "Tag"} // the grammar's own (P0-15)
 	for key, spec := range fields {
 		if query.IsBuiltin(key) || (spec.OwnerOnly && !isOwner) {
 			continue
@@ -275,6 +276,18 @@ func (h *Handlers) queryFieldList(w http.ResponseWriter, r *http.Request) {
 		return cmp.Or(strings.Compare(a.Group, b.Group), strings.Compare(a.Field, b.Field))
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"fields": out})
+}
+
+// queryPersonTags handles GET /query/person-tags?q=: the Tags `tag:` suggests inside
+// `person:( … )`, each with its people count (P0-15). Open to visitors, who see a person's
+// Tags and /tags' counts anyway.
+func (h *Handlers) queryPersonTags(w http.ResponseWriter, r *http.Request) {
+	tags, err := h.repo.QueryPersonTags(r.Context(), r.URL.Query().Get("q"), 20)
+	if err != nil {
+		h.fail(w, "query person tags", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"tags": tags})
 }
 
 // queryFieldValues handles GET /query/values?field=&q=: a text field's existing values. A

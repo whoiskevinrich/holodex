@@ -99,24 +99,43 @@ func wordClause(text string) (string, []any) {
 // seededTagClause is tagClause for every Tag the seed query selects. The seed is SQL built
 // here, never input.
 func seededTagClause(seed string) string {
-	return `EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (
+	return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (" + seededSubtree(seed) + "))"
+}
+
+// seededSubtree is tagSubtreeQuery for every Tag the seed query selects.
+func seededSubtree(seed string) string {
+	return `
 		WITH RECURSIVE tag_subtree(id) AS (
 			` + seed + `
 			UNION
 			SELECT t.id FROM tags t JOIN tag_subtree s ON t.parent_tag_id = s.id
 		)
-		SELECT id FROM tag_subtree))`
+		SELECT id FROM tag_subtree`
 }
 
-// namePatternClause is a star pattern on `tag`, `person`, `studio` or `category` (P0-14):
-// each matches as its own clause above does, for every entity whose name key, or an
-// alias's, matches the pattern. Except for Tags, case is left to LIKE, which folds ASCII
-// only, exactly as the key does; lower-casing here would lose a person called "École". Any
-// other field takes no pattern and matches nothing.
-func namePatternClause(c *query.Cond) (string, []any) {
+// personTagClause is `tag:` inside `person:( … )` (P0-15): the credited person vp has the
+// Tag on them, descendants included. It reads person_tags and never the video's own Tags.
+func personTagClause(c *query.Cond) (string, []any) {
+	tags, args := tagSubtreeQuery, []any{c.ID}
+	if c.Op == query.OpPattern {
+		ids, a, ok := namePatternIDs(c)
+		if !ok {
+			return "0", nil
+		}
+		tags, args = seededSubtree(ids), a
+	}
+	return "EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = vp.person_id AND pt.tag_id IN (" + tags + "))", args
+}
+
+// namePatternIDs selects the entities a star pattern on `tag`, `person`, `studio` or
+// `category` names (P0-14): those whose name key, or an alias's, matches it. Except for
+// Tags, case is left to LIKE, which folds ASCII only, exactly as the key does; lower-casing
+// here would lose a person called "École". ok is false for any other field, and for a
+// pattern with no text left, which match nothing.
+func namePatternIDs(c *query.Cond) (ids string, args []any, ok bool) {
 	table, entityType, keyType, err := queryKind(c.Field)
 	if err != nil {
-		return "0", nil
+		return "", nil, false
 	}
 	pattern, ok := likePattern(c.Parts, func(part string) string {
 		part = collapseSpaces(part)
@@ -129,13 +148,23 @@ func namePatternClause(c *query.Cond) (string, []any) {
 		return part
 	})
 	if !ok {
-		return "0", nil
+		return "", nil, false
 	}
-	ids := `SELECT id FROM ` + table + ` WHERE ` + nameKeyExpr(keyType, "name") + ` LIKE ? ESCAPE '\'`
-	args := []any{pattern}
+	ids = `SELECT id FROM ` + table + ` WHERE ` + nameKeyExpr(keyType, "name") + ` LIKE ? ESCAPE '\'`
+	args = []any{pattern}
 	if entityType != "" {
 		ids += ` UNION SELECT entity_id FROM entity_aliases WHERE entity_type = ? AND alias_key LIKE ? ESCAPE '\'`
 		args = append(args, entityType, pattern)
+	}
+	return ids, args, true
+}
+
+// namePatternClause is a star pattern on a video's `tag`, `person`, `studio` or `category`:
+// each matches as its own clause above does, for every entity the pattern names.
+func namePatternClause(c *query.Cond) (string, []any) {
+	ids, args, ok := namePatternIDs(c)
+	if !ok {
+		return "0", nil
 	}
 	switch c.Field {
 	case query.FieldTag:
@@ -300,10 +329,13 @@ func usesAge(n query.Node) bool {
 	return false
 }
 
-// personCond is one condition inside a bracket, on the person vp's winning values. A
+// personCond is one condition inside a bracket, on the person vp's Tags or winning values. A
 // person with no value never meets it, so its negation includes them: `age` is COALESCEd
 // to false rather than left NULL, as a missing index row is.
 func (e compileEnv) personCond(c *query.Cond) (string, []any) {
+	if c.Field == query.FieldTag && c.Kind == "" {
+		return personTagClause(c)
+	}
 	if c.Field == query.FieldAge && c.Kind == query.KindNumber {
 		age, args := ageExpr("pb.value", "pd.value", e.now)
 		if c.Op == query.OpRange {

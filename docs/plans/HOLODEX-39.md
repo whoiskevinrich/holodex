@@ -16,7 +16,7 @@ A person carries tags of their own, from the same tag vocabulary as videos. Done
 and remove a person's tags on the person page, a tag's page shows its people, and no existing video
 count, search result or file write has changed.
 
-Finding people and videos by a person's tag is slice 2, HOLODEX-684, with its own PR.
+Finding videos (slice 2, HOLODEX-684) and people (slice 3, HOLODEX-689) by a person's tag have their own PRs.
 
 **Design package:** [person-tags.md](../specs/person-tags.md) ·
 [entity-relationships.md, "Person tags are their own join"](../architecture/entity-relationships.md) ·
@@ -30,7 +30,8 @@ Finding people and videos by a person's tag is slice 2, HOLODEX-684, with its ow
   scope, not a permanent rule. Person tags stay in their own table and are never copied into
   `video_tags`, so a later change can read them through a video's credits with no data to undo. Nothing
   else is built for it now; it is HOLODEX-685.
-- Two slices, one PR each. Slice 2 starts after slice 1 merges.
+- One PR per slice, each starting after the one before it merges. Finding by tag became two slices on
+  2026-12-24, when the owner chose a typed query on the People page over a dropdown in its Filters panel.
 - The built pages match, with the banner's dark fade restored rather than dark boxes behind the labels.
   The fade is left off phones, where it would hide the banner (coordinator, after the live check).
 
@@ -67,19 +68,45 @@ design docs, `/implement`, `/handoff`, Jira and merging.
 **Done when:** each row above has a test; Go and web suites pass; the owner confirms the built page
 matches the mockup.
 
-### Slice 2 · Find by a person's tag (HOLODEX-684, own branch and PR)
+### Slice 2 · Videos by a person's tag (HOLODEX-684, PR 662, built, not merged)
 
-**Goal:** a tag filter on the People list, and `person:(tag:comedian)` in video search and smart playlists.
+**Goal:** `person:(tag:comedian)` in video search and smart playlists
+([F87 P0-15](../specs/query-language.md)).
 
-**Depends on:** slice 1 merged. **Owns:** `internal/query`, `internal/repo/query_compile.go`, the list
-filter code, `web/src/lib/components/sort`, the generated search help, and their tests.
+**Depends on:** slice 1 merged. **Branch:** `HOLODEX-684-person-tag-search`, which holds the design docs
+for slices 2 and 3.
 
-- A parent tag also finds its child tags, as `tag:` does today.
-- `person:(tag:comedian age:<40)` tests one person for both conditions.
-- Needs a `query-language.md` edit, a filter mockup, and the security check that spec asks for on new
-  person conditions.
+**Owns:** `internal/query`, `internal/repo/query_compile.go`, the parse, field-list and suggestion
+endpoints in `internal/api`, the smart-playlist ref rewrite, `web/src/lib/query.ts`,
+`web/src/lib/queryAssist.svelte.ts`, `web/src/lib/components/entity/Query*`,
+`docs/testing-strategy.md`, and their tests.
 
-**Done when:** each spec example matches as written; `tag:comedian` returns what it did before.
+**Done when:** every P0-15 line has a test; `tag:comedian` returns what it did before; Go and web suites
+pass; the security review of the new condition is done; handoff QA item 15 passes.
+
+### Slice 3 · People by tag on the People page (HOLODEX-689, own branch and PR)
+
+**Goal:** a Tag query typed on the People page filters that list ([F87 P0-16](../specs/query-language.md)).
+
+**Depends on:** slice 2 merged, because it reuses the bracket's parser and compiler.
+
+**Owns:** `GET /people` and `NamedListFilter`, `web/src/routes/people/+page.svelte`,
+`web/src/routes/+layout.svelte`, `web/src/lib/navSearch.svelte.ts`, `web/src/lib/entityFilters.svelte.ts`,
+the People schema in `web/src/lib/listState.ts`, `docs/testing-strategy.md`, and their tests.
+
+**From slice 2:**
+
+- The parser has no way to start inside a bracket; `parser.inPerson` must begin true. It also accepts
+  other Person fields there, so P0-16 needs its own `tag`-only check.
+- A bracket of Tags alone isn't owner-only (`OwnerOnly` is false), so the visitor refusal on
+  `GET /people?expr=` is a separate check before parsing.
+- `personTagClause`, `personCond` and `person()` in `query_compile.go` hard-code `vp.person_id`. Make it
+  a parameter. `NamedListFilter.TagID` builds the same SQL for one Tag and could share it.
+- `GET /query/person-tags` already gives suggestions with people counts, but `queryAssist` calls it only
+  inside a bracket. `newPersonTagFixture` in `query_person_tag_test.go` is a ready test library.
+
+**Done when:** every P0-16 line has a test, including the visitor refusal; People results equal
+`person:( … )` for the same conditions; handoff QA items 16 to 18 pass; the owner confirms the built page.
 
 ## Gates — definition of done
 
@@ -93,9 +120,13 @@ filter code, `web/src/lib/components/sort`, the generated search help, and their
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Start slice 2 → HOLODEX-684: spec edit and filter mockup for the owner first. `NamedListFilter.TagID` already finds people by tag or child tag; the next free migration was 0084 on 2026-12-23. The epic is Done only when both have merged
+1. [ ] [—] Merge slice 2 on the owner's yes (PR 662) → HOLODEX-684
+2. [ ] [—] Start slice 3 once slice 2 merges → HOLODEX-689. The epic is Done only when both have merged
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-24 · session
+- handoff: Slice 2 (HOLODEX-684) is built, matched to the mockup by the owner, and in PR 662. Next: merge it on the owner's yes, then start slice 3 (HOLODEX-689) from the notes in its section.
 
 ### 2026-12-23 · session
 - skills: write-spec, architecture, handoff, implement, code-review

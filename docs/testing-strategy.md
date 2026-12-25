@@ -6918,7 +6918,7 @@ Synthesized in each test over the seeded-SQLite helpers; nothing committed.
 | # | Case | Proves |
 |---|---|---|
 | Q1 | `person:(age:<30)`, `person:(age:>30 age:<40)`, `person:(‹stand-in field›:x OR age:<30)`, `-person:(age:<30)` and `person:(-age:<30)` parse, print canonically and round-trip (§38 Q2). `person:Name` and `person:"Name"` keep their F87 meaning. | P0-11, RD3 |
-| Q2 | Refusals, each with the offset of the bad token: a video field inside (`person:(tag:comedy)`), a nested `person:(person:(…))`, an empty `person:()`, an unknown field inside. | P0-11, P0-7 |
+| Q2 | Refusals, each with the offset of the bad token: a video field inside (`person:(studio:x)`; `tag` is allowed, §56), a nested `person:(person:(…))`, an empty `person:()`, an unknown field inside. | P0-11, P0-7 |
 | Q3 | Caps: the bracket counts one depth level and its inner conditions count toward the 64 condition limit; seven levels of parentheses plus a bracket parse, eight plus a bracket are refused (§38 Q4). | P0-11, P0-9 |
 | Q4 | `OwnerOnly` covers a visitor-hidden Person field inside a bracket, under NOT, and inside an OR group in the bracket. A visible Person field passes for a visitor. | P0-11, P0-8 (risk 4) |
 | Q5 | Recording builder: a bracket compiles to exactly one `EXISTS` with its inner AND, OR and NOT parenthesised inside it. The field key comes only from the allowlist lookup, and every value is a bound argument. | P0-11, risk 3, perimeter |
@@ -8020,3 +8020,49 @@ dialog; the video page's tag form. `[human]`: compare the built pages with the m
 - The harness loads no `app.css`, so nothing automated checks that the suggestion list isn't clipped by
   the header, or that a long tag name wraps inside its chip; that is live QA.
 - Merge prompts on the duplicates, category and alias mounts have no test of their own beyond W7.
+
+## 56. Videos by a person's tag (F87 P0-15, HOLODEX-684)
+
+Spec [query-language.md](specs/query-language.md) P0-15. `tag` inside `person:( … )` reads the credited
+person's own Tags. Risks, highest first:
+
+1. A plain `tag:` starts matching videos through their people, or the bracket's `tag:` matches the
+   video's own Tags. Either returns a plausible but wrong set.
+2. A smart playlist loses its Tag on a merge, because the merge reads stored queries with no field list
+   and would take the condition for a removed field.
+3. A Tag and another condition in one bracket are met by two different people.
+4. A visitor is refused, or a suggestion tells them of a Tag only a hidden person has.
+5. Suggestions miss a Tag people have, because Tags only videos have fill the list first.
+6. Edit as text shows the Tag's id, or picking a fix drops the closing bracket.
+
+### 56.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `internal/query` `TestPersonBracketTag`: parses and reprints with no field list, with a promoted Person field also called `tag`, and as a stored definition; open to visitors | risks 2, 4 |
+| L2 | `internal/query` `TestPersonBracketTagBinds`, `_FieldNamedLikeAnEntity`: names become ids, a merge rewrites them, an unknown name asks for Tags people have; `FuzzParse` seeds | risk 2 |
+| L3 | `internal/api` `TestPersonTagLeavesVideoTagAlone`: name, alias, pattern, bare word and NOT give the same videos before and after people are tagged | risk 1 |
+| L4 | `internal/api` `TestPersonTagMatches`, as owner and visitor: child Tag, alias, id, patterns, one bracket against two, `-person:(tag:x)` against `person:(-tag:x)`, beside a plain `tag:` | risks 1, 3, 4 |
+| L5 | `internal/api` `TestPersonTagSmartPlaylist`: a public playlist read by a visitor after a save, a rename and a merge; a deleted Tag makes it out of date | risk 2 |
+| L6 | `internal/api` `TestPersonTagParse`: the chip's name; fixes for an unknown name come only from Tags people have | P0-7 |
+| L7 | `internal/api` `TestPersonTagSuggestions`: people counts, aliases, nothing typed, 26 Tags nobody has sorting first, a hidden person's Tag | risks 4, 5 |
+| L8 | `internal/api` `TestPersonTagInHelp`: listed once with the Person fields, for owner and visitor, with the share of people who have a Tag | P0-12 |
+
+### 56.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `queryAssist.svelte.test.ts` | `tag:` among the Person fields; people counts, one person, an alias only when it is what matched; suggestions before anything is typed; video Tags again outside the bracket |
+| W2 | `query.test.ts` | The chip is the Tag's name with no key; Edit as text names it; removing a chip; a closing bracket survives a suggestion (risk 6) |
+
+### 56.3 QA
+
+`[agent]` handoff QA item 15 on the stress fixture, beside mockup panels 1 and 2; then Edit as text after a
+reload, a typo inside a closed bracket, and the help in the visitor view. `[human]`: compare the built page
+with the mockup.
+
+### 56.4 Mutation checks
+
+- Compile the bracket's `tag` with the video clause → L4 fails.
+- Treat `tag` in a stored bracket as a removed field → L1 and L5's merge step fail.
+- Drop the child Tags from the bracket → L4 fails.

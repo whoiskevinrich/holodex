@@ -73,8 +73,9 @@ needs a well-defined query to translate into, and today there isn't one.
 - **Provenance conditions beyond "matched to a provider".** For example, "this field has no provider
   value" or "the file is the source of this field". *Why*: they depend on resolved values, which
   aren't stored; and the owner's real query only needs the match.
-- **Querying people, studios or Tags as results.** Results are always videos. *Why*: every
-  motivating query is about videos; entity lists have their own toolbar (F73).
+- **Querying studios or Tags as results.** Results are videos, or people for a Tag query typed on
+  the People page (P0-16). *Why*: entity lists have their own toolbar (F73), and the People page's
+  Tags are the one thing it can't narrow by.
 - **A visual query builder.** Chips can't draw everything; anything they can't draw is edited as
   text. *Why*: a drag-and-drop group editor is a large UI for a rare need, and F75 already chose
   "browse is the only editor".
@@ -90,8 +91,8 @@ needs a well-defined query to translate into, and today there isn't one.
   - **person**: anyone credited on the video is this person (any credit).
   - **person:( … )**: anyone credited on the video (any credit) matches every condition inside the
     brackets, e.g. `person:(age:<30)`. The conditions inside are about the person, not the video:
-    any Person field the owner has mapped or promoted, plus the fields Holodex calculates for a
-    person, such as age. One pair of brackets is one person. Two `person:( … )` conditions may be met by two
+    any Person field the owner has mapped or promoted, the fields Holodex calculates for a
+    person, such as age, and the person's own Tags (P0-15). One pair of brackets is one person. Two `person:( … )` conditions may be met by two
     different people.
   - **studio**: one of the video's studios is this studio.
   - **category**, **resolution**, **year**, **duration**: today's browse facets. *year* and
@@ -248,8 +249,8 @@ playlist re-runs it; *Edit filter* edits it on the playlist page ([F89](smart-pl
 **P0-11 Conditions on a person's fields.** `person:( … )` matches a video when at least one person
 credited on it, in any role, meets every condition inside the brackets.
 - [ ] Inside the brackets, AND, OR, NOT and parentheses work as they do outside. Only Person fields
-      are allowed there; a video field inside (`person:(tag:comedy)`) is an error naming the field
-      (P0-7), and so is a `person:( … )` inside another.
+      and `tag` are allowed there; a video field inside (`person:(duration:<2m)`) is an error naming
+      the field (P0-7), and so is a `person:( … )` inside another.
 - [ ] A condition tests the person's **resolved** value: the one the person's page shows after the
       owner's source choices and corrections, never a single provider's raw value.
 - [ ] Calculated fields work inside the brackets. `age` is the age the person's page shows: the
@@ -330,6 +331,35 @@ fields inside `person:( … )`, and in `tag`, `person`, `studio` and `category` 
       star is ignored.
 - [ ] Visitor rules follow the field (P0-8): a pattern on an owner-only field is refused.
 
+**P0-15 A person's Tags inside `person:( … )`.** `person:(tag:comedian)` matches a video when someone
+credited on it has that Tag on them ([F97](person-tags.md)). Outside the brackets, `tag:` still means
+the video's own Tags.
+- [ ] `tag:comedian` returns the same videos before and after a person is given that Tag.
+- [ ] A person with a descendant Tag matches, as a video does. Aliases, patterns (`tag:com*`), unknown
+      names and suggestions work as they do for `tag:` outside the brackets.
+- [ ] `person:(tag:comedian age:<40)` needs one person who meets both. `person:(tag:comedian)
+      person:(age:<40)` may be met by two people.
+- [ ] `-person:(tag:comedian)` keeps videos where nobody credited has the Tag.
+      `person:(-tag:comedian)` needs someone who doesn't have it.
+- [ ] Visitors can use it, because they can see a person's Tags.
+- [ ] Smart playlists can store it. Renaming the Tag, or merging it into another, keeps the playlist
+      matching.
+- [ ] A suggestion inside the brackets says how many people have the Tag, and a Tag no person has
+      isn't suggested. The help lists `tag` with the Person fields.
+
+**P0-16 A Tag query on the People page finds people (owner-only).** While the search box is set to
+People on the People page, a query made only of `tag` conditions filters that list.
+- [ ] `tag:"story time"` + Enter shows the people with that Tag or a descendant of it.
+- [ ] `tag:a tag:b` needs both. OR, NOT, parentheses, aliases and patterns work as in P0-2 and P0-14.
+- [ ] It returns the same people `person:( … )` would match with the same conditions, so the two can't
+      disagree. People the list hides stay hidden.
+- [ ] It narrows together with the list's Filters and keeps its sort.
+- [ ] The query is in the page URL, so Back, reload and a bookmark restore it.
+- [ ] Any other query typed there, such as `studio:Paramount`, `tag:a duration:<2m` or one with a bare
+      word, searches videos as it does today. The box says which one Enter will do before it is pressed.
+- [ ] For a visitor, every query typed there searches videos, as today. A link to a filtered People
+      list is refused by the server, never shown as an unfiltered list.
+
 ### P1: nice to have
 
 - **P1-1 Syntax help.** Now a must-have: P0-12.
@@ -404,6 +434,14 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
 - **RD10 A pattern is measured against the whole value, and works on names too** (2026-12-21). *Why*:
   matching any word would be close to contains and couldn't ask for titles that begin with "The".
   *Rejected*: text fields only; `playlist:` patterns (loop, depth and privacy checks for little use).
+- **RD11 A person's Tag is asked for inside the brackets, and a plain `tag:` is unchanged**
+  (2026-12-23). *Why*: `tag:` keeps meaning the video's own Tags, so no saved query changes.
+- **RD12 People are found by typing a Tag query on the People page** (2026-12-24). *Why*: it is the box
+  and chips the owner already uses on Media. *Rejected*: a Tag dropdown in the People Filters panel,
+  for one Tag or for several.
+- **RD13 The People page takes only Tag conditions, and only from the owner** (2026-12-24). *Why*:
+  finding people by Tag is the need; other fields can follow with no change to this one. Anything else
+  typed there still searches videos, so nothing that works today stops.
 
 ## Timeline Considerations
 

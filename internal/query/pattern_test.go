@@ -90,7 +90,7 @@ func TestPatternParts(t *testing.T) {
 				c := *Conds(q.Root)[0]
 				c.Field, c.Pos, c.End = "", 0, 0
 				want := Cond{Op: OpPattern, Parts: tc.parts, Value: strings.Join(tc.parts, "*"),
-					Kind: form.kind, FieldLabel: form.fieldLabel, Owner: form.owner}
+					Kind: form.kind, FieldLabel: form.fieldLabel, Owner: form.owner, InPerson: form.post == ")"}
 				if !reflect.DeepEqual(c, want) {
 					t.Errorf("%s = %+v, want %+v", src, c, want)
 				}

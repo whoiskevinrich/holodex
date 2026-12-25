@@ -30,7 +30,8 @@ every one. There is also no way to see everyone who shares a trait.
 
 - **Videos matching a person's tag.** For now, a person's tag describes only the person. The owner
   expects this to change, and HOLODEX-685 tracks it. It is today's scope, not a lasting rule.
-- **Finding people or videos by a person's tag.** The next slice, HOLODEX-684.
+- **Finding people or videos by a person's tag.** The query language owns it:
+  [F87 P0-15 and P0-16](query-language.md).
 - **Tags from files or providers.** Every person tag is added by the owner.
 - **Tagging many people at once.** The owner tags one person at a time.
 - **Tags on studios or films.**
