@@ -54,7 +54,7 @@
 <rect x="40" y="468" width="84" height="28" rx="14" fill="none" stroke="#2a2622"/>
 <g transform="translate(50 475) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
 <text x="69" y="487">british</text>
-<text x="134" y="487" font-size="12" fill="#9b9082">Mara Ellison · added on the next writeback</text>
+<text x="134" y="487" font-size="12" fill="#9b9082">Mara Ellison · Pending file write</text>
 
 <text x="24" y="542" font-size="12" fill="#e8a33d">4 · The same video, after “british” was saved and then taken off Mara Ellison</text>
 <rect x="24" y="554" width="912" height="148" rx="2" fill="#15110e" stroke="#2a2622"/>
