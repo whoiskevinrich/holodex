@@ -37,20 +37,30 @@ type token struct {
 // Grammar, loosest first: or := and (OR and)* ; and := unary ([AND] unary)* ;
 // unary := (- | NOT) unary | primary ; primary := ( or ) | term. Adjacency is AND.
 // OR, AND and NOT are keywords only in upper case; a lowercase `or` is a word.
-func Parse(src string) (*Query, error) { return parse(src, nil, false) }
+func Parse(src string) (*Query, error) { return parse(src, parser{}) }
 
 // ParseWith is Parse with the owner's queryable mapped fields (F89 P0-6).
-func ParseWith(src string, fields Fields) (*Query, error) { return parse(src, fields, false) }
+func ParseWith(src string, fields Fields) (*Query, error) { return parse(src, parser{fields: fields}) }
 
 // ParseStored reads a definition already saved. A condition on a field the catalogue
 // doesn't have is kept as KindGone rather than refused, so a field later removed from the
 // mapping is a stale ref naming it, and a merge can rewrite the definition around it. Its
 // length cap is MaxStoredBytes.
-func ParseStored(src string, fields Fields) (*Query, error) { return parse(src, fields, true) }
+func ParseStored(src string, fields Fields) (*Query, error) {
+	return parse(src, parser{fields: fields, stored: true})
+}
 
-func parse(src string, fields Fields, stored bool) (*Query, error) {
+// ParsePeople reads the People list's query (P0-16): the inside of a `person:( … )` bracket,
+// `tag` conditions only. Every condition is the owner's (RD13), so CheckOwner refuses a
+// visitor and each chip draws the key.
+func ParsePeople(src string) (*Query, error) {
+	return parse(src, parser{inPerson: true, peopleList: true})
+}
+
+// parse runs p, which carries the entry point's settings, over src.
+func parse(src string, p parser) (*Query, error) {
 	limit := MaxBytes
-	if stored {
+	if p.stored {
 		limit = MaxStoredBytes
 	}
 	if len(src) > limit {
@@ -63,7 +73,7 @@ func parse(src string, fields Fields, stored bool) (*Query, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{src: src, toks: toks, fields: fields, stored: stored}
+	p.src, p.toks = src, toks
 	root, err := p.parseOr(0)
 	if err != nil {
 		return nil, err
@@ -134,6 +144,8 @@ type parser struct {
 	stored bool
 	// inPerson: inside `person:( … )`, where a term names a Person field.
 	inPerson bool
+	// peopleList: the whole query is about a listed person, and takes `tag` alone (P0-16).
+	peopleList bool
 }
 
 func (p *parser) peek() token { return p.toks[p.i] }
@@ -234,7 +246,7 @@ func (p *parser) parseUnary(depth int) (Node, error) {
 		p.next()
 		return n, nil
 	case tokTerm:
-		if open := p.toks[p.i+1]; open.kind == tokLParen && open.pos == t.end && strings.EqualFold(t.text, FieldPerson+":") {
+		if open := p.toks[p.i+1]; !p.peopleList && open.kind == tokLParen && open.pos == t.end && strings.EqualFold(t.text, FieldPerson+":") {
 			return p.personBracket(t, open, depth)
 		}
 		p.next()
@@ -281,6 +293,9 @@ func (p *parser) tooDeep(t token) error {
 // term turns one term token into a *Word or a *Cond.
 func (p *parser) term(t token) (Node, error) {
 	field, value, isCond := splitField(t.text)
+	if p.peopleList && field != FieldTag {
+		return nil, newError(p.src, CodeUnknownField, "The People list can only be filtered by tag:.", t.pos, t.end)
+	}
 	if !isCond && p.inPerson {
 		return nil, newError(p.src, CodeSyntax, "Inside person:( … ), name a person's field, like age:<30.", t.pos, t.end)
 	}
@@ -311,7 +326,7 @@ func (p *parser) term(t token) (Node, error) {
 		return nil, e
 	}
 	valPos := t.pos + len(field) + 1
-	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end, InPerson: p.inPerson}
+	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end, InPerson: p.inPerson, Owner: p.peopleList}
 	switch {
 	case !p.inPerson && field == FieldReleased:
 		c.Owner = spec.OwnerOnly

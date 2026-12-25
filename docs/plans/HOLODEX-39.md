@@ -68,7 +68,7 @@ design docs, `/implement`, `/handoff`, Jira and merging.
 **Done when:** each row above has a test; Go and web suites pass; the owner confirms the built page
 matches the mockup.
 
-### Slice 2 · Videos by a person's tag (HOLODEX-684, PR 662, built, not merged)
+### Slice 2 · Videos by a person's tag (HOLODEX-684, merged 2026-12-24, PR 662, `eeb339a3`)
 
 **Goal:** `person:(tag:comedian)` in video search and smart playlists
 ([F87 P0-15](../specs/query-language.md)).
@@ -84,7 +84,7 @@ endpoints in `internal/api`, the smart-playlist ref rewrite, `web/src/lib/query.
 **Done when:** every P0-15 line has a test; `tag:comedian` returns what it did before; Go and web suites
 pass; the security review of the new condition is done; handoff QA item 15 passes.
 
-### Slice 3 · People by tag on the People page (HOLODEX-689, own branch and PR)
+### Slice 3 · People by tag on the People page (HOLODEX-689, PR 663, built)
 
 **Goal:** a Tag query typed on the People page filters that list ([F87 P0-16](../specs/query-language.md)).
 
@@ -120,13 +120,13 @@ the People schema in `web/src/lib/listState.ts`, `docs/testing-strategy.md`, and
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Merge slice 2 on the owner's yes (PR 662) → HOLODEX-684
-2. [ ] [—] Start slice 3 once slice 2 merges → HOLODEX-689. The epic is Done only when both have merged
+1. [ ] [—] Merge slice 3 on the owner's yes (PR 663) → HOLODEX-689
+2. [ ] [—] After that merge, move HOLODEX-39 to Done by hand, with any child CI left behind
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-24 · session
-- handoff: Slice 2 (HOLODEX-684) is built, matched to the mockup by the owner, and in PR 662. Next: merge it on the owner's yes, then start slice 3 (HOLODEX-689) from the notes in its section.
+- handoff: Slice 2 merged as eeb339a3 (PR 662). Slice 3 (HOLODEX-689) is built, matched to the mockup by the owner, and in PR 663. Next: merge it on the owner's yes, then move this epic to Done by hand.
 
 ### 2026-12-23 · session
 - skills: write-spec, architecture, handoff, implement, code-review

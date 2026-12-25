@@ -7,9 +7,11 @@ import {
 	exprWithout,
 	fieldsFor,
 	groupLabel,
+	hasFieldCondition,
 	helpGroups,
 	insertAt,
 	isQueryMode,
+	isTagQuery,
 	libraryFields,
 	printNames,
 	printTree,
@@ -392,4 +394,38 @@ describe('star patterns (P0-14)', () => {
 		expect(caretContext('tag:"m*a', 8)).toMatchObject({ kind: 'value', field: 'tag', prefix: 'm*a' });
 		expect(caretContext('title:star* tag:co', 18)).toMatchObject({ kind: 'value', field: 'tag', prefix: 'co' });
 	});
+});
+
+// §57 W1 (P0-16): People leaves a query out of its name search, but a name can look like one.
+describe('hasFieldCondition', () => {
+	it.each(['tag:', 'tag:a duration:<2m', '(tag:a', '-tag:a', 'person:(age:<30)'])('%s has one', (q) =>
+		expect(hasFieldCondition(q)).toBe(true)
+	);
+	it.each(['', 'jane', 'Jane (II)', '-jane', 'Jane OR', '"tag:a"'])('%s has none', (q) => expect(hasFieldCondition(q)).toBe(false));
+});
+
+// §57 W1 (P0-16): on the People page a query of `tag:` alone filters that list.
+describe('isTagQuery', () => {
+	it.each([
+		'tag:"story time"',
+		'tag:sto',
+		'tag:',
+		'TAG:a -tag:b',
+		'(tag:a OR tag:b*) AND NOT tag:"c d"',
+		'-(tag:a tag:b)',
+		'tag:"duration:<2m"'
+	])('%s is only Tags', (q) => expect(isTagQuery(q)).toBe(true));
+	it.each([
+		'',
+		'story',
+		'()',
+		'tag:a story',
+		'tag:a - tag:b',
+		'tag:a duration:<2m',
+		'tag:a OR studio:b',
+		'person:(tag:a)',
+		'tag:a "tag:b"',
+		'tag:a or tag:b',
+		'tags:a'
+	])('%s is not', (q) => expect(isTagQuery(q)).toBe(false));
 });

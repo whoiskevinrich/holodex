@@ -113,9 +113,10 @@ func seededSubtree(seed string) string {
 		SELECT id FROM tag_subtree`
 }
 
-// personTagClause is `tag:` inside `person:( … )` (P0-15): the credited person vp has the
-// Tag on them, descendants included. It reads person_tags and never the video's own Tags.
-func personTagClause(c *query.Cond) (string, []any) {
+// personTagClause is `tag:` on a person (P0-15, P0-16): the person whose id is personCol, a
+// column named here and never input, has the Tag on them, descendants included. It reads
+// person_tags and never the video's own Tags.
+func personTagClause(c *query.Cond, personCol string) (string, []any) {
 	tags, args := tagSubtreeQuery, []any{c.ID}
 	if c.Op == query.OpPattern {
 		ids, a, ok := namePatternIDs(c)
@@ -124,7 +125,7 @@ func personTagClause(c *query.Cond) (string, []any) {
 		}
 		tags, args = seededSubtree(ids), a
 	}
-	return "EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = vp.person_id AND pt.tag_id IN (" + tags + "))", args
+	return "EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = " + personCol + " AND pt.tag_id IN (" + tags + "))", args
 }
 
 // namePatternIDs selects the entities a star pattern on `tag`, `person`, `studio` or
@@ -271,8 +272,9 @@ type compileEnv struct {
 	now       time.Time
 	refs      map[int64]*PlaylistRef
 	providers []string // declared provider names, for matched:
-	// inPerson: compiling a `person:( … )` bracket's inside, against the credited person vp.
-	inPerson bool
+	// personCol is the column holding the person's id while compiling conditions on a person:
+	// the credited one inside `person:( … )`, or the People list's row. Empty elsewhere.
+	personCol string
 }
 
 // compileExpr compiles a canonical F87 tree to one predicate: AND / OR / NOT nest as
@@ -294,7 +296,7 @@ func (e compileEnv) expr(n query.Node) (string, []any) {
 	case *query.Word:
 		return wordClause(t.Text)
 	case *query.Cond:
-		if e.inPerson {
+		if e.personCol != "" {
 			return e.personCond(t)
 		}
 		return e.cond(t)
@@ -309,7 +311,7 @@ func (e compileEnv) expr(n query.Node) (string, []any) {
 // birthdate and deathdate rows once, for ageExpr to read as columns.
 func (e compileEnv) person(p *query.Person) (string, []any) {
 	in := e
-	in.inPerson = true
+	in.personCol = "vp.person_id"
 	inner, innerArgs := in.expr(p.X)
 	from, args := "video_people vp", []any(nil)
 	if usesAge(p.X) {
@@ -329,12 +331,12 @@ func usesAge(n query.Node) bool {
 	return false
 }
 
-// personCond is one condition inside a bracket, on the person vp's Tags or winning values. A
+// personCond is one condition on a person, their Tags or winning values. A
 // person with no value never meets it, so its negation includes them: `age` is COALESCEd
 // to false rather than left NULL, as a missing index row is.
 func (e compileEnv) personCond(c *query.Cond) (string, []any) {
 	if c.Field == query.FieldTag && c.Kind == "" {
-		return personTagClause(c)
+		return personTagClause(c, e.personCol)
 	}
 	if c.Field == query.FieldAge && c.Kind == query.KindNumber {
 		age, args := ageExpr("pb.value", "pd.value", e.now)
@@ -347,7 +349,7 @@ func (e compileEnv) personCond(c *query.Cond) (string, []any) {
 	if test == "" {
 		return "0", nil
 	}
-	return "EXISTS (SELECT 1 FROM person_resolved_values rv WHERE rv.person_id = vp.person_id AND rv.field_key = ? AND " + test + ")",
+	return "EXISTS (SELECT 1 FROM person_resolved_values rv WHERE rv.person_id = " + e.personCol + " AND rv.field_key = ? AND " + test + ")",
 		append([]any{c.Field}, args...)
 }
 

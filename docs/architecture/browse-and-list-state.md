@@ -99,7 +99,8 @@ playlist reads unchanged.
   compiled by the same person compiler against the listed person instead of a credited one. So
   `/people?expr=tag:12` and `person:(tag:12)` cannot drift. Inside a bracket `tag` compiles to an
   `EXISTS` on `person_tags` over the tag's subtree, never to the video fragment, and its ids join the
-  stale-ref check and `rewriteSmartPlaylistRefs`.
+  stale-ref check and `rewriteSmartPlaylistRefs`. `GET /query/parse?list=people` reads `expr` the same
+  way, for the page's chips and errors.
 
 **Rejected:** a flat `tag` parameter on `/people` — it can't say OR or NOT, and it would be a second
 meaning of a tag filter beside the bracket's. **Rejected:** a JSON rule tree as the stored or exchanged form — a second grammar to keep in step

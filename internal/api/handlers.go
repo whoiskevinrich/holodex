@@ -1475,6 +1475,18 @@ func (h *Handlers) listPeople(w http.ResponseWriter, r *http.Request) {
 	if !h.gateNamedList(w, r, f, model.EnrichEntityPerson) {
 		return
 	}
+	// The tag query is the owner's (F87 P0-16): a visitor is refused before it is parsed.
+	if src := q.Get("expr"); src != "" {
+		if !h.requireOwnerInline(w, r) {
+			return
+		}
+		parsed, err := parsePeopleExpr(r.Context(), h.repo, src, true)
+		if err != nil {
+			h.writeQueryError(w, "list people", err)
+			return
+		}
+		f.Expr = parsed.Root
+	}
 	isOwner := h.auth.authorized(r)
 	if isOwner {
 		h.drainCompleteness(r.Context())

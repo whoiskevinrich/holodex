@@ -389,6 +389,8 @@ export interface EntityListOpts {
 	link?: 'linked' | 'unlinked';
 	has?: readonly string[];
 	missing?: readonly string[];
+	// People's owner-only tag query (F87 P0-16).
+	expr?: string;
 }
 export type EntityListPage<T> = QueuePage<T> & { letters?: Record<string, number> };
 
@@ -402,7 +404,8 @@ function entityListQuery(o: EntityListOpts): string {
 		letters: o.letters ? 1 : undefined,
 		link: o.link,
 		has: o.has,
-		missing: o.missing
+		missing: o.missing,
+		expr: o.expr
 	});
 }
 
@@ -905,8 +908,9 @@ export const api = {
 		get<{ values: string[] }>(`/query/values?${new URLSearchParams({ field, q })}`),
 	// The Tags people have, each with its people count: `tag:` inside person:( … ) (F87 P0-15).
 	queryPersonTags: (q: string) => get<{ tags: Tag[] }>(`/query/person-tags?${new URLSearchParams({ q })}`),
-	parseQuery: async (expr: string, stored = false): Promise<QueryParseResult> => {
-		const path = `/query/parse?expr=${encodeURIComponent(expr)}${stored ? '&stored=1' : ''}`;
+	// `people`: expr is the People list's tag query, read as GET /people reads it (F87 P0-16).
+	parseQuery: async (expr: string, stored = false, people = false): Promise<QueryParseResult> => {
+		const path = `/query/parse?expr=${encodeURIComponent(expr)}${stored ? '&stored=1' : ''}${people ? '&list=people' : ''}`;
 		const res = await fetch(`${BASE}${path}`, { redirect: 'manual' });
 		checkRedirect(res);
 		if (res.ok) return { ok: true, ...((await res.json()) as ParsedQuery) };
