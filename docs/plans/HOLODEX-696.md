@@ -12,7 +12,9 @@ release_note: You can now link similar people, and each person's page shows a ro
 The owner links people who are alike. Done when a link made on one person's page shows in the
 "Similar to" row on both, and survives rescans, refreshes, merges and cleanup.
 
-**Design package:** [similar-people.md](../specs/similar-people.md)
+**Design package:** [similar-people.md](../specs/similar-people.md) ·
+[entity-relationships.md](../architecture/entity-relationships.md) ·
+[similar-people-handoff.md](../design/similar-people-handoff.md) + SVG
 
 ## Decisions (owner, 2026-12-26)
 
@@ -22,8 +24,8 @@ The owner links people who are alike. Done when a link made on one person's page
 ## Gates — definition of done
 
 - [x] spec `write-spec` → `docs/specs/similar-people.md` (F99)
-- [ ] architecture `architecture` → `docs/architecture/entity-relationships.md`
-- [ ] design `design-handoff` → `docs/design/`
+- [x] architecture `architecture` → `docs/architecture/entity-relationships.md`, "A link between similar people is stored as two mirrored rows"
+- [/] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, waiting on D1 and the owner's sign-off
 - [ ] backend
 - [ ] frontend
 - [ ] testing `testing-strategy`
@@ -31,13 +33,11 @@ The owner links people who are alike. Done when a link made on one person's page
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [architecture] how a two-way person link is stored, and how it moves in a merge (a pair table
-   beside `person_tags`; `entity_keep_separate` already stores ordered pairs) — `docs/architecture/entity-relationships.md`
-2. [ ] [design] the row beside Films, the add search and the remove control, with a mockup for sign-off — `docs/design/`
-3. [ ] [—] `/implement` once the owner approves the design
+1. [ ] [design] owner picks where the section goes (D1) and signs off, then record it in the handoff and the spec's RD3 — `docs/design/similar-people-handoff.md`
+2. [ ] [—] `/implement` once the owner approves the design
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
-- skills: write-spec, handoff
-- handoff: The spec is written and pushed, and no code exists. Next, write the architecture section on storing two-way links, then the design handoff and mockup for the owner to approve.
+- skills: write-spec, handoff, design-handoff, architecture
+- handoff: Spec, architecture and a draft design are pushed, and no code exists. Next, get the owner's choice on where the section goes (above the videos, or last under Films) and their design sign-off.

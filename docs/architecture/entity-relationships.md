@@ -147,6 +147,29 @@ under every reader, and lose the foreign-key cascade that purge and merge rely o
 
 Decided in [`63a4d698`](https://github.com/whoiskevinrich/holodex/commit/63a4d698) (HOLODEX-39).
 
+## A link between similar people is stored as two mirrored rows
+
+`similar_people (person_id, similar_id)` links two people. Each link is two rows, one per direction, written
+and deleted together in one transaction. Both columns are the primary key, both cascade on delete, and a
+`CHECK (person_id <> similar_id)` refuses a self-link. An index on `similar_id` serves the cascade and the
+merge. There is no `source` column: every row is the owner's. What the feature does belongs to
+[similar-people.md](../specs/similar-people.md).
+
+- **Read.** A person's links are one primary-key range scan on `person_id`.
+- **Merge.** Both columns are extra moved references on the person side (`idMoves`). The generic
+  `UPDATE OR IGNORE` skips a row the survivor already has. It also skips, through the `CHECK`, the link
+  between the two people being merged. Skipped rows cascade away with the loser, and each pair stays mirrored.
+- **Orphans.** A link counts as authored data in the sweep, so a linked person is never swept.
+- **Completeness and search.** No trigger: nothing reads these rows but the person page.
+
+**Rejected:** one row per pair with the lower id first, as `entity_keep_separate` does. A merge can change
+which id is lower, so the generic move would break the order and need its own SQL, and every read would have
+to match either column. It saves only a second small row per link.
+**Rejected:** reusing `entity_keep_separate` with a kind column. It has no foreign keys, and it records that
+two names are not the same person, which says nothing about whether they are alike.
+
+Decided in HOLODEX-696.
+
 ## Tag hierarchy is a parent pointer; the deny-list is its own table checked in the resolve spine
 
 - **Hierarchy.** `tags.parent_tag_id` (nullable self-reference, `ON DELETE SET NULL`) is a strict
