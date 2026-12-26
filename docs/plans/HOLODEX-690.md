@@ -6,7 +6,7 @@ depends-on: []
 approved:
   design:
     on: 2026-12-25
-    at: 7ad53239
+    at: be7f8ef7
 release_note: You can now choose which of a person's tags are saved to the files of the videos they act in.
 ---
 
@@ -53,15 +53,13 @@ For the build:
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [x] backend → `{cmd,internal,providers}/**`
-- [/] frontend → `web/src/**`
+- [x] frontend → `web/src/**`
 - [x] testing `testing-strategy`
 - [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built tag page, video page and write dialog with the approved mockup — `docs/design/person-tag-writeback-mockup.svg`
-2. [ ] [design] Owner re-confirms the handoff: status line, and "No video has this tag." when the actor switch is off — `docs/design/person-tag-writeback-handoff.md`
-3. [ ] [—] Move the epic by hand: In Review when the PR is marked ready, Done on merge
+1. [ ] [—] Move the epic to Done by hand when the PR merges
 
 Spun out: HOLODEX-692, a tag with a comma, semicolon or slash in its name never reads as on the file.
 
@@ -69,4 +67,4 @@ Spun out: HOLODEX-692, a tag with a comma, semicolon or slash in its name never 
 
 ### 2026-12-25 · session
 - skills: write-spec, handoff, architecture, design-handoff, implement, code-review, security-review
-- handoff: The build is done, tested, reviewed and pushed to the draft PR. Ready is held on the owner: compare the built pages with the approved mockup, and re-confirm two small handoff edits.
+- handoff: Every gate is settled: the owner confirmed the handoff edits and that the build matches the mockup. PR ready for review; next is the owner's merge, then move the epic to Done.
