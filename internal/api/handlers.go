@@ -1077,6 +1077,16 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			h.selfHealCompleteness(r.Context(), model.EnrichEntityVideo, id, c)
 		}
 	}
+	// F98: the tags the video's actors save to its file. Owner only, and after the
+	// completeness score, which must not count them.
+	var personTags []personFileTag
+	if authorized && h.mappings != nil {
+		if field, ok := h.mappings.Current().ByCanonical("genres"); ok {
+			if resolved, personTags, err = h.addPersonFileTags(r.Context(), resolved, field, v); err != nil {
+				h.log.Warn("person file tags for detail", "id", id, "err", err)
+			}
+		}
+	}
 	// Writeback status (ADR-091, HOLODEX-323, spec R2.1): per-video pending/failed
 	// state read from the queue rather than a client-held job id, so it survives
 	// reload, another tab, and a restart. redactWritebackStatusForVisitor (R2.1a)
@@ -1111,6 +1121,9 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 		"completeness":     completeness,
 		"writeback_status": wbStatus,
 		"external_links":   links,
+	}
+	if authorized && len(personTags) > 0 {
+		resp["person_file_tags"] = personTags
 	}
 	// Video file maintenance (F77): owner-only, and absent rather than redacted for a
 	// visitor — the lane's state, its error (absolute paths) and the hold are all theirs alone.
@@ -1633,6 +1646,9 @@ func (h *Handlers) getTag(w http.ResponseWriter, r *http.Request) {
 	setTagImageURL(t)
 	if !h.auth.authorized(r) {
 		clearTagOwnerCounts(t)
+	} else if t.WritebackCounts, err = h.repo.TagWritebackCounts(r.Context(), id); err != nil {
+		h.fail(w, "tag writeback counts", err)
+		return
 	}
 	// F97: the people with this tag or one under it, as the People list shows them.
 	people, err := h.repo.ListPeopleFiltered(r.Context(), repo.NamedListFilter{TagID: id})

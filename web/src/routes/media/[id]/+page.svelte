@@ -7,7 +7,7 @@
 	import { suggestTitleCase } from '#lib/titleCase.ts';
 	import { api, ApiError, collisionMessage } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, ResolvedField, Studio, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
+	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, PersonFileTag, ResolvedField, Studio, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
 	import {
 		formatBitrate,
 		formatBytes,
@@ -64,6 +64,7 @@
 	import { filmsPeopleLayout } from '#lib/filmsPeopleLayout.ts';
 	import { sceneBadgeLabel } from '#lib/components/film/sceneNumber.ts';
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
+	import ActorTagList from '#lib/components/entity/ActorTagList.svelte';
 	import TagEditor from '#lib/components/entity/TagEditor.svelte';
 	import { sortTagsByStatus } from '#lib/tagInput.ts';
 	import FilmAttachDialog from '#lib/components/film/FilmAttachDialog.svelte';
@@ -104,6 +105,7 @@
 	let extra = $state<ExtraMetadata[]>([]);
 	let fields = $state<MappedField[]>([]);
 	let resolved = $state<ResolvedField[]>([]);
+	let personFileTags = $state<PersonFileTag[]>([]);
 	let enriched = $state<EnrichedField[]>([]);
 	// Studio entities linked to this video (F38): the resolved studio value links to its
 	// /studios/{id} page; the link always matches the displayed value (RD1).
@@ -722,6 +724,7 @@
 		extra = res.metadata ?? [];
 		fields = res.fields ?? [];
 		resolved = res.resolved ?? [];
+		personFileTags = res.person_file_tags ?? [];
 		enriched = res.enriched ?? [];
 		studios = res.studios ?? [];
 		films = res.films ?? [];
@@ -2030,6 +2033,9 @@
 								detach={api.removeVideoTag}
 								onchanged={reloadDetail}
 							/>
+							{#if isOwner}
+								<ActorTagList tags={personFileTags} />
+							{/if}
 						{/key}
 					</section>
 				{/if}

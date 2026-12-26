@@ -9,7 +9,8 @@ import (
 
 // Person tags (F97, HOLODEX-39): a person's own tags, from the one tag vocabulary. Every
 // row is the owner's, so there is no provenance to keep. A person's tag says nothing about
-// their videos: no video read, count or file write looks at person_tags.
+// their videos: no video read or count looks at person_tags. Only a genres write does, for a tag
+// whose actor switch is on (F98, person_file_tags.go).
 
 // AttachTagToPerson resolves-or-creates a tag by name and links it to personID.
 // Idempotent. ErrNotFound if the person doesn't exist; ErrTagDenied / ErrTagNameTooLong /

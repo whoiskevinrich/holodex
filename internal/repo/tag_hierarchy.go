@@ -217,6 +217,21 @@ func (r *Repo) SetTagWritebackEnabled(ctx context.Context, id int64, enabled boo
 	return r.GetTag(ctx, id)
 }
 
+// SetTagWritebackFromPeople sets one tag's actor switch (F98 P0-1), leaving the video switch
+// alone. Like SetTagWritebackEnabled it writes no files.
+func (r *Repo) SetTagWritebackFromPeople(ctx context.Context, id int64, enabled bool) (*model.Tag, error) {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	if err := r.EntityExists(ctx, model.EntityTag, id); err != nil {
+		return nil, err
+	}
+	if _, err := r.db.ExecContext(ctx,
+		`UPDATE tags SET writeback_from_people = ? WHERE id = ?`, enabled, id); err != nil {
+		return nil, fmt.Errorf("set tag writeback from people: %w", err)
+	}
+	return r.GetTag(ctx, id)
+}
+
 // TagsExist reports ErrNotFound if any id in ids doesn't name a tag — the
 // bulk counterpart to EntityExists, so SetTagsWritebackEnabled and the bulk
 // sync trigger 404 a bad/stale id the same way their single-tag siblings do,
@@ -266,30 +281,21 @@ func (r *Repo) SetTagsWritebackEnabled(ctx context.Context, ids []int64, enabled
 	return nil
 }
 
-// videoIDsForTagsQuery selects the distinct, active/non-deleted video ids
-// currently carrying any tag id in the placeholder set — the union of
-// videos across one or more tags (HOLODEX-239, ADR-077 D2), mirroring
-// namedCountQuery's own active/non-deleted join predicate (repo.go).
-func videoIDsForTagsQuery(n int) string {
-	return `SELECT DISTINCT vt.video_id FROM video_tags vt
-		JOIN videos v ON v.id = vt.video_id AND v.active = 1 AND v.deleted_at IS NULL
-		WHERE vt.tag_id IN (` + placeholders(n) + `)`
-}
-
-// VideoIDsForTag returns the active/non-deleted video ids currently carrying
-// tag id — the manual sync trigger's single-tag scope (ADR-077 D2).
+// VideoIDsForTag returns the active/non-deleted video ids a sync of tag id writes —
+// the manual sync trigger's single-tag scope (ADR-077 D2).
 func (r *Repo) VideoIDsForTag(ctx context.Context, id int64) ([]int64, error) {
 	return r.VideoIDsForTags(ctx, []int64{id})
 }
 
-// VideoIDsForTags returns the deduplicated union of active/non-deleted video
-// ids across every tag in ids — the bulk manual sync trigger's scope
-// (ADR-077 D2), so a video attached to two selected tags is returned once.
+// VideoIDsForTags returns the active/non-deleted video ids a sync of ids writes,
+// each once (ADR-077 D2): videos carrying one of the tags, videos with an actor who
+// saves one, and videos whose file still has one from an actor (tagSyncScopes).
 func (r *Repo) VideoIDsForTags(ctx context.Context, ids []int64) ([]int64, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
-	rows, err := r.db.QueryContext(ctx, videoIDsForTagsQuery(len(ids)), toAnySlice(ids)...)
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT DISTINCT video_id FROM (`+tagSyncScopes(len(ids))+`)`, toAnySlice(ids)...)
 	if err != nil {
 		return nil, fmt.Errorf("video ids for tags: %w", err)
 	}

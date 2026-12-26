@@ -277,8 +277,10 @@ A genres write can carry an actor's tag that the video doesn't have itself
 the names on the file that Holodex wrote **only** because of an actor.
 
 - **One reader.** File tag names become links only in `replaceAssociations`, which `UpsertVideo` and
-  `RepointVideo` share, so scan, refresh, move and read-back all pass through it. It skips a name whose tag
-  identity (`TagIdentityKeys`) is in the record. The extractor never puts the tag keys in `video_metadata`,
+  `RepointVideo` share, so scan, refresh, move and read-back all pass through it. It skips a name
+  the record holds, by spelling (`PersonFileTagKeys`): through aliases, a merge could turn the video's own tag
+  into the actor's. A recorded name with a comma, semicolon or slash also covers its parts, because the
+  scanner splits a Genre value there. The extractor never puts the tag keys in `video_metadata`,
   so the resolver, enrichment and the raw-genres union can't see them. `videos.file_tags` stays the
   complete file set, so the diff still shows a name that the next write drops.
 - **Names, not tag ids.** A deleted tag's id would cascade away while its name is still on the file, and the

@@ -5,7 +5,7 @@ import Page from './+page.svelte';
 
 // F97 P0-4 (testing-strategy §55): the people on a tag's page.
 const { api, activity } = vi.hoisted(() => ({
-	api: { personImageURL: () => 'data:,', getTag: vi.fn(), listMedia: vi.fn(), listFilms: vi.fn() },
+	api: { personImageURL: () => 'data:,', getTag: vi.fn(), setTagWriteback: vi.fn(), listMedia: vi.fn(), listFilms: vi.fn() },
 	activity: { data: null, caps: null, error: '', loading: false, effectiveOwner: false, needToken: false, start: () => {}, stop: () => {} }
 }));
 vi.mock('#lib/api.ts', async (importOriginal) => ({
@@ -53,5 +53,58 @@ describe('/tags/[id] people (F97)', () => {
 		await expect.element(screen.getByText('No videos for this tag.')).toBeInTheDocument();
 		expect(countLine(screen.container)).toBe('0 videos');
 		await expect.element(screen.getByRole('heading', { name: 'People' })).not.toBeInTheDocument();
+	});
+});
+
+// F98 P0-1, P0-7 (testing-strategy §58): the two switches and what a sync will write.
+describe('/tags/[id] file writeback (F98)', () => {
+	const british = (over: Partial<Tag> = {}): Partial<Tag> => ({
+		name: 'british',
+		writeback_enabled: true,
+		writeback_from_people: false,
+		writeback_counts: { tagged: 12, from_actors: 0, leaving: 0 },
+		...over
+	});
+	const video = { name: "Save british to a video's file when the video is tagged british" };
+	const actor = { name: "Save british to a video's file when an actor in it is tagged british" };
+
+	it('changes one switch at a time and updates the sync text', async () => {
+		activity.effectiveOwner = true;
+		const screen = await open(british(), 0, 0);
+		await expect.element(screen.getByRole('switch', video)).toBeChecked();
+		await expect.element(screen.getByRole('switch', actor)).not.toBeChecked();
+		await expect.element(screen.getByText('Writes 12 videos with this tag.')).toBeInTheDocument();
+
+		api.setTagWriteback.mockResolvedValue({
+			tag: { id: 5, ...british({ writeback_from_people: true, writeback_counts: { tagged: 12, from_actors: 29, leaving: 0 } }) }
+		});
+		await screen.getByRole('switch', actor).click();
+		expect(api.setTagWriteback).toHaveBeenLastCalledWith(5, { from_people: true });
+		await expect.element(screen.getByRole('switch', actor)).toBeChecked();
+		await expect
+			.element(screen.getByText('Writes 41 videos: 12 with this tag, 29 through their actors.'))
+			.toBeInTheDocument();
+	});
+
+	it('puts a switch back and says why when the save fails', async () => {
+		activity.effectiveOwner = true;
+		const screen = await open(british(), 0, 0);
+		api.setTagWriteback.mockRejectedValue(new Error('no connection'));
+		await screen.getByRole('switch', video).click();
+		await expect.element(screen.getByRole('alert')).toHaveTextContent('no connection');
+		await expect.element(screen.getByRole('switch', video)).toBeChecked();
+	});
+
+	it('syncs a tag no video has while a file still holds it', async () => {
+		activity.effectiveOwner = true;
+		const screen = await open(british({ writeback_counts: { tagged: 0, from_actors: 0, leaving: 3 } }), 0, 0);
+		await expect.element(screen.getByText('3 files will lose it.')).toBeInTheDocument();
+		await expect.element(screen.getByRole('button', { name: 'Sync writeback now' })).toBeEnabled();
+	});
+
+	it('is not there for a visitor', async () => {
+		const screen = await open(british(), 0, 0);
+		await expect.element(screen.getByText('No videos for this tag.')).toBeInTheDocument();
+		expect(screen.container.querySelector('[role=switch]')).toBeNull();
 	});
 });

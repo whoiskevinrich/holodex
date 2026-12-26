@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import type { PersonFileTag, ResolvedField, Tag } from '#lib/types.ts';
+import { personFileTagChip, syncScopeText, syncTotal, tagFileStatus, tagSourceLines } from '#lib/tagSource.ts';
+import { setWrites, tagSetDiff } from '#lib/writebackCockpit.ts';
+
+// F98 (HOLODEX-690, testing-strategy §58): the words the owner reads.
+const mara = { id: 1, name: 'Mara Ellison' };
+const jon = { id: 2, name: 'Jon Reyes' };
+const tag = (over: Partial<Tag>) => ({ id: 5, name: 'british', ...over }) as Tag;
+const person = (over: Partial<PersonFileTag>) =>
+	personFileTagChip({ id: 5, name: 'british', people: [mara], saved: true, on_file: true, ...over });
+
+describe('tagSourceLines', () => {
+	it.each([
+		[tag({ source: 'file' }), ['From the media file']],
+		[tag({ source: 'manual' }), ['Set in Holodex']],
+		[tag({ source: 'provider:provider-1' }), ['From provider-1']],
+		[tag({ source: 'file', from_people: [mara] }), ['From the media file', 'From Mara Ellison, an actor']],
+		[person({}), ['From Mara Ellison, an actor']],
+		[person({ people: [mara, jon] }), ['From Mara Ellison and Jon Reyes, actors']],
+		[person({ people: [mara, jon, { id: 3, name: 'Ana' }] }), ['From Mara Ellison, Jon Reyes and Ana, actors']],
+		[person({ people: [], saved: false }), ['Came from an actor']],
+		[tag({}), []] // off the media page a tag has no source
+	])('%#', (t, want) => expect(tagSourceLines(t)).toEqual(want));
+});
+
+describe('tagFileStatus', () => {
+	it.each([
+		[tag({ written: true, on_file: true }), 'On the file'],
+		[tag({ written: true, on_file: false }), 'Pending file write'],
+		[tag({ written: false, on_file: true }), 'On the file — writeback is off, so the next writeback removes it'],
+		[tag({ written: false, on_file: false }), 'Kept in Holodex only — writeback is off for this tag'],
+		[person({ people: [], saved: false }), 'No longer saved — the next writeback removes it'],
+		[person({ on_file: undefined }), undefined]
+	])('%#', (t, want) => expect(tagFileStatus(t)).toBe(want));
+});
+
+describe('syncScopeText', () => {
+	const text = (tagged: number, from_actors: number, leaving: number, on = true) =>
+		syncScopeText({ tagged, from_actors, leaving }, on);
+	it('says what a sync writes', () => {
+		expect(text(5, 0, 0)).toBe('Writes 5 videos with this tag.');
+		expect(text(1, 0, 0)).toBe('Writes 1 video with this tag.');
+		expect(text(12, 29, 0)).toBe('Writes 41 videos: 12 with this tag, 29 through their actors.');
+		expect(text(0, 29, 0)).toBe('Writes 29 videos through their actors.');
+		expect(text(5, 0, 3)).toBe('Writes 5 videos with this tag. 3 files will lose it.');
+		expect(text(0, 0, 1)).toBe('1 file will lose it.');
+	});
+	it('claims nothing about actors while their switch is off', () => {
+		expect(text(0, 0, 0)).toBe('No video has this tag or an actor who does.');
+		expect(text(0, 0, 0, false)).toBe('No video has this tag.');
+		expect(syncTotal({ tagged: 1, from_actors: 2, leaving: 3 })).toBe(6);
+	});
+});
+
+describe('setWrites', () => {
+	const row = (own: number, actors: number) =>
+		({
+			canonical: 'genres',
+			values: [],
+			items: [
+				...Array.from({ length: own }, (_, i) => ({ value: `own ${i}`, sources: ['tags'] })),
+				...Array.from({ length: actors }, (_, i) => ({ value: `actor ${i}`, sources: ['person'] }))
+			]
+		}) as unknown as ResolvedField;
+	it.each([
+		[2, 0, 'the 2 applied tags'],
+		[1, 1, 'the 1 applied tag and 1 from an actor'],
+		[2, 2, 'the 2 applied tags and 2 from actors'],
+		[0, 1, '1 tag from an actor'],
+		[0, 3, '3 tags from actors']
+	])('%i own, %i from actors', (own, actors, want) => {
+		const f = row(own, actors);
+		expect(setWrites(f, tagSetDiff(f))).toBe(want);
+	});
+});

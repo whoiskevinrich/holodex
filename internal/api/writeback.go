@@ -247,6 +247,8 @@ type writebackField struct {
 	Source string   `json:"source"`
 	// Clear writes an owner-cleared field as a tag delete (ADR-120 D4).
 	Clear bool `json:"clear"`
+	// person is the server's own (F98): the genres values written only because of an actor.
+	person []string
 }
 
 // writebackMedia writes a batch of enriched field values into the media file's
@@ -364,7 +366,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		var values []string
 		var gerr error
 		if f.Field == "genres" {
-			values, gerr = h.genreWritebackValuesForVideo(r.Context(), v, extra)
+			values, body.Fields[i].person, gerr = h.genreWritebackValuesForVideo(r.Context(), v, extra)
 		} else {
 			values, gerr = h.castWritebackValues(r.Context(), v, extra)
 		}
@@ -427,7 +429,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			if len(cleaned) == 0 && !isSet {
 				continue
 			}
-			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source})
+			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person})
 		}
 		if len(jobFields) == 0 {
 			writeError(w, http.StatusBadRequest, "no writable fields after sanitization")
@@ -514,6 +516,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	for i, tok := range staged {
 		mapped[i].Values = []string{tok}
 	}
+	// As in the queued worker: an actor's tags are recorded before they reach the file (F98).
+	var person []string
+	writesGenres := slices.ContainsFunc(mapped, func(m writeback.Mapped) bool { return m.Field == "genres" })
+	if writesGenres {
+		for _, f := range body.Fields {
+			person = append(person, f.person...)
+		}
+		if err := h.repo.MarkPersonFileTags(r.Context(), id, person); err != nil {
+			h.fail(w, "record the actors' tags", err)
+			return
+		}
+	}
 	if err := h.writeback(r.Context(), v.FilePath, batchFields); err != nil {
 		h.log.Warn("writeback batch failed", "id", id, "fields", len(mapped), "err", err)
 		if errors.Is(err, writeback.ErrFragmentedMP4) {
@@ -529,6 +543,12 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		joined := strings.Join(m.Values, model.MultiValueSep)
 		if auditErr := h.repo.InsertWriteback(r.Context(), id, m.Field, m.TagName, joined, m.Source); auditErr != nil {
 			h.log.Warn("insert writeback audit row", "id", id, "field", m.Field, "err", auditErr)
+		}
+	}
+
+	if writesGenres {
+		if err := h.repo.SettlePersonFileTags(r.Context(), id, person); err != nil {
+			h.log.Warn("settle person file tags", "id", id, "err", err)
 		}
 	}
 

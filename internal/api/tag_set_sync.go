@@ -17,6 +17,9 @@ import (
 // and on_file (D4). Membership goes through repo.TagIdentityKeys — the rule the
 // writer's extra-key filter uses (D2). A failure only costs the markers: the row keeps
 // in_sync unknown, never "differs".
+//
+// A name on the file only because of an actor (F98) is left out: this is the row a visitor
+// gets and the one completeness scores. addPersonFileTags puts them back for the owner.
 func (h *Handlers) stampTagSetSync(ctx context.Context, resolved []resolver.ResolvedField, field mapping.Field, v *model.Video) []resolver.ResolvedField {
 	fileTags, known, err := h.repo.FileTags(ctx, v.ID)
 	if err != nil {
@@ -33,6 +36,12 @@ func (h *Handlers) stampTagSetSync(ctx context.Context, resolved []resolver.Reso
 		h.log.Warn("tag identities for detail", "id", v.ID, "err", err)
 		return resolved
 	}
+	recorded, err := h.repo.PersonFileTags(ctx, v.ID)
+	if err != nil {
+		h.log.Warn("person file tags for detail", "id", v.ID, "err", err)
+		return resolved
+	}
+	fileTags = withoutPersonOnly(fileTags, recorded, v.Tags, row.Items, ident)
 	resolved = applyTagSetSync(resolved, field, fileTags, known, ident)
 	row, _ = resolvedByCanonical(resolved, "genres")
 	stampTagMembership(v.Tags, row.Items, fileTags, known, ident)

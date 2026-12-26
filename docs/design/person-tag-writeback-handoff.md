@@ -1,6 +1,6 @@
 # Design handoff: Save person tags to files
 
-**Status:** Awaiting the owner's sign-off
+**Status:** Signed off by the owner, 2026-12-25
 **Jira:** [HOLODEX-690](https://whoiskevinrich.atlassian.net/browse/HOLODEX-690)
 **Spec:** [person-tag-writeback.md](../specs/person-tag-writeback.md) (F98). It owns every rule; this doc
 owns what the owner sees
@@ -65,7 +65,7 @@ actor.
 | Tagged videos and through actors | "Writes 41 videos: 12 with this tag, 29 through their actors." |
 | Actors only | "Writes 29 videos through their actors." |
 | Files that still hold it from an actor | Adds "3 files will lose it." |
-| None | "No video has this tag or an actor who does." The button is disabled |
+| None | "No video has this tag or an actor who does." With the actor switch off, "No video has this tag.", because an actor may still have it. The button is disabled |
 
 A video that has the tag and also has an actor with it counts once, under "with this tag".
 

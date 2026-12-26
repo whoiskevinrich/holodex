@@ -339,8 +339,8 @@
 		...(bulkBusy
 			? []
 			: [
-					{ label: 'Turn off writeback', onselect: () => bulkSetWriteback(false) },
-					{ label: 'Turn on writeback', onselect: () => bulkSetWriteback(true) },
+					{ label: 'Turn off writeback for tagged videos', onselect: () => bulkSetWriteback(false) },
+					{ label: 'Turn on writeback for tagged videos', onselect: () => bulkSetWriteback(true) },
 					{ label: 'Sync writeback now…', onselect: () => (bulkSyncOpen = true) }
 				])
 	]);

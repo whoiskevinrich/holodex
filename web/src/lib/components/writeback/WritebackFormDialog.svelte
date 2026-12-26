@@ -51,7 +51,9 @@
 		stacksCandidates,
 		stagedValue,
 		setNouns,
+		setWrites,
 		tagSetDiff,
+		type TagSetDiff,
 		willWrite,
 		writeEntry
 	} from '#lib/writebackCockpit.ts';
@@ -486,21 +488,26 @@
 <!-- The tag set row's body (HOLODEX-401, docs/design/tag-set-writeback-handoff.md §1): the applied
      tags against the file's, as static chips — on file · will add · will drop — then one summary
      line. Nothing here is a control: tags are curated on the page, and the row writes on open. -->
+{#snippet fromActor(diff: TagSetDiff, name: string)}
+	{#if diff.fromActors.includes(name)}{' '}<span class="text-[0.65rem] text-muted">from an actor</span>{/if}
+{/snippet}
+
 {#snippet setRowBody(field: ResolvedField)}
 	{@const diff = tagSetDiff(field)}
 	{@const n = diff.applied.length}
 	{@const drops = diff.willDrop}
 	{@const nouns = setNouns(field, n)}
+	{@const writes = setWrites(field, diff)}
 	<ul role="list" aria-label={nouns.list} class="flex flex-wrap gap-1.5">
 		{#if diff.known}
 			{#each diff.onFile as name (name)}
 				<li class="rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink wrap-anywhere">
-					{name} <span class="text-[0.65rem] text-muted">on file</span>
+					{name} <span class="text-[0.65rem] text-muted">on file</span>{@render fromActor(diff, name)}
 				</li>
 			{/each}
 			{#each diff.willAdd as name (name)}
 				<li class="rounded-full border border-dashed border-accent bg-surface-2 px-2.5 py-1 text-sm text-ink wrap-anywhere">
-					{name} <span class="text-[0.65rem] text-accent">+ will add</span>
+					{name} <span class="text-[0.65rem] text-accent">+ will add</span>{@render fromActor(diff, name)}
 				</li>
 			{/each}
 			{#each drops as name (name)}
@@ -510,17 +517,17 @@
 			{/each}
 		{:else}
 			{#each diff.applied as name (name)}
-				<li class="rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink wrap-anywhere">{name}</li>
+				<li class="rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink wrap-anywhere">{name}{@render fromActor(diff, name)}</li>
 			{/each}
 		{/if}
 	</ul>
 	<p class="mt-1 text-xs text-muted">
 		{#if !diff.known}
-			Not read from this file yet — writes the {n} {nouns.count}.
+			Not read from this file yet — writes {writes}.
 		{:else if n === 0}
 			{nouns.clears}
 		{:else}
-			Writes the {n} {nouns.count}.
+			Writes {writes}.
 			{#if drops.length > 0}
 				<span class="text-ink">{drops.join(', ')}</span>
 				{drops.length === 1 ? 'is' : 'are'} on the file but won't be written.

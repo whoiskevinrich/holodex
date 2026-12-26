@@ -32,6 +32,7 @@
 		load,
 		wrapClass = 'relative inline-block',
 		trigger = 'a',
+		describe = true,
 		children,
 		card: cardSnippet
 	}: {
@@ -43,6 +44,8 @@
 		wrapClass?: string;
 		/** Selects the trigger inside `children`, when it isn't a link (the File name row's actions). */
 		trigger?: string;
+		/** False when the trigger's own text already says what the card does (TagLinkChip). */
+		describe?: boolean;
 		/** The consumer's own `<a>` — the trigger. */
 		children: Snippet;
 		/** The entity's card, given the payload (null while loading) and the card's DOM id. */
@@ -94,7 +97,7 @@
 	// than in markup; removed again on close.
 	$effect(() => {
 		const a = linkEl();
-		if (!a) return;
+		if (!a || !describe) return;
 		if (open) a.setAttribute('aria-describedby', cardId);
 		else a.removeAttribute('aria-describedby');
 	});

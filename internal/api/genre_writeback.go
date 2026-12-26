@@ -23,7 +23,8 @@ import (
 // via the unfiltered raw union). Deduplicated case-insensitively, tag names
 // first. Uses the existing TagForField/ResolveForContainer mapping unmodified
 // — this only decides which values feed that mapping's "genres" field, not
-// how they're written. Exported (like MaterializeVideoTags) so tests can
+// how they're written. The tags the video's actors save to its file (F98) follow
+// the video's own. Exported (like MaterializeVideoTags) so tests can
 // drive it directly without a live provider.
 func (h *Handlers) GenreWritebackValues(ctx context.Context, videoID int64) ([]string, error) {
 	v, extra, err := h.repo.GetVideo(ctx, videoID)
@@ -33,23 +34,36 @@ func (h *Handlers) GenreWritebackValues(ctx context.Context, videoID int64) ([]s
 		}
 		return nil, err
 	}
-	return h.genreWritebackValuesForVideo(ctx, v, extra)
+	values, _, err := h.genreWritebackValuesForVideo(ctx, v, extra)
+	return values, err
 }
 
 // genreWritebackValuesForVideo is GenreWritebackValues' video-already-loaded
 // half, split out so writebackMedia (which has already fetched the video for
 // the write itself) doesn't pay for a second GetVideo just to compute the
-// genres override.
-func (h *Handlers) genreWritebackValuesForVideo(ctx context.Context, v *model.Video, extra []model.ExtraMetadata) ([]string, error) {
+// genres override. person is the part of values that is there only because of an actor
+// (F98): the write job carries it, so the read-back can tell the two apart.
+func (h *Handlers) genreWritebackValuesForVideo(ctx context.Context, v *model.Video, extra []model.ExtraMetadata) (values, person []string, err error) {
 	items, err := h.genreWritebackItems(ctx, v, extra)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	out := make([]string, len(items))
+	values = make([]string, len(items))
 	for i, it := range items {
-		out[i] = it.Value
+		values[i] = it.Value
 	}
-	return out, nil
+	saved, err := h.repo.SavedPersonTags(ctx, v.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	extraTags, err := h.personOnlyTags(ctx, saved, values)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, t := range extraTags {
+		person = append(person, t.Name)
+	}
+	return append(values, person...), person, nil
 }
 
 // genreWritebackItems computes the same union as genreWritebackValuesForVideo but
@@ -208,7 +222,7 @@ func genreWritebackFieldValues(items []resolver.ResolvedValue) (values []string,
 		values[i] = it.Value
 	}
 	winner = "tag:genres"
-	if len(items) > 0 && len(items[0].Sources) > 0 && items[0].Sources[0] != "tag" {
+	if len(items) > 0 && len(items[0].Sources) > 0 && items[0].Sources[0] != "tag" && items[0].Sources[0] != sourcePerson {
 		winner = items[0].Sources[0] + ":genres"
 	}
 	return values, winner

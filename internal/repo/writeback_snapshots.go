@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -12,6 +13,8 @@ type WritebackSnapshot struct {
 	VideoID    int64
 	FieldKey   string
 	PriorValue string
+	// PersonTags is the video's PersonFileTags at the time (F98), on the genres row only.
+	PersonTags []string
 	WrittenAt  time.Time
 }
 
@@ -38,8 +41,9 @@ func (r *Repo) InsertWritebackSnapshots(ctx context.Context, videoID int64, batc
 	// every writeback write under the global writeMu, so it's worth sparing the
 	// repeated prepare/bind/exec/close a field-at-a-time ExecContext would cost.
 	stmt, err := tx.PrepareContext(ctx, `
-		INSERT INTO file_writeback_snapshots (video_id, batch_id, field_key, prior_value, written_at)
-		VALUES (?, ?, ?, ?, ?)`)
+		INSERT INTO file_writeback_snapshots (video_id, batch_id, field_key, prior_value, written_at, person_tags)
+		VALUES (?1, ?2, ?3, ?4, ?5,
+		        CASE WHEN ?3 = 'genres' THEN COALESCE((SELECT person_file_tags FROM videos WHERE id = ?1), '[]') ELSE '[]' END)`)
 	if err != nil {
 		return fmt.Errorf("prepare writeback snapshot insert: %w", err)
 	}
@@ -64,7 +68,7 @@ func (r *Repo) InsertWritebackSnapshots(ctx context.Context, videoID int64, batc
 // whether that's a 404.
 func (r *Repo) SnapshotsForBatch(ctx context.Context, batchID string) ([]WritebackSnapshot, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT video_id, field_key, prior_value, written_at
+		SELECT video_id, field_key, prior_value, written_at, person_tags
 		FROM file_writeback_snapshots
 		WHERE batch_id = ?
 		ORDER BY video_id, field_key`, batchID)
@@ -76,9 +80,12 @@ func (r *Repo) SnapshotsForBatch(ctx context.Context, batchID string) ([]Writeba
 	var out []WritebackSnapshot
 	for rows.Next() {
 		var s WritebackSnapshot
-		var writtenStr string
-		if err := rows.Scan(&s.VideoID, &s.FieldKey, &s.PriorValue, &writtenStr); err != nil {
+		var writtenStr, personTags string
+		if err := rows.Scan(&s.VideoID, &s.FieldKey, &s.PriorValue, &writtenStr, &personTags); err != nil {
 			return nil, err
+		}
+		if err := json.Unmarshal([]byte(personTags), &s.PersonTags); err != nil {
+			return nil, fmt.Errorf("decode snapshot person tags: %w", err)
 		}
 		s.WrittenAt, _ = time.Parse(timeLayout, writtenStr)
 		out = append(out, s)

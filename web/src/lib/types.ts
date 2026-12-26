@@ -278,11 +278,17 @@ export interface Tag {
 	// the /tags list (ListTags batch-attaches it, same as parent_tag_id) and
 	// the tag-detail read.
 	writeback_enabled?: boolean;
+	// Owner only, detail read only (F98): the tag's actor switch — is it also saved to the
+	// files of videos with an actor who has it — and what a sync of the tag would write.
+	writeback_from_people?: boolean;
+	writeback_counts?: TagWritebackCounts;
 	// Membership on the media detail's video.tags only (HOLODEX-401, ADR-111 D4): `written`
 	// = in the video's genres write set; `on_file` = in the file's recorded tags, absent
 	// while those are unknown. Drives the owner chip's on-file glyph.
 	written?: boolean;
 	on_file?: boolean;
+	// Owner only, media detail's video.tags only (F98): the actors who also save this tag here.
+	from_people?: EntityRef[];
 	// Owner only (HOLODEX-657): this tag's videos that video_count leaves out — missing from
 	// disk, and in Trash. On the /tags list and the detail read; absent when zero.
 	missing_count?: number;
@@ -293,6 +299,25 @@ export interface Tag {
 	// Owner only, detail read only: everyone with this tag, hidden people included (F97) — the
 	// delete confirmation's number.
 	tagged_people_count?: number;
+}
+
+// TagWritebackCounts counts the videos a tag's sync writes (F98 P0-7), each once: it has the
+// tag; only its actors do; its file still has the tag from an actor and will lose it.
+export interface TagWritebackCounts {
+	tagged: number;
+	from_actors: number;
+	leaving: number;
+}
+
+// PersonFileTag is a tag on, going onto or coming off a video's file only because of an actor
+// (F98). No id: the tag was deleted. `saved` false: the next write removes it. No `on_file`:
+// the file's tags were never read.
+export interface PersonFileTag {
+	id?: number;
+	name: string;
+	people: EntityRef[];
+	saved: boolean;
+	on_file?: boolean;
 }
 
 // Category groups tags for browsing without merging or altering them
@@ -633,6 +658,8 @@ export interface MediaDetailResponse {
 	// links to its /studios/{id} page; the link target always matches the displayed
 	// value because video_studios is derived from that same resolution (RD1).
 	studios?: Studio[] | null;
+	// The tags this video's actors save to its file (F98); owner only, absent with none.
+	person_file_tags?: PersonFileTag[];
 	// Films this video is attached to (F56, design handoff §3a) — non-nil (empty array,
 	// never null) when films_enabled is on; empty/omitted when off (server-side gate,
 	// same read-suppression as the resolver-source injection at getMedia).

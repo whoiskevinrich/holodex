@@ -29,20 +29,36 @@ func (h *Handlers) mountTagWritebackSync(r chi.Router) {
 	r.Post("/tags/writeback/sync", h.syncTagWritebackBulk)
 }
 
-// setTagWriteback sets one tag's Genre-writeback participation flag. Never
-// enqueues a write (spec P0) — only updates the stored value.
+// setTagWriteback sets one tag's video switch (enabled), actor switch (from_people, F98), or
+// both; one the request leaves out keeps its value. Never enqueues a write (spec P0) — only
+// updates the stored value.
 func (h *Handlers) setTagWriteback(w http.ResponseWriter, r *http.Request) {
 	id, ok := pathID(w, r)
 	if !ok {
 		return
 	}
 	var body struct {
-		Enabled bool `json:"enabled"`
+		Enabled    *bool `json:"enabled"`
+		FromPeople *bool `json:"from_people"`
 	}
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	tag, err := h.repo.SetTagWritebackEnabled(r.Context(), id, body.Enabled)
+	if body.Enabled == nil && body.FromPeople == nil {
+		writeError(w, http.StatusBadRequest, "enabled or from_people is required")
+		return
+	}
+	var tag *model.Tag
+	var err error
+	if body.Enabled != nil {
+		tag, err = h.repo.SetTagWritebackEnabled(r.Context(), id, *body.Enabled)
+	}
+	if err == nil && body.FromPeople != nil {
+		tag, err = h.repo.SetTagWritebackFromPeople(r.Context(), id, *body.FromPeople)
+	}
+	if err == nil {
+		tag.WritebackCounts, err = h.repo.TagWritebackCounts(r.Context(), id)
+	}
 	if err != nil {
 		if errors.Is(err, repo.ErrNotFound) {
 			writeError(w, http.StatusNotFound, "tag not found")
@@ -79,8 +95,8 @@ func (h *Handlers) setTagsWriteback(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// syncTagWritebackOne triggers a manual sync for every video currently
-// carrying one tag. A tag attached to zero videos enqueues nothing (still
+// syncTagWritebackOne triggers a manual sync for every video one tag is saved to, or
+// still has to come off (repo.VideoIDsForTags). A tag with no such video enqueues nothing (still
 // 202 — the spec's "trigger is disabled/no-op" is a frontend affordance over
 // this same zero-count response, not a distinct API error).
 func (h *Handlers) syncTagWritebackOne(w http.ResponseWriter, r *http.Request) {
@@ -108,9 +124,8 @@ func (h *Handlers) syncTagWritebackOne(w http.ResponseWriter, r *http.Request) {
 	h.runTagWritebackSync(w, r, videoIDs)
 }
 
-// syncTagWritebackBulk triggers a manual sync across the union of videos
-// attached to every listed tag, deduplicated so a video attached to more
-// than one selected tag is enqueued once.
+// syncTagWritebackBulk is syncTagWritebackOne for several tags, deduplicated so a video
+// more than one of them applies to is enqueued once.
 func (h *Handlers) syncTagWritebackBulk(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		TagIDs []int64 `json:"tag_ids"`
@@ -156,7 +171,7 @@ func (h *Handlers) runTagWritebackSync(w http.ResponseWriter, r *http.Request, v
 
 // syncTagWriteback is propagateMerge's structural sibling for the manual sync
 // trigger (ADR-077 D2), with one necessary difference: it recomputes
-// GenreWritebackValues per video rather than batch-enqueuing a precomputed
+// genreWritebackValuesForVideo per video rather than batch-enqueuing a precomputed
 // name list. The value being written is the video's full current "genres"
 // union (attached tags, ancestor-expanded and writeback-flag-filtered, plus
 // the deny-list-filtered raw resolved value) — exactly what a flag toggle
@@ -171,15 +186,20 @@ func (h *Handlers) runTagWritebackSync(w http.ResponseWriter, r *http.Request, v
 func (h *Handlers) syncTagWriteback(ctx context.Context, videoIDs []int64, batchID string) (enqueued int, err error) {
 	jobs := make([]writequeue.BatchJob, 0, len(videoIDs))
 	for _, videoID := range videoIDs {
-		values, err := h.GenreWritebackValues(ctx, videoID)
-		if err != nil {
+		v, extra, err := h.repo.GetVideo(ctx, videoID)
+		var values, person []string
+		if err == nil {
+			values, person, err = h.genreWritebackValuesForVideo(ctx, v, extra)
+		}
+		// ErrNotFound: deleted since the list was read. The job fails as "video not found".
+		if err != nil && !errors.Is(err, repo.ErrNotFound) {
 			return 0, err
 		}
 		// An empty union still enqueues (ADR-110): it is exactly the video whose
 		// only tags were just turned off, and the job must clear them from the file.
 		jobs = append(jobs, writequeue.BatchJob{
 			VideoID: videoID,
-			Fields:  []writequeue.JobField{{Field: "genres", Values: values, Source: fieldsource.Manual}},
+			Fields:  []writequeue.JobField{{Field: "genres", Values: values, Source: fieldsource.Manual, Person: person}},
 		})
 	}
 	if len(jobs) == 0 {
