@@ -1503,8 +1503,9 @@ export const api = {
 	// Tag writeback exclusion (HOLODEX-239, ADR-077 D1/D2). Toggling the flag alone
 	// never enqueues a write; the sync endpoints batch-enqueue via the durable
 	// queue and return 202 the moment the batch is enqueued (nothing written yet).
-	setTagWriteback: (id: number, enabled: boolean) =>
-		sendAuthed<{ tag: Tag }>('PATCH', `/tags/${id}/writeback`, { enabled }),
+	// A switch left out keeps its value (F98).
+	setTagWriteback: (id: number, switches: { enabled?: boolean; from_people?: boolean }) =>
+		sendAuthed<{ tag: Tag }>('PATCH', `/tags/${id}/writeback`, switches),
 
 	syncTagWriteback: (id: number) =>
 		sendAuthed<{ batch_id: string; enqueued: number }>('POST', `/tags/${id}/writeback/sync`),

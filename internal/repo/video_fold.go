@@ -232,6 +232,16 @@ func (r *Repo) FoldMovedVideo(ctx context.Context, older, newer int64) error {
 		}
 	}
 
+	// Either row may have been the one Holodex wrote an actor's tags through (F98), so the
+	// record of those names is joined.
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE videos SET person_file_tags = (
+			SELECT json_group_array(value) FROM (
+				SELECT DISTINCT j.value FROM videos v, json_each(v.person_file_tags) j WHERE v.id IN (?1, ?2)))
+		 WHERE id = ?1`, older, newer); err != nil {
+		return fmt.Errorf("fold %d<-%d: person file tags: %w", older, newer, err)
+	}
+
 	// older takes newer's file layer. Copy everything but the path first, while
 	// newer still exists; file_path is unique, so it moves only after the delete.
 	fileCols := fileLayerList("") + ", content_fp, file_tags"

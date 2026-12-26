@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 754" width="960" height="754" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" font-size="14" role="img">
+<title>Save person tags to files: further states</title>
+<desc>The tag page's Details card at phone width with a long tag name and a failed save; the writeback dialog's Tags row with tags from actors; the bulk actions on the Tags page; the video page with a tag from two sources and many tags from actors.</desc>
+<defs><path id="doc" d="M9 1H3.5A1.5 1.5 0 0 0 2 2.5v11A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V6z"/></defs>
+<rect width="960" height="754" fill="#0c0a09"/>
+<text x="24" y="34" font-size="12" fill="#e8a33d">6 · Tag page at phone width: long name, save failed</text>
+<rect x="24" y="46" width="343" height="306" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="72" font-size="12" fill="#9b9082" letter-spacing="0.6">DETAILS</text>
+<text x="40" y="102" font-size="14" fill="#f3ece1">File writeback</text>
+<text x="40" y="121" font-size="12" fill="#9b9082">Save “filmed on location in Scotland” to a video's file:</text>
+<text x="56" y="150" font-size="14" fill="#f3ece1">when the video is tagged</text>
+<text x="56" y="170" font-size="14" fill="#f3ece1">“filmed on location in Scotland”</text>
+<rect x="308.5" y="150.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="322" cy="156" r="4" fill="#e8a33d"/><text x="334" y="160" font-size="12" fill="#e8a33d">On</text>
+<text x="56" y="200" font-size="14" fill="#f3ece1">when an actor in it is tagged</text>
+<text x="56" y="220" font-size="14" fill="#f3ece1">“filmed on location in Scotland”</text>
+<rect x="308.5" y="200.5" width="19" height="11" rx="5.5" fill="none" stroke="#9b9082"/><circle cx="314" cy="206" r="4" fill="#9b9082"/><text x="334" y="210" font-size="12" fill="#9b9082">Off</text>
+<text x="40" y="246" font-size="12" fill="#e2603f">Couldn't save. Try again.</text>
+<path d="M40 262H351" stroke="#2a2622"/><text x="40" y="290" font-size="14" fill="#f3ece1">Sync to files</text>
+<text x="40" y="309" font-size="12" fill="#9b9082">No video has this tag</text>
+<text x="40" y="325" font-size="12" fill="#9b9082">or an actor who does.</text>
+<text x="222" y="304" font-size="14" fill="#9b9082">Sync writeback now</text>
+<text x="391" y="34" font-size="12" fill="#e8a33d">7 · Writeback dialog, Tags row</text>
+<rect x="391" y="46" width="545" height="142" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(407 60) scale(.667)" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" stroke="#e8a33d" stroke-width="2" fill="none"/><text x="435" y="72" font-size="12" fill="#9b9082">Tags</text>
+<text x="466" y="72" font-size="10.4" fill="#9b9082">·tag</text>
+<text x="492" y="72" font-size="10.4" fill="#9b9082">→ QuickTime:Genre</text>
+<rect x="435" y="86" width="96" height="28" rx="14" fill="#181310" stroke="#2a2622"/><text x="446" y="105" font-size="14" fill="#f3ece1">heist</text>
+<text x="484" y="105" font-size="10.4" fill="#9b9082">on file</text>
+<rect x="539" y="86" width="188" height="28" rx="14" fill="#181310" stroke="#e8a33d" stroke-dasharray="3 3"/><text x="550" y="105" font-size="14" fill="#f3ece1">british</text>
+<text x="597" y="105" font-size="10.4" fill="#e8a33d">+ will add</text>
+<text x="652" y="105" font-size="10.4" fill="#9b9082">from an actor</text>
+<rect x="735" y="86" width="124" height="28" rx="14" fill="none" stroke="#e2603f" stroke-dasharray="3 3"/><text x="746" y="105" font-size="14" fill="#9b9082" text-decoration="line-through">blonde</text>
+<text x="798" y="105" font-size="10.4" fill="#e2603f">− will drop</text>
+<text x="435" y="138" font-size="12" fill="#9b9082">Writes the 1 applied tag and 1 from an actor.</text>
+<text x="435" y="156" font-size="12" fill="#9b9082"><tspan fill="#f3ece1">blonde</tspan> is on the file but won't be written.</text>
+<text x="391" y="216" font-size="12" fill="#e8a33d">8 · Tags page, Manage menu</text>
+<rect x="391" y="228" width="300" height="124" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="407" y="258" font-size="14" fill="#f3ece1">Turn off writeback for tagged videos</text>
+<text x="407" y="292" font-size="14" fill="#f3ece1">Turn on writeback for tagged videos</text>
+<text x="407" y="326" font-size="14" fill="#f3ece1">Sync writeback now…</text>
+<text x="24" y="390" font-size="12" fill="#e8a33d">9 · Video page, owner. “comedy” is the video's own and also comes from an actor; seven tags come from actors alone</text>
+<rect x="24" y="402" width="912" height="328" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="428" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="40" y="440" width="92" height="28" rx="14" fill="#181310" stroke="#2a2622"/><g transform="translate(50 447) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g><text x="69" y="459" font-size="14" fill="#f3ece1">heist</text>
+<text x="113" y="459" font-size="14" fill="#9b9082">×</text>
+<rect x="140" y="440" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622"/><g transform="translate(150 447) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g><text x="169" y="459" font-size="14" fill="#f3ece1">comedy</text>
+<text x="233" y="459" font-size="14" fill="#9b9082">×</text>
+<text x="268" y="459" font-size="14" fill="#9b9082">+ Add tag</text>
+<path d="M40 484H920" stroke="#2a2622"/><text x="40" y="508" font-size="12" fill="#9b9082">Saved to the file from actors</text>
+<rect x="40" y="518" width="84" height="28" rx="14" fill="none" stroke="#2a2622"/><g transform="translate(50 525) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g><text x="69" y="537" font-size="14" fill="#f3ece1">british</text>
+<text x="134" y="537" font-size="12" fill="#9b9082">Mara Ellison, Jon Reyes · Pending file write</text>
+<rect x="40" y="552" width="116" height="28" rx="14" fill="none" stroke="#2a2622"/><g transform="translate(50 559) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g><text x="69" y="571" font-size="14" fill="#f3ece1">stage actor</text>
+<text x="166" y="571" font-size="12" fill="#9b9082">Jon Reyes · Pending file write</text>
+<rect x="40" y="586" width="86" height="28" rx="14" fill="none" stroke="#2a2622"/><g transform="translate(50 593) scale(.875)" fill="none" stroke="#e2603f" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10h5"/></g><text x="69" y="605" font-size="14" fill="#9b9082">dancer</text>
+<text x="136" y="605" font-size="12" fill="#9b9082">No longer saved · removed on the next writeback</text>
+<rect x="40" y="620" width="102" height="28" rx="14" fill="none" stroke="#2a2622"/><g transform="translate(50 627) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g><text x="69" y="639" font-size="14" fill="#f3ece1">comedian</text>
+<text x="152" y="639" font-size="12" fill="#9b9082">Mara Ellison · On the file</text>
+<rect x="40" y="654" width="80" height="28" rx="14" fill="none" stroke="#2a2622"/><g transform="translate(50 661) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g><text x="69" y="673" font-size="14" fill="#f3ece1">singer</text>
+<text x="130" y="673" font-size="12" fill="#9b9082">Priya Nair · On the file</text>
+<text x="52" y="712" font-size="14" fill="#9b9082">+2 more</text>
+<text x="715" y="216" font-size="12" fill="#e8a33d">10 · A tag from both, hovered</text>
+<rect x="715" y="228" width="221" height="124" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="727" y="240" width="112" height="28" rx="14" fill="#181310" stroke="#2a2622"/><g transform="translate(737 247) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g><text x="756" y="259" font-size="14" fill="#f3ece1">comedy</text>
+<text x="820" y="259" font-size="14" fill="#9b9082">×</text>
+<rect x="727" y="274" width="196" height="68" rx="2" fill="#15110e" stroke="#9b9082"/><text x="737" y="293" font-size="12" fill="#f3ece1">From the media file</text>
+<text x="737" y="310" font-size="12" fill="#f3ece1">From Mara Ellison, an actor</text>
+<text x="737" y="330" font-size="12" fill="#9b9082">On the file</text>
+</svg>

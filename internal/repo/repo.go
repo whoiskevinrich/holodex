@@ -265,8 +265,15 @@ func replaceAssociations(ctx context.Context, tx *sql.Tx, videoID int64, tags []
 	// Tags resolve through the shared name-identity spine (F43, ADR-061) so
 	// case/whitespace variants converge and a merged-away name routes to the
 	// canonical entity — the merge survives re-scans.
+	// A name Holodex put on the file only because of an actor is not the video's own tag
+	// (F98 P0-3). This is the one place file names become links, so the one place it is checked.
+	recorded, err := personFileTags(ctx, tx, videoID)
+	if err != nil {
+		return err
+	}
+	fromPeople := PersonFileTagKeys(recorded)
 	for _, t := range tags {
-		if suppressed[curationNorm(t.Name)] {
+		if suppressed[curationNorm(t.Name)] || fromPeople[TagNameKey(t.Name)] {
 			continue
 		}
 		// A denied, oversized, or category-colliding term is skipped silently
@@ -1822,10 +1829,10 @@ func (r *Repo) GetTag(ctx context.Context, id int64) (*model.Tag, error) {
 	var t model.Tag
 	var parentID sql.NullInt64
 	err := r.db.QueryRowContext(ctx, `
-		SELECT t.id, t.name, t.parent_tag_id, t.writeback_enabled,
+		SELECT t.id, t.name, t.parent_tag_id, t.writeback_enabled, t.writeback_from_people,
 		       (SELECT COUNT(*) FROM video_tags vt JOIN videos v ON v.id = vt.video_id
 		        WHERE vt.tag_id = t.id AND v.active = 1 AND v.deleted_at IS NULL)
-		FROM tags t WHERE t.id = ?`, id).Scan(&t.ID, &t.Name, &parentID, &t.WritebackEnabled, &t.VideoCount)
+		FROM tags t WHERE t.id = ?`, id).Scan(&t.ID, &t.Name, &parentID, &t.WritebackEnabled, &t.WritebackFromPeople, &t.VideoCount)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

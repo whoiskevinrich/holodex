@@ -52,6 +52,9 @@ type JobField struct {
 	// Only valid with no Values — an empty-values job without Clear still writes
 	// nothing, so a sanitised-away value can never wipe a tag.
 	Clear bool `json:"clear,omitempty"`
+	// Person is the part of a genres field's Values that is there only because of an actor
+	// (F98). Computed by the server, never taken from a client.
+	Person []string `json:"person,omitempty"`
 }
 
 // ClearSourcesFunc returns a canonical field's un-namespaced file sources from
@@ -323,6 +326,11 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 	if len(mapped) == 0 {
 		// Nothing writable for this container — a success no-op, recorded so the
 		// operator sees why (e.g. .avi with no tag mapping).
+		if writesGenres { // the file already has no Genre, so nothing on it is from an actor
+			if err := q.repo.SettlePersonFileTags(ctx, job.VideoID, nil); err != nil {
+				q.log.Warn("settle person file tags", "id", job.ID, "video", job.VideoID, "err", err)
+			}
+		}
 		finish(true, "", 0, detailLine(v.FilePath, 0, unmapped, ""))
 		return
 	}
@@ -352,6 +360,18 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 		batchID = snapBatch
 	}
 
+	// A name written because of an actor is recorded before it can be on the file, so no read
+	// of the file ever makes it the video's own tag (F98 P0-3). After the snapshot, which keeps
+	// the record as it was. Without the record the write must not happen.
+	var person []string
+	if i := slices.IndexFunc(fields, func(f JobField) bool { return f.Field == genresField }); writesGenres && i >= 0 {
+		person = fields[i].Person
+	}
+	if err := q.repo.MarkPersonFileTags(ctx, job.VideoID, person); err != nil {
+		finish(false, "record the actors' tags: "+err.Error(), 0, detailLine(v.FilePath, 0, unmapped, ""))
+		return
+	}
+
 	if err := q.write(ctx, v.FilePath, batch); err != nil {
 		q.log.Warn("writeback batch failed", "id", job.ID, "video", job.VideoID, "err", err)
 		finish(false, err.Error(), 0, detailLine(v.FilePath, 0, unmapped, ""))
@@ -367,6 +387,10 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 	// Before the post-write re-read: that re-read rescans the file's tags, and
 	// an ignored tag this write just removed must already be off 'file' by then.
 	if writesGenres {
+		// On failure the record keeps extra names until the next write, which is safe.
+		if err := q.repo.SettlePersonFileTags(ctx, job.VideoID, person); err != nil {
+			q.log.Warn("settle person file tags", "id", job.ID, "video", job.VideoID, "err", err)
+		}
 		if _, err := q.repo.PromoteIgnoredFileTags(ctx, job.VideoID); err != nil {
 			q.log.Warn("promote ignored file tags", "id", job.ID, "video", job.VideoID, "err", err)
 		}
@@ -536,6 +560,7 @@ func (q *Queue) Revert(ctx context.Context, batchID string) ([]int64, error) {
 			Field:  s.FieldKey,
 			Values: strings.Split(s.PriorValue, model.MultiValueSep),
 			Source: SourceRevert,
+			Person: s.PersonTags,
 		})
 	}
 

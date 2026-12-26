@@ -282,11 +282,20 @@ type Tag struct {
 	// Affects only that one output, never creation/search/attachment.
 	// Populated on the tag-detail read (GetTag).
 	WritebackEnabled bool `json:"writeback_enabled"`
+	// WritebackFromPeople is the tag's actor switch (F98): whether it is also saved to the
+	// files of videos with an actor who has it. Independent of WritebackEnabled. Owner only,
+	// nil otherwise; set on the tag-detail read.
+	WritebackFromPeople *bool `json:"writeback_from_people,omitempty"`
+	// WritebackCounts is what a sync of this tag would write. Owner only; detail read only.
+	WritebackCounts *TagWritebackCounts `json:"writeback_counts,omitempty"`
 	// Written / OnFile are this tag's membership in the video's genres write set and
 	// in the file's recorded tag set (HOLODEX-401, ADR-111 D4). Populated only on the
 	// media detail's video.tags; OnFile stays nil while the file's tags are unknown.
 	Written *bool `json:"written,omitempty"`
 	OnFile  *bool `json:"on_file,omitempty"`
+	// FromPeople is the actors who also save this tag to the video's file (F98). Owner only;
+	// set only on the media detail's video.tags.
+	FromPeople []EntityRef `json:"from_people,omitempty"`
 	// MissingCount and TrashedCount are this tag's videos that VideoCount leaves out:
 	// missing from disk (inactive, not in Trash) and in Trash (HOLODEX-657). Owner only;
 	// the api layer clears them for visitors. Set on the /tags list and the detail read.
@@ -302,6 +311,15 @@ type Tag struct {
 	// TaggedPeopleCount is PeopleCount with the hidden people included: how many the delete
 	// takes the tag off. Owner only; detail read only.
 	TaggedPeopleCount int `json:"tagged_people_count,omitempty"`
+}
+
+// TagWritebackCounts counts the videos a tag's sync writes (F98 P0-7), each video once, under
+// the first that applies: it has the tag; one of its actors does and the actor switch is on;
+// its file still has the tag from an actor and will lose it.
+type TagWritebackCounts struct {
+	Tagged     int `json:"tagged"`
+	FromActors int `json:"from_actors"`
+	Leaving    int `json:"leaving"`
 }
 
 // Category groups tags for browsing without merging or altering them

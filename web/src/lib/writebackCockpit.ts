@@ -4,6 +4,7 @@
 // these helpers decide, from that staged pick alone, what class a row is, what value it
 // would write, and whether the write must be preceded by a decision. No I/O, no Svelte —
 // unit-tested in writebackCockpit.test.ts.
+import { PERSON_SOURCE } from '#lib/tagSource.ts';
 import {
 	fileCandidateValue,
 	isCleared,
@@ -303,6 +304,8 @@ export interface TagSetDiff {
 	onFile: string[];
 	willAdd: string[];
 	willDrop: string[];
+	// The applied tags that are written only because of an actor (F98).
+	fromActors: string[];
 }
 
 // SetNouns is the only thing that differs between the two set rows' bodies (handoff §5): the
@@ -328,6 +331,17 @@ export function tagSetDiff(field: ResolvedField): TagSetDiff {
 		applied: items.map((i) => i.value),
 		onFile: known ? items.filter((i) => i.on_file === true).map((i) => i.value) : [],
 		willAdd: known ? items.filter((i) => i.on_file !== true).map((i) => i.value) : [],
-		willDrop: known ? (field.file_only ?? []) : []
+		willDrop: known ? (field.file_only ?? []) : [],
+		fromActors: items.filter((i) => i.sources.includes(PERSON_SOURCE)).map((i) => i.value)
 	};
+}
+
+// What a set row's write puts on the file, after "Writes": the row's own values, then the
+// tags from actors counted apart (F98).
+export function setWrites(field: ResolvedField, diff: TagSetDiff): string {
+	const actors = diff.fromActors.length;
+	const own = diff.applied.length - actors;
+	const from = actors === 1 ? 'an actor' : 'actors';
+	if (actors && !own) return `${actors} tag${actors === 1 ? '' : 's'} from ${from}`;
+	return `the ${own} ${setNouns(field, own).count}${actors ? ` and ${actors} from ${from}` : ''}`;
 }

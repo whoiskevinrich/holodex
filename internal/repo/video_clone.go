@@ -53,6 +53,8 @@ func (r *Repo) PathInLibrary(ctx context.Context, path string) (bool, error) {
 //   - A film link is kept, without its scene number: a film's numbers are unique, and the source
 //     still holds that one. The owner can number the edition.
 //   - edition becomes a manual decision, so neither the source's nor a stale filename read wins.
+//   - The new file carries the source's tags, so it takes the source's record of the ones that are
+//     there only because of an actor (F98), before the first read of the file.
 //   - The pair is labelled as editions, so it never enters the duplicates queue.
 //
 // Poster slot files live outside the database. The caller copies them, then presents the result.
@@ -68,9 +70,9 @@ func (r *Repo) CloneVideoAsEdition(ctx context.Context, srcID int64, targetPath,
 	now := time.Now().UTC().Format(timeLayout)
 	cols := fileLayerList("")
 	res, err := tx.ExecContext(ctx, `
-		INSERT INTO videos (file_path, `+cols+`, indexed_at, active)
-		SELECT ?1, `+cols+`, ?2, 1 FROM videos WHERE id = ?3
-		ON CONFLICT(file_path) DO UPDATE SET active = 1`, targetPath, now, srcID)
+		INSERT INTO videos (file_path, `+cols+`, person_file_tags, indexed_at, active)
+		SELECT ?1, `+cols+`, person_file_tags, ?2, 1 FROM videos WHERE id = ?3
+		ON CONFLICT(file_path) DO UPDATE SET active = 1, person_file_tags = excluded.person_file_tags`, targetPath, now, srcID)
 	if err != nil {
 		return 0, fmt.Errorf("clone: video row: %w", err)
 	}

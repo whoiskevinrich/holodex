@@ -12,6 +12,9 @@ bar), new `WritebackBatchDialog.svelte`.
 
 ---
 
+**Extended by** [person-tag-writeback-handoff.md](person-tag-writeback-handoff.md) (F98): the File writeback row becomes
+two switches.
+
 ## Overview
 
 Two additions, both owner-gated (`activity.effectiveOwner`):

@@ -5,8 +5,10 @@
 	import { activity } from '#lib/activity.svelte.ts';
 	import { toMessage, videoCount, peopleCount, usageCount, tagCount, aliasHint } from '#lib/format.ts';
 	import { findTagByName, cycleMessage } from '#lib/tagHierarchy.ts';
+	import { syncScopeText, syncTotal } from '#lib/tagSource.ts';
 	import type { EntityRef, Person, PersonAlias, Tag, Video } from '#lib/types.ts';
 	import AsyncState from '#lib/components/shared/AsyncState.svelte';
+	import Switch from '#lib/components/shared/Switch.svelte';
 	import EntityVideos from '#lib/components/entity/EntityVideos.svelte';
 	import EntityImageSlot from '#lib/components/entity/EntityImageSlot.svelte';
 	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
@@ -42,6 +44,7 @@
 	let toggleBusy = $state(false);
 	let toggleError = $state('');
 	let syncOpen = $state(false);
+	const syncCounts = $derived(tag?.writeback_counts ?? { tagged: 0, from_actors: 0, leaving: 0 });
 	let deleteOpen = $state(false); // TagDeleteDialog (HOLODEX-657)
 
 	$effect(() => {
@@ -146,16 +149,16 @@
 		}
 	}
 
-	// Posts immediately, no confirm step (HOLODEX-239, ADR-077 D1) — toggling the
-	// flag alone never enqueues a write, so it's the lowest-stakes control on the
-	// card. tag is reassigned from the PATCH response so the label/glyph flip
-	// without a refetch.
-	async function toggleWriteback() {
+	// Posts immediately, no confirm step (HOLODEX-239, ADR-077 D1) — changing a
+	// switch alone never enqueues a write, so it's the lowest-stakes control on the
+	// card. tag is reassigned from the PATCH response so the switch and the
+	// sync text change without a refetch.
+	async function setWriteback(which: 'enabled' | 'from_people', on: boolean) {
 		if (!tag || toggleBusy) return;
 		toggleBusy = true;
 		toggleError = '';
 		try {
-			tag = (await api.setTagWriteback(tag.id, !tag.writeback_enabled)).tag;
+			tag = (await api.setTagWriteback(tag.id, { [which]: on })).tag;
 		} catch (e) {
 			toggleError = toMessage(e);
 		} finally {
@@ -391,6 +394,21 @@
 			</button>
 		</span>
 	</span>
+{/snippet}
+
+{#snippet writebackSwitch(which: 'enabled' | 'from_people', when: string, on: boolean)}
+	<div class="flex items-center justify-between gap-3 pl-3 text-sm text-ink">
+		<span class="min-w-0 wrap-anywhere">{when} “{tag?.name}”</span>
+		<span class="shrink-0">
+			<Switch
+				checked={on}
+				label={on ? 'On' : 'Off'}
+				ariaLabel={`Save ${tag?.name} to a video's file ${when} ${tag?.name}`}
+				disabled={toggleBusy}
+				onclick={() => setWriteback(which, !on)}
+			/>
+		</span>
+	</div>
 {/snippet}
 
 {#snippet plainLink(href: string, name: string)}
@@ -663,64 +681,35 @@
 				<section class="space-y-3 rounded-theme border border-rule bg-surface p-4">
 					<h2 class="text-xs uppercase tracking-wide text-muted">Details</h2>
 					<dl class="space-y-3 text-sm">
-						<div class="flex items-center justify-between gap-3">
-							<div>
-								<dt class="text-ink">File writeback</dt>
-								<dd class="text-xs text-muted">
-									{#if tag.writeback_enabled}
-										Included in this tag's videos' Genre field on write.
-									{:else}
-										Excluded from Genre writeback — stays searchable in Holodex.
-									{/if}
-								</dd>
-							</div>
-							<button
-								type="button"
-								onclick={toggleWriteback}
-								disabled={toggleBusy}
-								aria-pressed={!tag.writeback_enabled}
-								title={tag.writeback_enabled
-									? 'Exclude from file writeback'
-									: 'Include in file writeback'}
-								aria-label={tag.writeback_enabled
-									? `Exclude ${tag.name} from file writeback`
-									: `Include ${tag.name} in file writeback`}
-								class="shrink-0 rounded-theme border p-1.5 {tag.writeback_enabled
-									? 'border-rule text-muted hover:text-ink'
-									: 'border-accent text-accent'}"
-							>
-								<svg
-									class="h-4 w-4"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2"
-									aria-hidden="true"
-								>
-									<path
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										d="M9 13h6m-6 4h6m4 4H5a2 2 0 01-2-2V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2z"
-									/>
-								</svg>
-							</button>
+						<!-- Two independent switches (F98, person-tag-writeback-handoff.md D1): the tag is
+						     saved to a file when either applies. -->
+						<div>
+							<dt class="text-ink">File writeback</dt>
+							<dd class="space-y-1.5 text-xs text-muted">
+								<p class="wrap-anywhere">Save “{tag.name}” to a video's file:</p>
+								{@render writebackSwitch('enabled', 'when the video is tagged', tag.writeback_enabled ?? true)}
+								{@render writebackSwitch(
+									'from_people',
+									'when an actor in it is tagged',
+									tag.writeback_from_people ?? false
+								)}
+								{#if toggleError}
+									<p role="alert" class="text-warn">{toggleError}</p>
+								{/if}
+							</dd>
 						</div>
-						{#if toggleError}
-							<p class="text-xs text-warn">{toggleError}</p>
-						{/if}
 
 						<div class="flex items-center justify-between gap-3 border-t border-rule pt-3">
 							<div>
 								<dt class="text-ink">Sync to files</dt>
 								<dd class="text-xs text-muted">
-									Push this tag's current decision out to already-written files.
+									{syncScopeText(syncCounts, tag.writeback_from_people ?? false)}
 								</dd>
 							</div>
 							<button
 								type="button"
 								onclick={() => (syncOpen = true)}
-								disabled={!tag.video_count}
-								title={tag.video_count ? undefined : 'No videos carry this tag'}
+								disabled={!syncTotal(syncCounts)}
 								class="btn-accent shrink-0 px-3 py-1.5 text-sm"
 							>
 								Sync writeback now
@@ -756,10 +745,11 @@
 	{@const t = tag}
 	<WritebackBatchDialog
 		scopeLabel={t.name}
-		videoCountHint={t.video_count ?? 0}
+		videoCountHint={syncTotal(syncCounts)}
 		trigger={() => api.syncTagWriteback(t.id)}
 		batchStatus={api.writebackBatchStatus}
 		onclose={() => (syncOpen = false)}
+		onapplied={() => void reloadTag()}
 	/>
 {/if}
 

@@ -47,4 +47,5 @@ func (h *Handlers) deleteTag(w http.ResponseWriter, r *http.Request) {
 // of a tag.
 func clearTagOwnerCounts(t *model.Tag) {
 	t.MissingCount, t.TrashedCount, t.FileTaggedCount, t.TaggedPeopleCount = 0, 0, 0, 0
+	t.WritebackFromPeople, t.WritebackCounts = nil, nil
 }

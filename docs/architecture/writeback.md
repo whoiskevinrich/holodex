@@ -269,6 +269,46 @@ latter adds a join and a second rewrite per scan.
 
 Decided in [`4e86e31f`](https://github.com/whoiskevinrich/holodex/commit/4e86e31f).
 
+## Tags written because of an actor are recorded per video and never linked from the file
+
+A genres write can carry an actor's tag that the video doesn't have itself
+([person-tag-writeback.md](../specs/person-tag-writeback.md)). The read-back would then link it as a
+`source='file'` tag. `videos.person_file_tags` (JSON array of names, default `[]`) prevents that: it holds
+the names on the file that Holodex wrote **only** because of an actor.
+
+- **One reader.** File tag names become links only in `replaceAssociations`, which `UpsertVideo` and
+  `RepointVideo` share, so scan, refresh, move and read-back all pass through it. It skips a name
+  the record holds, by spelling (`PersonFileTagKeys`): through aliases, a merge could turn the video's own tag
+  into the actor's. A recorded name with a comma, semicolon or slash also covers its parts, because the
+  scanner splits a Genre value there. The extractor never puts the tag keys in `video_metadata`,
+  so the resolver, enrichment and the raw-genres union can't see them. `videos.file_tags` stays the
+  complete file set, so the diff still shows a name that the next write drops.
+- **Names, not tag ids.** A deleted tag's id would cascade away while its name is still on the file, and the
+  next scan would create the tag again.
+- **Own and person sets stay apart.** `genreWritebackItemsFrom` is unchanged and still feeds completeness.
+  The person set P is the saved person tags minus that own set. A genres job writes own ∪ P and carries P as
+  its own list, computed by the server and never taken from a client. A visitor's media read leaves out P and
+  the recorded names, `file_only` included.
+- **Marked before the write, settled after it.** Before the write, one transaction adds P to the record and
+  turns the video's `file` links to those tags into `manual`. After a successful write and before the
+  read-back, the record becomes exactly P. A crash or failed write leaves extra names, never missing ones,
+  and the next successful write corrects them.
+- **Revert.** The genres snapshot row also stores the record as it was, and the revert job carries it as its
+  P. A snapshot from before the column existed counts as empty.
+- **Moves and copies.** A move keeps the row, so it keeps the record. A fold joins the two rows' records. A
+  trim's new edition copies its source's record before its first extract.
+- **The switch** is `tags.writeback_from_people`, default 0. It doesn't fire the completeness trigger
+  `cd_tags_au`, because no score reads it.
+
+**Rejected:** a `person` value for `video_tags.source`. Every reader of `video_tags` (search, counts,
+playlists, completeness) would have to exclude it, and one missed reader breaks the rule that nothing in
+Holodex changes. **Rejected:** working it out at read time from the current actors. Once the actor loses the
+tag, nothing says why it is on the file, so it becomes the video's own. **Rejected:** a marker inside the
+file. It would survive a rebuilt library, but needs a private key that round-trips in every container and
+survives other tools, and it leaves a Holodex-only tag in the owner's files.
+
+Decided in: pending squash (HOLODEX-690).
+
 ## The file's cast is recorded from its write tag; actors gets a set-valued `in_sync`
 
 `videos.file_cast` (nullable JSON array) holds the names the extractor read from the container's

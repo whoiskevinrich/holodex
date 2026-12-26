@@ -20,8 +20,8 @@
 		initialBatch
 	}: {
 		scopeLabel: string;
-		// Exact affected-video count when known up front (single tag: tag.video_count
-		// is exactly what VideoIDsForTag will enqueue against). null when a bulk
+		// Exact affected-video count when known up front (single tag: the sum of
+		// tag.writeback_counts is what VideoIDsForTag will enqueue against). null when a bulk
 		// selection's deduplicated union can't be known without enqueuing (see
 		// tag-writeback-exclusion-handoff.md) — the real figure appears from
 		// trigger()'s own `enqueued` once the sync actually starts.
@@ -33,8 +33,8 @@
 		onclose: () => void;
 		// Fired once the batch settles (pending+running reach 0) or turns out to have
 		// nothing to enqueue — the caller's cue to refresh anything it shows. Optional:
-		// a sync never changes tag.writeback_enabled/video_count, so most callers have
-		// nothing to refresh.
+		// a sync changes no switch and no video_count, only writeback_counts, so most
+		// callers have nothing to refresh.
 		onapplied?: () => void;
 		// Seeds the dialog directly into 'progress' for a batch a caller already
 		// started server-side by the time this dialog mounts (F57, ADR-087 D2 — the
@@ -147,7 +147,7 @@
 						This will write to up to {videoCountHint} file{videoCountHint === 1 ? '' : 's'} —
 						videos this wouldn't change the written value for are skipped.
 					{:else}
-						This will sync every video currently carrying any of these tags.
+						This will sync every video these tags are saved to, or still need to come off.
 					{/if}
 				</p>
 			{:else if phase === 'progress' || phase === 'timeout'}
@@ -174,7 +174,7 @@
 				</p>
 			{:else if phase === 'zero'}
 				<p class="text-xs text-muted" aria-live="polite">
-					Nothing to sync — no videos currently carry a genre value from this tag.
+					Nothing to sync — no file would change.
 				</p>
 			{:else if phase === 'error'}
 				<p class="text-xs text-warn" aria-live="polite">{errorMsg}</p>

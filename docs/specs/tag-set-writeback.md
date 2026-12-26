@@ -61,6 +61,7 @@ cast edits are the only ones that never reach the file.
 - **W (written set)**: what a genres write puts on the file. It is the existing
   `genreWritebackItems` union: attached tags, ancestor-expanded, minus writeback-off tags; plus the raw
   resolved genres, minus denied and writeback-off names.
+  [F98](person-tag-writeback.md) adds the tags saved from the video's actors.
 - **F (file set)**: the tag names the extractor last read from the file's
   Genre/Genres/Keywords/Category/Categories. It is recorded at every scan and re-extract
   (`videos.file_tags`). Unknown (`NULL`) until the video's first scan after this ships.
@@ -136,6 +137,9 @@ from P0-3. This is the 2B treatment (owner, 2026-09-26):
 | any | omitted | *(none)* | — |
 
 Visitors see the plain link chip, unchanged.
+
+[F98](person-tag-writeback.md) P0-6 puts the tag's source before this text and shows both for the whole chip.
+It also shortens the "Not on the file yet" text to "Pending file write".
 
 ### P0-6 · Record the file's cast
 Every scan and re-extract records Fc, the names in the cast tag, in file order and without

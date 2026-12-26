@@ -66,7 +66,8 @@ describe('tagSetDiff', () => {
 			applied: ['drama', 'crime'],
 			onFile: ['drama'],
 			willAdd: ['crime'],
-			willDrop: ['Noir']
+			willDrop: ['Noir'],
+			fromActors: []
 		});
 	});
 	it('lists every applied tag plainly while the file is unread', () => {

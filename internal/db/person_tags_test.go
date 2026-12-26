@@ -36,3 +36,25 @@ func TestMigration0083PersonTags(t *testing.T) {
 		t.Error("video_tags_ad_orphan was not restored")
 	}
 }
+
+// TestMigration0084PersonTagWriteback (HOLODEX-690): no tag's switch changes, the actor switch
+// starts off, and the down removes every column.
+func TestMigration0084PersonTagWriteback(t *testing.T) {
+	db, m := openAt(t)
+	if err := m.Migrate(83); err != nil {
+		t.Fatalf("migrate to 83: %v", err)
+	}
+	mustExec(t, db, `INSERT INTO tags (id, name, writeback_enabled) VALUES (1, 'british', 1), (2, 'blonde', 0)`)
+	if err := m.Migrate(84); err != nil {
+		t.Fatalf("migrate to 84: %v", err)
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM tags WHERE writeback_from_people = 0 AND writeback_enabled = (id = 1)`); n != 2 {
+		t.Errorf("%d of 2 tags kept their switch with the actor switch off", n)
+	}
+	if err := m.Migrate(83); err != nil {
+		t.Fatalf("migrate down to 83: %v", err)
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM sqlite_master WHERE sql LIKE '%writeback_from_people%' OR sql LIKE '%person_file_tags%'`); n != 0 {
+		t.Errorf("%d objects still name the new columns after the down", n)
+	}
+}

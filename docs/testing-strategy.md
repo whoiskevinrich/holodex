@@ -8116,3 +8116,53 @@ Back to a scrolled list. `[human]`: compare the built page with the mockup.
 - Compile the list's query without its parentheses → P5 fails.
 - Take any Person field in `ParsePeople` → P1 and P6 fail.
 - Send query text as `q`, or leave `expr` out for a visitor → W4 fails.
+
+## 58. Saving an actor's tags to files (F98, HOLODEX-690)
+
+Spec [person-tag-writeback.md](specs/person-tag-writeback.md); mechanism
+[writeback.md](architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
+Risks, highest first:
+
+1. A tag written for an actor is read back as the video's own, and never comes off again.
+2. The reverse: a tag of the video's own is taken for an actor's, and is lost at the next write.
+3. Files change without the owner asking.
+4. A visitor learns an actor's tag through a video, or changes a switch.
+5. Counts, search or completeness move when a tag is saved.
+
+### 58.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `internal/db` `TestMigration0084PersonTagWriteback`: existing tags keep their switch, the actor switch is off, the record empty; down removes all three columns | P0-1 |
+| L2 | `internal/api` `TestPersonFileTags_SwitchTable`: P0-1's table on three videos, each written twice | P0-1, risks 1, 2 |
+| L3 | `internal/api` `TestPersonFileTags_Switches`: defaults, one switch at a time, the bulk action, a visitor's change and read refused | P0-1, risk 4 |
+| L4 | `internal/api` `TestPersonFileTags_WrittenOnceAndByItsOwnSwitch`: two actors, a tag that is also the video's, a director, a parent with and without its child's switch | P0-1, P0-2 |
+| L5 | `internal/api` `TestPersonFileTags_SpecExample`, `_ComesOff`: write, rescan, then the tag off the person, the person off the cast, the switch off, the tag deleted | P0-3, P0-4, risks 1, 3 |
+| L6 | `internal/api` `TestPersonFileTags_FailedWrite`; `_SeparatorInName`: a name the scanner splits adds no tag, and shows a visitor nothing | risks 1, 2, 4 |
+| L7 | `internal/api` `TestPersonFileTags_NothingElseChanges`: completeness, the tag filter and the tag's counts, before and after | P0-5, risk 5 |
+| L8 | `internal/api` `TestPersonFileTags_OwnerDetail`, `_VisitorSeesNothing`: each state; a visitor's fields byte-identical | P0-6, risk 4 |
+| L9 | `internal/api` `TestPersonFileTags_Sync`: which videos, each once, the counts first, the clean-up after "off" | P0-7 |
+| L10 | `internal/writequeue` `TestPersonTags_RecordedBeforeTheWriteAndExactAfter`, `_UndoRestoresTheRecord` (and undoing the undo), `_NothingToWriteStillSettles` | P0-2, P0-3, risk 1 |
+| L11 | `internal/repo` `TestPersonFileTags_MoveKeepsTheRecord`, `_FoldJoinsTheRecords`, `_EditionCopiesTheRecord`, `_MergeLeavesTheVideosOwnTag`. The record is a column on `videos`, which `TestCloneClassifiesEveryTable` can't see | P0-1, P0-3, risks 1, 2 |
+
+### 58.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `tagSource.test.ts` | Every source and status line; the Sync to files text; the dialog's summary with none, one and several from actors |
+| W2 | `ActorTagList.svelte.test.ts` | Order, wording, an unread file, a deleted tag, five then the rest; the chip's card on focus, Escape, and none for a visitor or off the video page |
+| W3 | `tags/[id]/page.svelte.test.ts` | One switch at a time, a failed save, a tag only files still hold, no card for a visitor |
+
+### 58.3 QA
+
+`[agent]` on the stress fixture with one real MP4, reading its Genre with exiftool after each step: write,
+rescan, refresh, switch off, sync, undo, rescan. Then the tag page, the video page and the dialog beside the
+mockups, at desktop and phone width. `[human]`: compare the built pages with the mockups.
+
+### 58.4 Mutation checks
+
+- Drop the record check in `replaceAssociations` → L2 and L5 fail.
+- Skip `MarkPersonFileTags`' change of the video's own links → L6 fails. (L2 can't see it: after a write that
+  succeeds, `PromoteIgnoredFileTags` keeps the same links.)
+- Leave the record out of a snapshot → L10's undo fails.
+- Compute the visitor's `file_only` from the whole file set → L8 fails.

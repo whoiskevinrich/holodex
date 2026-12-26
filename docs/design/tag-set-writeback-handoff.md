@@ -20,6 +20,9 @@ Cast (HOLODEX-650, 2026-12-04, question cards): the Actors row copies the Tags r
 the file is the cast tag itself, whatever the mapping reads. Removing everyone clears the file's cast.
 The on-file marker on person tiles waits for HOLODEX-651. Section 5 and its mockup cover the row.
 
+**Extended by** [person-tag-writeback-handoff.md](person-tag-writeback-handoff.md) (F98): tags from actors in the
+dialog row, and hover text that names a tag's source.
+
 ## 1. Dialog — the tag-set row (`WritebackFormDialog.svelte`)
 
 A `genres` row with a `write_target` stops being a read-only merge row. It keeps the cockpit row
