@@ -62,6 +62,9 @@ So the dialog has **no per-row checkbox and no Select all** on cockpit rows:
 - An **undecided row is never written on its own.** Picking a chip in the dialog — the already
   highlighted RD6 pending chip included — *is* the confirm: the row becomes decided-in-dialog
   and is written. Nobody touched it → not written, not decided.
+  **One exception** (HOLODEX-693): a release date, overview or studio the file is missing opens
+  already picked, marked `picked for you`, and Write writes it
+  ([writeback-preselect-empty-handoff.md](writeback-preselect-empty-handoff.md)).
 - **Select all is gone.** With the checkbox now a decision, it had become "decide `provider:x`
   for 13 fields without reading them" — a bulk adoption verdict, which ADR-090 sends to the
   review queues, not here.

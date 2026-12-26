@@ -166,8 +166,9 @@ The chip is a fact, not a control: pressing it does nothing beyond what pressing
 that make up the count as their own group, **To decide**, headed with the count. A video whose list
 row reads 3 opens a dialog whose To decide group has exactly those 3 fields. Every other field you
 haven't decided (the poster, a field that matches the file, a field the file has no value for) sits
-in a separate group below it, **Other values on offer**. What the dialog does with a pick is
-unchanged ([F36](field-source-of-truth.md)).
+in a separate group below it, **Other values on offer**, except a missing release date, overview or
+studio that opens already picked, which sits in **To write** ([F36](field-source-of-truth.md) P1-7).
+What the dialog does with a pick is unchanged ([F36](field-source-of-truth.md)).
 - [ ] A video counting 1 (title differs, undecided) opens a dialog whose To decide group holds only
       the title.
 - [ ] Its undecided poster, and a field that matches the file, sit under Other values on offer.
