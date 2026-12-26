@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sourceChips } from './f36';
 import type { SourceChip } from './f36';
-import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, dialogGroup, isCockpitRow, isImageRow, isUnverifiable, needsDecision, readbackHint, rowClass, savesDecisionOnly, stacksCandidates, stagedValue, willWrite } from './writebackCockpit';
+import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, dialogGroup, isCockpitRow, isImageRow, isUnverifiable, needsDecision, pickedForOwner, readbackHint, rowClass, savesDecisionOnly, stacksCandidates, stagedValue, willWrite, writeEntry } from './writebackCockpit';
 import type { ResolvedField } from './types';
 
 // Same fixture shape as f36.test.ts: a Title field with a file value and one matched provider
@@ -302,5 +302,91 @@ describe('savesDecisionOnly', () => {
 		expect(savesDecisionOnly(decided, sourceChips(decided), 'Blade Runner: Final Cut', { staged: tmdb, touched: true })).toBe(false);
 		const unmapped = field({ write_target: undefined });
 		expect(savesDecisionOnly(unmapped, sourceChips(unmapped), '', { staged: { key: 'custom', custom: ' ' }, touched: true })).toBe(false);
+	});
+});
+
+// testing-strategy §59 W1 (HOLODEX-693, F36 P1-7): a field the file is missing opens picked.
+describe('pickedForOwner', () => {
+	const cand = (source: string, value: string, over = {}) => ({ source: `provider:${source}`, provider: source, value, ...over });
+	function missing(candidates: object[], over: Partial<ResolvedField> = {}): ResolvedField {
+		return field({
+			canonical: 'studio',
+			label: 'Studio',
+			write_target: 'Publisher',
+			decision: { source: 'provider:provider-1', standing: false },
+			candidates: [{ source: 'file', value: '' }, ...candidates] as ResolvedField['candidates'],
+			...over
+		});
+	}
+	const pick = (f: ResolvedField) => {
+		const picked = pickedForOwner(f, sourceChips(f));
+		return picked && { key: picked.key, source: picked.source };
+	};
+	const one = [cand('provider-1', 'Example Pictures')];
+
+	it('picks the one provider value for release date, overview and studio only', () => {
+		for (const canonical of ['release_date', 'overview', 'studio']) {
+			expect(pick(missing(one, { canonical }))).toEqual({ key: 'provider:provider-1', source: 'provider-1' });
+		}
+		expect(pick(missing(one, { canonical: 'title' }))).toBeNull();
+		expect(pick(missing(one, { canonical: 'director' }))).toBeNull();
+	});
+	it('leaves a field alone when the file has a value, is unreadable, or has no tag for it', () => {
+		expect(pick(missing([], { candidates: [{ source: 'file', value: 'On File' }, ...one] as ResolvedField['candidates'] }))).toBeNull();
+		expect(pick(missing(one, { readback_gap: { write_tag: 'Publisher', add_one_of: ['Publisher'] } }))).toBeNull();
+		expect(pick(missing(one, { in_sync: undefined }))).toBeNull();
+		expect(pick(missing(one, { write_target: undefined }))).toBeNull();
+		expect(pick(missing(one, { candidates: undefined }))).toBeNull();
+	});
+	it('leaves a decided field alone, "keep the file\'s value" included', () => {
+		expect(pick(missing(one, { decision: { source: 'file', standing: true } }))).toBeNull();
+		expect(pick(missing(one, { decision: { source: 'provider:provider-1', standing: true } }))).toBeNull();
+	});
+	it('leaves a disagreement to the owner, and treats same-ish values as agreeing', () => {
+		expect(pick(missing([...one, cand('provider-2', 'Sample Films')]))).toBeNull();
+		expect(pick(missing([...one, cand('film:42', 'Sample Films')]))).toBeNull();
+		expect(pick(missing([...one, cand('provider-2', 'example pictures')]))).toEqual({ key: 'provider:provider-1', source: 'provider-1' });
+	});
+	it('never picks a filename guess or a Film value alone, and a guess never blocks the provider', () => {
+		expect(pick(missing([cand('filename', 'Guess')]))).toBeNull();
+		expect(pick(missing([cand('film:42', 'Example Pictures')]))).toBeNull();
+		const guessWins = missing([cand('filename', 'Guess'), ...one], { decision: { source: 'provider:filename', standing: false }, winning_source: 'filename:studio' });
+		expect(pick(guessWins)).toEqual({ key: 'provider:provider-1', source: 'provider-1' });
+	});
+	it('names the provider and its spelling, not a guess that offers the same value', () => {
+		const f = missing([cand('filename', 'example pictures'), ...one], { decision: { source: 'provider:filename', standing: false } });
+		const picked = pickedForOwner(f, sourceChips(f))!;
+		expect(picked.source).toBe('provider-1');
+		expect(picked.chips.find((c) => c.key === picked.key)).toMatchObject({ value: 'Example Pictures', decisionSource: 'provider:provider-1', labels: ['filename', 'provider-1'] });
+	});
+	it('never picks a value the server marks, such as one the owner removed', () => {
+		expect(pick(missing([cand('provider-1', 'Example Pictures', { no_pick: true })]))).toBeNull();
+	});
+});
+
+// §59 W2: the write history names the source that was picked, not the one that won at open.
+describe('writeEntry source', () => {
+	const f = field({ winning_source: 'file:Title' });
+	const source = (...args: Parameters<typeof writeEntry>) => (writeEntry(...args) as { source?: string }).source;
+	it('names the picked source', () => {
+		expect(source(f, 'Blade Runner: Final Cut', { key: 'provider:tmdb', custom: '' })).toBe('tmdb:title');
+		expect(source(f, 'Mine', { key: 'custom', custom: 'Mine' })).toBe('manual:title');
+	});
+	it('keeps a standing decision\'s source when another provider shares its chip', () => {
+		const shared = field({
+			winning_source: 'provider-2:title',
+			decision: { source: 'provider:provider-2', standing: true },
+			candidates: [
+				{ source: 'file', value: 'On File' },
+				{ source: 'provider:provider-1', provider: 'provider-1', value: 'Same Title' },
+				{ source: 'provider:provider-2', provider: 'provider-2', value: 'Same Title' }
+			]
+		});
+		expect(source(shared, 'Same Title', { key: 'provider:provider-1', custom: '' })).toBe('provider-2:title');
+	});
+	it('keeps the winner\'s own key when that source is the one picked', () => {
+		const won = field({ winning_source: 'tmdb:original_title' });
+		expect(source(won, 'x', { key: 'provider:tmdb', custom: '' })).toBe('tmdb:original_title');
+		expect(source(field({ winning_source: 'local:upload:poster_url' }), 'x', { key: 'local:upload', custom: '' })).toBe('local:upload:poster_url');
 	});
 });

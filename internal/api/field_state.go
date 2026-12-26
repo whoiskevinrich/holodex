@@ -102,6 +102,20 @@ func markToDecide(resolved []resolver.ResolvedField, fields []mapping.Field, cur
 	}
 }
 
+// markNoPick sets NoPick on each provider or film candidate whose value the owner removed, or on
+// all of them when choicesRead is false: the owner's decisions or removals failed to load, so an
+// undecided-looking field may not be one (HOLODEX-693, F36 P1-7). Runs before canonicalizeStudio,
+// which respells the values the suppressions were recorded against.
+func markNoPick(resolved []resolver.ResolvedField, cur resolver.Curation, choicesRead bool) {
+	for i := range resolved {
+		removed := cur[resolved[i].Canonical].Suppress
+		for j := range resolved[i].Candidates {
+			c := &resolved[i].Candidates[j]
+			c.NoPick = c.Source != fieldsource.File && (!choicesRead || removed[resolver.NormKey(c.Value)])
+		}
+	}
+}
+
 // undecided reports whether any non-file candidate offers a value differing from a non-empty
 // file value the owner hasn't removed. removed is the field's suppressions, keyed by
 // resolver.NormKey.

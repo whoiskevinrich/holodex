@@ -19,6 +19,7 @@
 		disabled = false,
 		baselineKey = 'file',
 		baselinePlaceholder = 'No value',
+		describedby,
 		onstage
 	}: {
 		field: ResolvedField;
@@ -34,6 +35,8 @@
 		baselinePlaceholder?: string;
 		// Fires after every staged change (radio pick, Custom focus, Custom edit).
 		onstage?: () => void;
+		// The id of text that describes the group (the dialog's "picked for you").
+		describedby?: string;
 	} = $props();
 
 	// Radios share a name per field so the browser groups them; two chooser instances for
@@ -48,7 +51,7 @@
 	}
 </script>
 
-<fieldset class="space-y-2" {disabled}>
+<fieldset class="space-y-2" {disabled} aria-describedby={describedby}>
 	<legend class="sr-only">Source for {field.label}</legend>
 	{#each chips as chip (chip.key)}
 		{#if chip.key === 'custom'}

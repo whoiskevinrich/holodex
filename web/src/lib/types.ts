@@ -568,6 +568,9 @@ export interface FieldCandidate {
 	// owner-gated poster source route. Absent when the file has no cover art.
 	image_url?: string;
 	frame_at?: number; // seconds, `local:frame` only (P1-1)
+	// Owner reads only: the writeback dialog must not pick this provider value for the owner
+	// (F36 P1-7) — they removed it (F30), or their saved choices couldn't be read.
+	no_pick?: boolean;
 }
 
 // DecisionRequest is the body of PUT …/decision (F36, ADR-051 §7). `manual_value` is

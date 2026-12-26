@@ -25,6 +25,7 @@
 		disabled = false,
 		baselineKey = 'file',
 		baselinePlaceholder,
+		describedby,
 		onstage
 	}: {
 		field: ResolvedField;
@@ -44,6 +45,8 @@
 		// Fires after every staged change (chip, arrow key, committed Custom draft) so an
 		// embedding row can react — the dialog promotes a matching row to will-write here.
 		onstage?: () => void;
+		// The id of text that describes the group (the dialog's "picked for you").
+		describedby?: string;
 	} = $props();
 
 	let editing = $state(false); // Custom inline input open
@@ -133,6 +136,7 @@
 	bind:this={groupEl}
 	role="radiogroup"
 	aria-label={`Source of truth for ${field.label}`}
+	aria-describedby={describedby}
 	aria-disabled={disabled}
 	tabindex={-1}
 	class="flex flex-wrap items-center gap-1.5"

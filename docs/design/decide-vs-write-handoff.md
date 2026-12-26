@@ -28,9 +28,9 @@ each shown only when it has rows:
 
 | Group | Caption | Holds | Gutter glyphs it can show |
 |---|---|---|---|
-| **To write** | `To write` | the rows that write on open today (a picked value the file lags, the Tags and cast set rows when out of step) | `↧` |
+| **To write** | `To write` | the rows that write on open today (a picked value the file lags, the Tags and cast set rows when out of step), then the rows [picked for the owner](writeback-preselect-empty-handoff.md) | `↧` |
 | **To decide** | `To decide · N` | exactly the fields the video's list count includes (F91 Concepts). N is that count | `○` until picked, then `↧` (or the cylinder for a field with no file tag) |
-| **Other values on offer** | `Other values on offer` | every other row: the poster, a field the file has no value for, a field that matches the file, merge rows with nothing to decide | `○`, `=`, `⊖`, cylinder |
+| **Other values on offer** | `Other values on offer` | every other row: the poster, a field the file has no value for (unless it opens picked), a field that matches the file, merge rows with nothing to decide | `○`, `=`, `⊖`, cylinder |
 
 - **Captions** use the existing caption treatment: `text-xs text-muted`. The second and third groups
   get the existing `mt-3 border-t border-rule pt-3` separator. The first has no rule.

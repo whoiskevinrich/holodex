@@ -13,6 +13,7 @@ import {
 	isReplaceField,
 	isSetRow,
 	isWritable,
+	providerOf,
 	resolveSelection,
 	sourceChips,
 	type SourceChip
@@ -79,6 +80,33 @@ export function cockpitChips(field: ResolvedField): SourceChip[] {
 export function cockpitSelection(field: ResolvedField, chips: SourceChip[]): { key: string; pending: boolean } {
 	if (offersNone(field) && isCleared(field.decision)) return { key: NONE_KEY, pending: false };
 	return resolveSelection(field, chips);
+}
+
+// The fields that open already picked when the file has no value (HOLODEX-693, F36 P1-7).
+const PICKED_WHEN_MISSING = new Set(['release_date', 'overview', 'studio']);
+
+// pickedForOwner: the chip an undecided row opens already picked on, and the provider it comes
+// from, or null when the row waits for a click. The file must be KNOWN to be empty (a read-back
+// gap isn't) and every provider and Film value must agree, as sourceChips folds them. A filename
+// guess neither gets picked nor counts as disagreeing; a Film value alone is never picked, nor
+// is a value the owner removed. `chips` comes back with the picked chip naming that provider, in
+// its spelling, so a guess that offers the same value never becomes the decision or gets written.
+export function pickedForOwner(
+	field: ResolvedField,
+	chips: SourceChip[]
+): { key: string; source: string; chips: SourceChip[] } | null {
+	if (!PICKED_WHEN_MISSING.has(field.canonical) || !isCockpitRow(field) || !isWritable(field)) return null;
+	if (field.decision?.standing || field.readback_gap || isUnverifiable(field)) return null;
+	if (!field.candidates || fileCandidateValue(field).trim() !== '') return null;
+	const offers = chips.filter((c) => providerOf(c.key) && c.sources.some((s) => s !== 'filename'));
+	if (offers.length !== 1) return null;
+	const [chip] = offers;
+	const source = chip.sources.find((s) => s !== 'filename' && !s.startsWith('film:'));
+	if (!source) return null;
+	if (field.candidates.some((c) => c.no_pick && chip.sources.includes(providerOf(c.source)))) return null;
+	const key = `provider:${source}` as const;
+	const value = field.candidates.find((c) => c.source === key)?.value ?? chip.value;
+	return { key, source, chips: chips.map((c) => (c === chip ? { ...c, key, value, decisionSource: key } : c)) };
 }
 
 // isImageRow: the cockpit row whose chooser is image tiles.
@@ -231,6 +259,7 @@ export function needsDecision(field: ResolvedField, chips: SourceChip[], staged:
 // decided, so opening the dialog and pressing Write can only ever sync decisions the owner
 // actually made. A merge row has no decision model at all (RD1) and is never written from the
 // dialog — except the tag set row, whose applied set is its standing decision (HOLODEX-401).
+// The one pick the owner doesn't make is pickedForOwner's: the dialog seeds that row as touched.
 // There is no checkbox anywhere: deciding is the check action.
 export function willWrite(
 	field: ResolvedField,
@@ -274,8 +303,19 @@ export function writeEntry(
 	return {
 		field: field.canonical,
 		values: isSetRow(field) ? field.values : [value].filter((v) => v.length > 0),
-		source: field.winning_source ?? ''
+		source: writtenSource(field, staged.key)
 	};
+}
+
+// writtenSource names the picked source for the write history, as "<namespace>:<key>". The
+// winner's own string is kept while it is the source picked, since only it knows the source key —
+// and while the standing decision is, whose chip may be keyed by another provider sharing its value.
+function writtenSource(field: ResolvedField, key: string | null): string {
+	const winner = field.winning_source ?? '';
+	if (!key || !isCockpitRow(field)) return winner;
+	if (field.decision?.standing && cockpitSelection(field, cockpitChips(field)).key === key) return winner;
+	const ns = key === 'custom' ? 'manual' : providerOf(key) || key;
+	return winner.startsWith(`${ns}:`) ? winner : `${ns}:${field.canonical}`;
 }
 
 // savesDecisionOnly: Write will record this row's pick in Holodex but write nothing to the

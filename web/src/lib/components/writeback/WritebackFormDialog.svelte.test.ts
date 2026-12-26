@@ -160,3 +160,96 @@ describe('WritebackFormDialog groups', () => {
 		expect(captions()).toEqual(['Nothing to write — the file has every value you picked.', 'Other values on offer']);
 	});
 });
+
+// testing-strategy §59 W3 (HOLODEX-693, docs/design/writeback-preselect-empty-handoff.md).
+describe('WritebackFormDialog fields the file is missing', () => {
+	const studio = (over: Partial<ResolvedField> = {}): ResolvedField => ({
+		canonical: 'studio',
+		label: 'Studio',
+		values: ['Example Pictures'],
+		winning_source: 'provider-1:studio',
+		decision: { source: 'provider:provider-1', standing: false },
+		in_sync: true,
+		write_target: 'Publisher',
+		candidates: [
+			{ source: 'file', value: '' },
+			{ source: 'provider:provider-1', provider: 'provider-1', value: 'Example Pictures' }
+		],
+		...over
+	});
+	const chip = (key: string) => document.querySelector<HTMLElement>(`[data-seg="${key}"]`)!;
+	const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
+	const label = () => document.body.textContent?.includes('picked for you');
+
+	it('opens picked under To write; Write alone saves the decision and writes it', async () => {
+		const { writeback, decide } = await mount(studio());
+		expect(captions()).toEqual(['To write']);
+		expect(label()).toBe(true);
+		expect(chip('provider:provider-1').getAttribute('aria-checked')).toBe('true');
+		expect(chip('provider:provider-1').getAttribute('aria-label')).not.toContain('pending');
+		const described = document.querySelector('[role=radiogroup]')!.getAttribute('aria-describedby')!;
+		expect(document.getElementById(described)?.textContent).toBe('picked for you');
+		expect(decide).not.toHaveBeenCalled();
+		button('Write 1 field to file')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
+		expect(decide).toHaveBeenCalledWith('studio', 'provider:provider-1', undefined);
+		expect(writeback).toHaveBeenCalledWith(7, { fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
+	});
+
+	it('keeps the file as it is when the empty file choice is clicked', async () => {
+		const { writeback, decide } = await mount(studio());
+		chip('file').click();
+		await vi.waitFor(() => expect(button('Save 1 decision')).toBeTruthy());
+		expect(label()).toBe(false);
+		expect(captions()).toEqual(['To write']); // the row stays put
+		button('Save 1 decision')!.click();
+		await vi.waitFor(() => expect(decide).toHaveBeenCalledWith('studio', 'file', undefined));
+		expect(writeback).not.toHaveBeenCalled();
+	});
+
+	it('saves and writes nothing on Cancel', async () => {
+		const { writeback, decide } = await mount(studio());
+		button('Cancel')!.click();
+		expect(decide).not.toHaveBeenCalled();
+		expect(writeback).not.toHaveBeenCalled();
+	});
+
+	it('names the provider in the header when a filename guess would have won', async () => {
+		await mount(
+			studio({
+				values: ['Guess'],
+				winning_source: 'filename:studio',
+				decision: { source: 'provider:filename', standing: false },
+				candidates: [
+					{ source: 'file', value: '' },
+					{ source: 'provider:filename', provider: 'filename', value: 'Guess' },
+					{ source: 'provider:provider-1', provider: 'provider-1', value: 'Example Pictures' }
+				]
+			})
+		);
+		expect(chip('provider:provider-1').getAttribute('aria-checked')).toBe('true');
+		const header = [...document.querySelectorAll('span')].find((s) => s.textContent === 'Studio')!.parentElement!;
+		expect(header.textContent).toContain('·provider-1');
+		expect(header.textContent).not.toContain('filename');
+	});
+
+	it('lists picked rows after the ones the owner decided', async () => {
+		await mount([
+			studio(),
+			textField('director', 'Director', {
+				values: ['Provider Value'],
+				winning_source: 'provider-1:director',
+				decision: { source: 'provider:provider-1', standing: true },
+				in_sync: false
+			})
+		]);
+		const names = [...document.querySelectorAll('[role=radiogroup]')].map((g) => g.getAttribute('aria-label'));
+		expect(names).toEqual(['Source of truth for Director', 'Source of truth for Studio']);
+	});
+
+	it('describes a stacked chooser too', async () => {
+		await mount(studio({ canonical: 'overview', label: 'Overview', display: 'long_text' }));
+		const id = document.querySelector('fieldset')!.getAttribute('aria-describedby')!;
+		expect(document.getElementById(id)?.textContent).toBe('picked for you');
+	});
+});
