@@ -8,8 +8,9 @@
 	// atomic over everything DECIDED: a standing decision that lags the file is always
 	// written, an undecided provider value is written only once the owner picks it here
 	// (picking is the confirm — there is no checkbox and no "select all"), an undecided row
-	// nobody touched is never written, and a field with nothing to decide here (merge) is
-	// listed read-only and never written. Image fields are cockpit rows with a tile chooser
+	// nobody touched is never written — except a release date, overview or studio the file is
+	// missing, which opens already picked and says so (HOLODEX-693, pickedForOwner) — and a
+	// field with nothing to decide here (merge) is listed read-only and never written. Image fields are cockpit rows with a tile chooser
 	// (HOLODEX-403; their sync is witnessed by the write ledger, ADR-101). The dialog is the
 	// cockpit for the GOLDEN
 	// RECORD — Holodex's own truth for the video — of which only the mapped subset reaches the
@@ -46,6 +47,7 @@
 		isUnverifiable,
 		readbackHint,
 		needsDecision,
+		pickedForOwner,
 		rowClass,
 		savesDecisionOnly,
 		stacksCandidates,
@@ -110,11 +112,20 @@
 		// undecided row is written (and decided) only once touched. Never reset within a dialog
 		// lifetime; Cancel is the undo.
 		touched: boolean;
+		// The provider whose value this row opened already picked on, or null (HOLODEX-693).
+		// Fixed at open, so the row keeps its group; `pickedLabel` goes on the first click.
+		pickedSource: string | null;
+		pickedLabel: boolean;
 	}
 
 	function seedRow(f: ResolvedField): Row {
 		const chips = isCockpitRow(f) ? cockpitChips(f) : [];
-		const selection = isCockpitRow(f) ? cockpitSelection(f, chips) : { key: 'file', pending: false };
+		const picked = pickedForOwner(f, chips);
+		const selection = picked
+			? { key: picked.key, pending: false }
+			: isCockpitRow(f)
+				? cockpitSelection(f, chips)
+				: { key: 'file', pending: false };
 		const stagedKey = isCockpitRow(f) ? selection.key : null;
 		const stagedCustomValue = f.decision?.source === 'manual' ? (f.decision.manual_value ?? '') : '';
 		const seed = isCockpitRow(f)
@@ -122,13 +133,15 @@
 			: f.values.join(', ');
 		return {
 			field: f,
-			chips,
+			chips: picked?.chips ?? chips,
 			selection,
 			stagedKey,
 			stagedCustomValue,
 			value: seed,
 			originalValue: seed,
-			touched: false
+			touched: !!picked,
+			pickedSource: picked?.source ?? null,
+			pickedLabel: !!picked
 		};
 	}
 
@@ -202,6 +215,7 @@
 	// it behind the disclosure would let the footer promise a write the owner cannot see.
 	// The header's "· {n} out of sync" is therefore a lower bound on this group, never more.
 	function leadRow(row: Row): boolean {
+		if (row.pickedSource) return true;
 		// A set row leads whenever it writes — an unread file (in_sync unknown) included.
 		if (isSetRow(row.field)) return rowWillWrite(row);
 		if (!isCockpitRow(row.field)) return needsWriteback(row.field);
@@ -210,7 +224,10 @@
 	const groupOf = (row: Row) => dialogGroup(row.field, leadRow(row));
 	const inGroup = (group: DialogGroup) =>
 		rows.filter((r) => groupOf(r) === group).sort((a, b) => rowTier(a) - rowTier(b));
-	const toWrite = $derived(rows.filter((r) => groupOf(r) === 'write'));
+	// The rows picked for the owner follow the ones they decided.
+	const toWrite = $derived(
+		rows.filter((r) => groupOf(r) === 'write').sort((a, b) => Number(!!a.pickedSource) - Number(!!b.pickedSource))
+	);
 	const toDecide = $derived(inGroup('decide'));
 	const otherValues = $derived(inGroup('other'));
 
@@ -219,6 +236,7 @@
 	// highlighted RD6 pending chip counts: that click IS the confirm.
 	function onStaged(row: Row) {
 		row.touched = true;
+		row.pickedLabel = false;
 	}
 
 	// Provenance tag for a row's label: the namespace before the ':' in winning_source
@@ -230,6 +248,8 @@
 		const name = ns === 'local' ? kind : ns;
 		return name ? { name, isProvider: !!providerFromWinningSource(winningSource) } : null;
 	}
+
+	const pickedLabelId = (row: Row) => (row.pickedLabel ? `wb-picked-${row.field.canonical}` : undefined);
 
 	let busy = $state(false);
 	// Set on a failed enqueue (R1.3) — the write is fire-and-forget, the enqueue is not, so
@@ -450,6 +470,7 @@
 				bind:stagedCustomValue={row.stagedCustomValue}
 				disabled={busy}
 				baselinePlaceholder={notReadBack ? 'Not read back from this file' : 'No value'}
+				describedby={pickedLabelId(row)}
 				onstage={() => onStaged(row)}
 			/>
 		</div>
@@ -463,6 +484,7 @@
 				bind:stagedCustomValue={row.stagedCustomValue}
 				disabled={busy}
 				baselinePlaceholder={notReadBack ? 'not read back' : undefined}
+				describedby={pickedLabelId(row)}
 				onstage={() => onStaged(row)}
 			/>
 		</div>
@@ -538,7 +560,7 @@
 
 {#snippet fieldRow(row: Row)}
 				{@const writable = isWritable(row.field)}
-				{@const tag = sourceTag(row.field.winning_source)}
+				{@const tag = row.pickedSource ? { name: row.pickedSource, isProvider: true } : sourceTag(row.field.winning_source)}
 				{@const cockpit = isCockpitRow(row.field)}
 				{@const setRow = isSetRow(row.field)}
 				{@const fileVal = fileCandidateValue(row.field)}
@@ -630,7 +652,7 @@
 
 					<!-- Label + body -->
 					<div class="min-w-0 flex-1">
-						<div class="mb-1 flex items-center gap-1.5">
+						<div class="mb-1 flex flex-wrap items-center gap-x-1.5">
 							<span class="text-xs font-medium text-muted">{row.field.label}</span>
 							{#if tag}
 								<span class="text-[0.65rem] {tag.isProvider ? 'text-accent' : 'text-muted'}"
@@ -644,6 +666,9 @@
 								     the target visible; the owner asked for the inverse to be just as
 								     visible): unmapped for this container, decidable here all the same. -->
 								<span class="text-[0.65rem] text-muted">no file tag for this container</span>
+							{/if}
+							{#if row.pickedLabel}
+								<span id={pickedLabelId(row)} class="text-[0.65rem] text-ink">picked for you</span>
 							{/if}
 						</div>
 

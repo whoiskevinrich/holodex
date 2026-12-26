@@ -938,8 +938,10 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 				enr = injectFilmSources(enr, films)
 			}
 			// Value-level curation (F30): manual adds, suppressions, no-write flags.
+			choicesRead := true // false when the owner's removals or decisions failed to load
 			var cur resolver.Curation
 			if curRows, curErr := h.repo.CurationForEntity(r.Context(), model.EnrichEntityVideo, id); curErr != nil {
+				choicesRead = false
 				h.log.Warn("curation for detail", "id", id, "err", curErr)
 			} else {
 				cur = curationFromRows(curRows)
@@ -948,6 +950,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			// short-circuits mapping order without a per-field query (pure resolution).
 			var dec resolver.Decisions
 			if decRows, decErr := h.repo.DecisionsForEntity(r.Context(), model.EnrichEntityVideo, id); decErr != nil {
+				choicesRead = false
 				h.log.Warn("decisions for detail", "id", id, "err", decErr)
 			} else {
 				dec = decisionsFromRows(decRows)
@@ -1023,6 +1026,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			if authorized {
 				markReadbackGaps(resolved, gaps)
 				markToDecide(resolved, mfields, cur)
+				markNoPick(resolved, cur, choicesRead)
 			}
 			// HOLODEX-680: after markToDecide, which must judge the same spellings the
 			// list's decisions-left count does.

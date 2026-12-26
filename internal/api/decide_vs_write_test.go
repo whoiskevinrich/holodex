@@ -142,3 +142,51 @@ func mapsEqual(a, b map[string]bool) bool {
 	}
 	return true
 }
+
+// TestDetailMarksNoPick (HOLODEX-693, F36 P1-7, testing-strategy §59 A1): the owner's
+// media detail marks a provider value the owner removed, so the writeback dialog never picks it
+// for them. A value nobody removed carries no mark, and a visitor never sees one. When the owner's
+// saved decisions can't be read, every provider value is marked: the field may already be decided.
+func TestDetailMarksNoPick(t *testing.T) {
+	e := newWritePathEnv(t)
+	ctx := context.Background()
+	v := e.video(t, "/m/removed.mkv")
+	if err := e.repo.UpsertEnrichment(ctx, "video", v, "fake", "x", map[string][]string{
+		"title": {"Provider Title"}, "poster_url": {"http://fake:9100/poster/one.jpg"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.repo.SetCuration(ctx, "video", v, "title", "provider title", "suppress"); err != nil {
+		t.Fatal(err)
+	}
+	marked := func(body map[string]any) map[string]bool {
+		out := map[string]bool{}
+		for _, f := range body["resolved"].([]any) {
+			f := f.(map[string]any)
+			cands, _ := f["candidates"].([]any)
+			for _, c := range cands {
+				c := c.(map[string]any)
+				if c["no_pick"] == true {
+					out[f["canonical"].(string)+"/"+c["source"].(string)] = true
+				}
+			}
+		}
+		return out
+	}
+	if got := marked(e.detail(t, "media/"+itoa(v))); !mapsEqual(got, map[string]bool{"title/provider:fake": true}) {
+		t.Errorf("owner's detail marks %v, want only the removed title", got)
+	}
+	code, body := getJSONTok(t, e.srv.URL+"/api/v1/media/"+itoa(v), "")
+	if code != http.StatusOK {
+		t.Fatalf("visitor detail: %d", code)
+	}
+	if got := marked(body); len(got) != 0 {
+		t.Errorf("visitor sees marks %v", got)
+	}
+	if _, err := e.db.ExecContext(ctx, `ALTER TABLE field_source_decisions RENAME TO unreadable`); err != nil {
+		t.Fatal(err)
+	}
+	if got := marked(e.detail(t, "media/"+itoa(v))); !mapsEqual(got, map[string]bool{"title/provider:fake": true, "poster_url/provider:fake": true}) {
+		t.Errorf("with decisions unreadable the detail marks %v, want every provider value", got)
+	}
+}

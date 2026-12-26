@@ -23,21 +23,20 @@ field still waits for a click.
 
 - [x] spec `write-spec` → `docs/specs/**` — F36 P1-7, F91 P0-8
 - [x] design `design-handoff` → `docs/design/**` — handoff and mockup; the owner chose option A (already picked) over option B (a "Use provider values" button) on 2026-12-26
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**` — the owner's detail read marks a provider value the dialog must not pick (removed, or the saved choices couldn't be read)
+- [/] frontend → `web/src/**` — built and tested; waiting for the owner to compare it with the mockup
+- [x] testing `testing-strategy` — §59; QA 1–3 run on a throwaway library with real MP4s
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] The pick rule in `writebackCockpit.ts`, the label and grouping in `WritebackFormDialog.svelte` — `web/src/lib/writebackCockpit.ts`
-2. [ ] [backend] Tell the dialog when the owner removed a value (F36 P1-7), if the detail read doesn't already — `internal/api/field_state.go`
-3. [ ] [frontend] `writeEntry` sends the winner at open as `source`, not the source picked in the dialog; confirm with a test and fix, or capture it — `web/src/lib/writebackCockpit.ts`
+1. [ ] [frontend] Owner compares the built dialog with the approved mockup; on a yes settle `frontend` and mark the PR ready — `docs/design/writeback-preselect-empty-mockup.svg`
+2. [ ] [—] A field the owner chose to keep empty says "no file tag for this container" → HOLODEX-694
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · design phase
-- skills: holodex-jira, design-handoff, holodex-ship, code-review, handoff, implement
-- handoff: Crossed into build — design signed off at 7b88c0e1. Start at the pick rule in writebackCockpit.ts.
+- skills: holodex-jira, design-handoff, holodex-ship, code-review, handoff, implement, holodex-preview
+- handoff: Built, reviewed and checked in the running app on a throwaway library; draft PR 666 open. The write history now names the picked source. Held short of in-review on the owner comparing the built dialog with the mockup.
 
 ## Dropped — newest first (the reason is the point)
 

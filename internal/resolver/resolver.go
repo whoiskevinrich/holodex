@@ -173,6 +173,11 @@ type FieldCandidate struct {
 	// not itself a URL — the file's cover art or a held local slot (F85). Never
 	// resolver-set: the API stamps it on the owner's read.
 	ImageURL string `json:"image_url,omitempty"`
+	// NoPick is set, on the owner's detail read only, on a provider value the writeback
+	// dialog must not pick for the owner (F36 P1-7): they removed it (F30 suppression), or
+	// their saved choices couldn't be read. It stays on offer. The API stamps it; the
+	// resolver never sets it.
+	NoPick bool `json:"no_pick,omitempty"`
 }
 
 // Default-source modes (F36, ADR-051). A decision pins a replace field to one

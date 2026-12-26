@@ -8166,3 +8166,30 @@ mockups, at desktop and phone width. `[human]`: compare the built pages with the
   succeeds, `PromoteIgnoredFileTags` keeps the same links.)
 - Leave the record out of a snapshot → L10's undo fails.
 - Compute the visitor's `file_only` from the whole file set → L8 fails.
+
+## 59. Fields the file is missing open already picked (F36 P1-7, HOLODEX-693)
+
+Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-7;
+[handoff](design/writeback-preselect-empty-handoff.md). Risks, highest first:
+
+1. The dialog writes a value the owner never wanted: one they removed, a filename guess, one side of a
+   disagreement, or a value for a file that only looks empty.
+2. Opting out writes anyway, or doesn't stick, so the field is picked again next time.
+3. The owner can't tell which rows they didn't pick.
+4. The write history names a source that wasn't the one picked.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| A1 | `internal/api` `TestDetailMarksNoPick` | The owner's detail marks a removed provider value and nothing else, or every provider value when the saved decisions can't be read; a visitor sees no mark | risk 1 |
+| W1 | `writebackCockpit.test.ts` `pickedForOwner` | Which fields; a file value, a read-back gap, no tag, a standing decision; disagreement and same-ish values; a guess or a Film alone, beside a provider, or sharing its value; a removed value | P1-7, risk 1 |
+| W2 | `writebackCockpit.test.ts` `writeEntry source` | The history names the picked source; the winner keeps its own key; a standing decision keeps its source when another provider shares its chip | risk 4 |
+| W3 | `WritebackFormDialog.svelte.test.ts` | Write alone saves then writes; the empty file choice saves only and the row stays put; Cancel does neither; the label, its description on both choosers, the header's source and the row order | risks 2, 3 |
+
+### 59.1 QA
+
+1. `[agent]` On a real MP4 with none of the three: open the dialog, opt out of studio, Write, and read the
+   file with exiftool. Overview and date are written, studio isn't, and reopening picks nothing.
+2. `[agent]` Two providers that disagree, a filename-only date and a removed overview: nothing is picked.
+   Pick the second provider's studio and Write; the history names that provider.
+3. `[agent]` Desktop and phone width beside the mockup.
+4. `[human]` On the real library, open a newly matched video and press Write.
