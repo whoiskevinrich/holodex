@@ -3433,8 +3433,8 @@ video with no overview, walked through four states:
 - **Owner:** the overview row is present with no values, a `write_target` and a non-standing
   decision, and the completeness facet is still `missing`.
 - **Unflagged field:** `tagline` is absent.
-- **Blank pin:** with a standing decision whose value is empty, the row stays but has **no**
-  `write_target` (risk 3).
+- **Blank pin:** with a standing provider decision whose value is gone, the row stays but has **no**
+  `write_target` (risk 3). A `file` decision on an empty file does get one (§22.2, HOLODEX-694).
 - **Visitor:** with the auth gate closed, the row is absent (risk 1).
 
 **Mutation check, 2026-09-27.** Removing the standing-decision guard in `markWriteTargets` fails the
@@ -3818,7 +3818,10 @@ that **deletes a replace field's tag from a file**, so most of the weight sits a
   - An empty-values `studio` job **without** `Clear` still produces nothing (today's skip is kept).
 - **`internal/api/writeback.go`, `markWriteTargets` (risk 2).**
   - A cleared `studio` row gets `write_target` `Publisher` (`QuickTime:Publisher` on MP4).
-  - A blank pin still gets `""`.
+  - A `file` pin to an empty file gets its target, reads in sync and can't be cleared (HOLODEX-694,
+    `TestStudioClear_KeptEmptyNamesItsTag`; the dialog's side is `WritebackFormDialog.svelte.test.ts`,
+    "a field kept empty"). A provider pin whose value is gone still gets `""`, and so does a `file`
+    pin when the file can't be read back or the ledger differs (`TestMarkWriteTargets_KeptEmpty`).
   - An ADR-113 offered row keeps its target (regression).
 
 ### 22.3 API integration (real repo, `httptest`)

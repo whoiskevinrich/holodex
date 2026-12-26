@@ -113,17 +113,18 @@ func (h *Handlers) markWriteTargets(fields []resolver.ResolvedField, container s
 		vals := f.Values
 		// An owner-offered empty row (ADR-113) has no value yet, and the mapper skips a
 		// valueless field. Ask it where a value *would* land, so the dialog can write
-		// the Custom value typed into that row. Only offered rows get this: an empty
-		// row the owner blank-pinned keeps today's unwritable stamp.
+		// the Custom value typed into that row.
 		// An owner-cleared row (ADR-120 D4) is written as a tag delete, so it needs
-		// its target too. A blank pin — a file/provider pin to an empty layer — is
-		// neither offered nor cleared and keeps the unwritable stamp.
+		// its target too.
+		// So does a row the owner chose to keep as the empty file has it (HOLODEX-694):
+		// its value equals the file's, so the dialog has nothing to write until the owner
+		// picks another source. A provider pin whose value is gone stays unwritable.
 		// An empty tag set row (the last tag removed while the file still has it) is
 		// written as a Genre delete (ADR-110 D6), so it needs its target too. So is an
 		// empty cast set row: removing everyone clears the cast tag (F72 P0-8b).
 		offered := len(vals) == 0 && ((!f.Multi && (f.Decision == nil || !f.Decision.Standing) &&
 			registry.OffersWhenEmpty(f.Canonical)) || isClearedField(f) ||
-			(f.Multi && writeback.IsSetField(strings.ToLower(f.Canonical))))
+			isKeptEmpty(f) || (f.Multi && writeback.IsSetField(strings.ToLower(f.Canonical))))
 		if offered {
 			vals = []string{""}
 		}
@@ -137,6 +138,14 @@ func (h *Handlers) markWriteTargets(fields []resolver.ResolvedField, container s
 	for i := range fields {
 		fields[i].WriteTarget = targets[fields[i].Canonical]
 	}
+}
+
+// isKeptEmpty reports whether the owner chose the file's own value for a field the file is
+// known to have no value for. An unknown sync state (a read-back gap) doesn't qualify: the
+// dialog would claim the row matches a file nothing can read.
+func isKeptEmpty(f resolver.ResolvedField) bool {
+	return !f.Multi && f.Decision != nil && f.Decision.Standing &&
+		f.Decision.Source == fieldsource.File && f.InSync != nil && *f.InSync
 }
 
 // markReadbackGaps stamps the owner's dialog hint (ADR-119 D4) on each gap field
