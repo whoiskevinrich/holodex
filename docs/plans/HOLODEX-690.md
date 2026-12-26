@@ -3,6 +3,10 @@ key: HOLODEX-690
 status: in-progress
 profile: full
 depends-on: []
+approved:
+  design:
+    on: 2026-12-25
+    at: 7ad53239
 release_note: You can now choose which of a person's tags are saved to the files of the videos they act in.
 ---
 
@@ -47,7 +51,7 @@ For the build:
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
-- [/] design `design-handoff` → `docs/design/**`
+- [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -55,11 +59,15 @@ For the build:
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner signs off the handoff and its two mockups — `docs/design/person-tag-writeback-handoff.md`
-2. [ ] [—] `/implement` once design is signed off
+1. [ ] [testing] Map every P0 line of the spec to a test — `docs/testing-strategy.md`
+2. [ ] [backend] Migration: the tag's actor switch and the video's record — `internal/db/migrations/`
+3. [ ] [backend] Record check where file tags are linked, and the writeback set, job, revert and fold — `internal/repo/`
+4. [ ] [backend] Switch, sync counts and tag sources in the API, owner only — `internal/api/`
+5. [ ] [frontend] Tag page, video page, writeback dialogs, Manage menu — `web/src/`
+6. [ ] [security] `/security-review`: visitors never see a person's tag through a video
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-25 · session
-- skills: write-spec, handoff, architecture, design-handoff
-- handoff: Spec and architecture are settled (owner's yes on both). The design handoff is written, with a second mockup for the remaining states. Next: the owner's sign-off on the design, then `/implement`.
+- skills: write-spec, handoff, architecture, design-handoff, implement
+- handoff: Crossed into build: the owner signed off the design at 7ad53239, and the draft PR is open. Start at mapping the spec's P0 lines to tests.
