@@ -52,22 +52,21 @@ For the build:
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [/] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [testing] Map every P0 line of the spec to a test — `docs/testing-strategy.md`
-2. [ ] [backend] Migration: the tag's actor switch and the video's record — `internal/db/migrations/`
-3. [ ] [backend] Record check where file tags are linked, and the writeback set, job, revert and fold — `internal/repo/`
-4. [ ] [backend] Switch, sync counts and tag sources in the API, owner only — `internal/api/`
-5. [ ] [frontend] Tag page, video page, writeback dialogs, Manage menu — `web/src/`
-6. [ ] [security] `/security-review`: visitors never see a person's tag through a video
+1. [ ] [frontend] Owner compares the built tag page, video page and write dialog with the approved mockup — `docs/design/person-tag-writeback-mockup.svg`
+2. [ ] [design] Owner re-confirms the handoff: status line, and "No video has this tag." when the actor switch is off — `docs/design/person-tag-writeback-handoff.md`
+3. [ ] [—] Move the epic by hand: In Review when the PR is marked ready, Done on merge
+
+Spun out: HOLODEX-692, a tag with a comma, semicolon or slash in its name never reads as on the file.
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-25 · session
-- skills: write-spec, handoff, architecture, design-handoff, implement
-- handoff: Crossed into build: the owner signed off the design at 7ad53239, and the draft PR is open. Start at mapping the spec's P0 lines to tests.
+- skills: write-spec, handoff, architecture, design-handoff, implement, code-review, security-review
+- handoff: The build is done, tested, reviewed and pushed to the draft PR. Ready is held on the owner: compare the built pages with the approved mockup, and re-confirm two small handoff edits.
