@@ -70,6 +70,8 @@
 /dashboard.html
 /CLAUDE.md
 /memory/
+# Obsidian vault for ideas and plans; lives in the main worktree only.
+/holodex-vault/
 
 # Claimed feature numbers, derived from git by scripts/feature-claims.mjs. Local-only and
 # gitignored on purpose: a committed registry would be a merge-conflict magnet, since every
