@@ -70,7 +70,7 @@ tags each carry an `orphaned_at` column, and one sweep deletes them later under 
   A provider-downloaded image (`source = 'enrichment'`) is not authored data: the next enrich fetches
   it again, and every cast member a video enrich creates carries one. The owner settings on such an
   image that an enrich cannot restore (a rejection, a halo) are.
-  - **tag:** a category, a parent or child tag, or writeback exclusion
+  - **tag:** a category, a parent or child tag, writeback exclusion, or its actor switch turned on
 - **Cleanup.** In the same transaction, the sweep deletes the row's `entity_enrichment` and
   `identity_review_queue` rows. Both tables are polymorphic and have no trigger, and people and
   studios can reuse an id, so a stale review pair would attach to a new entity. The FK cascades and

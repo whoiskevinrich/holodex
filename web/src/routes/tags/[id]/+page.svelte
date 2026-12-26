@@ -397,7 +397,7 @@
 {/snippet}
 
 {#snippet writebackSwitch(which: 'enabled' | 'from_people', when: string, on: boolean)}
-	<div class="flex items-center justify-between gap-3 pl-3">
+	<div class="flex items-center justify-between gap-3 pl-3 text-sm text-ink">
 		<span class="min-w-0 wrap-anywhere">{when} “{tag?.name}”</span>
 		<span class="shrink-0">
 			<Switch
