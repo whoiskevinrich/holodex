@@ -216,9 +216,9 @@ func TestStudioClear_MediaClearLifecycle(t *testing.T) {
 	}
 }
 
-// A blank pin (a file pin to an empty layer) is NOT a clear: it keeps the
-// unwritable stamp (ADR-113), so a clear can't leak onto other empty decisions.
-func TestStudioClear_BlankPinStaysUnwritable(t *testing.T) {
+// A file pin to a file with no value names its tag (HOLODEX-694): the container has one, and
+// the row is in sync, so there is nothing to write. It is still NOT a clear.
+func TestStudioClear_KeptEmptyNamesItsTag(t *testing.T) {
 	env := studioClearServer(t)
 	ctx := context.Background()
 	id, err := env.r.UpsertVideo(ctx, &model.Video{
@@ -232,8 +232,14 @@ func TestStudioClear_BlankPinStaysUnwritable(t *testing.T) {
 	if code := sendDecision(t, http.MethodPut, url, "", map[string]any{"source": "file"}); code != http.StatusNoContent {
 		t.Fatalf("blank pin: want 204, got %d", code)
 	}
-	if wt := resolvedField(t, env.srv, id, "studio")["write_target"]; wt != "" && wt != nil {
-		t.Fatalf("blank pin write_target = %v, want none", wt)
+	f := resolvedField(t, env.srv, id, "studio")
+	if f["write_target"] != "Publisher" || f["in_sync"] != true {
+		t.Fatalf("kept-empty studio: write_target = %v, in_sync = %v; want Publisher, true", f["write_target"], f["in_sync"])
+	}
+	wb := env.srv.URL + "/api/v1/media/" + itoa(id) + "/writeback"
+	body := map[string]any{"fields": []map[string]any{{"field": "studio", "clear": true}}}
+	if code := sendDecision(t, http.MethodPost, wb, "", body); code != http.StatusBadRequest {
+		t.Fatalf("clear on a kept-empty studio: want 400, got %d", code)
 	}
 }
 

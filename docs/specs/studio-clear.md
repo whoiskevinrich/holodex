@@ -180,7 +180,8 @@ Studios-list filters, and in the file.
   `Publisher` write target. Otherwise a leftover `Label` would resolve the mis-parse again
   (ADR-120 D4).
 - A cleared row carries its `write_target`, the tag that will be deleted, so the cockpit offers it.
-  A blank pin to an empty layer stays unwritable, as ADR-113 requires (ADR-120 D4).
+  A studio kept as the file's empty value carries its `write_target` too, but reads in sync, so there
+  is nothing to write (HOLODEX-694). A provider choice whose value is gone stays unwritable.
 - The writeback cockpit shows a cleared row as applied `—` against the file's value and sends
   `clear`.
 - Read-back afterwards makes the field `in_sync: true`.
@@ -188,8 +189,8 @@ Studios-list filters, and in the file.
 *Acceptance:*
 - [ ] Given a file carrying the studio under `Label` (not `Publisher`), a cleared studio written
       from the cockpit leaves neither tag, and read-back reports `in_sync: true`.
-- [ ] A cleared studio's detail row has a non-empty `write_target`, while a blank pin's row still
-      has none.
+- [ ] A cleared studio's detail row has a non-empty `write_target`, while the row of a
+      provider choice whose value is gone still has none.
 - [ ] `clear` for a video whose studio decision isn't cleared returns 400 and writes nothing.
 - [ ] A cleared studio written from the cockpit leaves no studio tag, on every container `studio`
       has a `write_target` for in `metadata-mappings.yaml.example`, through each write path that

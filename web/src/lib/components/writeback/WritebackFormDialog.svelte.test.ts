@@ -207,6 +207,24 @@ describe('WritebackFormDialog fields the file is missing', () => {
 		expect(writeback).not.toHaveBeenCalled();
 	});
 
+	// HOLODEX-694: the server names the tag of a field kept empty, so the row must not write an
+	// empty value, and changing your mind must write.
+	it('shows a field kept empty as matching the file, and writes a source picked there', async () => {
+		const { writeback, decide } = await mount(
+			studio({ values: [], winning_source: undefined, decision: { source: 'file', standing: true } })
+		);
+		expect(captions()).toEqual(['Nothing to write — the file has every value you picked.', 'Other values on offer']);
+		expect(document.body.textContent).toContain('→ Publisher');
+		expect(document.body.textContent).not.toContain('no file tag for this container');
+		expect(document.body.textContent).toContain('matches the file');
+		chip('provider:provider-1').click();
+		await vi.waitFor(() => expect(button('Write 1 field to file')).toBeTruthy());
+		button('Write 1 field to file')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
+		expect(decide).toHaveBeenCalledWith('studio', 'provider:provider-1', undefined);
+		expect(writeback).toHaveBeenCalledWith(7, { fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
+	});
+
 	it('saves and writes nothing on Cancel', async () => {
 		const { writeback, decide } = await mount(studio());
 		button('Cancel')!.click();
