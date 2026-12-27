@@ -32,7 +32,7 @@ The owner links people who are alike. Done when a link made on one person's page
 - [x] spec `write-spec` → `docs/specs/similar-people.md` (F99)
 - [x] architecture `architecture` → `docs/architecture/entity-relationships.md`, "A link between similar people is stored as two mirrored rows"
 - [x] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, approved by the owner 2026-12-26
-- [ ] backend
+- [x] backend, slice 1: migration 0085, link and unlink, merge, cleanup, tests
 - [ ] frontend
 - [ ] testing `testing-strategy`
 - [ ] security `security-review`
@@ -53,7 +53,7 @@ back into it. The coordinator alone edits this worklog, pushes, and owns the PR 
 - `DELETE /people/{id}/similar/{similarID}` → 200 `{"similar_people": [...]}`; 404 if they aren't linked.
 - Both writes are owner-only, like the person tag routes.
 
-**Slice 1: storage and server.** Status: started 2026-12-26
+**Slice 1: storage and server.** Status: done and merged here (0ff0294f), build, vet and tests pass
 
 - Read: the spec's P0-1 to P0-7, `entity-relationships.md` "A link between similar people…", the contract.
 - Owns: `internal/**` (next free migration, `internal/repo/similar_people.go`, `internal/api/similar_people.go`,
@@ -62,9 +62,11 @@ back into it. The coordinator alone edits this worklog, pushes, and owns the PR 
   twice, self-link, a missing person, visitor refusal, hidden people, merge (shared links, and the two linked to
   each other), the 30-day cleanup, delete, migration up and down, and P0-7.
 
-**Slice 2: the person page.** Depends on slice 1. Status: not started
+**Slice 2: the person page.** Depends on slice 1. Status: started 2026-12-26
 
 - Read: `similar-people-handoff.md` and its SVG, the spec's P0-1 to P0-5, the contract.
+- Hidden people: `GET /search` still returns them, and linking one would show nothing. The dialog leaves out
+  results with no `video_count`, as the row and the chips do.
 - Owns: `web/src/**` (`PeopleGrid`, the new `SimilarPeoplePicker`, the person page, `api.ts`, `types.ts`,
   the entity folder's `CLAUDE.md`), and the web part of slice 1's testing section.
 - Done when: the web checks and tests pass. The page is checked in the browser as owner and visitor, at desktop
@@ -75,12 +77,11 @@ built page beside the approved mockup for the owner. Merging to `main` stays the
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Slice 1, storage and server, in a child session, then merge it here — "Build plan" above
-2. [ ] [frontend] Slice 2, the person page — ⛔ blocked on #1
-3. [ ] [testing] Full checks, code review, `/security-review`, and the built page beside the mockup — ⛔ blocked on #2
+1. [ ] [frontend] Slice 2, the person page, in a child session, then merge it here — "Build plan" above
+2. [ ] [testing] Full checks, code review, `/security-review`, and the built page beside the mockup — ⛔ blocked on #1
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
 - skills: write-spec, handoff, design-handoff, architecture, coordinate, implement
-- handoff: Crossed into build: design signed off at b962e51a, draft PR 669 open. Slice 1 runs in a child session; check its report, merge its branch here, then start slice 2.
+- handoff: Slice 1 (storage and server) is merged and its tests pass. Slice 2 (the person page) runs in a child session; check its report, merge its branch here, then run the full checks and reviews.
