@@ -1257,6 +1257,8 @@ export interface PersonDetailResponse {
 	// `in_sync` is always absent — persons have no file). Supersedes the retired enriched[].
 	resolved?: ResolvedField[] | null;
 	images?: PersonImageSet; // F25: per-role presence + version + ordered gallery
+	// The people linked as similar (F99), in the order shown; hidden people are left out.
+	similar_people?: Person[];
 	// completeness is the F55.13 per-entity breakdown panel's data, owner-gated
 	// like getMedia's enrich_queries — null for a visitor.
 	completeness?: Completeness | null;

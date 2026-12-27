@@ -15,6 +15,7 @@
 	import { api } from '#lib/api.ts';
 	import { personKey, toMessage } from '#lib/format.ts';
 	import type { Person, ResolvedPerson, VideoCollisionRef } from '#lib/types.ts';
+	import AddPersonButton from './AddPersonButton.svelte';
 	import AttachedChip from './AttachedChip.svelte';
 	import PickerShell, { focusOptionIn } from './PickerShell.svelte';
 
@@ -218,23 +219,7 @@
 </script>
 
 {#if isOwner}
-	{#if hasPeople}
-		<button
-			type="button"
-			aria-haspopup="dialog"
-			onclick={openPicker}
-			class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1 rounded-theme border border-dashed border-rule text-muted hover:border-accent hover:text-accent"
-		>
-			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-			</svg>
-			<span class="text-xs">Add person</span>
-		</button>
-	{:else}
-		<button type="button" aria-haspopup="dialog" onclick={openPicker} class="btn-quiet px-3 py-1.5 text-sm">
-			+ Add person
-		</button>
-	{/if}
+	<AddPersonButton {hasPeople} onclick={openPicker} />
 {/if}
 
 {#snippet roleToggle(key: string, avail: ('actor' | 'director')[], ariaLabel: string)}

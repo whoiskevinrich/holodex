@@ -892,8 +892,9 @@ export const api = {
 	// GET /search returns films alongside people/videos/tags/studios natively
 	// (HOLODEX-283) — the backend gates the films group on films_enabled itself, so
 	// callers don't need a separate films fetch or a films_enabled check.
-	search: (q: string, fetchFn?: typeof fetch) =>
-		get<SearchResponse>(`/search?q=${encodeURIComponent(q)}`, fetchFn),
+	// limit: most results of each kind; the server's default is 10.
+	search: (q: string, fetchFn?: typeof fetch, limit?: number) =>
+		get<SearchResponse>(`/search?q=${encodeURIComponent(q)}${limit ? `&limit=${limit}` : ''}`, fetchFn),
 
 	// F87: parse a query on the server, the only parser (query.ts). A refused query is a
 	// result, not a throw: 400 (or 401 for an owner-only part) carries the error with its
@@ -1120,6 +1121,12 @@ export const api = {
 		sendAuthed<{ tag: Tag }>('POST', `/people/${personId}/tags`, { name }),
 	removePersonTag: (personId: number, tagId: number) =>
 		sendAuthed<Record<string, never>>('DELETE', `/people/${personId}/tags/${tagId}`),
+
+	// Link and unlink two similar people (F99). Both answer with personId's updated list.
+	addSimilarPerson: (personId: number, similarId: number) =>
+		sendAuthed<{ similar_people: Person[] }>('POST', `/people/${personId}/similar`, { person_id: similarId }),
+	removeSimilarPerson: (personId: number, similarId: number) =>
+		sendAuthed<{ similar_people: Person[] }>('DELETE', `/people/${personId}/similar/${similarId}`),
 
 	// Shared entity name-identity mutations (F43, ADR-061) — one owner-gated client trio
 	// over the per-entity routes (people | studios | tags), mirroring the F23 person shape.

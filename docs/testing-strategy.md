@@ -8217,3 +8217,21 @@ Spec [similar-people.md](specs/similar-people.md); storage in
 | S4 | `internal/repo` `TestSimilarPeople_RescanAndRenameKeepThem`, `_Merge`, `_SweepAndDelete` | A rescan and a rename; a merge with shared links and the two linked to each other; the cleanup; a delete. Only a merge and the cleanup delete a person, and a provider refresh is neither, so it has no case | P0-6, risks 1, 2 |
 | S5 | `internal/api` `TestSimilarPeopleEndpoints` | Each status, a visitor refused, the visitor read, hidden people for everyone, the entry shape | P0-1 to P0-5, risk 3 |
 | S6 | `internal/api` `TestSimilarPeopleChangeNothingElse` | Search, a person's videos, the People list by count and by completeness, and both details, before linking, linked and unlinked | P0-7, risk 4 |
+
+### 60.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| W1 | `PeopleGrid.svelte.test.ts` | No chevron when everyone fits; the rest opens and closes with focus kept on the chevron; the add tile stays in the first row; the row is worked out again when the width changes; no controls for a visitor, and nothing at all with nobody | P0-4, P0-5 |
+| W2 | `SimilarPeoplePicker.svelte.test.ts` | The search box focused under the chips; no search under two letters; this person and people with nothing to watch left out; a linked person marked and inert; two added in a row by keyboard; no matches; a failed add and a failed remove; a chip's ×; one write at a time; Escape | P0-1, P0-3 |
+| W3 | `people/[id]/page.svelte.test.ts` | Above the videos; visitor and owner, with people and with nobody; the first add keeps the dialog and its search; focus after each removal and after closing; … while removing, and a failure; another person's page closes both and drops a late answer | P0-1, P0-3 to P0-5, risk 3 |
+
+### 60.3 QA
+
+1. `[agent]` On the stress fixture, beside the mockup, at 1280px and phone width: each state in the
+   handoff as owner and as a visitor who isn't signed in; a link seen from both pages; a hidden person
+   left out of the row and the search, and back with their video; one row with no sideways scroll
+   from 320px to 2200px.
+2. `[agent]` A video, a film and a tag with more than 24 people draw their people as before.
+3. `[human]` On the real library, link a few people from one page and open one of them: the row reads
+   well above the videos.
