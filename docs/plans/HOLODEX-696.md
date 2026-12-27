@@ -53,7 +53,7 @@ back into it. The coordinator alone edits this worklog, pushes, and owns the PR 
 - `DELETE /people/{id}/similar/{similarID}` → 200 `{"similar_people": [...]}`; 404 if they aren't linked.
 - Both writes are owner-only, like the person tag routes.
 
-**Slice 1: storage and server.** Status: not started
+**Slice 1: storage and server.** Status: started 2026-12-26
 
 - Read: the spec's P0-1 to P0-7, `entity-relationships.md` "A link between similar people…", the contract.
 - Owns: `internal/**` (next free migration, `internal/repo/similar_people.go`, `internal/api/similar_people.go`,
@@ -75,10 +75,12 @@ built page beside the approved mockup for the owner. Merging to `main` stays the
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Run `/implement` when the owner says to build, then start with the storage and API — `docs/architecture/entity-relationships.md`
+1. [ ] [backend] Slice 1, storage and server, in a child session, then merge it here — "Build plan" above
+2. [ ] [frontend] Slice 2, the person page — ⛔ blocked on #1
+3. [ ] [testing] Full checks, code review, `/security-review`, and the built page beside the mockup — ⛔ blocked on #2
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
 - skills: write-spec, handoff, design-handoff, architecture, coordinate, implement
-- handoff: Spec, architecture and design are done and the owner approved the design; no code exists. Next, `/implement` when the owner says to build.
+- handoff: Crossed into build: design signed off at b962e51a, draft PR 669 open. Slice 1 runs in a child session; check its report, merge its branch here, then start slice 2.
