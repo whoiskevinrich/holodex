@@ -4,7 +4,7 @@ import { userEvent } from 'vitest/browser';
 import type { Person } from '#lib/types.ts';
 import SimilarPeoplePicker from './SimilarPeoplePicker.svelte';
 
-// F99 (testing-strategy §60): the add dialog of a person's "Similar to" section.
+// F99 (testing-strategy §61): the add dialog of a person's "Similar to" section.
 const { api } = vi.hoisted(() => ({ api: { search: vi.fn() } }));
 vi.mock('#lib/api.ts', async (importOriginal) => ({
 	...(await importOriginal<typeof import('#lib/api.ts')>()),

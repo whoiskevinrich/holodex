@@ -9,7 +9,7 @@ import (
 	"holodex/internal/api"
 )
 
-// F99 (HOLODEX-696): similar people over HTTP. testing-strategy §60.
+// F99 (HOLODEX-696): similar people over HTTP. testing-strategy §61.
 
 // deleteTok is sendTok for a DELETE that answers with a body.
 func deleteTok(t *testing.T, url, token string) (int, map[string]any) {

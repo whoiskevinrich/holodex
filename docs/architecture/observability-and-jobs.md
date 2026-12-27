@@ -155,7 +155,8 @@ entity's providers concurrently as one click does. One `TryLock` covers both kin
   interactive handler (`refreshOneProvider`) only renders its outcome. `PairOutcome` carries the
   typed error, so the sweep can tell a pause from a failure. A linked pair fetched within
   `StaleWindow` (24 h) returns `stale_skipped` unless `Force`, and the interactive path always
-  forces.
+  forces. A person page's refresh on open runs the same step with `RefreshOpts.StaleAfter` set to
+  `OpenStaleWindow` (30 days). It passes linked pairs only, so the resolve branch is unreachable.
 - **The breaker is per-sweep state in the runner, never in the client.** Per provider, any success
   resets two streaks. `breakerFailures` (5) non-`429` errors or `breakerPauses` (3) pairs still
   paused after their one retry trip it, and the provider's remaining pairs count as skipped with

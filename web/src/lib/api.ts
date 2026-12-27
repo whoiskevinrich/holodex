@@ -1380,6 +1380,20 @@ export const api = {
 			`/${ENRICH_ENTITY_BASE[kind]}/${id}/enrich/refresh-all`
 		),
 
+	// The person page's refresh on open (F22.6c): re-fetches only the providers already
+	// linked to them whose data is over 30 days old; the server decides which. Returns
+	// the names that refreshed. Sent as a background read, not through sendAuthed: the
+	// owner changed nothing, so a lapsed sign-in owes no unsaved change, and the lists
+	// are only out of date when something did refresh.
+	enrichRefreshStale: async (id: number) => {
+		const res = await get<{ refreshed: string[] }>(`/people/${id}/enrich/refresh-stale`, fetch, {
+			method: 'POST',
+			credentials: CREDS
+		});
+		if (res.refreshed.length) markDataChanged();
+		return res;
+	},
+
 	// The hover card's payload (F68, HOLODEX-431). Fetched on hover-intent with an
 	// AbortSignal so leaving the trigger before the request lands cancels it; the
 	// session cache lives in personCard.svelte.ts, not here. Same-origin, so the

@@ -31,7 +31,7 @@ describe('PeopleGrid limit', () => {
 	});
 });
 
-// F99 D3 (testing-strategy §60): one row, and a chevron only when there is more. Tiles are 80px
+// F99 D3 (testing-strategy §61): one row, and a chevron only when there is more. Tiles are 80px
 // with a 12px gap, so five need 448px.
 describe('PeopleGrid oneRow', () => {
 	const add = createRawSnippet(() => ({ render: () => '<button>Add person</button>' }));

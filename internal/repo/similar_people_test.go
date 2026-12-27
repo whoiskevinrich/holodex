@@ -11,7 +11,7 @@ import (
 	"holodex/internal/repo"
 )
 
-// F99 (HOLODEX-696): the owner's links between similar people. testing-strategy §60.
+// F99 (HOLODEX-696): the owner's links between similar people. testing-strategy §61.
 
 func linkSimilar(t *testing.T, r *repo.Repo, a, b int64) {
 	t.Helper()

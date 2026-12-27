@@ -284,8 +284,31 @@
 		similarOpen = false;
 		similarBusy = null;
 		similarRemoveError = '';
+		staleChecked = false;
 		load(id);
 	});
+
+	// Refresh on open (F22.6c): once the saved data is showing, ask the server to refresh
+	// the linked providers whose data is old. One attempt per page open, so a reload, a
+	// merge or toggling Owner view never asks again. Waits for `isOwner` because the
+	// layout's capabilities can land after the person does.
+	let staleChecked = false;
+	$effect(() => {
+		if (!isOwner || loading || person?.id !== id || staleChecked) return;
+		staleChecked = true;
+		void refreshStale(id);
+	});
+
+	async function refreshStale(current: number) {
+		try {
+			const { refreshed } = await api.enrichRefreshStale(current);
+			// The person's own data only; their video list can't have changed.
+			if (refreshed.length && current === id) await reloadDetail(false);
+		} catch {
+			// Nobody clicked, so there is nothing to report: the saved data stays, and the
+			// activity history has the failed call.
+		}
+	}
 
 	// Load providers once the client is confirmed owner (the layout polls caps).
 	$effect(() => {
@@ -307,15 +330,22 @@
 	// person so resolved[] reflects a new decision/curation/enrichment without flashing
 	// the whole page through the AsyncState loading view. Non-fatal on error.
 	// refreshGrid is false for a change that can't touch the video set (the person's own tags).
+	let detailReloads = 0;
+	let shownReload = 0; // the newest reload applied so far
 	async function reloadDetail(refreshGrid = true) {
 		const current = id;
 		const writes = similarWrites;
+		const reload = ++detailReloads;
 		try {
 			const res = await api.getPerson(current);
 			// The owner moved to another person meanwhile: this answer isn't about them.
 			if (current !== id) return;
-			applyPersonDetail(writes === similarWrites ? res : { ...res, similar_people: similar });
 			if (refreshGrid) gridRefresh++;
+			// A later reload may already have shown newer values: the refresh on open can
+			// overlap an owner's edit.
+			if (reload < shownReload) return;
+			shownReload = reload;
+			applyPersonDetail(writes === similarWrites ? res : { ...res, similar_people: similar });
 		} catch {
 			// Non-fatal — the mutation already succeeded; a full reload reconciles.
 		}

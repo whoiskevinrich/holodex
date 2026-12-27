@@ -210,6 +210,8 @@ func (h *Handlers) mountEnrich(r chi.Router) {
 	r.Post("/people/{id}/enrich/resolve", h.enrichResolve)
 	r.Post("/people/{id}/enrich", h.enrichApply)
 	r.Delete("/people/{id}/enrich/{provider}", h.enrichClear)
+	// F22.6c: the person page's refresh on open. People only, so not in the loop below.
+	r.Post("/people/{id}/enrich/refresh-stale", h.enrichPersonRefreshStale)
 	r.Post("/media/{id}/enrich/resolve", h.enrichVideoResolve)
 	r.Post("/media/{id}/enrich", h.enrichVideoApply)
 	r.Delete("/media/{id}/enrich/{provider}", h.enrichVideoClear)

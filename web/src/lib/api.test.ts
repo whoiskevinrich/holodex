@@ -259,6 +259,31 @@ describe('held re-auth (HOLODEX-502)', () => {
 		expect(reauth.hold).toBe('write');
 	});
 
+	// F22.6c: the page sends it, not the owner, so it must never pass for their change.
+	it('enrichRefreshStale is a background call: no owed write, and lists go stale only on a refresh', async () => {
+		const { api, ReauthError, reauth, assign } = await fresh();
+		const nav = await import('./navSnapshot.svelte');
+		const changed = vi.spyOn(nav, 'markDataChanged');
+		const fetchMock = vi.fn().mockResolvedValueOnce(ok({ refreshed: [] }));
+		vi.stubGlobal('fetch', fetchMock);
+		reauth.dirty = true;
+		await api.enrichRefreshStale(7);
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/api/v1/people/7/enrich/refresh-stale',
+			expect.objectContaining({ method: 'POST', credentials: 'same-origin', redirect: 'manual' })
+		);
+		expect(changed).not.toHaveBeenCalled();
+		expect(reauth.dirty).toBe(true);
+		fetchMock.mockResolvedValueOnce(ok({ refreshed: ['provider-1'] }));
+		await api.enrichRefreshStale(7);
+		expect(changed).toHaveBeenCalledTimes(1);
+		reauth.dirty = false;
+		fetchMock.mockResolvedValueOnce(opaque());
+		await expect(api.enrichRefreshStale(7)).rejects.toBeInstanceOf(ReauthError);
+		expect(reauth.hold).toBeNull();
+		expect(assign).toHaveBeenCalledTimes(1);
+	});
+
 	it('a redirected read holds the reload while the page has unsaved input', async () => {
 		const { api, ReauthError, reauth, assign } = await fresh();
 		reauth.dirty = true;

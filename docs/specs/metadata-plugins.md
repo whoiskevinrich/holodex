@@ -22,7 +22,7 @@ The load-bearing idea: **a provider is just another *source* feeding the field-r
 2. **One unified, configurable field-resolution layer** — per canonical field, the owner configures an ordered precedence list that may interleave file tag keys *and* providers, plus a display label and provenance.
 3. **Prove the seam end-to-end on People** — enrich an existing Person from TMDB/IMDB (bio, birthdate, nationality, website, aliases, photo), on demand, with provenance shown distinctly from any file-sourced value.
 4. **Non-destructive & re-scan-safe** — plugin data lives in a shadow layer; it never overwrites file-extracted first-class fields, mirroring ADR-013's capture-then-interpret model.
-5. **Safe by construction** — enrichment is owner-gated, on-demand only, never automatic, and treats provider responses (and provider URLs) as untrusted.
+5. **Safe by construction** — enrichment is owner-gated, on-demand only (one exception: [F22.6c](#f226--on-demand-only)), and treats provider responses (and provider URLs) as untrusted.
 
 ## Non-Goals
 
@@ -101,8 +101,33 @@ A provider is an HTTP/JSON service. Core calls it; it owns its upstream API key,
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| F22.6a | No automatic/background enrichment | No provider call happens without an explicit owner action; verified by the absence of any enrichment scheduler |
+| F22.6a | No automatic/background enrichment, except F22.6c | No provider call happens without an explicit owner action or, under F22.6c, the owner opening a person's page; verified by the absence of any enrichment scheduler |
 | F22.6b | Enrichment runs are recorded as `job_runs` with `kind=enrich` (reusing ADR-028) | A completed enrich appears in the 30-day activity history with provider, entity, outcome |
+| F22.6c | Opening a person's page refreshes their old provider data (HOLODEX-698) | See below |
+
+**F22.6c: refresh on open.** This is the one case where a provider is called without a click. A provider
+can have a limited upstream API, where refreshing the whole library spends calls on people nobody looks
+at. Refreshing on open spends them only on the people the owner views.
+
+- When the owner opens a person's page, it shows the saved data at once. Every provider already linked to
+  that person and last fetched **more than 30 days ago** is then refreshed in the background, and the
+  values update in place.
+- The 30 days run from the last successful fetch, whatever triggered it. Page opens aren't tracked. 30 days
+  is fixed, not a setting.
+- An unlinked provider is never searched, and nothing is matched automatically. A provider the owner
+  dismissed for that person ("None of these match") is never called, even if an older link remains.
+- Visitors never trigger it, and the server refuses them. The owner browsing with Owner view off doesn't
+  trigger it either.
+- If a provider fails or is rate-limited, the saved data stays and the page shows no error. The activity
+  history records a failed call as usual. The next open tries again.
+- Each page open makes at most one attempt. Updating the values doesn't start another. A result that
+  arrives after the owner has moved to another person isn't applied to that page.
+- A refresh that has started finishes even if the owner leaves, so its call isn't wasted.
+- If the owner clears or re-matches a provider while its refresh is running, their change stands and the
+  refresh saves nothing.
+- A provider that answers with no values at all doesn't restart the 30 days, so the next open asks again.
+- People only: not studios, films or videos. The manual Refresh actions and the
+  [sweep](entity-refresh-sweep.md) with its 24-hour skip don't change.
 
 ### F22.7 — Provenance & display
 

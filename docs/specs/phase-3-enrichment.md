@@ -58,7 +58,7 @@ Extend the People and Tags data models to support rich metadata, aliases, and gr
 |----|-------------|---------------------|
 | F16.1 | Plugin interface defined in config: each plugin specifies a source (IMDB, TMDB, custom URL), API key env var, and field mapping | Config file with a TMDB plugin entry is loaded on startup |
 | F16.2 | Videos with an embedded IMDB ID (`©imdb` atom or MKV `IMDB` tag) can be enriched from the configured plugin | Clicking "Fetch from TMDB" on a detail page populates title, tags, people from TMDB |
-| F16.3 | Enrichment is always manual/on-demand — never automatic | No background enrichment job runs without user initiation |
+| F16.3 | Enrichment is always manual/on-demand — never automatic, except [F22.6c](metadata-plugins.md#f226--on-demand-only) | No background enrichment job runs without user initiation |
 | F16.4 | Plugin data is stored in a shadow layer separate from file-sourced metadata; the two are displayed distinctly in the UI | UI labels enriched fields as "from TMDB" vs. "from file" |
 | F16.5 | Enrichment data is writable back to the source file if the user explicitly requests it (see F17) | Button "Write plugin data to file" triggers writeback |
 
