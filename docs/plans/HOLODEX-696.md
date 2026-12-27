@@ -33,7 +33,7 @@ The owner links people who are alike. Done when a link made on one person's page
 - [x] architecture `architecture` → `docs/architecture/entity-relationships.md`, "A link between similar people is stored as two mirrored rows"
 - [x] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, approved by the owner 2026-12-26
 - [x] backend, slice 1: migration 0085, link and unlink, merge, cleanup, tests
-- [/] frontend, slice 2: built and reviewed, waiting on the owner's comparison with the mockup
+- [x] frontend, slice 2: the owner confirmed the built page matches the approved mockup, 2026-12-26
 - [x] testing `testing-strategy` → `docs/testing-strategy.md` §60; server and web suites pass on the combined branch
 - [x] security `security-review`: no problems found (owner-only writes, no hidden people shown)
 
@@ -77,10 +77,10 @@ built page beside the approved mockup for the owner. Merging to `main` stays the
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built page with the approved mockup, then PR 669 can be marked ready — `docs/design/similar-people-mockup.svg`
+1. [ ] [—] Owner merges PR 669. Then replace "Decided in HOLODEX-696" with the squash commit — `docs/architecture/entity-relationships.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
 - skills: write-spec, handoff, design-handoff, architecture, coordinate, implement, security-review
-- handoff: Both slices are merged, all checks pass, and the reviews are done (one late-answer bug fixed). Held short of in-review on the owner comparing the built page with the mockup; on a yes, tick frontend and mark PR 669 ready.
+- handoff: Every gate is settled and the owner confirmed the built page matches the mockup. PR 669 is ready for review; merging is the owner's decision.
