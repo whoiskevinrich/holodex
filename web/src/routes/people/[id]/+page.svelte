@@ -2,7 +2,7 @@
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
-	import { toMessage, aliasHint } from '#lib/format.ts';
+	import { toMessage, aliasHint, personKey } from '#lib/format.ts';
 	import { enrichedLine, runEnrichRefresh, runEnrichRefreshAll } from '#lib/enrichRefresh.ts';
 	import { StatusLine } from '#lib/statusLine.svelte.ts';
 	import { activity } from '#lib/activity.svelte.ts';
@@ -29,6 +29,9 @@
 	import CurationFieldRow from '#lib/components/curation/CurationFieldRow.svelte';
 	import EntityVideos from '#lib/components/entity/EntityVideos.svelte';
 	import FilmsRow from '#lib/components/entity/FilmsRow.svelte';
+	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
+	import AddPersonButton from '#lib/components/entity/AddPersonButton.svelte';
+	import SimilarPeoplePicker from '#lib/components/entity/SimilarPeoplePicker.svelte';
 	import { filmsRow } from '#lib/filmsRow.svelte.ts';
 	import ProvenanceBadge from '#lib/components/enrichment/ProvenanceBadge.svelte';
 	import EntityVideoMeta from '#lib/components/entity/EntityVideoMeta.svelte';
@@ -66,6 +69,15 @@
 	let externalLinks = $state<ExternalLink[]>([]); // HOLODEX-266, ADR-083 D1
 	let loading = $state(true);
 	let error = $state('');
+
+	// Similar people (F99). The tiles and the dialog's chips share one busy gate, but each
+	// shows its own failure.
+	let similar = $state<Person[]>([]);
+	let similarBusy = $state<string | null>(null);
+	let similarWrites = 0; // finished writes, so an older re-read can't undo one on screen
+	let similarOpen = $state(false);
+	let similarRemoveError = $state('');
+	let similarAddButton = $state<HTMLButtonElement | null>(null);
 
 	// Owner core-slot upload (F25): one hidden file input, retargeted per role.
 	let coreInput = $state<HTMLInputElement | null>(null);
@@ -246,6 +258,7 @@
 		skippedAliases = res.skipped_aliases ?? [];
 		completeness = res.completeness ?? null;
 		externalLinks = res.external_links ?? [];
+		similar = res.similar_people ?? [];
 	}
 
 	function load(current: number) {
@@ -254,15 +267,23 @@
 		api
 			.getPerson(current)
 			.then((res) => {
-				applyPersonDetail(res);
+				// Like reloadDetail: an answer for a person already left isn't about this one.
+				if (current === id) applyPersonDetail(res);
 			})
-			.catch((e) => (error = toMessage(e)))
-			.finally(() => (loading = false));
+			.catch((e) => {
+				if (current === id) error = toMessage(e);
+			})
+			.finally(() => {
+				if (current === id) loading = false;
+			});
 	}
 
 	$effect(() => {
 		expandedField.reset(); // no per-entity scope of its own (F56.9) — clear on nav between people
 		detailsExpanded = false; // the route component is reused across /people/A → /people/B
+		similarOpen = false;
+		similarBusy = null;
+		similarRemoveError = '';
 		staleChecked = false;
 		load(id);
 	});
@@ -313,6 +334,7 @@
 	let shownReload = 0; // the newest reload applied so far
 	async function reloadDetail(refreshGrid = true) {
 		const current = id;
+		const writes = similarWrites;
 		const reload = ++detailReloads;
 		try {
 			const res = await api.getPerson(current);
@@ -323,10 +345,43 @@
 			// overlap an owner's edit.
 			if (reload < shownReload) return;
 			shownReload = reload;
-			applyPersonDetail(res);
+			applyPersonDetail(writes === similarWrites ? res : { ...res, similar_people: similar });
 		} catch {
 			// Non-fatal — the mutation already succeeded; a full reload reconciles.
 		}
+	}
+
+	async function changeSimilar(write: typeof api.addSimilarPerson, p: Person) {
+		if (similarBusy) return;
+		const current = id;
+		similarBusy = personKey(p);
+		similarRemoveError = '';
+		try {
+			const res = await write(current, p.id);
+			if (current !== id) return;
+			similar = res.similar_people;
+			similarWrites++;
+		} finally {
+			if (current === id) similarBusy = null;
+		}
+	}
+
+	async function removeSimilarTile(p: Person) {
+		const current = id;
+		try {
+			await changeSimilar(api.removeSimilarPerson, p);
+		} catch (e) {
+			if (current === id) similarRemoveError = toMessage(e);
+		}
+	}
+
+	// The first add and the last removal swap the add control for another, so the dialog has
+	// nothing to give focus back to; the one there now takes it.
+	async function closeSimilar() {
+		if (similarBusy) return; // a failure still on its way would have nowhere to show
+		similarOpen = false;
+		await tick();
+		if (document.activeElement === document.body) similarAddButton?.focus();
 	}
 
 	async function clearProvider(p: string) {
@@ -961,12 +1016,46 @@
 			{#if isOwner}
 				<CompletenessPanel {completeness} onchanged={reloadDetail} />
 			{/if}
+
+			<!-- Last before the videos (F99 D1): they run on in one long list. -->
+			{#key id}
+				<PeopleGrid
+					title={`Similar to ${displayName}`}
+					people={similar}
+					{isOwner}
+					busyKey={similarBusy}
+					onRemove={removeSimilarTile}
+					removeError={similarRemoveError}
+					oneRow="similar people"
+				>
+					{#snippet add(hasPeople)}
+						<AddPersonButton
+							{hasPeople}
+							cta="+ Add similar person"
+							onclick={() => (similarOpen = true)}
+							bind:button={similarAddButton}
+						/>
+					{/snippet}
+				</PeopleGrid>
+			{/key}
 		{/snippet}
 		{#snippet footer()}
 			<FilmsRow films={filmsState.films} />
 		{/snippet}
 	</EntityVideos>
 </AsyncState>
+
+{#if isOwner && similarOpen}
+	<SimilarPeoplePicker
+		personId={id}
+		personName={displayName}
+		people={similar}
+		busyKey={similarBusy}
+		add={(p) => changeSimilar(api.addSimilarPerson, p)}
+		remove={(p) => changeSimilar(api.removeSimilarPerson, p)}
+		onclose={closeSimilar}
+	/>
+{/if}
 
 {#if bioEditOpen && bioField}
 	<SourceEditModal

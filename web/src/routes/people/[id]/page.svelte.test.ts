@@ -3,7 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import { page as browserPage } from 'vitest/browser';
 import '../../../app.css';
 import * as state from '$app/state';
-import type { PersonDetailResponse, ResolvedField, Tag } from '#lib/types.ts';
+import type { Person, PersonDetailResponse, ResolvedField, Tag } from '#lib/types.ts';
 import Page from './+page.svelte';
 
 // F97 (testing-strategy §55): the person header's tags column, by who is looking.
@@ -17,7 +17,10 @@ const { api, activity } = vi.hoisted(() => ({
 		enrichRefreshStale: vi.fn<(id: number) => Promise<{ refreshed: string[] }>>(),
 		search: vi.fn(),
 		addPersonTag: vi.fn(),
-		removePersonTag: vi.fn()
+		removePersonTag: vi.fn(),
+		addSimilarPerson: vi.fn(),
+		removeSimilarPerson: vi.fn(),
+		personCard: vi.fn(() => new Promise(() => {}))
 	},
 	activity: { data: null, caps: null, error: '', loading: false, effectiveOwner: false, needToken: false, start: () => {}, stop: () => {} }
 }));
@@ -174,6 +177,189 @@ describe('/people/[id] tags (F97)', () => {
 		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
 		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toBeInTheDocument();
 		await expect.element(screen.getByRole('button', { name: 'Show 2 more tags' })).toBeInTheDocument();
+	});
+});
+
+// F99 (testing-strategy §61): the "Similar to" section and its dialog, wired to the page.
+describe('/people/[id] similar people (F99)', () => {
+	const p = (id: number, name: string) => ({ id, ref: `person:${id}`, name, video_count: id }) as Person;
+	const june = p(11, 'June Harlow');
+	const orla = p(12, 'Orla Keane');
+	const tess = p(13, 'Tess Varga');
+	const withSimilar = (id: number, ...similar_people: Person[]) => ({ ...detail(id), similar_people }) as PersonDetailResponse;
+	const add = { name: '+ Add similar person' };
+	const heading = { name: 'Similar to Person 1' };
+
+	beforeEach(async () => {
+		await browserPage.viewport(1280, 800);
+		api.addSimilarPerson.mockReset();
+		api.removeSimilarPerson.mockReset();
+	});
+
+	it('shows a visitor the people, above the videos, with no controls', async () => {
+		api.getPerson.mockResolvedValue(withSimilar(1, june, orla));
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('link', { name: /June Harlow/ })).toHaveAttribute('href', '/people/11');
+		const section = screen.getByRole('heading', heading).element();
+		const videos = screen.container.querySelector('#videos')!;
+		expect(section.compareDocumentPosition(videos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		await expect.element(screen.getByRole('button', { name: /Remove|Add/ })).not.toBeInTheDocument();
+	});
+
+	it('shows a visitor nothing with nobody linked, and the owner only the add control', async () => {
+		api.getPerson.mockResolvedValue(withSimilar(1));
+		const visitor = await render(Page);
+		await expect.element(visitor.getByRole('heading', { name: 'Person 1' })).toBeInTheDocument();
+		await expect.element(visitor.getByRole('button', add)).not.toBeInTheDocument();
+		await expect.element(visitor.getByRole('heading', heading)).not.toBeInTheDocument();
+		visitor.unmount();
+
+		activity.effectiveOwner = true;
+		const owner = await render(Page);
+		await expect.element(owner.getByRole('button', add)).toBeInTheDocument();
+		await expect.element(owner.getByRole('heading', heading)).not.toBeInTheDocument();
+	});
+
+	it('keeps the dialog and its search through the first add, then focuses the new add tile', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(withSimilar(1));
+		api.search.mockResolvedValue({ people: [june, orla] });
+		api.addSimilarPerson.mockResolvedValue({ similar_people: [june] });
+		const screen = await render(Page);
+		await screen.getByRole('button', add).click();
+		await screen.getByRole('combobox', { name: 'Search people by name' }).fill('ne');
+		await screen.getByRole('option', { name: /June/ }).click();
+		expect(api.addSimilarPerson).toHaveBeenCalledWith(1, 11);
+
+		await expect.element(screen.getByRole('option', { name: /June/ })).toHaveTextContent('June Harlow Linked');
+		await expect.element(screen.getByRole('combobox', { name: 'Search people by name' })).toHaveValue('ne');
+		await expect.element(screen.getByRole('link', { name: /June Harlow/ })).toBeInTheDocument();
+		await screen.getByRole('button', { name: 'Close' }).click();
+		await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+		await expect.element(screen.getByRole('button', { name: 'Add person' })).toHaveFocus();
+	});
+
+	it("moves focus to the next tile's ×, then to the add control, as people are removed", async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(withSimilar(1, june, orla, tess));
+		let left = [june, orla, tess];
+		api.removeSimilarPerson.mockImplementation(async (_: number, id: number) => {
+			left = left.filter((x) => x.id !== id);
+			return { similar_people: left };
+		});
+		const screen = await render(Page);
+		const x = (name: string) => screen.getByRole('button', { name: `Remove ${name}` });
+		await x('Orla Keane').click();
+		await expect.element(x('Tess Varga')).toHaveFocus();
+		await x('Tess Varga').click();
+		await expect.element(screen.getByRole('button', { name: 'Add person' })).toHaveFocus();
+		await x('June Harlow').click();
+		await expect.element(screen.getByRole('button', add)).toHaveFocus();
+		expect(api.removeSimilarPerson.mock.calls).toEqual([[1, 12], [1, 13], [1, 11]]);
+		expect(api.getPerson).toHaveBeenCalledTimes(1);
+	});
+
+	it('shows … while removing, and keeps the tile with the reason when it fails', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(withSimilar(1, june));
+		let fail!: (e: Error) => void;
+		api.removeSimilarPerson.mockImplementation(() => new Promise((_, no) => (fail = no)));
+		const screen = await render(Page);
+		const x = screen.getByRole('button', { name: 'Remove June Harlow' });
+		await x.click();
+		await expect.element(x).toHaveTextContent('…');
+		fail(new Error('Could not reach the server.'));
+		await expect.element(screen.getByText('Could not reach the server.')).toHaveClass('text-warn');
+		await expect.element(x).toHaveTextContent('×');
+		await expect.element(screen.getByRole('link', { name: /June Harlow/ })).toBeInTheDocument();
+	});
+
+	it('keeps a new link when an older re-read of the person lands after it', async () => {
+		activity.effectiveOwner = true;
+		let late!: (d: PersonDetailResponse) => void;
+		const before = { ...detail(1, tags(1)), similar_people: [june] };
+		api.getPerson.mockResolvedValueOnce(before).mockImplementationOnce(() => new Promise((r) => (late = r)));
+		api.removePersonTag.mockResolvedValue({});
+		api.removeSimilarPerson.mockResolvedValue({ similar_people: [] });
+		const screen = await render(Page);
+		await screen.getByRole('button', { name: 'Remove tag tag 1' }).click();
+		await vi.waitFor(() => expect(late).toBeDefined());
+		await screen.getByRole('button', { name: 'Remove June Harlow' }).click();
+		await expect.element(screen.getByRole('button', add)).toBeInTheDocument();
+		late({ ...detail(1), similar_people: [june] });
+		await expect.element(screen.getByRole('link', { name: 'tag 1' })).not.toBeInTheDocument();
+		await expect.element(screen.getByRole('button', add)).toBeInTheDocument();
+	});
+
+	it('keeps a link changed while the refresh on open is re-reading the person', async () => {
+		activity.effectiveOwner = true;
+		let late!: (d: PersonDetailResponse) => void;
+		api.getPerson.mockResolvedValueOnce(withSimilar(1, june)).mockImplementationOnce(() => new Promise((r) => (late = r)));
+		api.enrichRefreshStale.mockResolvedValue({ refreshed: ['provider-1'] });
+		api.removeSimilarPerson.mockResolvedValue({ similar_people: [] });
+		const screen = await render(Page);
+		await vi.waitFor(() => expect(late).toBeDefined());
+		await screen.getByRole('button', { name: 'Remove June Harlow' }).click();
+		await expect.element(screen.getByRole('button', add)).toBeInTheDocument();
+		late({ ...detail(1, [], [{ ...bio, values: ['New bio.'] }]), similar_people: [june] });
+		await expect.element(screen.getByText('New bio.')).toBeInTheDocument();
+		await expect.element(screen.getByRole('link', { name: /June Harlow/ })).not.toBeInTheDocument();
+	});
+
+	it('stays open while an add is running, so a failure can show', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(withSimilar(1));
+		api.search.mockResolvedValue({ people: [june] });
+		let fail!: (e: Error) => void;
+		api.addSimilarPerson.mockImplementation(() => new Promise((_, no) => (fail = no)));
+		const screen = await render(Page);
+		await screen.getByRole('button', add).click();
+		await screen.getByRole('combobox', { name: 'Search people by name' }).fill('june');
+		await screen.getByRole('option', { name: /June/ }).click();
+		await screen.getByRole('button', { name: 'Close' }).click();
+		fail(new Error('person not found'));
+		await expect.element(screen.getByText('person not found')).toBeInTheDocument();
+		await screen.getByRole('button', { name: 'Close' }).click();
+		await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+	});
+
+	it.each(['answer', 'failure'])('drops the late %s for a person already left', async (kind) => {
+		let late!: { yes: (d: PersonDetailResponse) => void; no: (e: Error) => void };
+		api.getPerson.mockImplementation((id) =>
+			id === 1 ? Promise.resolve(withSimilar(1, june)) : new Promise((yes, no) => (late = { yes, no }))
+		);
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		params.set('id', '2');
+		await vi.waitFor(() => expect(late).toBeDefined());
+		params.set('id', '1');
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		if (kind === 'answer') late.yes(withSimilar(2, orla));
+		else late.no(new Error('person not found'));
+		await new Promise((r) => setTimeout(r, 50));
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		await expect.element(screen.getByText('person not found')).not.toBeInTheDocument();
+	});
+
+	it('closes the list and the dialog, and drops a late answer, on another person', async () => {
+		activity.effectiveOwner = true;
+		const many = Array.from({ length: 30 }, (_, i) => p(20 + i, `Extra ${i}`));
+		api.getPerson.mockImplementation(async (id) => withSimilar(id, ...(id === 1 ? many : [...many, orla])));
+		let late!: (r: { similar_people: Person[] }) => void;
+		api.removeSimilarPerson.mockImplementation(() => new Promise((r) => (late = r)));
+		const screen = await render(Page);
+		await screen.getByRole('button', { name: 'Show all similar people' }).click();
+		await screen.getByRole('button', { name: 'Remove Extra 0' }).click();
+		await screen.getByRole('button', { name: 'Add person' }).click();
+		await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+
+		params.set('id', '2');
+		await expect.element(screen.getByRole('heading', { name: 'Similar to Person 2' })).toBeInTheDocument();
+		await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+		await expect.element(screen.getByRole('button', { name: 'Show all similar people' })).toBeInTheDocument();
+		late({ similar_people: [] });
+		await new Promise((r) => setTimeout(r, 50));
+		await expect.element(screen.getByRole('link', { name: /Extra 0/ })).toBeInTheDocument();
 	});
 });
 
