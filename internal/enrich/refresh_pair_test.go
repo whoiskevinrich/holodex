@@ -58,6 +58,19 @@ func TestRefreshPairLinkedStalenessAndForce(t *testing.T) {
 	}
 }
 
+// A caller's StaleAfter replaces the default window (F22.6c, a person page's open).
+func TestRefreshPairStaleAfter(t *testing.T) {
+	fake := NewFake("fake")
+	svc, _ := newSvc(t, fake)
+	opts := RefreshOpts{StaleAfter: OpenStaleWindow}
+	for days, want := range map[int]PairStatus{2: PairStaleSkipped, 29: PairStaleSkipped, 31: PairRefreshed} {
+		link := &Match{Provider: "fake", ExternalID: "tmdb:608", FetchedAt: time.Now().AddDate(0, 0, -days)}
+		if out := svc.RefreshPair(context.Background(), model.EnrichEntityPerson, 1, "fake", Hint{}, link, opts); out.Status != want {
+			t.Errorf("%d days old = %s; want %s", days, out.Status, want)
+		}
+	}
+}
+
 func TestRefreshPairDismissedNeverDials(t *testing.T) {
 	fake := NewFake("fake")
 	svc, r := newSvc(t, fake)

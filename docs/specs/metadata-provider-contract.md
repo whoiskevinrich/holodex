@@ -42,9 +42,11 @@ A provider is **just another source feeding a unified field-resolution layer**:
 - **Owner-gated.** Enrichment is locked behind the Holodex admin gate. Only an authenticated
   owner can trigger a `/resolve` or `/enrich`. Providers themselves are reached only over the
   trusted internal network and are not exposed to end users.
-- **On-demand only.** Every fetch is an explicit owner action (a click). There is **no
-  crawler, scheduler, or background sync** in v1. Your provider is called when, and only
-  when, an owner asks to enrich a specific entity.
+- **On-demand only.** A fetch follows an owner action, almost always a click. There is **no
+  crawler, scheduler, or background sync** in v1. One call has no click: when the owner opens
+  the page of a person already linked to your provider and last fetched more than 30 days ago,
+  Holodex sends one `/enrich` for that record, never a `/resolve`
+  ([F22.6c](metadata-plugins.md#f226--on-demand-only)).
 - **SSRF-allowlisted.** Holodex only ever dials the exact `base_url` an operator configured
   for the provider. It **never** dials a URL derived from a provider response, a file, or
   user input, and it **refuses to follow a redirect to a different host**. (See

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -125,8 +126,9 @@ type ImageSink interface {
 
 // Service orchestrates on-demand enrichment (ADR-033). It is the only thing that
 // dials a provider, and only from an explicit owner action — there is no
-// scheduler and no enrich-on-scan (F22.6). newClient is injectable so tests run
-// against a fake with no network.
+// scheduler and no enrich-on-scan (F22.6); opening a person's page is the one action
+// that isn't a click (F22.6c). newClient is injectable so tests run against a fake with
+// no network.
 type Service struct {
 	store       *Store
 	repo        EnrichRepo
@@ -666,21 +668,25 @@ func (s *Service) ExistingMatch(ctx context.Context, entityType string, entityID
 // itself must not assume that — it takes the caller's privilege as an explicit input
 // rather than inferring it.
 func (s *Service) Enrich(ctx context.Context, entityType string, entityID int64, provider, externalID string, bypassGalleryCap bool) ([]model.EnrichedField, error) {
-	return s.enrichRecorded(ctx, entityType, entityID, provider, externalID, bypassGalleryCap, "")
+	return s.enrichRecorded(ctx, entityType, entityID, provider, externalID, bypassGalleryCap, false, "")
 }
 
 // enrichRecorded is Enrich with the activity row stamped with batchID (ADR-103 D9)
 // — the sweep's audit key; a click passes "".
-func (s *Service) enrichRecorded(ctx context.Context, entityType string, entityID int64, provider, externalID string, bypassGalleryCap bool, batchID string) ([]model.EnrichedField, error) {
+func (s *Service) enrichRecorded(ctx context.Context, entityType string, entityID int64, provider, externalID string, bypassGalleryCap, onlyIfLinked bool, batchID string) ([]model.EnrichedField, error) {
 	started := time.Now()
-	fields, notes, err := s.runEnrich(ctx, entityType, entityID, provider, externalID, bypassGalleryCap)
+	fields, notes, err := s.runEnrich(ctx, entityType, entityID, provider, externalID, bypassGalleryCap, onlyIfLinked)
 	s.recordEnrichJob(started, provider, entityType, entityID, len(fields), notes, err, batchID)
 	return fields, err
 }
 
+// errLinkChanged stops an onlyIfLinked enrich whose link went away during the fetch.
+var errLinkChanged = errors.New("provider link changed during the fetch")
+
 // runEnrich is the core fetch → sanitize → store → re-read; Enrich wraps it with
-// activity-history recording.
-func (s *Service) runEnrich(ctx context.Context, entityType string, entityID int64, provider, externalID string, bypassGalleryCap bool) ([]model.EnrichedField, []string, error) {
+// activity-history recording. onlyIfLinked stores nothing unless the entity is still
+// linked to externalID once the fetch returns (RefreshOpts.OnlyIfLinked).
+func (s *Service) runEnrich(ctx context.Context, entityType string, entityID int64, provider, externalID string, bypassGalleryCap, onlyIfLinked bool) ([]model.EnrichedField, []string, error) {
 	_, c, _, err := s.verifiedClient(ctx, provider, entityType)
 	if err != nil {
 		return nil, nil, err
@@ -688,6 +694,17 @@ func (s *Service) runEnrich(ctx context.Context, entityType string, entityID int
 	res, err := c.Enrich(ctx, entityType, externalID)
 	if err != nil {
 		return nil, nil, err
+	}
+	if onlyIfLinked {
+		matches, err := s.ProviderMatches(ctx, entityType, entityID)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !slices.ContainsFunc(matches, func(m Match) bool {
+			return m.Provider == provider && m.ExternalID == externalID
+		}) {
+			return nil, nil, errLinkChanged
+		}
 	}
 	fields := sanitizeFields(res.Fields)
 	// HOLODEX-258: unlike _person_external_ids (synthesized by core below, never

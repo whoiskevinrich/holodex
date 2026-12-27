@@ -12,6 +12,11 @@ import (
 // forces; the sweep's default pass honours it.
 const StaleWindow = 24 * time.Hour
 
+// OpenStaleWindow is how old a linked pair's data must be before opening the person's
+// page refreshes it (F22.6c). Longer than StaleWindow because nobody clicked: it
+// exists for providers whose upstream API is limited.
+const OpenStaleWindow = 30 * 24 * time.Hour
+
 // PairStatus is the outcome of one (entity, provider) refresh step.
 type PairStatus string
 
@@ -37,8 +42,13 @@ type PairOutcome struct {
 
 // RefreshOpts carries the per-call policy RefreshPair does not decide itself.
 type RefreshOpts struct {
-	// Force ignores StaleWindow — a click means "now".
+	// Force ignores the staleness window — a click means "now".
 	Force bool
+	// StaleAfter replaces StaleWindow for this call; zero keeps the default.
+	StaleAfter time.Duration
+	// OnlyIfLinked drops a linked pair's fetch if the owner cleared or re-matched the
+	// link while it ran. For a caller the owner can't see working (F22.6c).
+	OnlyIfLinked bool
 	// BatchID stamps every job run this step records (the sweep's audit key,
 	// ADR-103 D9); empty for a click.
 	BatchID string
@@ -61,11 +71,15 @@ func (s *Service) RefreshPair(ctx context.Context, entityType string, id int64, 
 	}
 
 	if link != nil {
-		if !opts.Force && !link.FetchedAt.IsZero() && time.Since(link.FetchedAt) < StaleWindow {
+		window := opts.StaleAfter
+		if window == 0 {
+			window = StaleWindow
+		}
+		if !opts.Force && !link.FetchedAt.IsZero() && time.Since(link.FetchedAt) < window {
 			out.Status = PairStaleSkipped
 			return out
 		}
-		fields, err := s.enrichRecorded(ctx, entityType, id, provider, link.ExternalID, opts.BypassGalleryCap, opts.BatchID)
+		fields, err := s.enrichRecorded(ctx, entityType, id, provider, link.ExternalID, opts.BypassGalleryCap, opts.OnlyIfLinked, opts.BatchID)
 		if err != nil {
 			return fail(err)
 		}
@@ -92,7 +106,7 @@ func (s *Service) RefreshPair(ctx context.Context, entityType string, id int64, 
 	// once the apply has actually succeeded, so the audit line never claims a
 	// binding that didn't happen.
 	if strong, ok := SingleStrongMatch(res.Candidates); ok {
-		fields, err := s.enrichRecorded(ctx, entityType, id, provider, strong.ExternalID, opts.BypassGalleryCap, opts.BatchID)
+		fields, err := s.enrichRecorded(ctx, entityType, id, provider, strong.ExternalID, opts.BypassGalleryCap, false, opts.BatchID)
 		if err != nil {
 			s.RecordSearched(started, provider, entityType, id, res, nil, opts.BatchID)
 			return fail(err)
