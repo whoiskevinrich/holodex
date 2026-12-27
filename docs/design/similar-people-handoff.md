@@ -1,6 +1,6 @@
 # Design handoff: Similar people
 
-**Status:** Awaiting owner approval
+**Status:** Approved (owner, 2026-12-26)
 **Jira:** [HOLODEX-696](https://whoiskevinrich.atlassian.net/browse/HOLODEX-696)
 **Owner:** Project owner
 **Date:** 2026-12-26
