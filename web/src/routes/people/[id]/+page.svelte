@@ -267,10 +267,15 @@
 		api
 			.getPerson(current)
 			.then((res) => {
-				applyPersonDetail(res);
+				// Like reloadDetail: an answer for a person already left isn't about this one.
+				if (current === id) applyPersonDetail(res);
 			})
-			.catch((e) => (error = toMessage(e)))
-			.finally(() => (loading = false));
+			.catch((e) => {
+				if (current === id) error = toMessage(e);
+			})
+			.finally(() => {
+				if (current === id) loading = false;
+			});
 	}
 
 	$effect(() => {

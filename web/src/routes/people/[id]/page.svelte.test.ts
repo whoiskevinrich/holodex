@@ -296,6 +296,24 @@ describe('/people/[id] similar people (F99)', () => {
 		await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 	});
 
+	it.each(['answer', 'failure'])('drops the late %s for a person already left', async (kind) => {
+		let late!: { yes: (d: PersonDetailResponse) => void; no: (e: Error) => void };
+		api.getPerson.mockImplementation((id) =>
+			id === 1 ? Promise.resolve(withSimilar(1, june)) : new Promise((yes, no) => (late = { yes, no }))
+		);
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		params.set('id', '2');
+		await vi.waitFor(() => expect(late).toBeDefined());
+		params.set('id', '1');
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		if (kind === 'answer') late.yes(withSimilar(2, orla));
+		else late.no(new Error('person not found'));
+		await new Promise((r) => setTimeout(r, 50));
+		await expect.element(screen.getByRole('heading', heading)).toBeInTheDocument();
+		await expect.element(screen.getByText('person not found')).not.toBeInTheDocument();
+	});
+
 	it('closes the list and the dialog, and drops a late answer, on another person', async () => {
 		activity.effectiveOwner = true;
 		const many = Array.from({ length: 30 }, (_, i) => p(20 + i, `Extra ${i}`));
