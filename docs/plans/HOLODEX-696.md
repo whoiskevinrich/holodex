@@ -34,7 +34,7 @@ The owner links people who are alike. Done when a link made on one person's page
 - [x] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, approved by the owner 2026-12-26
 - [x] backend — slice 1: migration 0085, link and unlink, merge, cleanup, tests
 - [x] frontend — slice 2: the owner confirmed the built page matches the approved mockup, 2026-12-26
-- [x] testing `testing-strategy` → `docs/testing-strategy.md` §60; server and web suites pass on the combined branch
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §61; server and web suites pass on the combined branch
 - [x] security `security-review` — no problems found (owner-only writes, no hidden people shown)
 
 ## Build plan — two slices, one after the other, one PR
