@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 2054" width="960" height="2054" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 2344" width="960" height="2344" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
 <title>Similar people: where the row goes, the row itself and the add dialog</title>
-<desc>A page outline with the row above the videos; the owner's row; more than 24 people; the owner's empty state; a visitor's row; the add dialog.</desc>
-<rect width="960" height="2054" fill="#0c0a09"/>
+<desc>A page outline with the row above the videos; the owner's row; more than one row, closed and open; the owner's empty state; a visitor's row; the add dialog.</desc>
+<rect width="960" height="2344" fill="#0c0a09"/>
 <text x="24" y="34" font-size="12" fill="#e8a33d">1 · Where it goes: above the videos</text>
 <rect x="24" y="46" width="912" height="372" rx="2" fill="#0c0a09" stroke="#2a2622"/>
 <rect x="40" y="62" width="880" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
@@ -31,8 +31,8 @@
 <rect x="320" y="508" width="80" height="120" rx="2" fill="none" stroke="#2a2622" stroke-dasharray="4 3"/>
 <text x="360" y="570" font-size="20" fill="#9b9082" text-anchor="middle">+</text>
 <text x="360" y="590" font-size="12" fill="#9b9082" text-anchor="middle">Add person</text>
-<text x="24" y="712" font-size="12" fill="#e8a33d">3 · More than 24 people. The first 24 show, then a button for the rest</text>
-<rect x="24" y="724" width="912" height="604" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="24" y="712" font-size="12" fill="#e8a33d">3a · More people than fit in one row. The page opens like this, and the chevron shows the rest</text>
+<rect x="24" y="724" width="912" height="246" rx="2" fill="#0c0a09" stroke="#2a2622"/>
 <text x="44" y="752" font-size="12" fill="#9b9082" letter-spacing="0.3">SIMILAR TO MARA ELLISON</text>
 <rect x="44" y="764" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
 <text x="84" y="830" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">AQ</text>
@@ -59,97 +59,129 @@
 <rect x="688" y="764" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
 <text x="728" y="830" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">HL</text>
 <text x="688" y="902" font-size="12" fill="#9b9082">Hana Lowe</text>
-<rect x="780" y="764" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="820" y="830" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">IC</text>
-<text x="780" y="902" font-size="12" fill="#9b9082">Ines Calder</text>
-<rect x="44" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="84" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JF</text>
-<text x="44" y="1074" font-size="12" fill="#9b9082">Jory Finch</text>
-<rect x="136" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="176" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JH</text>
-<text x="136" y="1074" font-size="12" fill="#9b9082">June Harlow</text>
-<rect x="228" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="268" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">KL</text>
-<text x="228" y="1074" font-size="12" fill="#9b9082">Kit</text>
-<text x="228" y="1090" font-size="12" fill="#9b9082">Lindqvist</text>
-<rect x="320" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="360" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">LO</text>
-<text x="320" y="1074" font-size="12" fill="#9b9082">Lena Osei</text>
-<rect x="412" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="452" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">MT</text>
-<text x="412" y="1074" font-size="12" fill="#9b9082">Milo Trask</text>
-<rect x="504" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="544" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">NV</text>
-<text x="504" y="1074" font-size="12" fill="#9b9082">Nora Vance</text>
-<rect x="596" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="636" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">OK</text>
-<text x="596" y="1074" font-size="12" fill="#9b9082">Orla Keane</text>
-<rect x="688" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="728" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">PR</text>
-<text x="688" y="1074" font-size="12" fill="#9b9082">Pia Renner</text>
-<rect x="780" y="936" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="820" y="1002" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">QA</text>
-<text x="780" y="1074" font-size="12" fill="#9b9082">Quin Adler</text>
-<rect x="44" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="84" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">RD</text>
-<text x="44" y="1246" font-size="12" fill="#9b9082">Rhea Dunn</text>
-<rect x="136" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="176" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">SA</text>
-<text x="136" y="1246" font-size="12" fill="#9b9082">Seth Amory</text>
-<rect x="228" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="268" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">TV</text>
-<text x="228" y="1246" font-size="12" fill="#9b9082">Tess Varga</text>
-<rect x="320" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="360" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">UC</text>
-<text x="320" y="1246" font-size="12" fill="#9b9082">Uma Castell</text>
-<rect x="412" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="452" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">VP</text>
-<text x="412" y="1246" font-size="12" fill="#9b9082">Vera Pohl</text>
-<rect x="504" y="1108" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="544" y="1174" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">WH</text>
-<text x="504" y="1246" font-size="12" fill="#9b9082">Wes Hartigan</text>
-<rect x="596" y="1108" width="80" height="120" rx="2" fill="none" stroke="#2a2622" stroke-dasharray="4 3"/>
-<text x="636" y="1170" font-size="20" fill="#9b9082" text-anchor="middle">+</text>
-<text x="636" y="1190" font-size="12" fill="#9b9082" text-anchor="middle">Add person</text>
-<text x="44" y="1304" font-size="14" fill="#9b9082">Show all 31</text>
-<text x="24" y="1362" font-size="12" fill="#e8a33d">4 · Owner, nobody linked yet</text>
-<rect x="24" y="1374" width="440" height="210" rx="2" fill="#0c0a09" stroke="#2a2622"/>
-<text x="44" y="1412" font-size="14" fill="#9b9082">+ Add similar person</text>
-<text x="496" y="1362" font-size="12" fill="#e8a33d">5 · Visitor. With nobody linked, nothing shows</text>
-<rect x="496" y="1374" width="440" height="210" rx="2" fill="#0c0a09" stroke="#2a2622"/>
-<text x="516" y="1402" font-size="12" fill="#9b9082" letter-spacing="0.3">SIMILAR TO MARA ELLISON</text>
-<rect x="516" y="1414" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="556" y="1480" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JH</text>
-<text x="516" y="1552" font-size="12" fill="#9b9082">June Harlow</text>
-<rect x="608" y="1414" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="648" y="1480" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">OK</text>
-<text x="608" y="1552" font-size="12" fill="#9b9082">Orla Keane</text>
-<rect x="700" y="1414" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
-<text x="740" y="1480" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">TV</text>
-<text x="700" y="1552" font-size="12" fill="#9b9082">Tess Varga</text>
-<text x="24" y="1618" font-size="12" fill="#e8a33d">6 · Adding someone. The list stays open, so several can be added in a row</text>
-<rect x="24" y="1630" width="912" height="400" rx="2" fill="#0c0a09" stroke="#2a2622"/>
-<rect x="256" y="1650" width="448" height="360" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="272" y="1684" font-size="18" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Similar to Mara Ellison</text>
-<text x="680" y="1683" font-size="14" fill="#9b9082" text-anchor="middle">✕</text>
-<rect x="272" y="1704" width="100" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
-<text x="281" y="1719" font-size="12" fill="#f3ece1">June Harlow</text>
-<text x="358" y="1719" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
-<rect x="378" y="1704" width="96" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
-<text x="387" y="1719" font-size="12" fill="#f3ece1">Orla Keane</text>
-<text x="460" y="1719" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
-<rect x="480" y="1704" width="92" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
-<text x="489" y="1719" font-size="12" fill="#f3ece1">Tess Varga</text>
-<text x="558" y="1719" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
-<rect x="272" y="1740" width="416" height="34" rx="2" fill="#15110e" stroke="#e8a33d"/>
-<text x="284" y="1762" font-size="14" fill="#f3ece1">har</text>
-<text x="272" y="1796" font-size="12" fill="#9b9082">3 matches</text>
-<rect x="272" y="1810" width="416" height="36" rx="2" fill="#181310"/>
-<rect x="272" y="1810" width="2" height="36" rx="0" fill="#e8a33d"/>
-<text x="286" y="1833" font-size="14" fill="#f3ece1">Harriet Sloan</text>
-<text x="676" y="1833" font-size="12" fill="#9b9082" text-anchor="end">12 videos</text>
-<text x="286" y="1873" font-size="14" fill="#9b9082">June Harlow</text>
-<text x="676" y="1873" font-size="12" fill="#9b9082" text-anchor="end">Linked</text>
-<text x="286" y="1913" font-size="14" fill="#f3ece1">Wes Hartigan</text>
-<text x="676" y="1913" font-size="12" fill="#9b9082" text-anchor="end">5 videos</text>
+<rect x="780" y="764" width="80" height="120" rx="2" fill="none" stroke="#2a2622" stroke-dasharray="4 3"/>
+<text x="820" y="826" font-size="20" fill="#9b9082" text-anchor="middle">+</text>
+<text x="820" y="846" font-size="12" fill="#9b9082" text-anchor="middle">Add person</text>
+<path d="M46 940l6 6 6 -6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="1002" font-size="12" fill="#e8a33d">3b · Opened. The chevron closes it again</text>
+<rect x="24" y="1014" width="912" height="604" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="44" y="1042" font-size="12" fill="#9b9082" letter-spacing="0.3">SIMILAR TO MARA ELLISON</text>
+<rect x="44" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="84" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">AQ</text>
+<text x="44" y="1192" font-size="12" fill="#9b9082">Ada Quill</text>
+<rect x="136" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="176" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">BO</text>
+<text x="136" y="1192" font-size="12" fill="#9b9082">Bram Oster</text>
+<rect x="228" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="268" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">CM</text>
+<text x="228" y="1192" font-size="12" fill="#9b9082">Cleo Marsh</text>
+<rect x="320" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="360" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">DW</text>
+<text x="320" y="1192" font-size="12" fill="#9b9082">Dana</text>
+<text x="320" y="1208" font-size="12" fill="#9b9082">Whitlock</text>
+<rect x="412" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="452" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">EB</text>
+<text x="412" y="1192" font-size="12" fill="#9b9082">Elio Brandt</text>
+<rect x="504" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="544" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">FA</text>
+<text x="504" y="1192" font-size="12" fill="#9b9082">Fern Abara</text>
+<rect x="596" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="636" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">GS</text>
+<text x="596" y="1192" font-size="12" fill="#9b9082">Gil Santoro</text>
+<rect x="688" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="728" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">HL</text>
+<text x="688" y="1192" font-size="12" fill="#9b9082">Hana Lowe</text>
+<rect x="780" y="1054" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="820" y="1120" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">IC</text>
+<text x="780" y="1192" font-size="12" fill="#9b9082">Ines Calder</text>
+<rect x="44" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="84" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JF</text>
+<text x="44" y="1364" font-size="12" fill="#9b9082">Jory Finch</text>
+<rect x="136" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="176" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JH</text>
+<text x="136" y="1364" font-size="12" fill="#9b9082">June Harlow</text>
+<rect x="228" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="268" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">KL</text>
+<text x="228" y="1364" font-size="12" fill="#9b9082">Kit</text>
+<text x="228" y="1380" font-size="12" fill="#9b9082">Lindqvist</text>
+<rect x="320" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="360" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">LO</text>
+<text x="320" y="1364" font-size="12" fill="#9b9082">Lena Osei</text>
+<rect x="412" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="452" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">MT</text>
+<text x="412" y="1364" font-size="12" fill="#9b9082">Milo Trask</text>
+<rect x="504" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="544" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">NV</text>
+<text x="504" y="1364" font-size="12" fill="#9b9082">Nora Vance</text>
+<rect x="596" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="636" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">OK</text>
+<text x="596" y="1364" font-size="12" fill="#9b9082">Orla Keane</text>
+<rect x="688" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="728" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">PR</text>
+<text x="688" y="1364" font-size="12" fill="#9b9082">Pia Renner</text>
+<rect x="780" y="1226" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="820" y="1292" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">QA</text>
+<text x="780" y="1364" font-size="12" fill="#9b9082">Quin Adler</text>
+<rect x="44" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="84" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">RD</text>
+<text x="44" y="1536" font-size="12" fill="#9b9082">Rhea Dunn</text>
+<rect x="136" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="176" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">SA</text>
+<text x="136" y="1536" font-size="12" fill="#9b9082">Seth Amory</text>
+<rect x="228" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="268" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">TV</text>
+<text x="228" y="1536" font-size="12" fill="#9b9082">Tess Varga</text>
+<rect x="320" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="360" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">UC</text>
+<text x="320" y="1536" font-size="12" fill="#9b9082">Uma Castell</text>
+<rect x="412" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="452" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">VP</text>
+<text x="412" y="1536" font-size="12" fill="#9b9082">Vera Pohl</text>
+<rect x="504" y="1398" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="544" y="1464" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">WH</text>
+<text x="504" y="1536" font-size="12" fill="#9b9082">Wes Hartigan</text>
+<rect x="596" y="1398" width="80" height="120" rx="2" fill="none" stroke="#2a2622" stroke-dasharray="4 3"/>
+<text x="636" y="1460" font-size="20" fill="#9b9082" text-anchor="middle">+</text>
+<text x="636" y="1480" font-size="12" fill="#9b9082" text-anchor="middle">Add person</text>
+<path d="M46 1590l6 -6 6 6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="1652" font-size="12" fill="#e8a33d">4 · Owner, nobody linked yet</text>
+<rect x="24" y="1664" width="440" height="210" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="44" y="1702" font-size="14" fill="#9b9082">+ Add similar person</text>
+<text x="496" y="1652" font-size="12" fill="#e8a33d">5 · Visitor. With nobody linked, nothing shows</text>
+<rect x="496" y="1664" width="440" height="210" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="516" y="1692" font-size="12" fill="#9b9082" letter-spacing="0.3">SIMILAR TO MARA ELLISON</text>
+<rect x="516" y="1704" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="556" y="1770" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">JH</text>
+<text x="516" y="1842" font-size="12" fill="#9b9082">June Harlow</text>
+<rect x="608" y="1704" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="648" y="1770" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">OK</text>
+<text x="608" y="1842" font-size="12" fill="#9b9082">Orla Keane</text>
+<rect x="700" y="1704" width="80" height="120" rx="2" fill="#1f1a16" stroke="#2a2622"/>
+<text x="740" y="1770" font-size="18" fill="#9b9082" text-anchor="middle" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">TV</text>
+<text x="700" y="1842" font-size="12" fill="#9b9082">Tess Varga</text>
+<text x="24" y="1908" font-size="12" fill="#e8a33d">6 · Adding someone. The list stays open, so several can be added in a row</text>
+<rect x="24" y="1920" width="912" height="400" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<rect x="256" y="1940" width="448" height="360" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="272" y="1974" font-size="18" fill="#f3ece1" font-family="Fraunces, 'Fraunces Variable', Georgia, serif" font-weight="600">Similar to Mara Ellison</text>
+<text x="680" y="1973" font-size="14" fill="#9b9082" text-anchor="middle">✕</text>
+<rect x="272" y="1994" width="100" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
+<text x="281" y="2009" font-size="12" fill="#f3ece1">June Harlow</text>
+<text x="358" y="2009" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
+<rect x="378" y="1994" width="96" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
+<text x="387" y="2009" font-size="12" fill="#f3ece1">Orla Keane</text>
+<text x="460" y="2009" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
+<rect x="480" y="1994" width="92" height="22" rx="11" fill="#181310" stroke="#2a2622"/>
+<text x="489" y="2009" font-size="12" fill="#f3ece1">Tess Varga</text>
+<text x="558" y="2009" font-size="12" fill="#9b9082" text-anchor="middle">×</text>
+<rect x="272" y="2030" width="416" height="34" rx="2" fill="#15110e" stroke="#e8a33d"/>
+<text x="284" y="2052" font-size="14" fill="#f3ece1">har</text>
+<text x="272" y="2086" font-size="12" fill="#9b9082">3 matches</text>
+<rect x="272" y="2100" width="416" height="36" rx="2" fill="#181310"/>
+<rect x="272" y="2100" width="2" height="36" rx="0" fill="#e8a33d"/>
+<text x="286" y="2123" font-size="14" fill="#f3ece1">Harriet Sloan</text>
+<text x="676" y="2123" font-size="12" fill="#9b9082" text-anchor="end">12 videos</text>
+<text x="286" y="2163" font-size="14" fill="#9b9082">June Harlow</text>
+<text x="676" y="2163" font-size="12" fill="#9b9082" text-anchor="end">Linked</text>
+<text x="286" y="2203" font-size="14" fill="#f3ece1">Wes Hartigan</text>
+<text x="676" y="2203" font-size="12" fill="#9b9082" text-anchor="end">5 videos</text>
 </svg>

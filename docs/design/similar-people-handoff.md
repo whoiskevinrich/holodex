@@ -8,7 +8,7 @@
 **Spec:** [similar-people.md](../specs/similar-people.md)
 **Related:** [person-tags-handoff.md](person-tags-handoff.md) (the same People section on a tag's page)
 
-![Mockup: the row above the videos, the owner's row, more than 24 people, the owner's empty state, a visitor's row, and the add dialog](similar-people-mockup.svg)
+![Mockup: the row above the videos, the owner's row, more than one row closed and open, the owner's empty state, a visitor's row, and the add dialog](similar-people-mockup.svg)
 
 ## Overview
 
@@ -21,13 +21,13 @@ opening that person's page. The owner adds and removes people in place.
 |---|---|---|
 | D1 | The section sits **above the videos**, after the person's details (owner, 2026-12-26). It matches a tag's page ([person-tags-handoff.md](person-tags-handoff.md), D3) | Last, under Films: the page lists every video in one long list, so the section would be reached only by scrolling past them all |
 | D2 | The **80px poster tiles** used for people on video, film and tag pages, wrapping onto new lines | A sideways-scrolling shelf sized like Films: people would be drawn at a size used nowhere else, and most would be out of view |
-| D3 | The first **24** show, then **Show all N**, as on a tag's page | Show all: a long list would push everything below it down |
+| D3 | **One row shows. When there are more people than fit, a chevron under the row opens the rest and closes them again** (owner, 2026-12-26). It is the chevron long text already has (`ExpandableText`) | The first 24, then **Show all N**, as on a tag's page: up to 24 posters would push the videos down, and it can't be closed again |
 
 ## Components
 
 | Component | Change |
 |---|---|
-| `entity/PeopleGrid.svelte` | Draws the section. Today its remove and add controls need a video's role-based attach and detach, so it gains a way for the caller to supply its own add control. Its other callers look and behave as today |
+| `entity/PeopleGrid.svelte` | Draws the section. Today its remove and add controls need a video's role-based attach and detach, so it gains a way for the caller to supply its own add control, and a one-row mode with the chevron. Its other callers look and behave as today |
 | `entity/SimilarPeoplePicker.svelte` (**new**) | The add dialog, on `PickerShell`, with `AttachedChip` for people already linked. `PersonPicker` doesn't fit: it asks for a role and can create a person |
 | `people/[id]/+page.svelte` | Mounts the section between the person's details and the videos |
 
@@ -39,15 +39,18 @@ opening that person's page. The owner adds and removes people in place.
 
 | State | What shows |
 |---|---|
-| Owner, people linked | The tiles, then a dashed **Add person** tile. A tile's × shows on hover or focus, and always on a touch screen |
+| Owner, people linked | The tiles, then a dashed **Add person** tile, which stays in the first row when the list is closed. A tile's × shows on hover or focus, and always on a touch screen |
 | Owner, nobody linked | **+ Add similar person** alone, with no heading |
 | Owner, only hidden people linked | As nobody linked. The add dialog doesn't list them either |
 | Visitor, people linked | The tiles only |
 | Visitor, nobody linked | Nothing |
-| More than 24 | The first 24, then **Show all N**. It has no "show less" |
+| Everyone fits in one row | No chevron |
+| More than one row, closed | As many people as fit in one row, then the chevron pointing down. This is how the page opens |
+| More than one row, open | Everyone, on as many rows as it takes, then the chevron pointing up |
+| Adding someone while closed | The list stays closed. If their name falls past the first row, their chip in the dialog shows they were added |
 | Removing | The tile's × becomes … until it's done, then the tile goes. There is no confirmation: adding the person back undoes it |
 | Remove failed | The tile stays, and the reason shows under the tiles in `text-warn` |
-| Moving to another person | The dialog closes, and the list goes back to 24 |
+| Moving to another person | The dialog closes, and the list closes |
 
 The section loads with the rest of the page, so it has no loading state of its own.
 
@@ -68,12 +71,13 @@ The section loads with the rest of the page, so it has no loading state of its o
 ## Design tokens used
 
 Existing classes only: `text-xs uppercase tracking-wide text-muted` for the heading, `btn-quiet` for
-**+ Add similar person** and **Show all N**, `border-dashed border-rule` for the add tile, `bg-surface-2` and
+**+ Add similar person** and the chevron (`h-7 w-7`, as in `ExpandableText`), `border-dashed border-rule` for the add tile, `bg-surface-2` and
 `border-accent` for the active result. No new tokens.
 
 ## Responsive behaviour
 
-The tiles keep their size and wrap, so a phone shows about four in a row. The dialog behaves as the other
+The tiles keep their size and wrap, so a phone shows about four in a row. How many fit is worked out again when
+the width changes, and the chevron comes and goes with it. The dialog behaves as the other
 pickers do.
 
 ## Edge cases
@@ -90,4 +94,6 @@ pickers do.
 - A result that is already linked has `aria-disabled`.
 - Each × is labelled "Remove <name>".
 - After a tile is removed, focus moves to the next tile's ×, or to the add control after the last.
-- After **Show all N**, focus moves to the first newly shown person.
+- The chevron has `aria-expanded` and is labelled "Show all similar people" or "Show fewer similar people".
+  Focus stays on it when it is used.
+- People hidden while the list is closed can't be reached with Tab.

@@ -20,6 +20,7 @@ The owner links people who are alike. Done when a link made on one person's page
 
 - Links only: no suggestions, nothing automatic. The other defaults are RD2 and RD4 to RD6 in the spec.
 - The section sits above the videos (D1, RD3).
+- One row of people shows, and a chevron opens the rest (D3).
 - Suggestions were spun out to HOLODEX-697.
 
 ## Gates — definition of done
