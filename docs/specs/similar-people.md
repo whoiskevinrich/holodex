@@ -35,11 +35,11 @@ people have a trait in common, not that someone who likes one would like the oth
 Owner, 2026-12-26:
 
 - **RD1. Links only.** Every link is made by the owner.
+- **RD3. The row sits above the person's videos**, so nobody has to scroll past them all to reach it.
 
 Defaults the owner accepted on 2026-12-26 when asking for this spec:
 
 - **RD2. Anyone can be linked**, not only actors.
-- **RD3. The row sits at the bottom of the person's page, beside Films.**
 - **RD4. The row is in name order**, as a person's tags are.
 - **RD5. A link goes both ways, and links don't chain.** Linking A to B and B to C says nothing about A and C.
 - **RD6. Everyone sees the row; only the owner changes it.**
@@ -104,5 +104,4 @@ score and file as it was.
 
 ## Open Questions
 
-None that block the design. The design decides how the row looks beside Films when a person has both, and
-how the owner removes someone.
+None.

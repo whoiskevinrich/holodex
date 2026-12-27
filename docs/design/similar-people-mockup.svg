@@ -1,31 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 2054" width="960" height="2054" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
 <title>Similar people: where the row goes, the row itself and the add dialog</title>
-<desc>Two page outlines with the row above the videos and last under Films; the owner's row; more than 24 people; the owner's empty state; a visitor's row; the add dialog.</desc>
+<desc>A page outline with the row above the videos; the owner's row; more than 24 people; the owner's empty state; a visitor's row; the add dialog.</desc>
 <rect width="960" height="2054" fill="#0c0a09"/>
-<text x="24" y="34" font-size="12" fill="#e8a33d">1a · Above the videos</text>
-<text x="496" y="34" font-size="12" fill="#e8a33d">1b · Last, under Films</text>
-<rect x="24" y="46" width="440" height="372" rx="2" fill="#0c0a09" stroke="#2a2622"/>
-<rect x="40" y="62" width="408" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="24" y="34" font-size="12" fill="#e8a33d">1 · Where it goes: above the videos</text>
+<rect x="24" y="46" width="912" height="372" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<rect x="40" y="62" width="880" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
 <text x="52" y="93.0" font-size="14" fill="#9b9082">Name, pictures, tags, bio</text>
-<rect x="40" y="122" width="408" height="40" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="40" y="122" width="880" height="40" rx="2" fill="#15110e" stroke="#2a2622"/>
 <text x="52" y="147.0" font-size="14" fill="#9b9082">Aliases, gallery, details</text>
-<rect x="40" y="170" width="408" height="48" rx="2" fill="#181310" stroke="#e8a33d"/>
+<rect x="40" y="170" width="880" height="48" rx="2" fill="#181310" stroke="#e8a33d"/>
 <text x="52" y="199.0" font-size="14" fill="#e8a33d">Similar to Mara Ellison</text>
-<rect x="40" y="226" width="408" height="120" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="40" y="226" width="880" height="120" rx="2" fill="#15110e" stroke="#2a2622"/>
 <text x="52" y="291.0" font-size="14" fill="#9b9082">Every video, in one long list</text>
-<rect x="40" y="354" width="408" height="48" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="40" y="354" width="880" height="48" rx="2" fill="#15110e" stroke="#2a2622"/>
 <text x="52" y="383.0" font-size="14" fill="#9b9082">Films</text>
-<rect x="496" y="46" width="440" height="372" rx="2" fill="#0c0a09" stroke="#2a2622"/>
-<rect x="512" y="62" width="408" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="524" y="93.0" font-size="14" fill="#9b9082">Name, pictures, tags, bio</text>
-<rect x="512" y="122" width="408" height="40" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="524" y="147.0" font-size="14" fill="#9b9082">Aliases, gallery, details</text>
-<rect x="512" y="170" width="408" height="120" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="524" y="235.0" font-size="14" fill="#9b9082">Every video, in one long list</text>
-<rect x="512" y="298" width="408" height="48" rx="2" fill="#15110e" stroke="#2a2622"/>
-<text x="524" y="327.0" font-size="14" fill="#9b9082">Films</text>
-<rect x="512" y="354" width="408" height="48" rx="2" fill="#181310" stroke="#e8a33d"/>
-<text x="524" y="383.0" font-size="14" fill="#e8a33d">Similar to Mara Ellison</text>
 <text x="24" y="456" font-size="12" fill="#e8a33d">2 · Owner. × shows on hover or focus, and always on a touch screen</text>
 <rect x="24" y="468" width="912" height="210" rx="2" fill="#0c0a09" stroke="#2a2622"/>
 <text x="44" y="496" font-size="12" fill="#9b9082" letter-spacing="0.3">SIMILAR TO MARA ELLISON</text>

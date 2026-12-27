@@ -8,7 +8,7 @@
 **Spec:** [similar-people.md](../specs/similar-people.md)
 **Related:** [person-tags-handoff.md](person-tags-handoff.md) (the same People section on a tag's page)
 
-![Mockup: the row above the videos or last under Films, the owner's row, more than 24 people, the owner's empty state, a visitor's row, and the add dialog](similar-people-mockup.svg)
+![Mockup: the row above the videos, the owner's row, more than 24 people, the owner's empty state, a visitor's row, and the add dialog](similar-people-mockup.svg)
 
 ## Overview
 
@@ -19,13 +19,9 @@ opening that person's page. The owner adds and removes people in place.
 
 | # | Decision | Alternatives rejected |
 |---|---|---|
-| D1 | **Open: where the section goes.** Drawn both ways: 1a above the videos, 1b last, under Films (the spec's RD3) | To be recorded with the owner's choice |
+| D1 | The section sits **above the videos**, after the person's details (owner, 2026-12-26). It matches a tag's page ([person-tags-handoff.md](person-tags-handoff.md), D3) | Last, under Films: the page lists every video in one long list, so the section would be reached only by scrolling past them all |
 | D2 | The **80px poster tiles** used for people on video, film and tag pages, wrapping onto new lines | A sideways-scrolling shelf sized like Films: people would be drawn at a size used nowhere else, and most would be out of view |
 | D3 | The first **24** show, then **Show all N**, as on a tag's page | Show all: a long list would push everything below it down |
-
-For D1: the person page lists every video in one long list, so anything under it is reached only by
-scrolling past them all. The owner put people above the videos on a tag's page for this reason
-([person-tags-handoff.md](person-tags-handoff.md), D3).
 
 ## Components
 
@@ -33,7 +29,7 @@ scrolling past them all. The owner put people above the videos on a tag's page f
 |---|---|
 | `entity/PeopleGrid.svelte` | Draws the section. Today its remove and add controls need a video's role-based attach and detach, so it gains a way for the caller to supply its own add control. Its other callers look and behave as today |
 | `entity/SimilarPeoplePicker.svelte` (**new**) | The add dialog, on `PickerShell`, with `AttachedChip` for people already linked. `PersonPicker` doesn't fit: it asks for a role and can create a person |
-| `people/[id]/+page.svelte` | Mounts the section at the place D1 settles |
+| `people/[id]/+page.svelte` | Mounts the section between the person's details and the videos |
 
 `PosterTile` already gives each person the hover card, the two-line name and the × button.
 
