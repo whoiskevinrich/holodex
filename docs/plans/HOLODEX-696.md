@@ -33,9 +33,9 @@ The owner links people who are alike. Done when a link made on one person's page
 - [x] architecture `architecture` → `docs/architecture/entity-relationships.md`, "A link between similar people is stored as two mirrored rows"
 - [x] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, approved by the owner 2026-12-26
 - [x] backend, slice 1: migration 0085, link and unlink, merge, cleanup, tests
-- [ ] frontend
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [/] frontend, slice 2: built and reviewed, waiting on the owner's comparison with the mockup
+- [x] testing `testing-strategy` → `docs/testing-strategy.md` §60; server and web suites pass on the combined branch
+- [x] security `security-review`: no problems found (owner-only writes, no hidden people shown)
 
 ## Build plan — two slices, one after the other, one PR
 
@@ -62,7 +62,7 @@ back into it. The coordinator alone edits this worklog, pushes, and owns the PR 
   twice, self-link, a missing person, visitor refusal, hidden people, merge (shared links, and the two linked to
   each other), the 30-day cleanup, delete, migration up and down, and P0-7.
 
-**Slice 2: the person page.** Depends on slice 1. Status: started 2026-12-26
+**Slice 2: the person page.** Status: done and merged here (32f6996c), web checks, tests and build pass
 
 - Read: `similar-people-handoff.md` and its SVG, the spec's P0-1 to P0-5, the contract.
 - Hidden people: `GET /search` still returns them, and linking one would show nothing. The dialog leaves out
@@ -77,11 +77,10 @@ built page beside the approved mockup for the owner. Merging to `main` stays the
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Slice 2, the person page, in a child session, then merge it here — "Build plan" above
-2. [ ] [testing] Full checks, code review, `/security-review`, and the built page beside the mockup — ⛔ blocked on #1
+1. [ ] [frontend] Owner compares the built page with the approved mockup, then PR 669 can be marked ready — `docs/design/similar-people-mockup.svg`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
-- skills: write-spec, handoff, design-handoff, architecture, coordinate, implement
-- handoff: Slice 1 (storage and server) is merged and its tests pass. Slice 2 (the person page) runs in a child session; check its report, merge its branch here, then run the full checks and reviews.
+- skills: write-spec, handoff, design-handoff, architecture, coordinate, implement, security-review
+- handoff: Both slices are merged, all checks pass, and the reviews are done (one late-answer bug fixed). Held short of in-review on the owner comparing the built page with the mockup; on a yes, tick frontend and mark PR 669 ready.
