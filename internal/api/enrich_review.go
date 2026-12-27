@@ -226,6 +226,78 @@ func (h *Handlers) enrichRefreshAll(entityType string) http.HandlerFunc {
 	}
 }
 
+// enrichPersonRefreshStale is the person page's refresh on open (F22.6c), the one
+// provider call without a click: every enabled provider already linked to the person and
+// last fetched more than enrich.OpenStaleWindow ago is re-fetched. It only ever passes
+// RefreshPair a link, so the resolve/auto-apply branch is unreachable. The response
+// names the providers that refreshed. A failure or a paused bucket is only logged (the
+// pass is in the activity history too): nobody clicked, so there is nobody to tell.
+func (h *Handlers) enrichPersonRefreshStale(w http.ResponseWriter, r *http.Request) {
+	const entityType = model.EnrichEntityPerson
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	refreshed := []string{}
+	if h.enrich == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"refreshed": refreshed})
+		return
+	}
+	if !h.enrichEntityLookup(w, r, entityType, id) {
+		return
+	}
+	matches, err := h.enrich.ProviderMatches(r.Context(), entityType, id)
+	if err != nil {
+		h.fail(w, "refresh-stale match lookup", err)
+		return
+	}
+	supported := map[string]bool{}
+	for _, src := range h.enrich.Sources() {
+		supported[src.Name] = src.Supports(entityType)
+	}
+	opts := enrich.RefreshOpts{
+		StaleAfter:       enrich.OpenStaleWindow,
+		OnlyIfLinked:     true,
+		BypassGalleryCap: h.auth.authorized(r),
+	}
+	// Leaving the page must not cut a started refresh short: the fields would be stored
+	// as freshly fetched with their images missing, and stay that way for the window.
+	ctx := context.WithoutCancel(r.Context())
+	outcomes := make([]enrich.PairOutcome, len(matches))
+	var wg sync.WaitGroup
+	for i := range matches {
+		link := &matches[i]
+		if !supported[link.Provider] {
+			continue
+		}
+		// RefreshPair consults a dismissal only for an unlinked pair, since a click
+		// overrides it. Nobody clicked here, so the verdict stands even over a link.
+		dismissed, err := h.repo.EnrichmentDismissed(ctx, entityType, id, link.Provider)
+		if err != nil {
+			h.log.Warn("refresh-stale dismissal lookup failed", "provider", link.Provider, "err", err)
+			continue
+		}
+		if dismissed {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			outcomes[i] = h.enrich.RefreshPair(ctx, entityType, id, link.Provider, enrich.Hint{}, link, opts)
+		}()
+	}
+	wg.Wait()
+	for _, out := range outcomes {
+		switch out.Status {
+		case enrich.PairRefreshed:
+			refreshed = append(refreshed, out.Provider)
+		case enrich.PairFailed:
+			h.log.Warn("refresh-stale provider step failed", "provider", out.Provider, "err", out.Err)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"refreshed": refreshed})
+}
+
 // refreshOneProvider renders one provider's RefreshPair outcome (F66 RD1: the step
 // itself lives in enrich.Service so the sweep runs the identical routing). skip=true
 // means the provider is left out of the response entirely (a dismissed, unlinked

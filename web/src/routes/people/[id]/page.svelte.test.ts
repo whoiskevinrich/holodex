@@ -14,6 +14,7 @@ const { api, activity } = vi.hoisted(() => ({
 		listMedia: vi.fn(),
 		listFilms: vi.fn(),
 		enrichSources: vi.fn(),
+		enrichRefreshStale: vi.fn<(id: number) => Promise<{ refreshed: string[] }>>(),
 		search: vi.fn(),
 		addPersonTag: vi.fn(),
 		removePersonTag: vi.fn()
@@ -24,7 +25,16 @@ vi.mock('#lib/api.ts', async (importOriginal) => ({
 	...(await importOriginal<typeof import('#lib/api.ts')>()),
 	api
 }));
-vi.mock('#lib/activity.svelte.ts', () => ({ activity }));
+vi.mock('#lib/activity.svelte.ts', async () => {
+	// Reactive, so a test can turn Owner view on and off under a mounted page.
+	const { SvelteMap } = await import('svelte/reactivity');
+	const owner = new SvelteMap([['on', activity.effectiveOwner]]);
+	Object.defineProperty(activity, 'effectiveOwner', {
+		get: () => owner.get('on'),
+		set: (v: boolean) => owner.set('on', v)
+	});
+	return { activity };
+});
 vi.mock('$app/state', async () => {
 	const { SvelteMap } = await import('svelte/reactivity');
 	const params = new SvelteMap([['id', '1']]);
@@ -55,6 +65,8 @@ beforeEach(() => {
 	api.listMedia.mockResolvedValue({ items: [], total: 0 });
 	api.listFilms.mockResolvedValue({ items: [], total: 0 });
 	api.enrichSources.mockResolvedValue({ sources: [] });
+	api.enrichRefreshStale.mockReset();
+	api.enrichRefreshStale.mockResolvedValue({ refreshed: [] });
 	api.search.mockResolvedValue({ tags: [] });
 });
 
@@ -162,5 +174,122 @@ describe('/people/[id] tags (F97)', () => {
 		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
 		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toBeInTheDocument();
 		await expect.element(screen.getByRole('button', { name: 'Show 2 more tags' })).toBeInTheDocument();
+	});
+});
+
+describe('/people/[id] refresh on open (F22.6c)', () => {
+	const withBio = (id: number, text: string) => detail(id, [], [{ ...bio, values: [text] }]);
+	const settle = () => new Promise((r) => setTimeout(r, 50));
+	const deferred = <T,>() => {
+		let resolve!: (v: T) => void;
+		const promise = new Promise<T>((r) => (resolve = r));
+		return { promise, resolve };
+	};
+
+	it('shows the saved data first, then updates it in place, once', async () => {
+		activity.effectiveOwner = true;
+		const refresh = deferred<{ refreshed: string[] }>();
+		api.getPerson.mockResolvedValueOnce(withBio(1, 'Saved bio.')).mockResolvedValue(withBio(1, 'New bio.'));
+		api.enrichRefreshStale.mockReturnValue(refresh.promise);
+		const screen = await render(Page);
+		await expect.element(screen.getByText('Saved bio.')).toBeInTheDocument();
+		await vi.waitFor(() => expect(api.enrichRefreshStale).toHaveBeenCalledWith(1));
+		refresh.resolve({ refreshed: ['provider-1'] });
+		await expect.element(screen.getByText('New bio.')).toBeInTheDocument();
+		await settle();
+		expect(api.enrichRefreshStale).toHaveBeenCalledTimes(1);
+		expect(api.getPerson).toHaveBeenCalledTimes(2);
+		expect(api.listMedia).toHaveBeenCalledTimes(1);
+	});
+
+	it('re-reads nothing when nothing was refreshed', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(detail(1));
+		await render(Page);
+		await vi.waitFor(() => expect(api.enrichRefreshStale).toHaveBeenCalledTimes(1));
+		await settle();
+		expect(api.getPerson).toHaveBeenCalledTimes(1);
+	});
+
+	it('never asks for a visitor, and asks once however often Owner view is toggled', async () => {
+		api.getPerson.mockResolvedValue(detail(1));
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('heading', { name: 'Person 1' })).toBeInTheDocument();
+		await settle();
+		expect(api.enrichRefreshStale).not.toHaveBeenCalled();
+		for (const on of [true, false, true]) {
+			activity.effectiveOwner = on;
+			await settle();
+		}
+		expect(api.enrichRefreshStale).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the saved data and shows no error when it fails', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValue(withBio(1, 'Saved bio.'));
+		api.enrichRefreshStale.mockRejectedValue(new Error('provider exploded'));
+		const screen = await render(Page);
+		await vi.waitFor(() => expect(api.enrichRefreshStale).toHaveBeenCalledTimes(1));
+		await settle();
+		await expect.element(screen.getByText('Saved bio.')).toBeInTheDocument();
+		await expect.element(screen.getByText(/provider exploded/)).not.toBeInTheDocument();
+		expect(screen.container.querySelector('[role="alert"]')).toBeNull();
+		expect(api.enrichRefreshStale).toHaveBeenCalledTimes(1);
+	});
+
+	it("drops a refresh that finishes on another person's page, and asks again on return", async () => {
+		activity.effectiveOwner = true;
+		const first = deferred<{ refreshed: string[] }>();
+		api.getPerson.mockImplementation(async (id) => detail(id));
+		api.enrichRefreshStale.mockReturnValueOnce(first.promise);
+		const screen = await render(Page);
+		await vi.waitFor(() => expect(api.enrichRefreshStale).toHaveBeenCalledWith(1));
+		params.set('id', '2');
+		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
+		await vi.waitFor(() => expect(api.enrichRefreshStale).toHaveBeenLastCalledWith(2));
+		first.resolve({ refreshed: ['provider-1'] });
+		await settle();
+		expect(api.getPerson.mock.calls).toEqual([[1], [2]]);
+		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
+		params.set('id', '1');
+		await vi.waitFor(() => expect(api.enrichRefreshStale.mock.calls).toEqual([[1], [2], [1]]));
+	});
+
+	it("doesn't put back older values when an owner's change is re-read first", async () => {
+		activity.effectiveOwner = true;
+		const stale = deferred<PersonDetailResponse>();
+		api.getPerson
+			.mockResolvedValueOnce(detail(1, tags(2)))
+			.mockReturnValueOnce(stale.promise)
+			.mockResolvedValue(detail(1, tags(1)));
+		api.enrichRefreshStale.mockResolvedValue({ refreshed: ['provider-1'] });
+		api.removePersonTag.mockResolvedValue({});
+		const screen = await render(Page);
+		await vi.waitFor(() => expect(api.getPerson).toHaveBeenCalledTimes(2));
+		await screen.getByRole('button', { name: 'Remove tag tag 2' }).click();
+		await expect.element(screen.getByRole('link', { name: 'tag 2' })).not.toBeInTheDocument();
+		stale.resolve(detail(1, tags(2)));
+		await settle();
+		await expect.element(screen.getByRole('link', { name: 'tag 2' })).not.toBeInTheDocument();
+	});
+
+	it("still shows an owner's change when the refresh's later re-read fails", async () => {
+		activity.effectiveOwner = true;
+		const refresh = deferred<{ refreshed: string[] }>();
+		const edited = deferred<PersonDetailResponse>();
+		api.getPerson
+			.mockResolvedValueOnce(detail(1, tags(2)))
+			.mockReturnValueOnce(edited.promise)
+			.mockRejectedValue(new Error('offline'));
+		api.enrichRefreshStale.mockReturnValue(refresh.promise);
+		api.removePersonTag.mockResolvedValue({});
+		const screen = await render(Page);
+		await screen.getByRole('button', { name: 'Remove tag tag 2' }).click();
+		await vi.waitFor(() => expect(api.getPerson).toHaveBeenCalledTimes(2));
+		refresh.resolve({ refreshed: ['provider-1'] });
+		await vi.waitFor(() => expect(api.getPerson).toHaveBeenCalledTimes(3));
+		await settle();
+		edited.resolve(detail(1, tags(1)));
+		await expect.element(screen.getByRole('link', { name: 'tag 2' })).not.toBeInTheDocument();
 	});
 });

@@ -61,8 +61,10 @@ a change to F47/ADR-066, not to this spec.
   path; the trigger is a third button. Deferred to P2 to keep this to the ask — the `{kind}` route
   parameter is left open so films is a follow-up, not a redesign.
 - **Scheduled / automatic sweeps** (nightly, on provider reload, on startup). Every sweep is a click.
-  F22's "strictly on-demand: nothing is fetched without an explicit click" posture stands; a sweep is
-  one explicit click for many fetches, not zero clicks.
+  F22's on-demand rule stands; a sweep is one explicit click for many fetches, not zero clicks. The one
+  exception to that rule isn't a sweep: opening a person's page refreshes their linked providers after
+  30 days ([F22.6c](metadata-plugins.md#f226--on-demand-only)). It has its own window and doesn't change
+  the 24 h skip here.
 - **Resume after restart.** The job dies with the process (server-lifetime context, as Extract all).
   The 24 h skip makes re-running cheap; that is the resume story.
 - **Whole-batch revert of auto-applied links.** Each link the sweep creates is revertable through the

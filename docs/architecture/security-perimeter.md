@@ -84,7 +84,11 @@ core never builds a request URL from provider or file data.
   ([metadata-providers.md](metadata-providers.md#unit-separator-between-stored-multi-values)). Core holds no upstream API keys and never
   serializes a `base_url` to the client.
 - **Enrichment is on demand only.** Every enrich route sits behind the owner gate and there is no
-  enrichment scheduler, so provider egress only ever happens because the owner asked.
+  enrichment scheduler, so provider egress only ever follows an owner action. One action isn't a
+  click on an enrich control: opening a person's page can refresh providers already linked to them
+  ([F22.6c](../specs/metadata-plugins.md#f226--on-demand-only)). It's a separate owner-gated `POST`
+  that the page sends. Reading a person (`GET`) never calls a provider, so with an owner token set, a
+  crawler, a prefetch or a visitor can't cause egress.
 
 Decided in [`90b3b4a0`](https://github.com/whoiskevinrich/holodex/commit/90b3b4a0).
 

@@ -60,7 +60,8 @@ files it mirrors, with no owner-visible remedy.
   a separate, heavier feature. *(Why: a forced full re-read can re-`exiftool`/`ffprobe` thousands
   of files and hammer disk; scope it on its own merits later — see Future Considerations.)*
 - **Automatic / scheduled staleness refresh.** No crawler, no "re-enrich everything nightly,"
-  no upstream-change polling. Refresh is **always an explicit owner click**, preserving the
+  no upstream-change polling. For the items this spec covers, refresh is **always an explicit owner click** (a
+  person's page is the exception, [F22.6c](metadata-plugins.md#f226--on-demand-only)), preserving the
   on-demand ethos of [ADR-033](../architecture/archive/ADR-033-metadata-source-plugins.md). *(Why: the
   whole enrichment design is deliberately pull-only; a scheduler is a different posture.)*
 - **A new enrichment identity flow.** Refresh re-fetches only providers the item is **already

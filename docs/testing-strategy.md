@@ -284,7 +284,7 @@ assert.JSONEq(t, string(want), string(got))
 - **Gate is real and loud**: an owner-only route is unreachable without the token when `ADMIN_TOKEN` is set; when unset on a non-loopback bind, the server warns and flags it (never a silent open control surface).
 - **Related never includes self**: `GET /media/{id}/related` must never return the current item in `person.items` or `tag.items` — the exclusion holds even when the item is the *only* sibling (→ empty `items:[]`, not itself). Selection (which person/tag is keyed) is fully deterministic; only the item *draw* is random, so tests pin the chosen key + membership and tolerate any order.
 - **Enrichment never overwrites the file**: file-extracted first-class fields (title/people/tags/date) survive a re-scan even after a provider enriched the same canonical field, unless the owner explicitly ordered the provider ahead of `file:` (ADR-033 F22.3c). Shadow data is additive.
-- **No outbound call without intent**: no provider HTTP request is issued except as a direct result of an owner-initiated enrich/resolve (no scheduler, no enrich-on-scan). Asserted by a fake provider whose call-count stays zero across a scan pass.
+- **No outbound call without intent**: no provider HTTP request is issued except as a direct result of an owner-initiated enrich/resolve, or of the owner opening a person's page (§60) (no scheduler, no enrich-on-scan, never from a `GET`). Asserted by a fake provider whose call-count stays zero across a scan pass.
 - **Soft-delete is orthogonal to disk presence** (F24/ADR-037): a soft-deleted item stays hidden across a re-scan of its still-present file — `deleted_at` is never cleared by the scanner, and the #26 reactivation fast-path can never resurrect it. The delete is undone only by an explicit `Restore`.
 - **Disk and DB never desync on purge** (F24.8): a failed file unlink must leave the row soft-deleted (retried next sweep) — never a deleted row with a surviving file, nor a removed file with a live row. A *missing* file is the desired end state and finishes the row delete.
 - **Enrichment can't be an SSRF vector**: core only ever connects to an allowlisted provider `base_url`; a `/resolve`/`/enrich` response cannot redirect it to another host, and no upstream API key is ever serialized into config dumps, logs, or the read-model.
@@ -8196,3 +8196,36 @@ Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-7;
    Pick the second provider's studio and Write; the history names that provider.
 3. `[agent]` Desktop and phone width beside the mockup.
 4. `[human]` On the real library, open a newly matched video and press Write.
+
+## 60. Refresh a person's old provider data on open (F22.6c, HOLODEX-698)
+
+Spec [metadata-plugins.md](specs/metadata-plugins.md) F22.6c. Risks, highest first:
+
+1. Provider calls nobody asked for: a fresh, unlinked or dismissed provider, a visitor, or a loop through
+   the page's own reload.
+2. One person's values land on another person's page.
+3. A failure hides or replaces the saved data, or shows an error the owner didn't cause.
+4. Leaving the page cuts a refresh short, so the call is spent but the pictures are missing for 30 days.
+5. The refresh undoes something the owner does while it runs, or passes for a change of theirs.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| B1 | `internal/enrich` `TestRefreshPairStaleAfter` | A 29-day-old link is skipped and a 31-day-old one refreshed; the default window is still 24 h | risk 1 |
+| B2 | `internal/api` `TestEnrichRefreshStale_WhoIsCalled` | Fresh, unlinked, dismissed, and linked then dismissed: no call. Stale: one fetch and no search. Again: no call | risk 1 |
+| B3 | `internal/api` `TestEnrichRefreshStale_OwnerOnly` | No token is refused with no call; reading the person never calls; studios, films and videos have no such route | risk 1 |
+| B4 | `internal/api` `TestEnrichRefreshStale_FailureKeepsData` | A failing and a paused provider both answer 200, keep the saved values and stay due | risk 3 |
+| B5 | `internal/api` `TestEnrichRefreshStale_SurvivesLeaving` | The request is dropped mid-fetch; the values are still stored | risk 4 |
+| B6 | `internal/api` `TestEnrichRefreshStale_OwnerChangeWins` | The link is cleared, or matched to another record, mid-fetch: nothing is stored | risk 5 |
+| W0 | `api.test.ts` "enrichRefreshStale" | Lists go stale only when something refreshed; a lapsed sign-in owes no unsaved change | risk 5 |
+| W1 | `people/[id]/page.svelte.test.ts` "refresh on open" | One attempt per open, after the saved data shows, and none from the reload or toggling Owner view; none for a visitor; nothing re-read when nothing was refreshed | risk 1 |
+| W2 | same | A failure shows no error and keeps the values | risk 3 |
+| W3 | same | A result for person 1 that lands on person 2's page is dropped; coming back to person 1 tries again | risk 2 |
+| W4 | same | The refresh's re-read and an owner's overlap: older values never replace newer, and the owner's still shows if the later one fails | risk 5 |
+
+### 60.1 Mutation checks
+
+- Drop the `StaleAfter` override → B1 and B2 fail.
+- Drop the dismissal check → B2's linked-then-dismissed case fails.
+- Use the request's own context → B5 fails.
+- Drop the re-check of the link after the fetch → B6 fails.
+- Drop the page's per-open guard → W1 fails.
