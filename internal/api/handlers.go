@@ -533,6 +533,8 @@ func (h *Handlers) Mount(r chi.Router) {
 		h.mountVideoTags(r)
 		// Person tags — owner-gated attach/detach (F97).
 		h.mountPersonTags(r)
+		// Similar people — owner-gated link/unlink (F99).
+		h.mountSimilarPeople(r)
 		// Tag Categories — CRUD + member-tag assign/unassign (HOLODEX-240, ADR-078).
 		h.mountCategoryMutations(r)
 		h.mountPlaylistMutations(r)
@@ -1575,8 +1577,15 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 	if linksErr != nil {
 		h.log.Warn("external links for person detail", "id", id, "err", linksErr)
 	}
+	// F99: the people linked as similar, as the People list shows them.
+	similar, err := h.repo.SimilarPeople(r.Context(), id)
+	if err != nil {
+		h.fail(w, "get similar people", err)
+		return
+	}
 	body := map[string]any{
-		"person": p,
+		"person":         p,
+		"similar_people": similar,
 		// F37 (P0-2): the unified resolver payload — record vocabulary, no
 		// in_sync. It supersedes the raw F22 enriched[] block, retired here.
 		"resolved":       resolved,

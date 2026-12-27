@@ -1363,6 +1363,8 @@ type NamedListFilter struct {
 	// Expr is the People list's tag query (F87 P0-16), a canonical query.ParsePeople tree;
 	// nil for none. People only.
 	Expr query.Node
+	// SimilarTo keeps the people linked to this one as similar (F99); 0 for any. People only.
+	SimilarTo int64
 	// Seed fixes the "random" sort's shuffle (ADR-045), so pages tile.
 	Seed int64
 	// Limit pages the read (F80); zero reads every row. Offset skips rows.
@@ -1403,6 +1405,10 @@ func (f NamedListFilter) build(entityType, idCol string, declared []string) (str
 	if f.TagID != 0 {
 		clause, a := personTagClause(&query.Cond{Field: query.FieldTag, ID: f.TagID}, idCol)
 		clauses, args = append(clauses, clause), append(args, a...)
+	}
+	if f.SimilarTo != 0 {
+		clauses = append(clauses, idCol+" IN (SELECT similar_id FROM similar_people WHERE person_id = ?)")
+		args = append(args, f.SimilarTo)
 	}
 	if f.Expr != nil {
 		clause, a := compileEnv{personCol: idCol}.expr(f.Expr)

@@ -34,6 +34,7 @@ var orphanAuthoredSQL = map[string]string{
 		OR EXISTS(SELECT 1 FROM person_image_suppressions WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM film_people_roles WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM person_tags WHERE person_id = e.id)
+		OR EXISTS(SELECT 1 FROM similar_people WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM field_source_decisions WHERE entity_type = 'person' AND entity_id = e.id)
 		OR EXISTS(SELECT 1 FROM metadata_curation WHERE entity_type = 'person' AND entity_id = e.id)`,
 	model.EnrichEntityStudio: `

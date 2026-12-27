@@ -8196,3 +8196,24 @@ Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-7;
    Pick the second provider's studio and Write; the history names that provider.
 3. `[agent]` Desktop and phone width beside the mockup.
 4. `[human]` On the real library, open a newly matched video and press Write.
+
+## 60. Similar people (F99, HOLODEX-696)
+
+Spec [similar-people.md](specs/similar-people.md); storage in
+[entity-relationships.md](architecture/entity-relationships.md). Risks, highest first:
+
+1. A link is lost: a merge, the 30-day cleanup, a rescan or a rename drops it.
+2. A link shows on one page only, because one of its two rows is missing.
+3. A visitor changes a link, or sees a person the People list hides.
+4. Linking changes a search, a count or a completeness score.
+
+### 60.1 Server (`go test ./...`)
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| S1 | `internal/db` `TestMigration0085SimilarPeople` | Self-link, repeated row and unknown person refused; rows go with a person; down leaves nothing and up runs again | P0-6, risk 1 |
+| S2 | `internal/repo` `TestSimilarPeople_LinkAndUnlink` | Both directions, twice from either end, no chaining, self-link, missing person, removal from the other end, an empty list that is not nil | P0-1, P0-2, P0-3, risk 2 |
+| S3 | `internal/repo` `TestSimilarPeople_ShownNameSetsOrder`, `_HiddenPersonKeptAndReturns` | Order by shown name ignoring case; a hidden person is left out, their link kept | P0-4, risk 3 |
+| S4 | `internal/repo` `TestSimilarPeople_RescanAndRenameKeepThem`, `_Merge`, `_SweepAndDelete` | A rescan and a rename; a merge with shared links and the two linked to each other; the cleanup; a delete. Only a merge and the cleanup delete a person, and a provider refresh is neither, so it has no case | P0-6, risks 1, 2 |
+| S5 | `internal/api` `TestSimilarPeopleEndpoints` | Each status, a visitor refused, the visitor read, hidden people for everyone, the entry shape | P0-1 to P0-5, risk 3 |
+| S6 | `internal/api` `TestSimilarPeopleChangeNothingElse` | Search, a person's videos, the People list by count and by completeness, and both details, before linking, linked and unlinked | P0-7, risk 4 |

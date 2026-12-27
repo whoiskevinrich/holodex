@@ -70,8 +70,10 @@ var entityIdentityByType = map[string]entityIdentity{
 		// there.
 		moveAssocSQL: `INSERT OR IGNORE INTO video_people (video_id, person_id, role)
 			SELECT video_id, ?, role FROM video_people WHERE person_id = ?`,
-		// A tag both people have stays once: the loser's row cascades away (F97).
-		idMoves: []idMove{{"person_tags", "person_id", false}},
+		// A tag both people have stays once: the loser's row cascades away (F97). A similar
+		// link moves from both ends (F99); one the survivor already has, or the one between
+		// the two (the table's CHECK), is skipped and cascades away.
+		idMoves: []idMove{{"person_tags", "person_id", false}, {"similar_people", "person_id", false}, {"similar_people", "similar_id", false}},
 	},
 	model.EnrichEntityStudio: {
 		table: "studios", assoc: "video_studios", assocFK: "studio_id",
