@@ -4,6 +4,10 @@ key: HOLODEX-696
 status: in-progress
 profile: full
 depends-on: []
+approved:
+  design:
+    on: 2026-12-26
+    at: b962e51a
 release_note: You can now link similar people, and each person's page shows a row of the people similar to them.
 ---
 
@@ -27,7 +31,7 @@ The owner links people who are alike. Done when a link made on one person's page
 
 - [x] spec `write-spec` → `docs/specs/similar-people.md` (F99)
 - [x] architecture `architecture` → `docs/architecture/entity-relationships.md`, "A link between similar people is stored as two mirrored rows"
-- [/] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, waiting on the owner's sign-off
+- [x] design `design-handoff` → `docs/design/similar-people-handoff.md` + SVG, approved by the owner 2026-12-26
 - [ ] backend
 - [ ] frontend
 - [ ] testing `testing-strategy`
@@ -35,11 +39,10 @@ The owner links people who are alike. Done when a link made on one person's page
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] owner approves the design, then record the sign-off here and in the handoff's status — `docs/design/similar-people-handoff.md`
-2. [ ] [—] `/implement` once the owner approves the design
+1. [ ] [—] Run `/implement` when the owner says to build, then start with the storage and API — `docs/architecture/entity-relationships.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
 - skills: write-spec, handoff, design-handoff, architecture
-- handoff: Every design question is settled (the section goes above the videos) and pushed; no code exists. Next, get the owner's explicit approval of the design, then `/implement`.
+- handoff: Spec, architecture and design are done and the owner approved the design; no code exists. Next, `/implement` when the owner says to build.
