@@ -37,6 +37,42 @@ The owner links people who are alike. Done when a link made on one person's page
 - [ ] testing `testing-strategy`
 - [ ] security `security-review`
 
+## Build plan — two slices, one after the other, one PR
+
+This session coordinates. Each slice is a child session on its own branch, cut from this branch and merged
+back into it. The coordinator alone edits this worklog, pushes, and owns the PR and Jira.
+
+**Contract between the slices**
+
+- `GET /people/{id}` gains a top-level `similar_people`: an array, never null, in the order shown (by
+  displayed name, ignoring case). Each entry has the fields of an entry in `GET /tags/{id}`'s `people`. People
+  the People list hides are left out for everyone.
+- `POST /people/{id}/similar` with `{"person_id": n}` → 200 `{"similar_people": [...]}`, the updated list.
+  Linking twice is a 200 that changes nothing. 400 for a missing id or the person themselves; 404 if either
+  person doesn't exist.
+- `DELETE /people/{id}/similar/{similarID}` → 200 `{"similar_people": [...]}`; 404 if they aren't linked.
+- Both writes are owner-only, like the person tag routes.
+
+**Slice 1: storage and server.** Status: not started
+
+- Read: the spec's P0-1 to P0-7, `entity-relationships.md` "A link between similar people…", the contract.
+- Owns: `internal/**` (next free migration, `internal/repo/similar_people.go`, `internal/api/similar_people.go`,
+  the person `idMoves`, `orphanAuthoredSQL`, the person detail response), and a new section in `docs/testing-strategy.md`.
+- Done when: `go build ./...`, `go vet ./...` and `go test ./...` pass. Tests cover both directions, linking
+  twice, self-link, a missing person, visitor refusal, hidden people, merge (shared links, and the two linked to
+  each other), the 30-day cleanup, delete, migration up and down, and P0-7.
+
+**Slice 2: the person page.** Depends on slice 1. Status: not started
+
+- Read: `similar-people-handoff.md` and its SVG, the spec's P0-1 to P0-5, the contract.
+- Owns: `web/src/**` (`PeopleGrid`, the new `SimilarPeoplePicker`, the person page, `api.ts`, `types.ts`,
+  the entity folder's `CLAUDE.md`), and the web part of slice 1's testing section.
+- Done when: the web checks and tests pass. The page is checked in the browser as owner and visitor, at desktop
+  and phone widths, in every state in the handoff. Video, film and tag pages draw their people as before.
+
+**Then, here:** the full checks on the combined branch, a code review and `/security-review` in subagents, and the
+built page beside the approved mockup for the owner. Merging to `main` stays the owner's decision.
+
 ## Up next — ordered (position = priority)
 
 1. [ ] [—] Run `/implement` when the owner says to build, then start with the storage and API — `docs/architecture/entity-relationships.md`
@@ -44,5 +80,5 @@ The owner links people who are alike. Done when a link made on one person's page
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-26 · ticket and spec
-- skills: write-spec, handoff, design-handoff, architecture
+- skills: write-spec, handoff, design-handoff, architecture, coordinate, implement
 - handoff: Spec, architecture and design are done and the owner approved the design; no code exists. Next, `/implement` when the owner says to build.
