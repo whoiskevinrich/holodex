@@ -23,7 +23,8 @@ fields as their own group, and gives each question its own word:
 
 ## A. Write metadata to file dialog (`writeback/WritebackFormDialog.svelte`)
 
-Rows and choosers are unchanged; only the grouping and captions change. Three groups, in this order,
+Row statuses and the footer are now in [writeback-one-pick-handoff.md](writeback-one-pick-handoff.md),
+which replaced the gutter glyphs named below. Only the grouping and captions change here. Three groups, in this order,
 each shown only when it has rows:
 
 | Group | Caption | Holds | Gutter glyphs it can show |

@@ -17,6 +17,9 @@ needed its own click on a choice that was already highlighted.
 
 ## A. The row
 
+> The gutter icon, the source name in the header and the footer wording are superseded by
+> [writeback-one-pick-handoff.md](writeback-one-pick-handoff.md) (HOLODEX-699). The rest holds.
+
 | Part | Picked for the owner | Compared with today |
 |---|---|---|
 | Group | **To write**, after the rows the owner decided earlier | was Other values on offer |

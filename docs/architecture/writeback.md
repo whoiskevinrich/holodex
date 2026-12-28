@@ -116,7 +116,8 @@ job id. Workers run on the application-lifetime context, so no client action can
 - Each job records a `kind=writeback` job run ([observability-and-jobs.md](observability-and-jobs.md)).
 - The payload is data: the worker re-validates every tag name it acts on, whatever the API checked.
 - **Entry points.** A decision PUT/DELETE (`/media/{id}/fields/{canonical}/decision`) changes what
-  resolves, never the file. Jobs come only from `POST /media/{id}/writeback`, revert, tag sync
+  resolves, never the file. Jobs come only from `POST /media/{id}/writeback` (which can also carry
+  `decisions`, stored in the same transaction as the job row), revert, tag sync
   (`/tags/{id}/writeback/sync`, `/tags/writeback/sync`; W recomputed per video, videos deduplicated
   across tags), merge propagation, extraction resolve, and the film-studio cascade (decide, then
   enqueue in the same request). Setting a tag's writeback flag never enqueues. `rename` rows have

@@ -8268,3 +8268,29 @@ Spec [similar-people.md](specs/similar-people.md); storage in
 2. `[agent]` A video, a film and a tag with more than 24 people draw their people as before.
 3. `[human]` On the real library, link a few people from one page and open one of them: the row reads
    well above the videos.
+
+## 62. One pick decides and selects (F36 P1-8, HOLODEX-699)
+
+Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-8;
+[handoff](design/writeback-one-pick-handoff.md). Risks, highest first:
+
+1. Some choices are saved and others aren't, or choices are saved with no write queued.
+2. A field the owner never chose is saved or written.
+3. A row says one thing and Write does another.
+4. A row with nothing chosen can't be reached by keyboard.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| S1 | `internal/api` `TestWritebackDecisions_SavedWithTheJob` | Decisions and the job land together; decisions alone queue nothing; a clear decided in the same request is written | P1-8, risk 1 |
+| S2 | `internal/api` `TestWritebackDecisions_RefusedAsAWhole` | An unknown field, an unmatched provider, a repeated field, a blank Custom value and a bad write entry each leave every decision and the queue untouched | risk 1 |
+| S3 | `internal/api` `TestWritebackDecisions_CollisionSavesNothing` | A title, a studio, and a title and studio that collide only together: 409, nothing saved or queued | risk 1 |
+| W1 | `writebackCockpit.test.ts` `rowStatus` | Every status in the handoff's table | risk 3 |
+| W2 | `WritebackFormDialog.svelte.test.ts` | Nothing chosen on open for chips, stacked rows and tiles; one click, then one request with both halves; keeping the file's value; the footer wording; an untouched row is never sent; a failure keeps the picks; the first choice takes focus | risks 1 to 4 |
+
+### 62.1 QA
+
+1. `[agent]` On a real MP4: pick a provider's title, keep the file's studio, press Write. Read the file
+   with exiftool and the saved decisions, then reopen the dialog: both rows read "On file".
+2. `[agent]` Desktop and phone width beside the mockup.
+3. `[human]` On the real library, open a video with fields to decide. It is clear at a glance which
+   fields you've chosen and which will change the file.
