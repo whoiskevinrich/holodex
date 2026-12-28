@@ -4,6 +4,10 @@ status: in-progress
 profile: feature
 depends-on: []
 release_note: In the Write to file dialog, a filled choice now always means you picked it, each field says in words what Write will do, and Write saves your choices and starts the file write together.
+approved:
+  design:
+    on: 2026-12-28
+    at: 0c7fa0f1
 ---
 
 # HOLODEX-699 · One pick decides and selects
@@ -31,7 +35,7 @@ nothing.
 
 ### 2026-12-28 · design and build
 - skills: design-critique, holodex-jira, design-handoff, implement
-- handoff: The design is approved; the build is next.
+- handoff: Crossed into build; the design is signed off at 0c7fa0f1. Start at item 1 of Up next.
 
 ## Dropped — newest first (the reason is the point)
 
