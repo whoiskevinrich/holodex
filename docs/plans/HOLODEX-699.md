@@ -23,19 +23,19 @@ nothing.
 
 - [x] spec `write-spec` → `docs/specs/**` — F36 P1-8
 - [x] design `design-handoff` → `docs/design/**` — handoff and mockup; the owner chose option A (saved on Write) over option B (saved on each click) on 2026-12-28
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy` — §62
+- [x] backend → `{cmd,internal,providers}/**` — decisions and the queue row in one transaction, after the duplicate check
+- [/] frontend → `web/src/**` — built and checked on a real MP4; waits on the owner's comparison with the mockup
+- [x] testing `testing-strategy` — §62
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Build the server step, then the dialog
+1. [ ] [frontend] Owner compares the built dialog with the approved mockup, then mark the PR ready — `docs/design/writeback-one-pick-mockup.svg`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-28 · design and build
-- skills: design-critique, holodex-jira, design-handoff, implement
-- handoff: Crossed into build; the design is signed off at 0c7fa0f1. Start at item 1 of Up next.
+- skills: design-critique, holodex-jira, design-handoff, implement, code-review, handoff
+- handoff: Built, reviewed and checked on a real MP4, on draft PR 671. Next: the owner compares the dialog with the mockup and confirms the reworded empty-group line; then settle frontend and mark the PR ready.
 
 ## Dropped — newest first (the reason is the point)
 
