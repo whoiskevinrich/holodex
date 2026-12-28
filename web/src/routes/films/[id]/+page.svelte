@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
-	import { api, collisionMessage } from '#lib/api.ts';
+	import { api } from '#lib/api.ts';
 	import { exitAfterRemoval } from '#lib/listState.ts';
 	import { dismissable } from '#lib/actions/dismissable.ts';
 	import {
@@ -1152,13 +1152,6 @@
 		videoId={writebackVideoId}
 		filePath={writebackFilePath}
 		writeback={api.writebackMedia}
-		decide={async (canonical, source, manualValue) => {
-			const res = await api.setFieldDecision(writebackVideoId as number, canonical, {
-				source,
-				...(source === 'manual' ? { manual_value: manualValue ?? '' } : {})
-			});
-			if (res.conflict) throw new Error(collisionMessage(canonical, manualValue, res.conflict));
-		}}
 		onclose={() => (writebackVideoId = null)}
 		onenqueued={() => {
 			writebackVideoId = null;

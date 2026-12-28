@@ -103,6 +103,27 @@ func (r *Repo) FindStudioCollision(ctx context.Context, videoID int64, proposedS
 	return collision, nil
 }
 
+// FindTitleStudioCollision is FindTitleCollision and FindStudioCollision for one request that
+// changes both (HOLODEX-699): only the pair the video ends up with can collide.
+func (r *Repo) FindTitleStudioCollision(ctx context.Context, videoID int64, proposedTitle string, proposedStudioNames []string, partOf PartLookup) (*VideoCollision, error) {
+	recordedAt, err := r.recordedAtOf(ctx, videoID)
+	if err != nil {
+		return nil, fmt.Errorf("find title and studio collision: source video: %w", err)
+	}
+	peopleKey, err := r.linkedIDKey(ctx,
+		`SELECT person_id FROM video_people WHERE video_id = ? ORDER BY person_id`, videoID)
+	if err != nil {
+		return nil, fmt.Errorf("find title and studio collision: people: %w", err)
+	}
+	collision, err := r.scanCollisionCandidates(ctx, videoID, proposedTitle, recordedAt, peopleKey, normalizedNameKey(proposedStudioNames), partOf,
+		idKeyOf(r, `SELECT person_id FROM video_people WHERE video_id = ? ORDER BY person_id`),
+		nameKeyOf(r, `SELECT s.name FROM video_studios vs JOIN studios s ON s.id = vs.studio_id WHERE vs.video_id = ?`))
+	if err != nil {
+		return nil, fmt.Errorf("find title and studio collision: %w", err)
+	}
+	return collision, nil
+}
+
 // FindPeopleCollision reports whether adding/removing a person to reach
 // proposedPersonNames would produce a composite-key collision {title, people, date,
 // studio} against another active video. Title, date, and studio are read from

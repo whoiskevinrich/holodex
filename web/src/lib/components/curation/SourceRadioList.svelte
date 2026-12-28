@@ -35,7 +35,7 @@
 		baselinePlaceholder?: string;
 		// Fires after every staged change (radio pick, Custom focus, Custom edit).
 		onstage?: () => void;
-		// The id of text that describes the group (the dialog's "picked for you").
+		// The id of text that describes the group (the dialog's row status and "picked for you").
 		describedby?: string;
 	} = $props();
 
@@ -44,7 +44,7 @@
 	const name = $derived(`source-edit-${field.canonical}`);
 
 	// onclick as well as onchange: clicking the ALREADY-checked radio fires no change event,
-	// but that click is how the owner confirms an RD6 pending pick in the writeback dialog.
+	// but that click still counts as the owner's own pick in the writeback dialog.
 	function setStaged(key: string) {
 		stagedKey = key;
 		onstage?.();

@@ -19,7 +19,6 @@
 	let {
 		field,
 		chips,
-		selection,
 		stagedKey = $bindable(),
 		stagedCustomValue = $bindable(''),
 		disabled = false,
@@ -30,9 +29,7 @@
 	}: {
 		field: ResolvedField;
 		chips: SourceChip[];
-		// resolveSelection(field, chips) — the committed key + whether it is an RD6 implicit
-		// winner, so the pending chip renders with the dashed ring while it is the staged one.
-		selection: { key: string; pending: boolean };
+		// null: nothing chosen yet, so no chip is checked and Tab lands on the first one.
 		stagedKey: string | null;
 		stagedCustomValue?: string;
 		disabled?: boolean;
@@ -42,16 +39,19 @@
 		// field whose file tag is written but never read back (ADR-093), so the chip never
 		// claims the file is empty when it is merely unknown.
 		baselinePlaceholder?: string;
-		// Fires after every staged change (chip, arrow key, committed Custom draft) so an
+		// Fires after every staged change (chip, arrow key, typing in Custom) so an
 		// embedding row can react — the dialog promotes a matching row to will-write here.
 		onstage?: () => void;
-		// The id of text that describes the group (the dialog's "picked for you").
+		// The id of text that describes the group (the dialog's row status and "picked for you").
 		describedby?: string;
 	} = $props();
 
 	let editing = $state(false); // Custom inline input open
 	let draft = $state('');
+	// The pick to put back when the Custom input is cancelled or left empty.
+	let before: { key: string | null; value: string } = { key: null, value: '' };
 	let groupEl = $state<HTMLElement | null>(null);
+	const tabKey = $derived(chips.some((c) => c.key === stagedKey) ? stagedKey : chips[0]?.key);
 
 	function focusChip(key: string) {
 		groupEl?.querySelector<HTMLElement>(`[data-seg="${key}"]`)?.focus();
@@ -63,7 +63,7 @@
 	}
 
 	// Stage a chip now (click / Space / Enter) — never commits. The Custom chip opens the
-	// inline input instead; its own commit (Enter/blur) stages the typed literal.
+	// inline input instead; what is typed there is staged as it is typed.
 	function stage(chip: SourceChip) {
 		if (disabled) return;
 		if (chip.key === 'custom') {
@@ -75,17 +75,27 @@
 
 	function startCustom() {
 		draft = stagedKey === 'custom' ? stagedCustomValue : (field.decision?.manual_value ?? field.values[0] ?? '');
+		before = { key: stagedKey, value: stagedCustomValue };
 		editing = true;
+		stageDraft();
+	}
+	function stageDraft() {
+		stagedCustomValue = draft;
+		setStaged('custom');
+	}
+	function restorePick() {
+		stagedCustomValue = before.value;
+		stagedKey = before.key;
 	}
 	function commitCustomDraft() {
-		const v = draft.trim();
+		if (!editing) return; // the input's own unmount also blurs it
 		editing = false;
-		if (!v) return; // nothing typed — leave whatever was staged before untouched
-		stagedCustomValue = v;
-		setStaged('custom');
+		if (!draft.trim()) restorePick();
+		else stagedCustomValue = draft.trim();
 	}
 	async function cancelCustomEdit() {
 		editing = false;
+		restorePick();
 		await tick(); // let the chip button re-render before moving focus back onto it (a11y)
 		focusChip('custom');
 	}
@@ -119,10 +129,7 @@
 			e.preventDefault();
 			const target = chips[(i + delta + n) % n];
 			focusChip(target.key);
-			if (target.key === 'custom') {
-				setStaged('custom');
-				startCustom();
-			} else setStaged(target.key);
+			stage(target);
 		} else if (e.key === ' ' || e.key === 'Enter') {
 			e.preventDefault();
 			stage(chips[i]);
@@ -149,6 +156,7 @@
 				<!-- svelte-ignore a11y_autofocus -->
 				<input
 					bind:value={draft}
+					oninput={stageDraft}
 					onkeydown={onCustomKey}
 					onblur={commitCustomDraft}
 					autofocus
@@ -167,7 +175,7 @@
 					radio={{
 						key: 'custom',
 						checked: stagedKey === 'custom',
-						tabindex: stagedKey === 'custom' ? 0 : -1,
+						tabindex: tabKey === 'custom' ? 0 : -1,
 						onselect: () => stage(chip)
 					}}
 				/>
@@ -178,7 +186,7 @@
 					role="radio"
 					data-seg="custom"
 					aria-checked={stagedKey === 'custom'}
-					tabindex={stagedKey === 'custom' ? 0 : -1}
+					tabindex={tabKey === 'custom' ? 0 : -1}
 					aria-label={`Set a custom value for ${field.label}`}
 					{disabled}
 					onclick={() => stage(chip)}
@@ -200,7 +208,7 @@
 				role="radio"
 				data-seg="none"
 				aria-checked={stagedKey === 'none'}
-				tabindex={stagedKey === 'none' ? 0 : -1}
+				tabindex={tabKey === 'none' ? 0 : -1}
 				aria-label={`Remove ${field.label.toLowerCase()}`}
 				{disabled}
 				onclick={() => stage(chip)}
@@ -221,9 +229,8 @@
 				radio={{
 					key: chip.key,
 					checked: stagedKey === chip.key,
-					tabindex: stagedKey === chip.key ? 0 : -1,
+					tabindex: tabKey === chip.key ? 0 : -1,
 					onselect: () => stage(chip),
-					pending: selection.pending && stagedKey === selection.key,
 					placeholder: chip.key === baselineKey ? baselinePlaceholder : undefined
 				}}
 			/>

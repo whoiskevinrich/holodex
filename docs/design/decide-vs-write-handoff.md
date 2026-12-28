@@ -42,8 +42,8 @@ each shown only when it has rows:
   rows sort on their open-time value.
 - **Order inside a group** is today's tier order (mapped and differing, then no file tag, then matches
   the file, then nothing to decide).
-- **Empty To write** keeps its line, reworded: `Nothing to write — the file has every value you
-  picked.` (was "No decisions to write — nothing in this file lags a source you picked."). Mockup C.
+- **Empty To write** keeps a line; its current wording is in
+  [writeback-one-pick-handoff.md](writeback-one-pick-handoff.md) §C. Mockup C shows the earlier wording.
 - **A settled video** has no To decide group (mockup D). Its list row shows the link mark and a check.
 - **Footer** is unchanged: `Write N fields to file`, `Save N decisions`, or both. *Decisions* there are
   picks saved in Holodex only, which is the plain meaning.

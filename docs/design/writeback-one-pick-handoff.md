@@ -56,6 +56,9 @@ already names its source).
 
 Cancel, Escape and the backdrop discard every choice.
 
+When no earlier decision waits to be written, the first group reads `No earlier picks left to write.`
+It covers only earlier picks, so it stays true once a new choice below says "Will write".
+
 ## States
 
 - **Write fails to start**: the error shows in the footer, and every choice is still there. Nothing

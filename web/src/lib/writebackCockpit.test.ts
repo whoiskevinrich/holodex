@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sourceChips } from './f36';
 import type { SourceChip } from './f36';
-import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, dialogGroup, isCockpitRow, isImageRow, isUnverifiable, needsDecision, pickedForOwner, readbackHint, rowClass, savesDecisionOnly, stacksCandidates, stagedValue, willWrite, writeEntry } from './writebackCockpit';
+import { CHIP_CHROME_PX, WIDEST_GLYPH_EM, chipFits, dialogGroup, isCockpitRow, isImageRow, isUnverifiable, needsDecision, pickedForOwner, readbackHint, rowClass, rowStatus, savesDecisionOnly, stacksCandidates, stagedValue, willWrite, writeEntry } from './writebackCockpit';
 import type { ResolvedField } from './types';
 
 // Same fixture shape as f36.test.ts: a Title field with a file value and one matched provider
@@ -95,9 +95,45 @@ describe('chipFits', () => {
 		const need = 10 * glyph + suffix('·tmdb') + CHIP_CHROME_PX;
 		expect(chipFits(chip('a'.repeat(10)), need)).toBe(true);
 		expect(chipFits(chip('a'.repeat(10)), need - 1)).toBe(false);
-		// A longer provenance, or the checked chip's ", pending", takes more of the column.
+		// A longer provenance takes more of the column.
 		expect(chipFits(chip('a'.repeat(10), ['file', 'tmdb']), need)).toBe(false);
-		expect(chipFits(chip('a'.repeat(10)), need, true)).toBe(false);
+	});
+});
+
+// testing-strategy §62 W1 (HOLODEX-699): what each row says Write will do.
+describe('rowStatus', () => {
+	it('never writes a row with nothing chosen, even one the owner has touched', () => {
+		expect(willWrite(field(), '', { staged: { key: null, custom: '' }, touched: true })).toBe(false);
+	});
+	const say = (f: ResolvedField, key: string | null, touched = true, custom = '') => {
+		const chips = sourceChips(f);
+		return rowStatus(f, chips, stagedValue(chips, { key, custom }), { staged: { key, custom }, touched });
+	};
+	const fileDecided = { decision: { source: 'file', standing: true } } as Partial<ResolvedField>;
+	const tmdbDecided = { decision: { source: 'provider:tmdb', standing: true }, in_sync: false } as Partial<ResolvedField>;
+	it('says nothing is decided until a choice is made, even with an empty file value', () => {
+		expect(say(field(), null, false)).toBe('undecided');
+		expect(say(field({ candidates: [{ source: 'file', value: '' }] }), null, false)).toBe('undecided');
+		expect(say(field({ write_target: undefined }), null, false)).toBe('undecided');
+	});
+	it('says what a fresh pick will do', () => {
+		expect(say(field(), 'provider:tmdb')).toBe('write');
+		expect(say(field(), 'file')).toBe('keep');
+		expect(say(field({ write_target: undefined }), 'provider:tmdb')).toBe('holodex');
+		expect(say(field(), 'custom')).toBe('type');
+		expect(say(field(), 'custom', true, 'Mine')).toBe('write');
+	});
+	it('says where an earlier decision stands', () => {
+		expect(say(field(tmdbDecided), 'provider:tmdb', false)).toBe('write');
+		expect(say(field(fileDecided), 'file', false)).toBe('on-file');
+		expect(say(field({ ...tmdbDecided, write_target: undefined }), 'provider:tmdb', false)).toBe('holodex');
+		expect(say(field(tmdbDecided), 'file')).toBe('keep');
+	});
+	it('has no status for a merge field, and two for a set row', () => {
+		expect(say(field({ multi: true }), null, false)).toBeNull();
+		const tags = (in_sync: boolean) => field({ canonical: 'genres', multi: true, write_target: 'Genre', in_sync });
+		expect(say(tags(false), null, false)).toBe('write');
+		expect(say(tags(true), null, false)).toBe('on-file');
 	});
 });
 

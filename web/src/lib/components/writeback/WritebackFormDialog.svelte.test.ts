@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { userEvent } from 'vitest/browser';
 import type { ResolvedField } from '#lib/types.ts';
 import WritebackFormDialog from './WritebackFormDialog.svelte';
 
@@ -29,7 +30,6 @@ function poster(over: Partial<ResolvedField> = {}): ResolvedField {
 
 async function mount(field: ResolvedField | ResolvedField[]) {
 	const writeback = vi.fn(async () => ({}));
-	const decide = vi.fn(async () => ({}));
 	await render(WritebackFormDialog, {
 		fields: Array.isArray(field) ? field : [field],
 		videoId: 7,
@@ -37,38 +37,43 @@ async function mount(field: ResolvedField | ResolvedField[]) {
 		providers: ['provider-1'],
 		onclose: () => {},
 		onenqueued: () => {},
-		writeback,
-		decide
+		writeback
 	});
-	return { writeback, decide };
+	return { writeback };
 }
+const status = (canonical: string) => document.getElementById(`wb-status-${canonical}`)?.textContent?.trim();
+const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+const seg = (key: string) => document.querySelector<HTMLElement>(`[data-seg="${key}"]`)!;
 
 describe('WritebackFormDialog Poster row', () => {
-	it('writes a decided upload: ↧, counted in the footer, its token sent unchanged', async () => {
-		const { writeback, decide } = await mount(poster());
+	it('writes a decided upload: Will write, counted in the footer, its token sent unchanged', async () => {
+		const { writeback } = await mount(poster());
 		const upload = document.querySelector<HTMLElement>('[data-seg="local:upload"]')!;
 		expect(upload.getAttribute('aria-checked')).toBe('true');
-		expect([...document.querySelectorAll('svg title')].map((t) => t.textContent)).toContain('Will be written to the file');
-		const write = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Write 1 field to file'))!;
+		expect(status('poster_url')).toBe('Will write');
+		const write = button('Write 1 field')!;
 		expect(write).toBeTruthy();
 		// The `no poster` group for a matched provider with no candidate.
 		expect(document.querySelector('[data-tile-group="provider:provider-1"]')?.textContent).toContain('no poster');
 
 		write.click();
 		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
-		expect(decide).not.toHaveBeenCalled();
 		expect(writeback).toHaveBeenCalledWith(7, {
+			decisions: [],
 			fields: [{ field: 'poster_url', values: ['local:upload#bb'], source: 'local:upload:poster_url' }]
 		});
 	});
 
-	it('decides a re-pick before writing it', async () => {
-		const { writeback, decide } = await mount(poster());
+	it('sends a re-pick and its value together', async () => {
+		const { writeback } = await mount(poster());
 		document.querySelector<HTMLElement>('[data-seg="local:frame"]')!.click();
 		await vi.waitFor(() => expect(document.querySelector('[data-seg="local:frame"]')?.getAttribute('aria-checked')).toBe('true'));
-		[...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Write 1 field'))!.click();
-		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
-		expect(decide).toHaveBeenCalledWith('poster_url', 'local:frame', undefined);
+		button('Save and write')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalledTimes(1));
+		expect(writeback).toHaveBeenCalledWith(7, {
+			decisions: [{ field: 'poster_url', source: 'local:frame' }],
+			fields: [{ field: 'poster_url', values: ['local:frame#aa'], source: 'local:frame:poster_url' }]
+		});
 	});
 
 	it('shows no upload note and no cover art / in file placeholder', async () => {
@@ -79,7 +84,7 @@ describe('WritebackFormDialog Poster row', () => {
 		expect(document.querySelector('[data-seg=file]')?.textContent).toContain('no cover');
 	});
 
-	it('opens an undecided poster on a file with cover art as ·file, in sync (backend 8eb96dba)', async () => {
+	it('opens an undecided poster with no tile chosen, and the first one reachable by Tab', async () => {
 		const { writeback } = await mount(
 			poster({
 				values: ['file#ff'],
@@ -93,23 +98,22 @@ describe('WritebackFormDialog Poster row', () => {
 			})
 		);
 		const file = document.querySelector('[data-seg=file]')!;
-		expect(file.getAttribute('aria-checked')).toBe('true');
+		expect(document.querySelector('[aria-checked=true]')).toBeNull();
+		expect(file.getAttribute('tabindex')).toBe('0');
 		expect(file.getAttribute('aria-label')).toBe('Poster from file');
-		expect(document.body.textContent).toContain('file poster');
-		expect(document.body.textContent).toContain('— matches the file');
+		expect(status('poster_url')).toBe('Not decided');
 		expect(document.body.textContent).not.toContain('pending');
 		expect([...document.querySelectorAll('img')].every((i) => !i.getAttribute('src')?.startsWith('file#'))).toBe(true);
-		const write = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Write 0 fields'))!;
+		const write = button('Write')! as HTMLButtonElement;
 		expect(write).toBeTruthy();
 		expect(write.disabled).toBe(true);
 		expect(writeback).not.toHaveBeenCalled();
 	});
 
-	it('collapses a written local poster to = with its tile image, never the token', async () => {
+	it('says On file for a written local poster, never showing the token', async () => {
 		await mount(poster({ in_sync: true }));
 		const text = document.body.textContent ?? '';
-		expect(text).toContain('— matches the file');
-		expect(text).toContain('upload poster');
+		expect(status('poster_url')).toBe('On file');
 		expect(text).not.toContain('local:upload#');
 		expect([...document.querySelectorAll('img')].every((i) => !i.getAttribute('src')?.startsWith('local:'))).toBe(true);
 	});
@@ -137,7 +141,7 @@ function textField(canonical: string, label: string, over: Partial<ResolvedField
 const captions = () =>
 	[...document.querySelectorAll('p.text-xs.text-muted')]
 		.map((p) => p.textContent?.trim() ?? '')
-		.filter((t) => /^(To write|To decide|Other values on offer|Nothing to write)/.test(t));
+		.filter((t) => /^(To write|To decide|Other values on offer|No earlier picks)/.test(t));
 
 describe('WritebackFormDialog groups', () => {
 	it('groups To write, To decide · N and Other values on offer, in that order', async () => {
@@ -157,7 +161,7 @@ describe('WritebackFormDialog groups', () => {
 
 	it('says nothing is left to write, and shows no To decide group for a settled video', async () => {
 		await mount(textField('title', 'Title'));
-		expect(captions()).toEqual(['Nothing to write — the file has every value you picked.', 'Other values on offer']);
+		expect(captions()).toEqual(['No earlier picks left to write.', 'Other values on offer']);
 	});
 });
 
@@ -177,62 +181,57 @@ describe('WritebackFormDialog fields the file is missing', () => {
 		],
 		...over
 	});
-	const chip = (key: string) => document.querySelector<HTMLElement>(`[data-seg="${key}"]`)!;
-	const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
+	const chip = seg;
 	const label = () => document.body.textContent?.includes('picked for you');
 
 	it('opens picked under To write; Write alone saves the decision and writes it', async () => {
-		const { writeback, decide } = await mount(studio());
+		const { writeback } = await mount(studio());
 		expect(captions()).toEqual(['To write']);
 		expect(label()).toBe(true);
 		expect(chip('provider:provider-1').getAttribute('aria-checked')).toBe('true');
 		expect(chip('provider:provider-1').getAttribute('aria-label')).not.toContain('pending');
 		const described = document.querySelector('[role=radiogroup]')!.getAttribute('aria-describedby')!;
-		expect(document.getElementById(described)?.textContent).toBe('picked for you');
-		expect(decide).not.toHaveBeenCalled();
-		button('Write 1 field to file')!.click();
+		expect(described.split(' ').map((id) => document.getElementById(id)?.textContent?.trim())).toEqual(['Will write', 'picked for you']);
+		button('Save and write')!.click();
 		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
-		expect(decide).toHaveBeenCalledWith('studio', 'provider:provider-1', undefined);
-		expect(writeback).toHaveBeenCalledWith(7, { fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
+		expect(writeback).toHaveBeenCalledWith(7, { decisions: [{ field: 'studio', source: 'provider:provider-1' }], fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
 	});
 
 	it('keeps the file as it is when the empty file choice is clicked', async () => {
-		const { writeback, decide } = await mount(studio());
+		const { writeback } = await mount(studio());
 		chip('file').click();
-		await vi.waitFor(() => expect(button('Save 1 decision')).toBeTruthy());
+		await vi.waitFor(() => expect(button('Save')).toBeTruthy());
+		expect(status('studio')).toBe('Keeps file value');
 		expect(label()).toBe(false);
 		expect(captions()).toEqual(['To write']); // the row stays put
-		button('Save 1 decision')!.click();
-		await vi.waitFor(() => expect(decide).toHaveBeenCalledWith('studio', 'file', undefined));
-		expect(writeback).not.toHaveBeenCalled();
+		button('Save')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalledWith(7, { decisions: [{ field: 'studio', source: 'file' }], fields: [] }));
 	});
 
 	// HOLODEX-694: the server names the tag of a field kept empty, so the row must not write an
 	// empty value, and changing your mind must write.
 	it('shows a field kept empty as matching the file, and writes a source picked there', async () => {
-		const { writeback, decide } = await mount(
+		const { writeback } = await mount(
 			studio({ values: [], winning_source: undefined, decision: { source: 'file', standing: true } })
 		);
-		expect(captions()).toEqual(['Nothing to write — the file has every value you picked.', 'Other values on offer']);
+		expect(captions()).toEqual(['No earlier picks left to write.', 'Other values on offer']);
 		expect(document.body.textContent).toContain('→ Publisher');
 		expect(document.body.textContent).not.toContain('no file tag for this container');
-		expect(document.body.textContent).toContain('matches the file');
+		expect(status('studio')).toBe('On file');
 		chip('provider:provider-1').click();
-		await vi.waitFor(() => expect(button('Write 1 field to file')).toBeTruthy());
-		button('Write 1 field to file')!.click();
+		await vi.waitFor(() => expect(button('Save and write')).toBeTruthy());
+		button('Save and write')!.click();
 		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
-		expect(decide).toHaveBeenCalledWith('studio', 'provider:provider-1', undefined);
-		expect(writeback).toHaveBeenCalledWith(7, { fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
+		expect(writeback).toHaveBeenCalledWith(7, { decisions: [{ field: 'studio', source: 'provider:provider-1' }], fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
 	});
 
 	it('saves and writes nothing on Cancel', async () => {
-		const { writeback, decide } = await mount(studio());
+		const { writeback } = await mount(studio());
 		button('Cancel')!.click();
-		expect(decide).not.toHaveBeenCalled();
 		expect(writeback).not.toHaveBeenCalled();
 	});
 
-	it('names the provider in the header when a filename guess would have won', async () => {
+	it('picks the provider, not a filename guess that would have won', async () => {
 		await mount(
 			studio({
 				values: ['Guess'],
@@ -246,9 +245,6 @@ describe('WritebackFormDialog fields the file is missing', () => {
 			})
 		);
 		expect(chip('provider:provider-1').getAttribute('aria-checked')).toBe('true');
-		const header = [...document.querySelectorAll('span')].find((s) => s.textContent === 'Studio')!.parentElement!;
-		expect(header.textContent).toContain('·provider-1');
-		expect(header.textContent).not.toContain('filename');
 	});
 
 	it('lists picked rows after the ones the owner decided', async () => {
@@ -267,7 +263,87 @@ describe('WritebackFormDialog fields the file is missing', () => {
 
 	it('describes a stacked chooser too', async () => {
 		await mount(studio({ canonical: 'overview', label: 'Overview', display: 'long_text' }));
-		const id = document.querySelector('fieldset')!.getAttribute('aria-describedby')!;
-		expect(document.getElementById(id)?.textContent).toBe('picked for you');
+		expect(document.querySelector('fieldset')!.getAttribute('aria-describedby')).toBe('wb-status-overview wb-picked-overview');
+	});
+});
+
+// testing-strategy §62 W2 (HOLODEX-699, docs/design/writeback-one-pick-handoff.md).
+describe('WritebackFormDialog one pick', () => {
+	const chipIn = (canonical: string, key: string) =>
+		document.querySelector<HTMLElement>(`[data-wb-row="${canonical}"] [data-seg="${key}"]`)!;
+	const summary = () => document.querySelector('p[aria-live]')?.textContent?.trim();
+
+	it('opens undecided chips and stacked rows with nothing chosen, first choice focused', async () => {
+		await mount([
+			textField('title', 'Title', { to_decide: true }),
+			textField('overview', 'Overview', { to_decide: true, display: 'long_text' })
+		]);
+		expect(document.querySelector('[aria-checked=true]')).toBeNull();
+		expect(document.querySelector('input[type=radio]:checked')).toBeNull();
+		expect(status('title')).toBe('Not decided');
+		expect(status('overview')).toBe('Not decided');
+		expect(document.body.textContent).not.toContain('pending');
+		expect(document.body.textContent).not.toContain('matches the file');
+		expect(document.activeElement).toBe(chipIn('title', 'file'));
+		expect((button('Write') as HTMLButtonElement).disabled).toBe(true);
+	});
+
+	it('decides and selects with one click each, then sends one request, leaving an untouched row out', async () => {
+		const { writeback } = await mount([
+			textField('title', 'Title', { to_decide: true }),
+			textField('studio', 'Studio', { to_decide: true }),
+			textField('director', 'Director', { to_decide: true, write_target: undefined }),
+			textField('collection', 'Collection', { to_decide: true })
+		]);
+		chipIn('title', 'provider:provider-1').click();
+		chipIn('studio', 'file').click();
+		chipIn('director', 'provider:provider-1').click();
+		await vi.waitFor(() => expect(summary()).toBe('1 to the file, 1 kept as is, 1 in Holodex only'));
+		expect(['title', 'studio', 'director', 'collection'].map(status)).toEqual([
+			'Will write',
+			'Keeps file value',
+			'Holodex only',
+			'Not decided'
+		]);
+		expect(writeback).not.toHaveBeenCalled();
+		button('Save and write')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalledTimes(1));
+		const [, req] = writeback.mock.calls[0] as unknown as [number, { decisions: { field: string }[]; fields: unknown[] }];
+		expect([...req.decisions].sort((a, b) => a.field.localeCompare(b.field))).toEqual([
+			{ field: 'director', source: 'provider:provider-1' },
+			{ field: 'studio', source: 'file' },
+			{ field: 'title', source: 'provider:provider-1' }
+		]);
+		expect(req.fields).toEqual([{ field: 'title', values: ['Provider Value'], source: 'provider-1:title' }]);
+	});
+
+	it('follows Custom as it is typed, and Escape puts the choice back', async () => {
+		await mount(textField('title', 'Title', { to_decide: true }));
+		seg('custom').click();
+		const input = await vi.waitFor(() => {
+			const el = document.querySelector<HTMLInputElement>('[data-wb-row=title] input');
+			if (!el) throw new Error('no input');
+			return el;
+		});
+		await userEvent.fill(input, '');
+		await vi.waitFor(() => expect(status('title')).toBe('Type a value'));
+		expect((button('Write') as HTMLButtonElement).disabled).toBe(true);
+		await userEvent.fill(input, 'Mine');
+		await vi.waitFor(() => expect(status('title')).toBe('Will write'));
+		expect(button('Save and write')).toBeTruthy();
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(status('title')).toBe('Not decided'));
+		expect((button('Write') as HTMLButtonElement).disabled).toBe(true);
+	});
+
+	it('keeps the picks and says why when nothing was saved', async () => {
+		const { writeback } = await mount(textField('title', 'Title', { to_decide: true }));
+		writeback.mockRejectedValueOnce(new Error('already matches another video: Harbor Light'));
+		seg('provider:provider-1').click();
+		await vi.waitFor(() => expect(button('Save and write')).toBeTruthy());
+		button('Save and write')!.click();
+		await vi.waitFor(() => expect(summary()).toContain('Harbor Light'));
+		expect(seg('provider:provider-1').getAttribute('aria-checked')).toBe('true');
+		expect((button('Save and write') as HTMLButtonElement).disabled).toBe(false);
 	});
 });

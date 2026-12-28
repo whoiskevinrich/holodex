@@ -122,7 +122,7 @@ export function isImageRow(field: ResolvedField): boolean {
 // Archivo fits ~37 title-case characters in 224px but only 20 W's, 18 CJK glyphs and 15 Œ's
 // (HOLODEX-483). Text is measured on a canvas in the --font-ui face. With no canvas (unit
 // tests, SSR) or before the font has loaded, every glyph counts as WIDEST_GLYPH_EM (Œ), which
-// never under-measures. `pending` adds the checked chip's ", pending" suffix.
+// never under-measures.
 export const CHIP_VALUE_MAX_PX = 224;
 // px-2 (16) + border (2) + dot (8) + two gap-1.5 (12).
 export const CHIP_CHROME_PX = 38;
@@ -141,11 +141,11 @@ function textPx(text: string, sizePx: number): number {
 	return chipCanvas.measureText(text).width;
 }
 
-export function chipFits(chip: SourceChip, columnPx = Infinity, pending = false): boolean {
+export function chipFits(chip: SourceChip, columnPx = Infinity): boolean {
 	const value = textPx(chip.value.trim(), 12);
 	if (value > CHIP_VALUE_MAX_PX) return false;
 	const source = chip.manual ? 'manual' : chip.labels.join(' + ');
-	return value + textPx(`·${source}${pending ? ', pending' : ''}`, 10.4) + CHIP_CHROME_PX <= columnPx;
+	return value + textPx(`·${source}`, 10.4) + CHIP_CHROME_PX <= columnPx;
 }
 
 // stacksCandidates: the writeback dialog renders this cockpit row as stacked full-width radio
@@ -175,8 +175,8 @@ export function stagedValue(chips: SourceChip[], staged: StagedPick): string {
 export type RowClass = 'write' | 'matches' | 'unwritable';
 
 // rowClass classifies a row from its LIVE value: unwritable when the container has no tag for
-// the field (HOLODEX-216); `matches` when the value equals the file's own tag value (the `=`
-// gutter tier); otherwise `write`. A field with no candidates at all (person-style payload)
+// the field (HOLODEX-216); `matches` when the value equals the file's own tag value (nothing
+// to write); otherwise `write`. A field with no candidates at all (person-style payload)
 // can never read as matching — there is no file value to match.
 export function rowClass(field: ResolvedField, value: string): RowClass {
 	if (!isWritable(field)) return 'unwritable';
@@ -227,10 +227,10 @@ export function readbackHint(field: ResolvedField): { tag: string; keys: string[
 	return { tag: gap.write_tag, keys: gap.add_one_of };
 }
 
-// needsDecision: must submit() call decide() for this row before enqueuing the write? True when
-// no standing decision exists (the checkbox is the commit — HOLODEX-219/273), or when the staged
+// needsDecision: does this row have a choice to save with the write? True when
+// no standing decision exists (the pick is the commit — HOLODEX-219/273), or when the staged
 // pick differs from the committed selection (a different chip, or a different Custom literal).
-// An untouched, already-decided row makes no call.
+// An untouched, already-decided row sends none.
 export function needsDecision(field: ResolvedField, chips: SourceChip[], staged: StagedPick): boolean {
 	if (!isCockpitRow(field) || staged.key === null) return false;
 	if (staged.key === NONE_KEY) return !isCleared(field.decision);
@@ -250,7 +250,7 @@ export function needsDecision(field: ResolvedField, chips: SourceChip[], staged:
 // entity — baseline + enrichment shadow + decisions, resolved. Only the MAPPED subset of it
 // reaches the file: a field with a `write_target` for this container. The dialog therefore
 // has two destinations per row — the file (willWrite) and the system alone
-// (savesDecisionOnly) — and its gutter names which one Write will touch.
+// (savesDecisionOnly) — and its status names which one Write will touch.
 
 // willWrite is the single gate behind the dialog's footer count and its write set. A row is
 // written when it is writable, differs from the file, carries a value, AND is decided — either
@@ -269,7 +269,8 @@ export function willWrite(
 	// The tag set row (HOLODEX-401): the applied set is the standing decision, so it writes
 	// whenever the file lags or is unread — no pick, no checkbox; Cancel is the opt-out.
 	if (isSetRow(field)) return rowClass(field, value) === 'write';
-	if (!isCockpitRow(field)) return false;
+	// Nothing chosen (a Custom draft the owner backed out of leaves the row touched).
+	if (!isCockpitRow(field) || opts.staged.key === null) return false;
 	if (rowClass(field, value) !== 'write') return false;
 	if (isBlankCustom(opts.staged) && !writesClear(field, opts.staged)) return false;
 	return !!field.decision?.standing || opts.touched;
@@ -333,6 +334,46 @@ export function savesDecisionOnly(
 	if (!isCockpitRow(field) || !opts.touched || isBlankCustom(opts.staged)) return false;
 	if (willWrite(field, value, opts)) return false;
 	return needsDecision(field, chips, opts.staged);
+}
+
+// RowStatus is what Write will do to a row, said in words at the end of its header line
+// (HOLODEX-699, docs/design/writeback-one-pick-handoff.md §A). null: nothing to choose and
+// nothing to write, so the row's own sentence explains it.
+export type RowStatus = 'write' | 'undecided' | 'keep' | 'on-file' | 'holodex' | 'type';
+
+export function rowStatus(
+	field: ResolvedField,
+	chips: SourceChip[],
+	value: string,
+	opts: { staged: StagedPick; touched: boolean }
+): RowStatus | null {
+	if (!isCockpitRow(field)) {
+		if (!isSetRow(field) || !isWritable(field)) return null;
+		return willWrite(field, value, opts) ? 'write' : 'on-file';
+	}
+	if (opts.staged.key === null) return 'undecided';
+	if (willWrite(field, value, opts)) return 'write';
+	if (isBlankCustom(opts.staged) && !writesClear(field, opts.staged)) return 'type';
+	if (!isWritable(field)) return 'holodex';
+	return savesDecisionOnly(field, chips, value, opts) ? 'keep' : 'on-file';
+}
+
+// decisionEntry is the choice one row sends along with the write, or null when it has nothing
+// new to save.
+export function decisionEntry(
+	field: ResolvedField,
+	chips: SourceChip[],
+	staged: StagedPick
+): NonNullable<WritebackRequest['decisions']>[number] | null {
+	if (isBlankCustom(staged) || !needsDecision(field, chips, staged)) return null;
+	const chip = chips.find((c) => c.key === staged.key);
+	if (!chip) return null;
+	if (chip.key === NONE_KEY) return { field: field.canonical, source: 'manual', clear: true };
+	return {
+		field: field.canonical,
+		source: chip.decisionSource,
+		...(chip.key === 'custom' ? { manual_value: staged.custom.trim() } : {})
+	};
 }
 
 // TagSetDiff is a set row's chip model (tags HOLODEX-401, cast HOLODEX-650; handoff §1, §5): the write set split by

@@ -18,9 +18,9 @@
 		field,
 		chips,
 		providers = [],
-		selection,
 		stagedKey = $bindable(),
 		disabled = false,
+		describedby,
 		onstage
 	}: {
 		field: ResolvedField;
@@ -28,15 +28,18 @@
 		chips: SourceChip[];
 		// The video's matched providers, so one with no poster still gets its group.
 		providers?: string[];
-		selection: { key: string; pending: boolean };
+		// null: nothing chosen yet, so no tile is checked and Tab lands on the first one.
 		stagedKey: string | null;
 		disabled?: boolean;
+		// The id of text that describes the group (the dialog's row status).
+		describedby?: string;
 		onstage?: () => void;
 	} = $props();
 
 	const groups = $derived(imageTileGroups(chips, providers));
 	// Keyboard order: every tile in reading order across groups.
 	const tiles = $derived(groups.flatMap((g) => g.chips));
+	const tabKey = $derived(tiles.some((c) => c.key === stagedKey) ? stagedKey : tiles[0]?.key);
 
 	let groupEl = $state<HTMLElement | null>(null);
 
@@ -72,6 +75,7 @@
 	bind:this={groupEl}
 	role="radiogroup"
 	aria-label={`Source of truth for ${field.label}`}
+	aria-describedby={describedby}
 	aria-disabled={disabled}
 	tabindex={-1}
 	class="flex flex-wrap items-start gap-x-5 gap-y-3"
@@ -94,17 +98,16 @@
 
 {#snippet tile(chip: SourceChip)}
 	{@const checked = stagedKey === chip.key}
-	{@const pending = checked && selection.pending && stagedKey === selection.key}
 	{@const src = tileImage(field, chip)}
 	{@const label = chip.labels.join(' + ')}
-	<!-- Selection is never colour alone: border weight/dash + the dot + aria-checked. -->
+	<!-- Selection is never colour alone: border weight + the dot + aria-checked. -->
 	<button
 		type="button"
 		role="radio"
 		data-seg={chip.key}
 		aria-checked={checked}
-		tabindex={checked ? 0 : -1}
-		aria-label={`${field.label} from ${label}${pending ? ', pending' : ''}`}
+		tabindex={tabKey === chip.key ? 0 : -1}
+		aria-label={`${field.label} from ${label}`}
 		title={tileTitle(field, chip)}
 		{disabled}
 		onclick={() => stage(chip.key)}
@@ -115,7 +118,7 @@
 				{src}
 				alt=""
 				class="h-20 w-auto min-w-14 shrink-0 rounded-theme border object-contain {checked
-					? `border-2 border-accent ${pending ? 'border-dashed' : ''}`
+					? 'border-2 border-accent'
 					: 'border-rule'}"
 			/>
 		{:else}
@@ -130,10 +133,10 @@
 		{/if}
 		<span class="inline-flex items-center gap-1 text-[0.65rem] {checked ? 'text-accent' : 'text-muted group-hover:text-ink'}">
 			<span
-				class="h-2 w-2 shrink-0 rounded-full border {checked ? `border-accent ${pending ? '' : 'bg-accent'}` : 'border-current'}"
+				class="h-2 w-2 shrink-0 rounded-full border {checked ? 'border-accent bg-accent' : 'border-current'}"
 				aria-hidden="true"
 			></span>
-			·{label}{pending ? ', pending' : ''}
+			·{label}
 		</span>
 	</button>
 {/snippet}

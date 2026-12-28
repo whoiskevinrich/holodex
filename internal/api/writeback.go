@@ -272,6 +272,10 @@ type writebackField struct {
 // mappable subset and returns 200 with `written`/`skipped` naming exactly
 // which is which (HOLODEX-216) — a skipped field must never read as written.
 // On success one audit row per written field is inserted.
+//
+// The request may also carry `decisions`, the choices behind the values (HOLODEX-699). They
+// are stored in the same transaction as the queue row, so either both land or neither does;
+// decisions with no fields are stored alone (204).
 func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	if h.writeback == nil && h.writeQueue == nil {
 		writeError(w, http.StatusServiceUnavailable, "writeback unavailable")
@@ -284,13 +288,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var body struct {
-		Fields []writebackField `json:"fields"`
+		Fields    []writebackField    `json:"fields"`
+		Decisions []writebackDecision `json:"decisions"`
 	}
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	if len(body.Fields) == 0 {
+	if len(body.Fields) == 0 && len(body.Decisions) == 0 {
 		writeError(w, http.StatusBadRequest, "fields required")
+		return
+	}
+	decisions, ok := h.readWritebackDecisions(w, r, id, body.Decisions)
+	if !ok {
 		return
 	}
 	// Tag-key fields are the worker's own derived writes and their reverts
@@ -321,12 +330,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 				writeError(w, http.StatusBadRequest, "field "+f.Field+" can't be cleared here")
 				return
 			}
-			stored, cerr := h.fieldCleared(r.Context(), id, f.Field)
-			if cerr != nil {
-				h.fail(w, "look up cleared decision", cerr)
-				return
+			// A decision in this request replaces the stored one.
+			var standing bool
+			if i := slices.IndexFunc(decisions, func(d repo.DecisionWrite) bool { return d.FieldKey == f.Field }); i >= 0 {
+				standing = fieldsource.IsCleared(decisions[i].Source, decisions[i].ManualValue)
+			} else {
+				var cerr error
+				if standing, cerr = h.fieldCleared(r.Context(), id, f.Field); cerr != nil {
+					h.fail(w, "look up cleared decision", cerr)
+					return
+				}
 			}
-			if !stored {
+			if !standing {
 				writeError(w, http.StatusBadRequest, "field "+f.Field+" has no cleared decision to write")
 				return
 			}
@@ -440,13 +455,21 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			}
 			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person})
 		}
-		if len(jobFields) == 0 {
+		if len(jobFields) == 0 && (len(body.Fields) > 0 || len(decisions) == 0) {
 			writeError(w, http.StatusBadRequest, "no writable fields after sanitization")
 			return
 		}
-		jobID, enqErr := h.writeQueue.Enqueue(r.Context(), id, jobFields)
+		jobID, collision, enqErr := h.saveAndEnqueue(r.Context(), id, decisions, jobFields)
 		if enqErr != nil {
 			h.fail(w, "enqueue writeback", enqErr)
+			return
+		}
+		if collision != nil {
+			writeCollisionConflict(w, collision)
+			return
+		}
+		if jobID == 0 {
+			w.WriteHeader(http.StatusNoContent) // decisions only: nothing for the file
 			return
 		}
 		// Spec R3.5: submitting a new write is an implicit acknowledgment of any

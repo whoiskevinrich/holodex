@@ -7342,7 +7342,7 @@ video's count is 0 or 1. A full Film (Films on) offers its name as a title (RD7)
 | W2 | `VideoCard.svelte.test.ts` | The chip shows the mark and count and names them on the link; it is never inside the link and takes no clicks; it comes before the part badge in one row; it is gone with Owner view off or without the fact. **Green.** | P0-6, P0-7 |
 | W3 | `listColumns.test.ts`, `query.test.ts` | To decide is owner-only, right-aligned, hidden below `lg`, sorting Most to decide only; `decisions:` chips read as the handoff words them, `-decisions:>0` and `-decisions:0` fold into plain words, and only the owner is offered the field. **Green.** HOLODEX-675: To decide and Size each sort both ways, and the Sort menu lists Size — largest, Size — smallest and Least to decide as owner-only. | P0-3, P0-4, P0-5 |
 | W4 | `writebackCockpit.test.ts` | The dialog's grouping is pure: a `to_decide` row goes to To decide; a lead row (picked value the file lags, an out-of-step set row) to To write; every other row, the poster and a matching field included, to Other values on offer; the group is read from the open-time value, so a pick never moves a row. | P0-8 |
-| W5 | `WritebackFormDialog.svelte.test.ts` | Captions read `To write`, `To decide · 1` and `Other values on offer`, each only when its group has rows; empty To write reads "Nothing to write — the file has every value you picked."; no `Not yet decided` caption remains. | P0-8, P0-9 |
+| W5 | `WritebackFormDialog.svelte.test.ts` | Captions read `To write`, `To decide · 1` and `Other values on offer`, each only when its group has rows; empty To write reads "No earlier picks left to write."; no `Not yet decided` caption remains. | P0-8, P0-9 |
 | W6 | `f36.test.ts` | The page button's label is `Write 2 to file` for two, `Write 1 to file` for one and `Write to file` for none; it never says "change". Its count is `needsWriteback`, which takes a replace field only with a standing decision: a Film's default value reads out of sync with no pick behind it, and live QA caught the button saying `Write 2 to file` over a dialog with nothing to write. | P0-9 |
 
 ### 45.7 QA checklist (`[smoke]` / `[agent]` / `[human]`)
@@ -8283,9 +8283,10 @@ Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-8;
 |---|---|---|---|
 | S1 | `internal/api` `TestWritebackDecisions_SavedWithTheJob` | Decisions and the job land together; decisions alone queue nothing; a clear decided in the same request is written | P1-8, risk 1 |
 | S2 | `internal/api` `TestWritebackDecisions_RefusedAsAWhole` | An unknown field, an unmatched provider, a repeated field, a blank Custom value and a bad write entry each leave every decision and the queue untouched | risk 1 |
-| S3 | `internal/api` `TestWritebackDecisions_CollisionSavesNothing` | A title, a studio, and a title and studio that collide only together: 409, nothing saved or queued | risk 1 |
+| S3 | `internal/api` `TestWritebackDecisions_CollisionSavesNothing` | A title, a studio, and a title and studio that collide only together: 409, nothing saved or queued. `_CollisionReadsTheChosenPart`: a part chosen in the same request counts | risk 1 |
 | W1 | `writebackCockpit.test.ts` `rowStatus` | Every status in the handoff's table | risk 3 |
 | W2 | `WritebackFormDialog.svelte.test.ts` | Nothing chosen on open for chips, stacked rows and tiles; one click, then one request with both halves; keeping the file's value; the footer wording; an untouched row is never sent; a failure keeps the picks; the first choice takes focus | risks 1 to 4 |
+| W3 | `api.test.ts` `writebackMedia` | A duplicate names the other video; any other refusal keeps the server's reason | risk 1 |
 
 ### 62.1 QA
 
