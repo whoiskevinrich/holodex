@@ -8329,3 +8329,20 @@ Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-9. Risks, hig
 | E1 | `internal/api` `TestWrittenOverviewBecomesTheFileChoice` | Through the real queue: a provider's overview moves; a mismatched read-back, a failed write, a newer choice, a Custom and a film overview, and a provider's title stand | risks 1 to 3 |
 | E2 | `internal/api` `TestWrittenOverview_RealFile` (integration) | A real MP4 and MKV: a multi-line overview is written, scanned back, and the decision is `file` | P1-9 |
 | E3 | `internal/repo` `TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster` | Keeping one of two duplicates leaves the trashed file's own overview and poster choices behind; a provider's still carries | duplicate-videos P0-5 |
+
+## 65. An attached attribute can be picked and restored (F49 P1.2, HOLODEX-706)
+
+Spec [claimed-provider-keys.md](specs/claimed-provider-keys.md) P1.2. Risks, highest first:
+
+1. An attached value can't be reached, because the same provider also supplies the field.
+2. After a restore, a field that used the attribute goes blank instead of using its next source.
+3. A provider choice made before this change resolves differently.
+4. Restore row changes which source is picked, or appears where it can't work.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| F1 | `internal/resolver` `attached_source_test.go` | One provider's own and attached values are separate candidates; each can be decided; an unattached key's decision is undecided; a plain `provider:<name>` decision still scans | risks 1 to 3 |
+| F2 | `internal/api` `TestClaim_SameProviderStaysReachable` | Through the API: attach, pick, remove, and the field falls back | risks 1, 2 |
+| F3 | `internal/repo` `TestVideoPairs_*`, `TestDisplayNames_AttachedKey` | SQL that reads a decision's provider ignores the attribute part | risk 1 |
+| F4 | `web/src/lib/f36.test.ts` | Labels, selection, and a restorable attribute when its text folds into another source | risks 1, 4 |
+| F5 | `web/src/lib/components/curation/SourceEditModal.svelte.test.ts` | Restore, focus and Undo; a failed restore; no button without `attachable` | risk 4 |

@@ -123,11 +123,11 @@ This is why a bare `rating` may never claim — it would swallow both.
 `metadata-mappings.yaml` governs **video only**. There is no person or studio YAML, so config cannot express
 this — use the in-app gesture on the row itself.
 
-On any video, person or studio page, an auto-registered row carries an **Attach to…** control for the owner.
+On any video, person or studio page, an auto-registered row carries a **Use as source for…** control for the owner.
 It asks which existing field the key belongs to, and — when the row carries more than one provider — which of
 those providers you mean, since `provA:rating` and `provB:rating` can be entirely different things. It then
-tells you what will happen before you commit: on a merge field the values join immediately, on a replace field
-the key becomes a candidate you pick from the field's source chip.
+tells you what will happen before you commit: the row disappears for every entity of that type; on a merge field
+the values join immediately, on a replace field the key becomes one more source you can pick.
 
 The gesture is **global for the entity type**, exactly like a YAML `sources:` entry — it is config, not a
 per-person edit. It also works the other way: a key that already holds an in-app *promotion* cannot also be
@@ -172,8 +172,9 @@ existing field (claim) or a new one (promote).
 Remove the source line and reload config. The key auto-registers again on the next render. Nothing in the
 shadow store is rewritten, so an unclaim is always a clean reversal.
 
-For an in-app attachment there are two ways back. Straight after the gesture, the confirmation strip standing
-where the row was carries an **Undo**. Later, **Owner → Attached keys** lists every key you have attached,
+For an in-app attachment there are three ways back. Straight after the gesture, the confirmation strip standing
+where the row was carries an **Undo**. For a person's Bio or a video's Overview, open the field's pencil and press
+**Restore row** on the attached source. For any field, **Owner → Attached keys** lists every key you have attached,
 grouped by entity type, each with a one-click **Remove**; the row returns on the next load of an affected page.
 That list is also where an attachment whose target field no longer exists shows up, marked **Inactive** — it
 suppresses nothing, so the key is already auto-registering again, but the attachment is kept in case the field
