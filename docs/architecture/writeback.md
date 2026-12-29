@@ -164,6 +164,11 @@ server). `repo.DecideWrittenPoster` changes nothing if the decision has moved si
 slot holds a newer image than the bytes copied. A job queued without `Decided` moves only an undecided
 poster. Decided in: pending squash (HOLODEX-700).
 
+**So does a provider's overview.** `Handlers.OverviewWritten` runs after the read-back and sets the
+`overview` decision to `file` when the decision queued with it (`JobField.Decided`) is a provider,
+still stands, and the file value the resolver reads equals the text written. A field the mapping can't
+read back therefore never moves. No other text field moves. Decided in: pending squash (HOLODEX-705).
+
 **Rejected:** setting `file` when the job is queued — a failed write would lose the owner's pick, and
 the page would show the old cover until the write landed.
 

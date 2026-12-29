@@ -3,7 +3,6 @@ package repo
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"time"
 
@@ -163,18 +162,7 @@ func (r *Repo) DecideWrittenPoster(ctx context.Context, videoID int64, w Written
 // PosterDecision returns the video's standing poster_url decision source, "" when
 // undecided — the one input Manager.Present reads besides the slots.
 func (r *Repo) PosterDecision(ctx context.Context, videoID int64) (string, error) {
-	var src string
-	err := r.db.QueryRowContext(ctx, `
-		SELECT source FROM field_source_decisions
-		WHERE entity_type = ? AND entity_id = ? AND field_key = ?`,
-		model.EnrichEntityVideo, videoID, fieldsource.LocalField).Scan(&src)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("poster decision: %w", err)
-	}
-	return src, nil
+	return r.VideoDecision(ctx, videoID, fieldsource.LocalField)
 }
 
 // ThumbnailStateRow is one video's automatic-pipeline state, for the slot backfill.
