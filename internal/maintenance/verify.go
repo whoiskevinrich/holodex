@@ -16,7 +16,7 @@ const (
 	RuleTags     = "tags"     // 4: same container and stream tags
 	RuleChapters = "chapters" // 5: same chapters
 	RulePicture  = "picture"  // 6: same codec, size, pixel format, colour, frame rate
-	RuleDuration = "duration" // 7: same length within one frame
+	RuleDuration = "duration" // 7: same length within one frame, and the video starts when it did
 )
 
 // RuleError is a verification failure: the candidate breaks Rule, so it must not replace
@@ -35,12 +35,17 @@ func fail(rule, format string, a ...any) error {
 // Snapshot is everything the verifier compares about one file. StreamHashes holds a content
 // digest per stream index (ffmpeg's streamhash muxer); Extra holds container-specific facts
 // ffprobe can't see (XMP for MP4, attachment name/type/size for Matroska), keyed uniquely.
+// VideoStart is when the main video's first frame shows, in the file's own time.
 type Snapshot struct {
 	Family       string // FamilyMP4 or FamilyMKV
 	Probe        Probe
 	StreamHashes map[int]string
 	Extra        map[string]string
+	VideoStart   float64
 }
+
+// startTolerance absorbs Matroska's rounding of timestamps to the millisecond.
+const startTolerance = 0.001
 
 // Writing-application statistics tags mkvmerge stamps on every track it writes; they record
 // the mux, not the content, so they may differ on any track.
@@ -140,6 +145,12 @@ func Verify(orig, cand Snapshot) error {
 		if f.want != f.have {
 			return fail(RulePicture, "%s is %q, want %q", f.name, f.have, f.want)
 		}
+	}
+
+	// The duration below can't see this: a video moved against its audio leaves the length as it was,
+	// or within a frame of it.
+	if math.Abs(orig.VideoStart-cand.VideoStart) > startTolerance+1e-6 {
+		return fail(RuleDuration, "video starts at %.3fs, want %.3fs", cand.VideoStart, orig.VideoStart)
 	}
 
 	od, err1 := strconv.ParseFloat(orig.Probe.Format.Duration, 64)

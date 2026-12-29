@@ -39,6 +39,11 @@ func CollectSnapshot(ctx context.Context, t Tools, family, path string, p Probe)
 		return Snapshot{}, err
 	}
 	s := Snapshot{Family: family, Probe: p, StreamHashes: hashes}
+	if v, ok := p.MainVideo(); ok {
+		if s.VideoStart, err = videoStart(ctx, t.FFmpeg, family, path, v); err != nil {
+			return Snapshot{}, err
+		}
+	}
 	switch family {
 	case FamilyMP4:
 		out, err := run(ctx, t.Exiftool, "-j", "-G1", "-XMP:all", toolArg(path))
@@ -77,6 +82,43 @@ func streamHashes(ctx context.Context, ffmpeg, family, path string, p Probe) (ma
 		return nil, fmt.Errorf("stream digests: %w", err)
 	}
 	return parseStreamHash(out, outToIn)
+}
+
+// videoStart is the file's own time, in seconds, of the first frame ffmpeg decodes from v. It is not
+// ffprobe's start_time: that counts leading packets no decoder can show, which a re-encode drops.
+func videoStart(ctx context.Context, ffmpeg, family, path string, v Stream) (float64, error) {
+	args := append(inputArgs(Demuxer(family), path), "-copyts", "-map", "0:"+strconv.Itoa(v.Index),
+		"-frames:v", "1", "-fps_mode", "passthrough", "-enc_time_base", "demux", "-f", "framecrc", "-")
+	out, err := run(ctx, ffmpeg, args...)
+	if err != nil {
+		return 0, fmt.Errorf("first frame: %w", err)
+	}
+	return parseFirstFrame(out)
+}
+
+// parseFirstFrame reads framecrc output: "#tb 0: <num>/<den>", then "<stream>, <dts>, <pts>, …".
+func parseFirstFrame(out []byte) (float64, error) {
+	var num, den float64
+	for _, line := range strings.Split(string(out), "\n") {
+		line = strings.TrimSpace(line)
+		if tb, ok := strings.CutPrefix(line, "#tb 0: "); ok {
+			num, den, _ = parseRatio(tb)
+			continue
+		}
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		parts := strings.Split(line, ",")
+		if len(parts) < 3 || den == 0 {
+			break
+		}
+		pts, err := strconv.ParseFloat(strings.TrimSpace(parts[2]), 64)
+		if err != nil {
+			break
+		}
+		return pts * num / den, nil
+	}
+	return 0, fmt.Errorf("first frame: none in %q", out)
 }
 
 // parseStreamHash reads streamhash lines ("<out>,<type>,SHA256=<hex>") into input indexes.

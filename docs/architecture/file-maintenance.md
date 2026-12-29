@@ -73,6 +73,12 @@ cannot decode, and its own `encoder` tags. So each container goes through two st
 - **Matroska (`.mkv`).**
   1. ffmpeg encodes **only the main video track** (`-map 0:v:<n> -vf hflip -c:v <encoder>
      -map_metadata -1 -map_chapters -1`) into an intermediate file in the same directory.
+     - `-copyts` keeps the file's own times. By default ffmpeg shifts its input so the container
+       starts at zero, and mkvmerge then sets the moved video beside audio that didn't move. On
+       ffmpeg 7.1, AAC priming alone (a start of −0.023 s) put the video a frame late, and a longer
+       priming put it three frames late. On 7.1 and 9.1, a file whose tracks all start late lost that
+       whole offset. An MP4 passes it too: one pass moves every track together, so sync held, but a
+       file that starts late was moved to zero.
   2. `mkvmerge` builds `<file>.holodex-new` from the **original**, with that track removed (`-d !<n>`),
      plus the intermediate's video track. The intermediate is added with `--no-global-tags
      --no-track-tags --no-chapters`. `--track-order` puts the new track in the original's position.
@@ -149,6 +155,9 @@ not config, because each row is validated against the verifier.
   to the ffprobe values of the source stream.
 - Frame timing passes through with `-fps_mode passthrough`, never `-r`. Forcing a rate would drop
   or duplicate frames on a variable-frame-rate source and break the length rule.
+- A flip's encoder clock is `-enc_time_base demux`, the source's own, in both containers. ffmpeg's
+  default clock is the frame rate, and rounding to it moves a video that starts between two ticks, and
+  the frames of a variable-rate one. A trim uses 1:90000 instead (see "The trim cut").
 - HEVC HDR10 static metadata (mastering display, MaxCLL) is passed through `-x265-params` from the
   source's side data.
 - **Refused at preflight:**
@@ -183,7 +192,12 @@ One rule maps to each output-contract clause in the spec:
 - chapters are equal;
 - on the re-encoded stream, codec, width, height, pixel format, colour fields and frame rate are
   equal;
-- durations agree within one frame.
+- durations agree within one frame;
+- the video's first frame shows at the same time, within the millisecond Matroska rounds to. The
+  duration can't see a video moved against its audio: one moved by a frame passes, and so did one
+  moved by half a second when both tracks started late. The time is that of the first frame ffmpeg
+  decodes, not ffprobe's `start_time`, which counts leading packets no decoder can show and a
+  re-encode drops.
 
 A failure names its rule, becomes the job's error, and deletes `.holodex-new`. The original is
 untouched, because no rename has happened yet. Each operation declares which rules it relaxes. Flip

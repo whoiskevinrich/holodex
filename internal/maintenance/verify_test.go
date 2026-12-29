@@ -45,6 +45,7 @@ func candidate() Snapshot {
 	c.Probe.Streams[0].Tags["_STATISTICS_WRITING_DATE_UTC-eng"] = "2026-10-11 00:00:00"
 	c.Probe.Format.Tags["ENCODER"] = "libebml v2"
 	c.Probe.Format.Duration = "120.030000" // under one 24 fps frame
+	c.VideoStart = 0.0005                  // Matroska rounds to the millisecond
 	return c
 }
 
@@ -82,6 +83,8 @@ func TestVerify_EachRuleRefuses(t *testing.T) {
 		{"pixel format changed", func(c *Snapshot) { c.Probe.Streams[1].PixFmt = "yuv420p" }, RulePicture},
 		{"colour primaries changed", func(c *Snapshot) { c.Probe.Streams[1].ColorPrimaries = "bt709" }, RulePicture},
 		{"frame rate changed", func(c *Snapshot) { c.Probe.Streams[1].RFrameRate = "25/1" }, RulePicture},
+		{"video a frame late", func(c *Snapshot) { c.VideoStart = 1.0 / 24 }, RuleDuration},
+		{"video a frame early", func(c *Snapshot) { c.VideoStart = -1.0 / 24 }, RuleDuration},
 		{"two frames longer", func(c *Snapshot) { c.Probe.Format.Duration = "120.084000" }, RuleDuration},
 	}
 	for _, c := range cases {

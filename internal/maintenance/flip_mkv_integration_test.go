@@ -4,8 +4,10 @@ package maintenance
 
 import (
 	"context"
+	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -157,6 +159,113 @@ func TestFlip_RealFiles_MKV_AV1(t *testing.T) {
 	flipMKV(t, mkvFixture(t, dir, "k3.mkv",
 		"-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=2,"+box, "-f", "lavfi", "-i", "sine=d=2",
 		"-c:v", "libsvtav1", "-c:a", "libopus", "-t", "2"))
+}
+
+// HOLODEX-702: a flip leaves every frame at the time it had, whatever time the file starts at. The
+// times come from ffprobe's packets, sharing no code with the gate's own check of the first frame.
+func TestFlip_RealFiles_KeepsVideoTimes(t *testing.T) {
+	requireMKVTools(t)
+	requireTools(t, "exiftool")
+	enc := detectedEncoders(t)
+	for _, c := range []struct {
+		name, ext string
+		video     string // seconds the video starts at
+		audio     string // seconds the audio starts at, before its priming
+		rate      string // audio sample rate: AAC primes by 1024 samples
+	}{
+		{"AAC priming", "mkv", "0", "0", "44100"},
+		{"long priming, over three frames", "mkv", "0", "0", "8000"},
+		{"both tracks start late", "mkv", "0.5", "0.5", "44100"},
+		{"video starts between frame ticks", "mkv", "0.53", "0", "44100"},
+		{"AAC priming", "mp4", "0", "0", "44100"},
+		{"both tracks start late", "mp4", "0.5", "0.5", "44100"},
+		{"video starts between frame ticks", "mp4", "0.53", "0", "44100"},
+	} {
+		t.Run(c.ext+" "+c.name, func(t *testing.T) {
+			t.Parallel()
+			src := mkvFixture(t, t.TempDir(), "start."+c.ext,
+				"-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=2,"+box,
+				"-itsoffset", c.audio, "-f", "lavfi", "-i", "sine=d=1.5:r="+c.rate,
+				"-vf", "settb=1/1000,setpts=PTS+"+c.video+"/TB", "-fps_mode", "passthrough", "-enc_time_base:v", "1:1000",
+				"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
+			if c.ext == "mkv" {
+				// Through mkvmerge, as a real library's files are: ffmpeg counts a late start in the
+				// file's duration and mkvmerge doesn't.
+				remuxed := filepath.Join(filepath.Dir(src), "remuxed.mkv")
+				sh(t, "mkvmerge", "-q", "-o", remuxed, src)
+				src = remuxed
+			}
+			want := frameTimesOf(t, src)
+			if first, _ := strconv.ParseFloat(c.video, 64); len(want) < 49 || math.Abs(want[0]-first) > 1e-6 {
+				t.Fatalf("fixture: %d frames from %v, want about 50 from %s", len(want), want[0], c.video)
+			}
+			var dst string
+			if c.ext == "mkv" {
+				dst = flipMKV(t, src)
+			} else {
+				ctx := context.Background()
+				p, err := RunProbe(ctx, "ffprobe", "mov", src)
+				if err != nil {
+					t.Fatal(err)
+				}
+				dst = NewPath(src)
+				if err := Rebuild(ctx, localTools, FamilyMP4, OpHFlip, enc, src, dst, p); err != nil {
+					t.Fatal(err)
+				}
+				cp, err := RunProbe(ctx, "ffprobe", "mov", dst)
+				if err != nil {
+					t.Fatal(err)
+				}
+				orig, err := CollectSnapshot(ctx, localTools, FamilyMP4, src, p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				cand, err := CollectSnapshot(ctx, localTools, FamilyMP4, dst, cp)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := Verify(orig, cand); err != nil {
+					t.Fatalf("faithful flip refused: %v", err)
+				}
+			}
+			got := frameTimesOf(t, dst)
+			if len(got) != len(want) {
+				t.Fatalf("%d frames, want %d", len(got), len(want))
+			}
+			for i := range want {
+				if math.Abs(got[i]-want[i]) > 1e-6 {
+					t.Fatalf("frame %d at %.6fs, want %.6fs", i, got[i], want[i])
+				}
+			}
+		})
+	}
+}
+
+// The gate refuses a video moved one frame against its audio, which the length alone lets through.
+func TestVerify_RealFiles_RefusesAShiftedVideo(t *testing.T) {
+	requireMKVTools(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	src := mkvFixture(t, dir, "src.mkv", "-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=2", "-f", "lavfi", "-i", "sine=d=2",
+		"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
+	late := filepath.Join(dir, "late.mkv")
+	sh(t, "mkvmerge", "-q", "-o", late, "--no-date", "--disable-track-statistics-tags", "--sync", "0:40", src)
+	var snaps []Snapshot
+	for _, path := range []string{src, late} {
+		p, err := RunProbe(ctx, "ffprobe", "matroska", path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, err := CollectSnapshot(ctx, localTools, FamilyMKV, path, p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		snaps = append(snaps, s)
+	}
+	err := Verify(snaps[0], snaps[1])
+	if err == nil || !strings.Contains(err.Error(), "video starts at 0.040s, want 0.000s") {
+		t.Errorf("err = %v", err)
+	}
 }
 
 // The video is not the first track: the new track must go back to position 1.

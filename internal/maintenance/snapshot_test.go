@@ -29,6 +29,18 @@ func TestParseStreamHash_RefusesShortOrGarbledOutput(t *testing.T) {
 	}
 }
 
+func TestParseFirstFrame(t *testing.T) {
+	const head = "#software: Lavf\n#tb 0: 1/1000\n#media_type 0: video\n"
+	if got, err := parseFirstFrame([]byte(head + "0,        520,        520,       40,   115200, 0x1234\r\n")); err != nil || got != 0.52 {
+		t.Errorf("got %v, %v", got, err)
+	}
+	for _, bad := range []string{"", head, "0, 1, 1, 1, 1, 0x0\n", head + "0, 1\n", head + "0, NOPTS, NOPTS, 1\n"} {
+		if _, err := parseFirstFrame([]byte(bad)); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}
+
 func TestParseXMP_DropsSourceFileKeepsJSONValues(t *testing.T) {
 	out := []byte(`[{"SourceFile":"/m/a.mp4","XMP-prism:Edition":"Director's Cut","XMP-dc:Subject":["a","b"]}]`)
 	got, err := parseXMP(out)

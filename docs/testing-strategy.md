@@ -4515,6 +4515,7 @@ a single pixel region. The verifier is not the oracle; the box is.
 | K2 | MKV | VP9 | Opus, tags | VP9 row of the encoder table |
 | K3 | MKV | AV1 (libsvtav1) | Opus | AV1 row |
 | K4 | MKV, video **not** track 0 | H.264 | audio first, then video | `<n>` index selection and `--track-order` |
+| Start times | MKV through mkvmerge, and MP4 | H.264, 25 fps | AAC | HOLODEX-702: `TestFlip_RealFiles_KeepsVideoTimes` flips files with AAC priming, a 128 ms priming, both tracks starting at 0.5 s, and video starting between two frame ticks, and every frame keeps its time (from ffprobe's packets, not the gate's own check). Mutation: without `-copyts` and the source clock, six of its seven cases fail on ffmpeg 7.1 and four on 9.1. `TestVerify_RealFiles_RefusesAShiftedVideo` moves the video one frame with `mkvmerge --sync` and the gate refuses it |
 | R1 | MKV | MPEG-2 | — | Unsupported-codec refusal |
 | R2 | MKV | none (audio only) | — | No-video refusal |
 
@@ -4544,7 +4545,8 @@ Dolby Vision can't be synthesized. Its refusal is a unit test over a captured ff
   - a missing tag, a changed tag value, and an extra tag (ffmpeg's `encoder`);
   - a missing chapter;
   - changed width, pix_fmt or colour primaries;
-  - duration off by two frames.
+  - duration off by two frames;
+  - the video starting one frame late or early.
 
   It also pins the exceptions (spec rule 4, architecture):
   - `_STATISTICS` tags differing on the re-encoded track **pass**;

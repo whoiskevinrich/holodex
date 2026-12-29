@@ -113,7 +113,8 @@ verification gate enforces them; it does not trust the encoder's exit status alo
    rate, pixel format / bit depth, colour metadata (primaries, transfer, matrix, range) and HDR
    metadata where present. Quality targets visually lossless: no visible degradation at normal
    viewing.
-7. **Same length.** Duration matches the original to within one frame, and audio stays in sync.
+7. **Same length, same sync.** Duration matches the original to within one frame. The first video
+   frame shows at the same time as in the original, so audio stays in sync.
 
 If any rule cannot be met for a file (for example, its codec has no encoder available), the
 operation is refused before it starts. It never produces a file that "mostly" matches.
