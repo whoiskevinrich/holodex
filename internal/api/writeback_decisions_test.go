@@ -217,3 +217,39 @@ func TestWritebackDecisions_CollisionReadsTheChosenPart(t *testing.T) {
 		t.Errorf("part 3 = %d, want 204", code)
 	}
 }
+
+// HOLODEX-700: the read-back learns which choice a written poster came from: the one sent
+// with the write, else the stored one. A write with no poster hands it none.
+func TestWritebackPoster_CarriesItsDecision(t *testing.T) {
+	const url = "https://img.provider-1.example/poster.jpg"
+	poster := map[string]any{"field": "poster_url", "values": []string{url}, "source": "provider-1:poster_url"}
+	for _, tc := range []struct {
+		name string
+		body map[string]any
+		want *repo.WrittenPoster
+	}{
+		{"stored", map[string]any{"fields": []any{poster}}, &repo.WrittenPoster{Decided: "provider:provider-1", Value: url}},
+		{"sent with the write", map[string]any{"fields": []any{poster}, "decisions": []map[string]any{{"field": "poster_url", "source": "file"}}},
+			&repo.WrittenPoster{Decided: "file", Value: url}},
+		{"no poster", map[string]any{"fields": []map[string]any{{"field": "title", "values": []string{"New"}, "source": "manual:title"}}}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := clearServer(t, "fields:\n"+
+				"  - canonical: title\n    label: Title\n    sources: [file:title]\n"+
+				"  - canonical: poster_url\n    label: Poster\n    sources: [provider-1:poster_url]\n")
+			id := onePickVideo(t, e.r, "/m/a.mp4", "Old", "Acme")
+			if err := e.r.SetDecision(context.Background(), model.EnrichEntityVideo, id, "poster_url", "provider:provider-1", ""); err != nil {
+				t.Fatal(err)
+			}
+			if code, body := rawRequest(t, http.MethodPost, mediaWritebackURL(e.srv.URL, id, ""), tc.body); code != http.StatusAccepted {
+				t.Fatalf("writeback = %d %s", code, body)
+			}
+			e.drain(t)
+			e.mu.Lock()
+			defer e.mu.Unlock()
+			if (e.poster == nil) != (tc.want == nil) || (tc.want != nil && *e.poster != *tc.want) {
+				t.Fatalf("poster = %+v, want %+v", e.poster, tc.want)
+			}
+		})
+	}
+}

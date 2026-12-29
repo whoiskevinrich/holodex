@@ -427,6 +427,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// The poster's choice as this write is requested: once the poster is in the file, the
+	// file becomes the choice unless the owner has chosen again since (HOLODEX-700).
+	var posterDecided string
+	if slices.ContainsFunc(body.Fields, func(f writebackField) bool { return f.Field == fieldsource.LocalField }) {
+		if i := slices.IndexFunc(decisions, func(d repo.DecisionWrite) bool { return d.FieldKey == fieldsource.LocalField }); i >= 0 {
+			posterDecided = decisions[i].Source
+		} else if posterDecided, err = h.repo.PosterDecision(r.Context(), id); err != nil {
+			h.fail(w, "look up poster decision", err)
+			return
+		}
+	}
+
 	// Queued path (F30, ADR-048): when the durable queue is wired, sanitize and
 	// enqueue one batch job (202). Tag-name resolution + the actual write happen in
 	// the worker so the request returns immediately and writes are throttled.
@@ -453,7 +465,11 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			if len(cleaned) == 0 && !isSet {
 				continue
 			}
-			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person})
+			jf := writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person}
+			if f.Field == fieldsource.LocalField {
+				jf.Decided = posterDecided
+			}
+			jobFields = append(jobFields, jf)
 		}
 		if len(jobFields) == 0 && (len(body.Fields) > 0 || len(decisions) == 0) {
 			writeError(w, http.StatusBadRequest, "no writable fields after sanitization")
@@ -589,7 +605,11 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	// well as any pre-existing art now detectable with the current extractor.
 	// Errors are non-fatal — the writeback itself succeeded.
 	if h.thumbs != nil && h.thumbs.Enabled() {
-		if _, err := h.thumbs.ExtractEmbedded(r.Context(), id, v.FilePath); err != nil {
+		var poster *repo.WrittenPoster
+		if i := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.IsImage }); i >= 0 {
+			poster = &repo.WrittenPoster{Decided: posterDecided, Value: mapped[i].Values[0]}
+		}
+		if err := h.thumbs.ReadBackCover(r.Context(), id, v.FilePath, poster); err != nil {
 			h.log.Warn("post-writeback thumbnail re-extract", "id", id, "err", err)
 		}
 	}

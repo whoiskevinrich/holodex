@@ -42,6 +42,7 @@ type Repository interface {
 
 	// Poster source slots and the decision Present follows (F85).
 	PosterDecision(ctx context.Context, id int64) (string, error)
+	DecideWrittenPoster(ctx context.Context, id int64, w repo.WrittenPoster) error
 	SetPosterSource(ctx context.Context, id int64, kind, hash string, frameAt *float64, decide bool) error
 	DeletePosterSource(ctx context.Context, id int64, kind string) (bool, error)
 	VideosWithThumbnailImage(ctx context.Context) ([]repo.ThumbnailStateRow, error)
@@ -219,6 +220,20 @@ func (m *Manager) ExtractEmbedded(ctx context.Context, id int64, path string) (b
 		return false, err
 	}
 	return true, m.Present(ctx, id)
+}
+
+// ReadBackCover is ExtractEmbedded after a writeback. w is the poster the write embedded,
+// nil when it embedded none: once its art is read back, the file becomes the poster_url
+// decision (HOLODEX-700). With no art read back the owner's choice stands.
+func (m *Manager) ReadBackCover(ctx context.Context, id int64, path string, w *repo.WrittenPoster) error {
+	ok, err := m.ExtractEmbedded(ctx, id, path)
+	if err != nil || !ok || w == nil {
+		return err
+	}
+	if err := m.repo.DecideWrittenPoster(ctx, id, *w); err != nil {
+		return err
+	}
+	return m.Present(ctx, id)
 }
 
 // ThumbPath is the on-disk location for a video's thumbnail (ADR-009/ADR-014).

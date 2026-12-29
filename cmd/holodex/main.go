@@ -398,9 +398,9 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 		}
 		return f.FileTagSources()
 	})
-	postWrite := func(ctx context.Context, id int64, path string) {
+	postWrite := func(ctx context.Context, id int64, path string, poster *repo.WrittenPoster) {
 		if thumbs != nil && thumbs.Enabled() {
-			if _, err := thumbs.ExtractEmbedded(ctx, id, path); err != nil {
+			if err := thumbs.ReadBackCover(ctx, id, path, poster); err != nil {
 				log.Warn("post-writeback thumbnail re-extract", "id", id, "err", err)
 			}
 		}
@@ -432,7 +432,7 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 	// A re-encode changes the picture, so it remakes an existing montage (F83
 	// P0-12). A writeback never does: it only rewrites tags, never the frames.
 	maintPostWrite := func(ctx context.Context, id int64, path string) {
-		postWrite(ctx, id, path)
+		postWrite(ctx, id, path, nil)
 		montages.Invalidate(ctx, id)
 	}
 	// File renames (F86) ride the tag-write lane. Their journal is replayed here, beside

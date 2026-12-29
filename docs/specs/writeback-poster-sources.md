@@ -40,7 +40,8 @@ cover art.
 2. **The page shows the owner's choice at once.** A picked frame, an upload, or a poster written
    from the dialog becomes the page's poster straight away, for owner and visitors alike.
 3. **A choice reaches the file on the next writeback.** Picking a frame or uploading stages that
-   image, and the next Write embeds it. Nothing is written behind the owner's back.
+   image, and the next Write embeds it. Nothing is written behind the owner's back. Once it is in
+   the file, the file's cover art is the choice (P0-5a).
 4. **The file is left alone when nothing is chosen.** The automatic frame is only what the page
    shows. It reaches the file only when the owner picks it.
 
@@ -94,6 +95,15 @@ cover art.
   Writing with a provider tile chosen behaves as it does today.
   - Given `·frame` is chosen, when the owner writes an MKV or an MP4, then the file's cover art is
     the picked frame and the row then reads in-sync.
+- **P0-5a A written poster becomes `·file`** (HOLODEX-700). When a Write that embeds a poster
+  succeeds, the decided poster becomes `·file`, whichever tile it came from, so a later change to
+  a provider's poster doesn't mark the video out of sync. The other tiles stay on offer.
+  - Given a provider's poster is chosen, when the Write succeeds, then the dialog shows `·file`
+    selected and in-sync, and the page shows that poster.
+  - Given a Write is waiting or running, when the owner picks a new frame or another tile, then
+    that newer choice stands after the Write finishes.
+  - Given a Write fails, or Holodex can't read the new cover art back from the file, then the
+    choice stays as it was.
 - **P0-6 The page follows the choice.** After a successful Write, the page's poster is the chosen
   image, whichever tile it came from. Only a new choice changes it: a writeback that leaves the
   poster alone never swaps it for the file's cover art or anything else.

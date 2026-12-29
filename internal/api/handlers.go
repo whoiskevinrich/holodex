@@ -40,6 +40,7 @@ import (
 // generation is not wired (tests, or a build without it).
 type thumbnailer interface {
 	ExtractEmbedded(ctx context.Context, id int64, path string) (bool, error)
+	ReadBackCover(ctx context.Context, id int64, path string, w *repo.WrittenPoster) error
 	EnqueueHigh(ids []int64)
 	QueueDepth() int
 	QueueStats() thumbnail.QueueStats // pipeline snapshot for the activity surface (F21.1)

@@ -134,7 +134,7 @@ func TestQueue_PostWriteHookRunsForEveryWrite(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			q := writequeue.New(r, write, testLogger(), 1, "")
-			q.SetPostWrite(func(_ context.Context, videoID int64, _ string) {
+			q.SetPostWrite(func(_ context.Context, videoID int64, _ string, _ *repo.WrittenPoster) {
 				hookVideo.Store(videoID)
 				hookCalls.Add(1)
 			})
@@ -180,7 +180,7 @@ func TestQueue_WritebackRenameBeforeReadBack(t *testing.T) {
 				}
 				return renamed, nil
 			})
-			q.SetPostWrite(func(_ context.Context, _ int64, path string) {
+			q.SetPostWrite(func(_ context.Context, _ int64, path string, _ *repo.WrittenPoster) {
 				mu.Lock()
 				hookPath = path
 				mu.Unlock()

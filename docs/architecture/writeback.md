@@ -157,6 +157,16 @@ because the tools normalize (multi-value joining, tag aliasing). The read-back i
 Person or Studio becomes an entity: `UpsertVideo` creates and links it through the scan path, and only
 once the write landed.
 
+**A written poster becomes the `file` decision.** When the job embedded a poster and its art was read
+back, `Manager.ReadBackCover` sets the `poster_url` decision to `file` and presents again. The queued
+field carries the decision that stood when the write was requested (`JobField.Decided`, set by the
+server). `repo.DecideWrittenPoster` changes nothing if the decision has moved since, or if its local
+slot holds a newer image than the bytes copied. A job queued without `Decided` moves only an undecided
+poster. Decided in: pending squash (HOLODEX-700).
+
+**Rejected:** setting `file` when the job is queued — a failed write would lose the owner's pick, and
+the page would show the old cover until the write landed.
+
 **Rejected:** gating the read-back to entity fields — every other written field, and every
 merge-propagated video, keeps asserting its pre-write value. **Rejected:** inserting a new entity
 inline at resolve — a second create path that can disagree with the file.

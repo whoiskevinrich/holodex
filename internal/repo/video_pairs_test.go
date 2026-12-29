@@ -337,6 +337,30 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 	}
 }
 
+// A poster decided as the file's own cover art names the trashed file's image, so it stays
+// behind; a poster from a provider both copies are matched to still carries (HOLODEX-700).
+func TestVideoPairs_KeepOneLeavesTheFilePoster(t *testing.T) {
+	for source, want := range map[string]string{"file": "", "provider:provider-1": "provider:provider-1"} {
+		t.Run(source, func(t *testing.T) {
+			r := newRepo(t)
+			ctx := context.Background()
+			keep := seedVideo(t, r, "/m/keep.mkv")
+			trash := seedVideo(t, r, "/m/trash.mkv")
+			matchVideo(t, r, keep, "provider-1", "100")
+			matchVideo(t, r, trash, "provider-1", "100")
+			if err := r.SetDecision(ctx, model.EnrichEntityVideo, trash, "poster_url", source, ""); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := r.KeepOneVideo(ctx, keep, trash); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := r.PosterDecision(ctx, keep); got != want {
+				t.Fatalf("kept copy's poster decision = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
 
 // P0-5: if any step fails, nothing changes and neither file is trashed.
