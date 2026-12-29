@@ -56,8 +56,9 @@ already names its source).
 
 Cancel, Escape and the backdrop discard every choice.
 
-When no earlier decision waits to be written, the first group reads `No earlier picks left to write.`
-It covers only earlier picks, so it stays true once a new choice below says "Will write".
+When no earlier decision waits to be written, the first group is one line, `Nothing to write - Up to date`.
+It shows only while nothing will be written: a new choice below that says "Will write" hides it, and
+undoing that choice brings it back.
 
 ## States
 

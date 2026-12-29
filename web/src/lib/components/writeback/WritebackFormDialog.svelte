@@ -368,8 +368,9 @@
 			<div class="mt-3 space-y-3" data-wb-rows>
 				{#each toWrite as row (row.field.canonical)}{@render fieldRow(row)}{/each}
 			</div>
-		{:else}
-			<p class="text-xs text-muted">No earlier picks left to write.</p>
+		{:else if writeCount === 0}
+			<!-- Only while true: a pick below that will write takes this line away. -->
+			<p class="text-xs text-muted">Nothing to write - Up to date</p>
 		{/if}
 
 		<!-- The undecided rows, under captions that are information rather than controls

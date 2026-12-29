@@ -141,7 +141,7 @@ function textField(canonical: string, label: string, over: Partial<ResolvedField
 const captions = () =>
 	[...document.querySelectorAll('p.text-xs.text-muted')]
 		.map((p) => p.textContent?.trim() ?? '')
-		.filter((t) => /^(To write|To decide|Other values on offer|No earlier picks)/.test(t));
+		.filter((t) => /^(To write|To decide|Other values on offer|Nothing to write)/.test(t));
 
 describe('WritebackFormDialog groups', () => {
 	it('groups To write, To decide · N and Other values on offer, in that order', async () => {
@@ -161,7 +161,7 @@ describe('WritebackFormDialog groups', () => {
 
 	it('says nothing is left to write, and shows no To decide group for a settled video', async () => {
 		await mount(textField('title', 'Title'));
-		expect(captions()).toEqual(['No earlier picks left to write.', 'Other values on offer']);
+		expect(captions()).toEqual(['Nothing to write - Up to date', 'Other values on offer']);
 	});
 });
 
@@ -214,12 +214,13 @@ describe('WritebackFormDialog fields the file is missing', () => {
 		const { writeback } = await mount(
 			studio({ values: [], winning_source: undefined, decision: { source: 'file', standing: true } })
 		);
-		expect(captions()).toEqual(['No earlier picks left to write.', 'Other values on offer']);
+		expect(captions()).toEqual(['Nothing to write - Up to date', 'Other values on offer']);
 		expect(document.body.textContent).toContain('→ Publisher');
 		expect(document.body.textContent).not.toContain('no file tag for this container');
 		expect(status('studio')).toBe('On file');
 		chip('provider:provider-1').click();
 		await vi.waitFor(() => expect(button('Save and write')).toBeTruthy());
+		expect(captions()).toEqual(['Other values on offer']); // no longer nothing to write
 		button('Save and write')!.click();
 		await vi.waitFor(() => expect(writeback).toHaveBeenCalled());
 		expect(writeback).toHaveBeenCalledWith(7, { decisions: [{ field: 'studio', source: 'provider:provider-1' }], fields: [{ field: 'studio', values: ['Example Pictures'], source: 'provider-1:studio' }] });
