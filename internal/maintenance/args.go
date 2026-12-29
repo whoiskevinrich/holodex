@@ -31,6 +31,11 @@ func inputArgs(demuxer, src string) []string {
 		"-protocol_whitelist", "file", "-f", demuxer, "-i", toolArg(src)}
 }
 
+// sourceClock makes the encoder stamp frames on spec's own clock. By default ffmpeg uses the frame
+// rate as the clock and rounds every frame to it, which moves a video that starts between two of its
+// ticks, and the frames of a variable-rate one.
+func sourceClock(spec string) []string { return []string{"-enc_time_base:" + spec, "demux"} }
+
 // MP4Args builds the single ffmpeg pass for an MP4/MOV: every stream copied, the main video
 // stream re-encoded and filtered, container and chapter metadata mapped. format is "mp4" or
 // "mov", matching the source extension. exiftool restores the remaining tags afterwards.
@@ -46,7 +51,8 @@ func MP4Args(p Probe, op Op, available map[string]bool, format, src, dst string)
 	if err != nil {
 		return nil, err
 	}
-	args := inputArgs("mov", src)
+	// -copyts keeps the file's own times; ffmpeg would otherwise move a file that starts late to zero.
+	args := append(inputArgs("mov", src), "-copyts")
 	var names []string
 	out := 0
 	for _, s := range p.Streams {
@@ -66,6 +72,7 @@ func MP4Args(p Probe, op Op, available map[string]bool, format, src, dst string)
 	args = append(args, "-c", "copy")
 	args = append(args, names...)
 	args = append(args, enc...)
+	args = append(args, sourceClock(spec)...)
 	args = append(args, "-filter:"+spec, op.Filter())
 	// ffmpeg stamps its own encoder name ("Lavc libx264") into the sample description's
 	// CompressorName unless one is set. The original's is kept; with none there is no way to
@@ -78,7 +85,9 @@ func MP4Args(p Probe, op Op, available map[string]bool, format, src, dst string)
 }
 
 // MKVEncodeArgs builds step 1 for a Matroska file: only the main video track, re-encoded and
-// filtered, into an intermediate carrying no tags or chapters of its own.
+// filtered, into an intermediate carrying no tags or chapters of its own. -copyts keeps the file's
+// own times: ffmpeg would otherwise shift the input to start at zero, and mkvmerge then sets the moved
+// video beside audio that didn't move. AAC priming alone (a start of -0.023 s) made it a frame late.
 func MKVEncodeArgs(p Probe, op Op, available map[string]bool, src, intermediate string) ([]string, error) {
 	v, ok := p.MainVideo()
 	if !ok {
@@ -89,8 +98,9 @@ func MKVEncodeArgs(p Probe, op Op, available map[string]bool, src, intermediate 
 		return nil, err
 	}
 	args := inputArgs("matroska", src)
-	args = append(args, "-map", "0:"+strconv.Itoa(v.Index))
+	args = append(args, "-copyts", "-map", "0:"+strconv.Itoa(v.Index))
 	args = append(args, enc...)
+	args = append(args, sourceClock("v:0")...)
 	return append(args, "-filter:v:0", op.Filter(), "-map_metadata", "-1", "-map_chapters", "-1",
 		"-fflags", "+bitexact", "-f", "matroska", toolArg(intermediate)), nil
 }

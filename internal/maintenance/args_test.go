@@ -27,8 +27,8 @@ func TestMP4Args_TargetsTheMainVideoNotCoverArt(t *testing.T) {
 	}
 	got := strings.Join(args, " ")
 	for _, want := range []string{
-		"-nostdin", "-protocol_whitelist file -f mov -i " + m("a.mp4"),
-		"-map 0:0 -map 0:1 -map 0:2 -c copy -c:v:1 libx264", "-filter:v:1 hflip",
+		"-nostdin", "-protocol_whitelist file -f mov -i " + m("a.mp4") + " -copyts",
+		"-map 0:0 -map 0:1 -map 0:2 -c copy -c:v:1 libx264", "-enc_time_base:v:1 demux -filter:v:1 hflip",
 		"-metadata:s:v:1 encoder=Old Encoder",
 		"-map_metadata 0 -map_chapters 0 -fflags +bitexact -movflags +faststart -f mp4 " + m("a.mp4.holodex-new"),
 	} {
@@ -110,7 +110,7 @@ func TestMKVEncodeArgs_OnlyTheMainVideo(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := strings.Join(args, " ")
-	for _, want := range []string{"-f matroska -i " + m("a.mkv"), "-map 0:1 -c:v:0 libx264", "-filter:v:0 hflip",
+	for _, want := range []string{"-f matroska -i " + m("a.mkv") + " -copyts -map 0:1 -c:v:0 libx264", "-enc_time_base:v:0 demux -filter:v:0 hflip",
 		"-map_metadata -1 -map_chapters -1", "-f matroska " + m("a.mkv.holodex-enc")} {
 		if !strings.Contains(got, want) {
 			t.Errorf("argv lacks %q:\n%s", want, got)
