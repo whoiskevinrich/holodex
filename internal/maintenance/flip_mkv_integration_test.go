@@ -39,6 +39,8 @@ func buildK1(t *testing.T, dir string) string {
 	os.WriteFile(srt, []byte("1\n00:00:00,000 --> 00:00:01,000\nHello\n"), 0o644)
 	font := filepath.Join(dir, "font.ttf")
 	os.WriteFile(font, []byte("not really a font, but an attachment's bytes all the same"), 0o644)
+	// filename= is explicit: on Windows ffmpeg keeps -attach's full path as the name, which mkvmerge
+	// shortens and Verify rightly refuses.
 	return mkvFixture(t, dir, "k1.mkv",
 		"-f", "lavfi", "-i", "testsrc2=s=320x240:r=24:d=2,"+box,
 		"-f", "lavfi", "-i", "sine=d=2:frequency=440",
@@ -53,7 +55,7 @@ func buildK1(t *testing.T, dir string) string {
 		"-c:a", "libopus", "-c:s", "srt",
 		"-metadata:s:v:0", "title=Main", "-metadata:s:v:0", "ENCODER_SETTINGS=original",
 		"-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=jpn",
-		"-attach", font, "-metadata:s:t", "mimetype=application/x-truetype-font",
+		"-attach", font, "-metadata:s:t", "mimetype=application/x-truetype-font", "-metadata:s:t", "filename=font.ttf",
 		"-t", "2")
 }
 

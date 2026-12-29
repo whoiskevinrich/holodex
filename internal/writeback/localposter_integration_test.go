@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"holodex/internal/metadata"
 	"holodex/internal/thumbnail"
 )
 
@@ -53,9 +54,11 @@ func writeLocalPoster(t *testing.T, clip, tag, kind, slot string) []byte {
 	return data
 }
 
+// exiftoolBinary reads one binary tag with the product's reach: mkvpropedit can leave a new cover
+// after the Clusters, where exiftool finds it only with -ee.
 func exiftoolBinary(t *testing.T, tag, path string) []byte {
 	t.Helper()
-	out, err := exec.Command("exiftool", "-b", tag, path).Output()
+	out, err := exec.Command("exiftool", append(metadata.MatroskaSeekArgs(path), "-b", tag, path)...).Output()
 	if err != nil {
 		t.Fatalf("exiftool %s: %v", tag, err)
 	}

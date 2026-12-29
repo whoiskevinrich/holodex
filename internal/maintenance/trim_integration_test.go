@@ -202,12 +202,14 @@ func buildStillMKV(t *testing.T, dir string) string {
 	srt := filepath.Join(dir, "s.srt")
 	os.WriteFile(srt, []byte("1\n00:00:01,000 --> 00:00:02,000\nHello\n\n2\n00:00:03,000 --> 00:00:04,000\nThere\n"), 0o644)
 	out := filepath.Join(dir, "k10.mkv")
+	// filename= is explicit: on Windows ffmpeg keeps -attach's full path as the name, which mkvmerge
+	// shortens and Verify rightly refuses.
 	ff(t, "-f", "lavfi", "-i", fmt.Sprintf("color=black:s=%dx%d:r=25:d=6,%s", bcW, bcH, barcode),
 		"-f", "lavfi", "-i", "sine=d=6", "-i", cover, "-i", srt,
 		"-map", "0:v", "-map", "1:a", "-map", "2:v", "-map", "3:s",
 		"-c:v:0", "libx264", "-preset", "veryfast", "-pix_fmt:v:0", "yuv420p", "-c:a", "aac", "-c:v:1", "copy", "-c:s", "srt",
 		"-metadata:s:v:1", "FILENAME=cover.jpg", "-metadata:s:v:1", "MIMETYPE=image/jpeg",
-		"-attach", cover, "-metadata:s:t", "mimetype=image/jpeg", "-t", "6", out)
+		"-attach", cover, "-metadata:s:t", "mimetype=image/jpeg", "-metadata:s:t", "filename=cover.jpg", "-t", "6", out)
 	return out
 }
 
@@ -263,6 +265,32 @@ func TestTrim_RealFiles_StillTrack(t *testing.T) {
 			if d := diffTags(osnap.Extra, csnap.Extra, func(string) bool { return false }); d != "" {
 				t.Errorf("attachments: %s", d)
 			}
+		})
+	}
+}
+
+// HOLODEX-701: mkvmerge rewrites some font attachments' MIME types on a remux, and the gate then
+// refuses the file. A flip and a trim keep an old-style type, and leave a current one as it is.
+func TestRealFiles_FontTypeKept(t *testing.T) {
+	w := cutWorker(t)
+	for _, mime := range []string{"application/x-font-ttf", "font/ttf"} {
+		t.Run(mime, func(t *testing.T) {
+			dir := t.TempDir()
+			font := filepath.Join(dir, "font.ttf")
+			if err := os.WriteFile(font, []byte("an attachment's bytes"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			src := filepath.Join(dir, "font.mkv")
+			ff(t, "-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=6,"+box,
+				"-f", "lavfi", "-i", "sine=d=6", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "libopus",
+				"-attach", font, "-metadata:s:t", "mimetype="+mime, "-metadata:s:t", "filename=font.ttf", "-t", "6", src)
+			t.Run("flip", func(t *testing.T) { flipMKV(t, src) })
+			t.Run("trim", func(t *testing.T) {
+				ts := frameTimesOf(t, src)
+				if _, _, err := runCut(t, w, src, "cut", TrimParams{InTime: ts[25], OutTime: ts[100], Mode: TrimReplace}, ""); err != nil {
+					t.Fatal(err)
+				}
+			})
 		})
 	}
 }

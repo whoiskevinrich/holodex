@@ -86,6 +86,12 @@ cannot decode, and its own `encoder` tags. So each container goes through two st
        change, and the copied tracks' come out identical apart from the mux stamps. If none
        does, `--disable-track-statistics-tags` keeps mkvmerge from adding new tags to tracks
        that were only copied.
+     - `--enable-legacy-font-mime-types`, when the file has attachments and none has a `font/*` type.
+       By default mkvmerge rewrites old-style font types on attachments it only copies
+       (`application/x-font-ttf`; from v103 `application/x-truetype-font` too), and the verifier
+       then refuses the file. The flag turns `font/*` types into old ones, so a file with both kinds
+       goes without it and is refused if mkvmerge rewrites its old-style types. A trim's two mkvmerge
+       passes follow the same rule.
 
   Every other track, attachment, chapter, edition and global or track tag comes from the original
   byte for byte. **MKVToolNix (mkvmerge, mkvextract, mkvpropedit) is therefore required for

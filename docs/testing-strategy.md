@@ -6636,6 +6636,7 @@ with the cut check. All fixtures are 320×240 and about 6 s, so the matrix fits 
 | K8 | MKV | H.264, video only | The cut pass is skipped, and tags still carry |
 | K9 | MKV | H.264 | 24-bit FLAC (HOLODEX-624), named and with a language, through mkvmerge. Two shapes: beside an AC3 track and a subtitle, and with no other track, so nothing is left to cut. The FLAC is pink noise, never periodic, so its samples can be found in the original by content |
 | K10 | MKV, written by ffmpeg (never mkvmerge) | H.264 | HOLODEX-641: the cover as an ordinary one-frame mjpeg **still track** tagged `FILENAME`/`MIMETYPE`, between AAC and a subtitle, plus the same picture as a real attachment, the shape found in the library. `TestTrim_RealFiles_StillTrack` asserts preflight passes and the still track's stream hash and the attachment list are unchanged for a cut at both ends and at each end alone. Mutation: with `stillTracks` returning nothing, all three cuts fail |
+| Font types | MKV, written by ffmpeg | H.264 | HOLODEX-701: a font attachment typed `application/x-font-ttf` and one typed `font/ttf`. `TestRealFiles_FontTypeKept` flips and trims each, and the gate accepts the result. Without `--enable-legacy-font-mime-types` the old type is rewritten and refused on MKVToolNix 92 and 103. `TestMKVArgs_KeepFontTypes` pins when the flag is passed |
 
 **Frame content**, one short clip per case with no barcode, because a barcode would make the frames
 distinct:
