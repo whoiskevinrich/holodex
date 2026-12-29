@@ -118,7 +118,7 @@ func MKVMergeArgs(p Probe, src, intermediate, trackTags, dst string) []string {
 	}
 	// --no-date: mkvmerge would stamp its own mux date (Segment Info DateUTC, ffprobe's
 	// creation_time); Rebuild puts the original's back with mkvpropedit when it had one.
-	args := []string{"-o", toolArg(dst), "--no-date"}
+	args := append([]string{"-o", toolArg(dst), "--no-date"}, fontTypeArgs(p)...)
 	if !hasTrackStatistics(p) {
 		// A file mkvmerge never wrote carries no statistics tags; adding them would put new
 		// tags on tracks that were only copied. One it did write gets them regenerated.
@@ -145,6 +145,24 @@ func newTrackArgs(id int, s Stream, trackTags string) []string {
 		"--forced-display-flag", tid+flag(s.Disposition["forced"]))
 	if trackTags != "" {
 		args = append(args, "--tags", tid+toolArg(trackTags))
+	}
+	return args
+}
+
+// fontTypeArgs keeps the original's font attachment types. By default mkvmerge rewrites old-style
+// ones (application/x-font-ttf; from v103 application/x-truetype-font too) even on attachments it
+// only copies, and Verify then refuses the file. The flag keeps those but turns font/* into them, so
+// it is passed only when no attachment has a font/* type. It touches no other kind of attachment.
+func fontTypeArgs(p Probe) []string {
+	var args []string
+	for _, s := range p.Streams {
+		if s.CodecType != "attachment" || s.Tags["mimetype"] == "" {
+			continue
+		}
+		if strings.HasPrefix(s.Tags["mimetype"], "font/") {
+			return nil
+		}
+		args = []string{"--enable-legacy-font-mime-types"}
 	}
 	return args
 }

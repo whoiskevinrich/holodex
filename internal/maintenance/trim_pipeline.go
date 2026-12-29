@@ -178,7 +178,7 @@ func TrimMKVCutArgs(p Probe, src, cut string, r trimRange) []string {
 	if r.HasStop {
 		to = hmsTime(r.Stop)
 	}
-	args := []string{"-o", toolArg(cut), "--no-date"}
+	args := append([]string{"-o", toolArg(cut), "--no-date"}, fontTypeArgs(p)...)
 	if !hasTrackStatistics(p) {
 		args = append(args, "--disable-track-statistics-tags")
 	}
@@ -226,7 +226,7 @@ func TrimMKVMergeArgs(p Probe, src, base string, baseHasTracks bool, intermediat
 		order = append(order, "0:"+strconv.Itoa(next))
 		next++
 	}
-	args := []string{"-o", toolArg(dst), "--no-date"}
+	args := append([]string{"-o", toolArg(dst), "--no-date"}, fontTypeArgs(p)...)
 	if !hasTrackStatistics(p) {
 		args = append(args, "--disable-track-statistics-tags")
 	}

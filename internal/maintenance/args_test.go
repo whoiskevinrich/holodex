@@ -142,6 +142,36 @@ func TestMKVMergeArgs_RestoresPositionAndProperties(t *testing.T) {
 	}
 }
 
+// mkvmerge converts an old-style font type to a current one by default, and a current one to an old
+// one with the flag, so the flag goes only on a file with no current type.
+func TestMKVArgs_KeepFontTypes(t *testing.T) {
+	const flag = "--enable-legacy-font-mime-types"
+	for _, c := range []struct {
+		name  string
+		types []string
+		want  bool
+	}{
+		{"no attachment", nil, false},
+		{"old", []string{"application/x-truetype-font", "application/vnd.ms-opentype"}, true},
+		{"current", []string{"font/ttf"}, false},
+		{"both", []string{"application/x-truetype-font", "font/otf"}, false},
+	} {
+		p := Probe{Streams: []Stream{{Index: 0, CodecType: "video", CodecName: "h264"}, {Index: 1, CodecType: "audio", CodecName: "aac"}}}
+		for i, mime := range c.types {
+			p.Streams = append(p.Streams, Stream{Index: 2 + i, CodecType: "attachment", Tags: map[string]string{"mimetype": mime}})
+		}
+		for step, args := range map[string][]string{
+			"flip merge": MKVMergeArgs(p, m("a.mkv"), m("e"), "", m("n")),
+			"trim cut":   TrimMKVCutArgs(p, m("a.mkv"), m("c"), trimRange{}),
+			"trim merge": TrimMKVMergeArgs(p, m("a.mkv"), m("c"), true, m("e"), []string{""}, "", m("n")),
+		} {
+			if got := slices.Contains(args, flag); got != c.want {
+				t.Errorf("%s, %s: flag = %v, want %v", c.name, step, got, c.want)
+			}
+		}
+	}
+}
+
 func TestArgs_NoVideoIsRefused(t *testing.T) {
 	audioOnly := Probe{Streams: []Stream{{Index: 0, CodecType: "audio", CodecName: "aac"}}}
 	if _, err := MP4Args(audioOnly, OpHFlip, allEncoders, "mp4", m("a.mp4"), m("b")); !isRefusal(err, ReasonNoVideo) {
