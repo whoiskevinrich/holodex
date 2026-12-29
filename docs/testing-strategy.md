@@ -8310,5 +8310,5 @@ Spec [writeback-poster-sources.md](specs/writeback-poster-sources.md) P0-5a. Ris
 | D1 | `internal/repo` `TestDecideWrittenPoster` | A provider, an upload and an undecided poster move to `file`; another source, a newer upload and a cleared choice stand | risk 1 |
 | D2 | `internal/thumbnail` `TestReadBackCover` | The decision and the served poster move only when a poster was written and its art was read back | risks 2 to 4 |
 | D3 | `internal/api` `TestWritebackPoster_CarriesItsDecision` | The read-back gets the choice sent with the write, else the stored one, and none for a write with no poster | risks 1, 3 |
-| D4 | `internal/writequeue` `TestWrittenPosterBecomesTheFileChoice` (integration) | A real MP4: the upload is embedded, read back, and the decision is `file` | P0-5a |
+| D4 | `internal/writequeue` `TestWrittenPosterBecomesTheFileChoice` (integration) | A real MP4 (exiftool) and a real MKV (mkvpropedit): the upload is embedded, read back, and the decision is `file` | P0-5a |
 | D5 | `internal/repo` `TestVideoPairs_KeepOneLeavesTheFilePoster` | Keeping one of two duplicates leaves the trashed file's own cover art choice behind; a provider's still carries | duplicate-videos P0-5 |

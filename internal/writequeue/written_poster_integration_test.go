@@ -18,10 +18,19 @@ import (
 	"holodex/internal/writequeue"
 )
 
-// HOLODEX-700, with real ffmpeg and exiftool: writing an upload into an MP4 embeds it, then
-// makes the file the poster decision.
+// HOLODEX-700, with real media tools: writing an upload into a file embeds it, then makes the
+// file the poster decision. MP4 is written by exiftool, MKV by mkvpropedit.
 func TestWrittenPosterBecomesTheFileChoice(t *testing.T) {
-	for _, tool := range []string{"ffmpeg", "exiftool"} {
+	t.Run("MP4", func(t *testing.T) {
+		writtenPosterBecomesTheFileChoice(t, "MP4", "clip.mp4", "ffmpeg", "exiftool")
+	})
+	t.Run("Matroska", func(t *testing.T) {
+		writtenPosterBecomesTheFileChoice(t, "Matroska", "clip.mkv", "ffmpeg", "exiftool", "mkvpropedit", "mkvextract", "mkvmerge")
+	})
+}
+
+func writtenPosterBecomesTheFileChoice(t *testing.T, container, name string, tools ...string) {
+	for _, tool := range tools {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s not on PATH", tool)
 		}
@@ -33,7 +42,7 @@ func TestWrittenPosterBecomesTheFileChoice(t *testing.T) {
 			t.Fatalf("ffmpeg: %v: %s", err, out)
 		}
 	}
-	cover, clip := filepath.Join(dir, "cover.jpg"), filepath.Join(dir, "clip.mp4")
+	cover, clip := filepath.Join(dir, "cover.jpg"), filepath.Join(dir, name)
 	run("-f", "lavfi", "-i", "color=c=red:size=32x48", "-frames:v", "1", cover)
 	run("-f", "lavfi", "-i", "testsrc=duration=1:size=64x64:rate=5", "-pix_fmt", "yuv420p", clip)
 	art, err := os.ReadFile(cover)
@@ -44,7 +53,7 @@ func TestWrittenPosterBecomesTheFileChoice(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	r := newRepo(t)
-	id, err := r.UpsertVideo(ctx, &model.Video{FilePath: clip, FileSize: 1, Title: "t", Container: "MP4",
+	id, err := r.UpsertVideo(ctx, &model.Video{FilePath: clip, FileSize: 1, Title: "t", Container: container,
 		FileMtime: time.Now().UTC().Truncate(time.Second)}, nil)
 	if err != nil {
 		t.Fatal(err)

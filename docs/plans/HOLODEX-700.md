@@ -26,7 +26,7 @@ rule is recorded in [writeback.md](../architecture/writeback.md)
 
 ### 2026-12-29 · build
 - skills: holodex-jira, holodex-ship, code-review, handoff
-- handoff: Every gate is settled and the PR is ready for review. Next: the owner merges it.
+- handoff: Every gate is settled, the poster write is proven on a real MP4 and a real MKV (mkvpropedit), and the PR is ready for review. Next: the owner merges it.
 
 ## Dropped — newest first (the reason is the point)
 
