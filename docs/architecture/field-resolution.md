@@ -82,6 +82,8 @@ slot and the standing decision follows it unchanged.
 - **Set where the image is made.** The owner-gated frame and upload routes write the slot and upsert
   the decision in one request; removing the upload deletes a `local:upload` decision with it. An
   owner image reaches the media file only through this decision and an explicit writeback.
+- **Moves to `file` once written.** After a writeback embeds a poster from any source and its art is
+  read back, the decision becomes `file` ([writeback.md](writeback.md)).
 
 **Rejected:** a page-level poster slot with no decision (an `uploaded` thumbnail state) — writeback
 cannot see it, so the page and the file answer "which poster" from two places, and every writer of the

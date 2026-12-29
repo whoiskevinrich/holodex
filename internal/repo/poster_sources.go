@@ -127,6 +127,39 @@ func (r *Repo) DeletePosterSource(ctx context.Context, videoID int64, kind strin
 	return n > 0, tx.Commit()
 }
 
+// WrittenPoster is a poster a writeback embedded in the file: the video's poster_url
+// decision when the write was requested ("" when undecided), and the image written, a
+// provider URL or the local token of the bytes copied.
+type WrittenPoster struct {
+	Decided string
+	Value   string
+}
+
+// DecideWrittenPoster makes the file the video's poster_url decision once w is in it
+// (HOLODEX-700). A choice made since the write was requested stands: another source, or a
+// newer image in the same local slot.
+func (r *Repo) DecideWrittenPoster(ctx context.Context, videoID int64, w WrittenPoster) error {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	cur, err := r.PosterDecision(ctx, videoID)
+	if err != nil {
+		return err
+	}
+	if cur != w.Decided {
+		return nil
+	}
+	if kind := fieldsource.Local(cur); kind != "" {
+		held, err := r.PosterSources(ctx, videoID)
+		if err != nil {
+			return err
+		}
+		if ps, ok := held[kind]; ok && fieldsource.LocalToken(kind, ps.Hash) != w.Value {
+			return nil
+		}
+	}
+	return r.setDecisionLocked(ctx, model.EnrichEntityVideo, videoID, fieldsource.LocalField, fieldsource.File, "")
+}
+
 // PosterDecision returns the video's standing poster_url decision source, "" when
 // undecided — the one input Manager.Present reads besides the slots.
 func (r *Repo) PosterDecision(ctx context.Context, videoID int64) (string, error) {

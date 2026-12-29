@@ -37,8 +37,10 @@ type WriteFunc func(ctx context.Context, path string, fields []writeback.FieldWr
 // the baseline `in_sync` is computed against (HOLODEX-214), and reading it back
 // is also what materializes a newly-written Person/Studio (HOLODEX-196 #4).
 // Nil disables it. Deliberately not passed the job's fields — the hook runs for
-// every write, and reintroducing a per-field gate is what ADR-073 undid.
-type PostWriteFunc func(ctx context.Context, videoID int64, path string)
+// every write, and reintroducing a per-field gate is what ADR-073 undid. poster is
+// the poster the job embedded, nil when none: it becomes the file's decision once read
+// back (HOLODEX-700), and never decides whether the read-back runs.
+type PostWriteFunc func(ctx context.Context, videoID int64, path string, poster *repo.WrittenPoster)
 
 // JobField is one curated, write-enabled canonical field in a queued job's payload.
 // Tag names are intentionally NOT stored — they are re-resolved from the file's
@@ -55,6 +57,9 @@ type JobField struct {
 	// Person is the part of a genres field's Values that is there only because of an actor
 	// (F98). Computed by the server, never taken from a client.
 	Person []string `json:"person,omitempty"`
+	// Decided is a poster_url field's standing decision when the job was queued, "" when
+	// undecided (repo.WrittenPoster). Computed by the server, never taken from a client.
+	Decided string `json:"decided,omitempty"`
 }
 
 // ClearSourcesFunc returns a canonical field's un-namespaced file sources from
@@ -428,7 +433,12 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 		}
 	}
 	if q.postWrite != nil {
-		q.postWrite(ctx, job.VideoID, path)
+		var poster *repo.WrittenPoster
+		if m := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.IsImage }); m >= 0 {
+			f := slices.IndexFunc(fields, func(f JobField) bool { return f.Field == mapped[m].Field })
+			poster = &repo.WrittenPoster{Decided: fields[f].Decided, Value: mapped[m].Values[0]}
+		}
+		q.postWrite(ctx, job.VideoID, path, poster)
 	}
 	finish(true, "", len(mapped), detailLine(path, len(mapped), unmapped, snapBatch))
 }

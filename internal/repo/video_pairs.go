@@ -382,10 +382,11 @@ const (
 		WHERE m.entity_type = 'video' AND m.entity_id = ?2
 		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
 		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
-	// A field's edits carry when the kept copy has no edit of any kind on that field.
+	// A field's edits carry when the kept copy has no edit of any kind on that field. A
+	// poster decided as the file's own art names the trashed file's image, so it stays.
 	carryFieldsSQL = `
 		SELECT d.field_key FROM field_source_decisions d
-		 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND ` + carryDecisionOK + `
+		 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND NOT (d.field_key = 'poster_url' AND d.source = 'file') AND ` + carryDecisionOK + `
 		UNION SELECT field_key FROM metadata_curation WHERE entity_type = 'video' AND entity_id = ?2
 		UNION SELECT canonical_field FROM facet_not_applicable WHERE entity_type = 'video' AND entity_id = ?2
 		EXCEPT SELECT field_key FROM field_source_decisions WHERE entity_type = 'video' AND entity_id = ?1

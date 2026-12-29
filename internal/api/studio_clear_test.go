@@ -33,6 +33,7 @@ type clearEnv struct {
 
 	mu      sync.Mutex
 	written map[string][]writeback.FieldWrite // file path → the batch written to it
+	poster  *repo.WrittenPoster               // the poster the last write handed to the read-back
 }
 
 func (e *clearEnv) writes(path string) []writeback.FieldWrite {
@@ -98,6 +99,11 @@ func clearServer(t *testing.T, yaml string) *clearEnv {
 			return nil
 		}
 		return f.FileTagSources()
+	})
+	q.SetPostWrite(func(_ context.Context, _ int64, _ string, poster *repo.WrittenPoster) {
+		env.mu.Lock()
+		defer env.mu.Unlock()
+		env.poster = poster
 	})
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)

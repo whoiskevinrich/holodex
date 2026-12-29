@@ -68,7 +68,7 @@ func newPersonTagLib(t *testing.T) *personTagLib {
 		}
 		return nil
 	}, log, 1, "")
-	q.SetPostWrite(func(_ context.Context, _ int64, path string) { l.rescan(path) })
+	q.SetPostWrite(func(_ context.Context, _ int64, path string, _ *repo.WrittenPoster) { l.rescan(path) })
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	q.Start(ctx)

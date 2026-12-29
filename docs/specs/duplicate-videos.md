@@ -162,7 +162,7 @@ and gains:
 
 - **Playlists.** The kept copy takes the trashed copy's place in every playlist the kept copy isn't already in, at the same position. In playlists that hold both, the kept copy stays where it is.
 - **Film link.** If the kept copy has no link to that film, it takes the trashed copy's link, including the full-film flag and scene number. If it already has one, its own link stands.
-- **Field edits.** For each field the kept copy has no edit of its own on, it adopts the trashed copy's edit. This covers the owner's chosen source or value, added or removed values, and not-applicable marks. **Part and edition never carry** (RD5). A choice of provider carries only when the kept copy is matched to the same item by that provider; when the two files are matched to different items, it stays behind, because on the kept copy it would show the other item's value (owner decision, 2026-12-03, HOLODEX-645).
+- **Field edits.** For each field the kept copy has no edit of its own on, it adopts the trashed copy's edit. This covers the owner's chosen source or value, added or removed values, and not-applicable marks. **Part and edition never carry** (RD5). A choice of provider carries only when the kept copy is matched to the same item by that provider; when the two files are matched to different items, it stays behind, because on the kept copy it would show the other item's value (owner decision, 2026-12-03, HOLODEX-645). A poster chosen as the file's own cover art stays behind too, because it names the trashed file's image (HOLODEX-700).
 - **Manual tags.** Tags the owner added by hand are added to the kept copy.
 
 Acceptance criteria:
@@ -172,6 +172,7 @@ Acceptance criteria:
 - [ ] Given the trashed copy is labeled Part 2, then the kept copy's part is unchanged
 - [ ] Given the trashed copy's title is set to come from provider-1, and provider-1 matched the two files to different items, then that edit doesn't carry to the kept copy and the confirm doesn't count it
 - [ ] Given the same, but provider-1 matched both files to the same item, then the edit carries
+- [ ] Given the trashed copy's poster is its file's own cover art, then that choice doesn't carry to the kept copy
 - [ ] Given both copies are in the same playlist, then that playlist holds the kept copy once, at its own position
 - [ ] Given the kept copy is not in a playlist that holds the trashed copy, then the kept copy appears at the trashed copy's position
 - [ ] Given the carry-over cannot complete, then nothing changes, neither file is trashed, and the owner sees an error

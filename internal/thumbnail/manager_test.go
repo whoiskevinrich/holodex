@@ -81,6 +81,15 @@ func (f *fakeRepo) PosterDecision(_ context.Context, id int64) (string, error) {
 	return f.decisions[id], nil
 }
 
+func (f *fakeRepo) DecideWrittenPoster(_ context.Context, id int64, w repo.WrittenPoster) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.decisions[id] == w.Decided {
+		f.decisions[id] = fieldsource.File
+	}
+	return nil
+}
+
 func (f *fakeRepo) SetPosterSource(_ context.Context, id int64, kind, hash string, frameAt *float64, decide bool) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()

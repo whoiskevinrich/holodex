@@ -38,6 +38,10 @@ func (s *stubThumbs) ExtractEmbedded(_ context.Context, id int64, _ string) (boo
 	s.extractIDs = append(s.extractIDs, id)
 	return s.extractOK, nil
 }
+func (s *stubThumbs) ReadBackCover(ctx context.Context, id int64, path string, _ *repo.WrittenPoster) error {
+	_, err := s.ExtractEmbedded(ctx, id, path)
+	return err
+}
 func (s *stubThumbs) SetOwnerImage(context.Context, int64, string, []byte, *float64) error {
 	return nil
 }

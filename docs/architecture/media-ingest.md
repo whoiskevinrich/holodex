@@ -205,7 +205,8 @@ attempted), `embedded`, `generated` or `failed`. An owner image is not a state.
   slot, else the `auto` slot. A `file` or `provider:<name>` decision presents the `file` slot, so a
   provider poster reaches the page through the file once written. A missing chosen slot falls through
   the same order. Every path that changes a slot or the `poster_url` decision (index, read-back,
-  generation, frame pick, upload, upload removal, a `poster_url` decision PUT/DELETE) ends in
+  generation, frame pick, upload, upload removal, a `poster_url` decision PUT/DELETE, a written
+  poster becoming the `file` decision) ends in
   `Present`, and nothing else writes the pair. `Present` leaves the pair untouched when the winning
   slot's bytes already match it, so an unchanged poster keeps its `?v=` token. Re-extracting cover art
   after a writeback therefore refreshes the `file` slot and cannot displace a chosen image.
