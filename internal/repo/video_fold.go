@@ -177,7 +177,7 @@ func (r *Repo) FoldMovedVideo(ctx context.Context, older, newer int64) error {
 			}
 		}
 	}
-	if err := applyCarry(ctx, tx, older, newer, fields); err != nil {
+	if err := applyCarry(ctx, tx, older, newer, fields, carryDecisionOK); err != nil {
 		return fmt.Errorf("fold %d<-%d: %w", older, newer, err)
 	}
 

@@ -382,11 +382,13 @@ const (
 		WHERE m.entity_type = 'video' AND m.entity_id = ?2
 		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
 		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
-	// A field's edits carry when the kept copy has no edit of any kind on that field. A
-	// poster or overview decided as the file's own names the trashed file's, so it stays.
+	// A poster or overview decided as the file's own names the trashed file's, so keeping one
+	// of two copies leaves it behind. A moved file is the same file, so the fold carries it.
+	keepOneDecisionOK = `NOT (d.field_key IN ('poster_url', 'overview') AND d.source = 'file') AND ` + carryDecisionOK
+	// A field's edits carry when the kept copy has no edit of any kind on that field.
 	carryFieldsSQL = `
 		SELECT d.field_key FROM field_source_decisions d
-		 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND NOT (d.field_key IN ('poster_url', 'overview') AND d.source = 'file') AND ` + carryDecisionOK + `
+		 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND ` + keepOneDecisionOK + `
 		UNION SELECT field_key FROM metadata_curation WHERE entity_type = 'video' AND entity_id = ?2
 		UNION SELECT canonical_field FROM facet_not_applicable WHERE entity_type = 'video' AND entity_id = ?2
 		EXCEPT SELECT field_key FROM field_source_decisions WHERE entity_type = 'video' AND entity_id = ?1
@@ -461,8 +463,9 @@ func planCarry(ctx context.Context, q carryQuerier, keepID, trashID int64) (Carr
 
 // applyCarry moves the planned work from trashID onto keepID inside tx. Playlist places
 // and film links MOVE (a film's scene number is unique, and the trashed copy leaves the
-// playlist); edits and manual tags are COPIED, so a restored copy keeps its own.
-func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields []string) error {
+// playlist); edits and manual tags are COPIED, so a restored copy keeps its own. decisionOK
+// is the condition a decision row d must meet to be copied.
+func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields []string, decisionOK string) error {
 	steps := []struct{ name, sql string }{
 		{"playlists", `UPDATE playlist_videos SET video_id = ?1 WHERE ` + carryPlaylistWhere},
 		{"films", `UPDATE film_videos AS fv SET video_id = ?1 WHERE ` + carryFilmWhere},
@@ -488,7 +491,7 @@ func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields [
 			(entity_type, entity_id, field_key, source, manual_value, created_at)
 			SELECT 'video', ?1, d.field_key, d.source, d.manual_value, d.created_at
 			  FROM field_source_decisions d
-			 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND d.field_key IN (` + in + `) AND ` + carryDecisionOK},
+			 WHERE d.entity_type = 'video' AND d.entity_id = ?2 AND d.field_key IN (` + in + `) AND ` + decisionOK},
 		{"curation", `INSERT OR IGNORE INTO metadata_curation
 			(entity_type, entity_id, field_key, norm_value, value, action, source, created_at)
 			SELECT 'video', ?1, field_key, norm_value, value, action, source, created_at
@@ -538,7 +541,7 @@ func (r *Repo) KeepOneVideo(ctx context.Context, keepID, trashID int64) (CarryPr
 	if err != nil {
 		return CarryPreview{}, err
 	}
-	if err := applyCarry(ctx, tx, keepID, trashID, fields); err != nil {
+	if err := applyCarry(ctx, tx, keepID, trashID, fields, keepOneDecisionOK); err != nil {
 		return CarryPreview{}, err
 	}
 	// No keep-separate row: a restored copy's pair returns (spec P0-1).

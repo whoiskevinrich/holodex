@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strconv"
 	"testing"
 
@@ -340,14 +341,19 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 // A poster or overview decided as the file's own names the trashed file's, so it stays behind;
 // one from a provider both copies are matched to still carries (HOLODEX-700, HOLODEX-705).
 func TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster(t *testing.T) {
-	for _, tc := range []struct{ field, source, want string }{
-		{"poster_url", "file", ""},
-		{"poster_url", "provider:provider-1", "provider:provider-1"},
-		{"overview", "file", ""},
-		{"overview", "provider:provider-1", "provider:provider-1"},
-		{"title", "file", "file"},
+	for _, tc := range []struct {
+		field, source string
+		marked        bool // the trashed copy also has another edit on the field, which carries
+		want          string
+	}{
+		{"poster_url", "file", false, ""},
+		{"poster_url", "provider:provider-1", false, "provider:provider-1"},
+		{"overview", "file", false, ""},
+		{"overview", "file", true, ""},
+		{"overview", "provider:provider-1", true, "provider:provider-1"},
+		{"title", "file", false, "file"},
 	} {
-		t.Run(tc.field+" "+tc.source, func(t *testing.T) {
+		t.Run(fmt.Sprintf("%s %s marked=%t", tc.field, tc.source, tc.marked), func(t *testing.T) {
 			r := newRepo(t)
 			ctx := context.Background()
 			keep := seedVideo(t, r, "/m/keep.mkv")
@@ -356,6 +362,11 @@ func TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster(t *testing.T) {
 			matchVideo(t, r, trash, "provider-1", "100")
 			if err := r.SetDecision(ctx, model.EnrichEntityVideo, trash, tc.field, tc.source, ""); err != nil {
 				t.Fatal(err)
+			}
+			if tc.marked {
+				if err := r.SetFacetNotApplicable(ctx, model.EnrichEntityVideo, trash, tc.field); err != nil {
+					t.Fatal(err)
+				}
 			}
 			if _, err := r.KeepOneVideo(ctx, keep, trash); err != nil {
 				t.Fatal(err)

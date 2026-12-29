@@ -26,6 +26,7 @@ is recorded in [writeback.md](../architecture/writeback.md)
 
 ### 2026-12-29 · build
 - skills: holodex-jira, holodex-ship, code-review, handoff
+- Review fix: keeping one of two duplicates still copied the trashed file's own overview or poster choice when that field had another edit; now it never does. A moved file still keeps its choice.
 - handoff: Every gate is settled, the overview write is proven on a real MP4 and a real MKV, and the PR is ready for review. Next: the owner merges it.
 
 ## Dropped — newest first (the reason is the point)
