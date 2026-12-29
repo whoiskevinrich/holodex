@@ -28,9 +28,9 @@ func (r *Repo) DisplayNames(ctx context.Context, entityType, providerKey string)
 		FROM field_source_decisions d
 		LEFT JOIN entity_enrichment e
 		       ON e.entity_type = d.entity_type AND e.entity_id = d.entity_id
-		      AND e.field_key = ? AND d.source = ? || e.provider
+		      AND `+decidedNameJoin("e")+`
 		WHERE d.entity_type = ? AND d.field_key = 'name' AND d.source != ?`,
-		fieldsource.Manual, providerKey, fieldsource.ForProvider(""), entityType, fieldsource.File)
+		fieldsource.Manual, providerKey, entityType, fieldsource.File)
 	if err != nil {
 		return nil, fmt.Errorf("display names %s: %w", entityType, err)
 	}
@@ -47,6 +47,18 @@ func (r *Repo) DisplayNames(ctx context.Context, entityType, providerKey string)
 		}
 	}
 	return out, rows.Err()
+}
+
+// decidedNameJoin matches a name decision d to the enrichment row (aliased en) it picks:
+// the provider's own name key (bound as ?), or a key the owner attached to Name, for as
+// long as it stays attached (F49, HOLODEX-706). The constant interpolated is a trusted
+// fieldsource value.
+func decidedNameJoin(en string) string {
+	return fmt.Sprintf(`((%[1]s.field_key = ? AND d.source = '%[2]s' || %[1]s.provider)
+		       OR (d.source = '%[2]s' || %[1]s.provider || '#' || %[1]s.field_key AND EXISTS (
+		           SELECT 1 FROM field_claims fc WHERE fc.entity_type = d.entity_type
+		              AND fc.provider = %[1]s.provider AND fc.field_key = %[1]s.field_key AND fc.canonical = 'name')))`,
+		en, fieldsource.ForProvider(""))
 }
 
 // matchesDisplayQuery is the display-name analogue of ftsPrefixQuery: every

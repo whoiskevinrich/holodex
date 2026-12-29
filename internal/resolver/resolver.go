@@ -22,6 +22,7 @@
 package resolver
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"unicode"
@@ -164,9 +165,12 @@ type FieldDecision struct {
 // always present (its Value may be ""); a provider candidate is included only when
 // it has a non-empty value (you cannot adopt an empty value).
 type FieldCandidate struct {
-	Source   string `json:"source"`             // "file" | "provider:<name>" | "local:<kind>"
-	Provider string `json:"provider,omitempty"` // provider name when Source is "provider:<name>"
-	Value    string `json:"value"`
+	Source   string `json:"source"`             // "file" | "provider:<name>[#<key>]" | "local:<kind>"
+	Provider string `json:"provider,omitempty"` // provider name when Source is a provider's
+	// AttachedKey is the provider key the owner attached to this field (F49), set only on
+	// a candidate that comes from one. Source then ends in "#<key>".
+	AttachedKey string `json:"attached_key,omitempty"`
+	Value       string `json:"value"`
 	// FrameAt is the picked time in seconds of a local:frame candidate (F85 P1-1).
 	FrameAt *float64 `json:"frame_at,omitempty"`
 	// ImageURL is where the chooser loads a poster_url tile's image when Value is
@@ -315,6 +319,42 @@ func (o Options) lookup(canonical string) (Decision, bool) {
 	return d, ok
 }
 
+// decision is lookup for a field in hand. A decision naming an attached key the field no
+// longer lists doesn't stand: the owner restored the key to its own row, so the field
+// resolves as undecided instead of blank. The stored row stays, so attaching the key again
+// brings the choice back (HOLODEX-706).
+func (o Options) decision(f mapping.Field) (Decision, bool) {
+	d, ok := o.lookup(f.Canonical)
+	if !ok {
+		return d, false
+	}
+	if key := fieldsource.ProviderKey(d.Source); key != "" && attachedSource(f, fieldsource.Provider(d.Source), key) == "" {
+		return Decision{}, false
+	}
+	return d, true
+}
+
+// attachedSource returns the decision source of an attached key of f, or "" when f has no
+// such key attached.
+func attachedSource(f mapping.Field, provider, key string) string {
+	for _, s := range f.ParsedSources {
+		if s.Attached && s.Namespace == provider && s.Key == key {
+			return fieldsource.ForProviderKey(s.Namespace, s.Key)
+		}
+	}
+	return ""
+}
+
+// winnerAttachedSource is attachedSource for a "<namespace>:<key>" winning source.
+func winnerAttachedSource(f mapping.Field, winner string) string {
+	for _, s := range f.ParsedSources {
+		if s.Attached && winner == s.Namespace+":"+s.Key {
+			return fieldsource.ForProviderKey(s.Namespace, s.Key)
+		}
+	}
+	return ""
+}
+
 // Enrichment holds the pre-loaded enrichment shadow data for one video, keyed by
 // provider then field key.  Built from repo.EnrichmentForVideos.
 //
@@ -444,7 +484,7 @@ func ResolveFields(
 			// unless the caller offers the field to the owner (ADR-113 D1). A merge
 			// field whose every value the owner removed stays too when removals are
 			// listed, so they remain reachable (F30.3g).
-			_, decided := opts.lookup(f.Canonical)
+			_, decided := opts.decision(f)
 			replace := !f.Multi && !f.Merge
 			hasFilmCand := replace && hasFilmCandidate(enrichment, filmNS, f.Canonical)
 			offered := replace && opts.Offer != nil && opts.Offer(f.Canonical)
@@ -481,7 +521,7 @@ func ResolveFields(
 				w, ok := opts.LastWritten[f.Canonical]
 				witness = &ledgerWitness{value: w, present: ok}
 			}
-			rf.Decision, rf.Candidates, rf.InSync = replaceMarkers(baseline, enrichment, optDecision(opts, f), f, items, filmNS, witness)
+			rf.Decision, rf.Candidates, rf.InSync = replaceMarkers(baseline, enrichment, optDecision(opts, f), f, items, winner, filmNS, witness)
 			if normKey(f.Canonical) == fieldsource.LocalField {
 				rf.Candidates = append(rf.Candidates, localCandidates(opts.LocalPosters)...)
 				if cover := fileCoverItem(opts, f); cover != nil {
@@ -573,7 +613,7 @@ func imageValueAllowed(it ResolvedValue, allowed func(provider, rawURL string) b
 // undecided) so the marker helper can distinguish a standing choice from the
 // implicit default.
 func optDecision(opts Options, f mapping.Field) *Decision {
-	if d, ok := opts.lookup(f.Canonical); ok {
+	if d, ok := opts.decision(f); ok {
 		return &d
 	}
 	return nil
@@ -644,13 +684,13 @@ func resolveField(
 	// The file's own cover art is poster_url's baseline (F85): it wins file-first
 	// when undecided, as the file's value does for any field, and backs a file pin.
 	if item := fileCoverItem(opts, f); item != nil {
-		dec, decided := opts.lookup(f.Canonical)
+		dec, decided := opts.decision(f)
 		emptyLocal := decided && fieldsource.Local(dec.Source) != "" && !localHeld(opts, dec.Source)
 		if (!decided && opts.fileFirst()) || (decided && dec.Source == fieldsource.File) || emptyLocal {
 			return item, fieldsource.File + ":" + f.Canonical
 		}
 	}
-	if dec, ok := opts.lookup(f.Canonical); ok {
+	if dec, ok := opts.decision(f); ok {
 		kind := fieldsource.Local(dec.Source)
 		if kind == "" {
 			return resolveDecided(baseline, enrichment, fc, dec, f)
@@ -715,8 +755,9 @@ func resolveDecided(baseline BaselineSource, enrichment Enrichment, fc FieldCura
 			return nil, ""
 		}
 		pFields := enrichment[name]
+		key := fieldsource.ProviderKey(dec.Source)
 		for _, src := range f.ParsedSources {
-			if src.Namespace != name {
+			if src.Namespace != name || (key != "" && src.Key != key) {
 				continue
 			}
 			if cand := firstNonEmpty(pFields[src.Key]); cand != "" {
@@ -901,25 +942,33 @@ type ledgerWitness struct {
 	present bool
 }
 
-func replaceMarkers(baseline BaselineSource, enrichment Enrichment, dec *Decision, f mapping.Field, items []ResolvedValue, filmNS []string, witness *ledgerWitness) (*FieldDecision, []FieldCandidate, *bool) {
+func replaceMarkers(baseline BaselineSource, enrichment Enrichment, dec *Decision, f mapping.Field, items []ResolvedValue, winner string, filmNS []string, witness *ledgerWitness) (*FieldDecision, []FieldCandidate, *bool) {
 	// File baseline candidate (always present; Value may be "").
 	fileRaw, _, _, fileDeclared := baselineValue(baseline, f)
 	fileVal := applyCasing(fileRaw, f.Casing)
 	candidates := []FieldCandidate{{Source: fieldsource.File, Value: fileVal}}
 
-	// One provider candidate per matched provider that supplies a non-empty value.
+	// One provider candidate per matched provider that supplies a non-empty value, plus one
+	// for each key the owner attached: a provider that also supplies the field under its own
+	// name must not hide the attached value (F49, HOLODEX-706).
 	seen := map[string]bool{}
 	for _, src := range f.ParsedSources {
 		if _, ok := baseline.Baseline(src); ok {
 			continue // baseline source, already handled
 		}
 		name := src.Namespace
-		if seen[name] {
+		if seen[name] && !src.Attached {
 			continue
 		}
 		pv := applyCasing(firstNonEmpty(enrichment[name][src.Key]), f.Casing)
 		if pv == "" {
 			continue // can't adopt an empty value
+		}
+		if src.Attached {
+			candidates = append(candidates, FieldCandidate{
+				Source: fieldsource.ForProviderKey(name, src.Key), Provider: name, AttachedKey: src.Key, Value: pv,
+			})
+			continue
 		}
 		seen[name] = true
 		candidates = append(candidates, FieldCandidate{Source: fieldsource.ForProvider(name), Provider: name, Value: pv})
@@ -953,6 +1002,11 @@ func replaceMarkers(baseline BaselineSource, enrichment Enrichment, dec *Decisio
 	inSync := true
 	if dec != nil {
 		marker.Source = dec.Source
+		if fieldsource.Provider(dec.Source) != "" {
+			// A choice saved as the provider alone can resolve to an attached key; name the
+			// candidate it shows.
+			marker.Source = cmp.Or(winnerAttachedSource(f, winner), dec.Source)
+		}
 		marker.Standing = true
 		if dec.Source == fieldsource.Manual {
 			marker.ManualValue = strings.TrimSpace(dec.ManualValue)
@@ -984,7 +1038,7 @@ func replaceMarkers(baseline BaselineSource, enrichment Enrichment, dec *Decisio
 		}
 		inSync = decided == fileVal
 	} else {
-		marker.Source = winnerToDecisionSource(items)
+		marker.Source = cmp.Or(winnerAttachedSource(f, winner), winnerToDecisionSource(items))
 		// A film default winner (ADR-122) is not the file's value, so it is in sync
 		// only when the file already carries it — otherwise writeback has work to do.
 		if len(items) > 0 && len(items[0].Sources) > 0 && strings.HasPrefix(items[0].Sources[0], "film:") {

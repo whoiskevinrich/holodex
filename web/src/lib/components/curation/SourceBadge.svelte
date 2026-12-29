@@ -25,6 +25,7 @@
 		chipToResolvedValue,
 		isProviderSource,
 		outOfSync,
+		providerOf,
 		resolveSelection,
 		sourceChips,
 		type SourceChip
@@ -70,7 +71,11 @@
 	// providerOf(decisionSource) (or reading sources[0] directly) would show "film:1" instead
 	// of "Dune" for a film candidate.
 	const badgeProvider = $derived(
-		isProviderSource(selectedChip.decisionSource) ? (selectedChip.labels[0] ?? '') : ''
+		!isProviderSource(selectedChip.decisionSource)
+			? ''
+			: selectedChip.decisionSource.includes('#')
+				? providerOf(selectedChip.decisionSource) // an attached attribute's label also names the attribute
+				: (selectedChip.labels[0] ?? '')
 	);
 
 	const expanded = $derived(expandedField.isOpen(field.canonical));

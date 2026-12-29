@@ -15,7 +15,7 @@
 	// curatable. Visitors (isOwner=false) see exactly the F39 read-only rows — no pill,
 	// no editor, no shape change.
 	//
-	// F49 (ADR-074): and a peer "Attach to…" pill, for the other answer — the key is the
+	// F49 (ADR-074): and a peer "Use as source for…" pill, for the other answer — the key is the
 	// same thing as a field that already exists, so it should feed that field rather than
 	// stand as its own row. The two are a fork, not a sequence, so both pills render
 	// (handoff §1). Two consequences shape this file:
@@ -43,12 +43,18 @@
 		isOwner = false,
 		entityType,
 		entityNoun = '',
+		resolved = [],
+		confirming = $bindable(false),
 		onchanged
 	}: {
 		fields: ResolvedField[];
 		isOwner?: boolean;
 		entityType?: PromotionEntityType;
 		entityNoun?: string;
+		resolved?: ResolvedField[]; // every field on the page, for the source editor's outcome line
+		// True while a confirmation strip shows. The page must keep the section mounted for it: attaching
+		// the only row leaves no field, and hiding the section would take the Undo with it.
+		confirming?: boolean;
 		onchanged?: () => Promise<void> | void;
 	} = $props();
 
@@ -97,12 +103,17 @@
 	};
 	let strips = $state<Strip[]>([]);
 	let stripSeq = 0;
+	$effect(() => {
+		confirming = strips.length > 0;
+	});
 
 	const entries = $derived.by(() => {
 		const out: Array<{ field?: ResolvedField; strip?: Strip }> = fields.map((field) => ({
 			field
 		}));
 		for (const strip of [...strips].sort((a, b) => a.index - b.index)) {
+			// The row is back (Restore row in the pencil dialog), so the strip would be untrue.
+			if (!strip.partial && fields.some((f) => f.canonical === strip.fieldKey)) continue;
 			out.splice(Math.min(strip.index, out.length), 0, { strip });
 		}
 		return out;
@@ -161,11 +172,11 @@
 		<button
 			type="button"
 			onclick={() => openClaim(f.canonical)}
-			aria-label={`Attach ${f.label} to another field`}
+			aria-label={`Use ${f.label} as source for another field`}
 			class={inline ? `ml-1 ${pillClass}` : pillClass}
 		>
 			<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.8 10.2a4 4 0 010 5.7l-2.8 2.8a4 4 0 01-5.7-5.7l1.4-1.4m3.5-.1a4 4 0 010-5.7l2.8-2.8a4 4 0 015.7 5.7l-1.4 1.4"/></svg>
-			Attach to…
+			Use as source for…
 		</button>
 		<button
 			type="button"
@@ -202,7 +213,7 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
 				</svg>
 				<span>
-					“{s.fieldKey}”{#if s.partial}&nbsp;from {s.providers.join(', ')}{/if} attached to {s.targetLabel}.
+					“{s.fieldKey}”{#if s.partial}&nbsp;from {s.providers.join(', ')}{/if} is now a source for {s.targetLabel}.
 				</span>
 				{#if s.error}
 					<span class="text-warn">{s.error}</span>
@@ -271,6 +282,7 @@
 					providers={providersOf(f)}
 					providerValues={providerValues(f)}
 					{entityNoun}
+					{resolved}
 					onclaimed={(info) => recordStrip(f, info)}
 					onchanged={onchanged!}
 					onclose={() => (claimingKey = null)}

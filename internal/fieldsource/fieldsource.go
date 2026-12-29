@@ -98,14 +98,34 @@ func isSHA256Hex(s string) bool {
 	return true
 }
 
-// Provider returns the provider name of a "provider:<name>" source, or "" when s is
-// not a provider decision.
+// keySep separates the provider name from an attached key in a decision source.
+const keySep = "#"
+
+// Provider returns the provider name of a "provider:<name>" or
+// "provider:<name>#<key>" source, or "" when s is not a provider decision.
 func Provider(s string) string {
-	if !strings.HasPrefix(s, provider) {
+	rest, ok := strings.CutPrefix(s, provider)
+	if !ok {
 		return ""
 	}
-	return strings.TrimSpace(strings.TrimPrefix(s, provider))
+	name, _, _ := strings.Cut(rest, keySep)
+	return strings.TrimSpace(name)
 }
+
+// ProviderKey returns the attached key of a "provider:<name>#<key>" source, or ""
+// when s names the provider alone.
+func ProviderKey(s string) string {
+	if Provider(s) == "" {
+		return ""
+	}
+	_, key, _ := strings.Cut(s, keySep)
+	return strings.TrimSpace(key)
+}
+
+// ForProviderKey formats a key the owner attached to a field as a decision source of
+// its own ("provider:<name>#<key>"), so it stays distinct from the value the same
+// provider supplies under the field's own name (HOLODEX-706).
+func ForProviderKey(name, key string) string { return ForProvider(name) + keySep + key }
 
 // ForProvider formats a provider name as a decision source ("provider:<name>").
 func ForProvider(name string) string { return provider + name }

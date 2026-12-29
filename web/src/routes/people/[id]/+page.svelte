@@ -217,6 +217,7 @@
 	// extra attributes, rendered read-only after the curatable fields under an
 	// "Additional details" divider. Same for owner and visitor (no controls).
 	const extraFields = $derived(resolved.filter((f) => f.auto_registered && f.values.length > 0));
+	let attachConfirming = $state(false); // AutoFieldRows shows a confirmation with Undo
 
 	// Details fold (HOLODEX-539): the field list is closed at rest for owner AND visitor —
 	// unlike the media Metadata fold, which stays open for visitors; the owner chose this
@@ -876,7 +877,7 @@
 						{/if}
 					</div>
 
-					{#if detailsFieldCount}
+					{#if detailsFieldCount || attachConfirming}
 						<!-- Clipped, not unmounted, while closed: `#field-*` ids must exist for the
 						     deep-link landing to find them; `inert` keeps the clipped rows out of tab order. -->
 						<div
@@ -996,6 +997,8 @@
 								{isOwner}
 								entityType="person"
 								entityNoun="people"
+								{resolved}
+								bind:confirming={attachConfirming}
 								onchanged={reloadDetail}
 							/>
 						</dl>
@@ -1062,6 +1065,7 @@
 		field={bioField}
 		baselineKey="record"
 		decide={(s, mv) => decideField(bioField.canonical, s, mv)}
+		attachable={{ entityType: 'person', noun: 'people', onchanged: () => reloadDetail(false) }}
 		onclose={() => (bioEditOpen = false)}
 	/>
 {/if}

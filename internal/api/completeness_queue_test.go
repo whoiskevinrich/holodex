@@ -102,8 +102,8 @@ func TestRemediationQueue_ActionableSplit(t *testing.T) {
 	if len(g.CandidateReady) != 1 || len(g.NeedsResearch) != 0 {
 		t.Fatalf("poster_url group = %+v, want 1 candidate-ready, 0 needs-research", g)
 	}
-	if got := g.CandidateReady[0].Provider; got != "tmdb" {
-		t.Errorf("candidate provider = %q, want tmdb", got)
+	if got := g.CandidateReady[0]; got.Provider != "tmdb" || got.Source != "provider:tmdb" {
+		t.Errorf("candidate = %q, %q, want tmdb, provider:tmdb", got.Provider, got.Source)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -194,7 +195,7 @@ func (h *Handlers) videoDecisionAllowed(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusBadRequest, "field "+field.Canonical+" can't be cleared")
 		return false
 	}
-	if p := fieldsource.Provider(body.Source); p != "" && !h.providerMatched(r.Context(), model.EnrichEntityVideo, id, p) {
+	if !h.providerSourceAllowed(r.Context(), model.EnrichEntityVideo, id, field.Canonical, body.Source) {
 		writeError(w, http.StatusBadRequest, "provider is not matched to this item")
 		return false
 	}
@@ -391,6 +392,29 @@ func (h *Handlers) providerMatched(ctx context.Context, entityType string, id in
 		}
 	}
 	return false
+}
+
+// providerSourceAllowed reports whether a decision source may be stored for a field: any
+// non-provider source, or a provider matched to the entity. One naming an attached key
+// ("provider:<name>#<key>") also needs that key attached to this field (F49).
+func (h *Handlers) providerSourceAllowed(ctx context.Context, entityType string, id int64, canonical, source string) bool {
+	p := fieldsource.Provider(source)
+	if p == "" {
+		return true
+	}
+	if key := fieldsource.ProviderKey(source); key != "" {
+		claims, err := h.repo.ClaimsForEntityType(ctx, entityType)
+		if err != nil {
+			h.log.Warn("claims for decision", "entity_type", entityType, "err", err)
+			return false
+		}
+		if !slices.ContainsFunc(claims, func(c repo.ClaimRow) bool {
+			return c.Provider == p && c.FieldKey == key && strings.EqualFold(c.Canonical, canonical)
+		}) {
+			return false
+		}
+	}
+	return h.providerMatched(ctx, entityType, id, p)
 }
 
 // filmAttachedToVideo reports whether the video actually has a film_videos row for

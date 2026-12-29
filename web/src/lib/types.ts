@@ -541,7 +541,8 @@ export interface ReadbackGap extends ReadbackGapHint {
 
 // DecisionSource names the pinned source: the entity's baseline — `file` for videos,
 // `record` for persons (F37, RD4: the baseline label is per-entity) — a specific matched
-// provider (`provider:<name>`), or a frozen manual literal.
+// provider (`provider:<name>`, or `provider:<name>#<key>` for an attribute the owner added as a
+// source, F49), or a frozen manual literal.
 // `local:<kind>` (F85) picks a poster image Holodex holds — `poster_url` only.
 export type DecisionSource = 'file' | 'record' | `provider:${string}` | `local:${string}` | 'manual';
 
@@ -559,8 +560,10 @@ export interface FieldDecision {
 // line. A provider candidate with an empty `value` yields no `Adopt` segment (you cannot
 // adopt an empty value).
 export interface FieldCandidate {
-	source: DecisionSource; // 'file' | 'provider:<name>' | 'local:<kind>'
-	provider?: string; // provider name when source is 'provider:<name>'
+	source: DecisionSource; // 'file' | 'provider:<name>' | 'provider:<name>#<key>' | 'local:<kind>'
+	provider?: string; // provider name when source is a provider's
+	// The attribute the owner added as a source of this field (F49), when this is one.
+	attached_key?: string;
 	// A `local:<kind>` value is a content token (`local:frame#<sha256>`), never a URL; so is
 	// the poster's `file` value (`file#<sha256>`), present only when the file has cover art.
 	value: string;
@@ -1546,6 +1549,7 @@ export interface CompletenessQueueRow {
 	logo_url?: string;
 	image_halo?: Partial<Record<StudioImageRole, HaloMode[]>>;
 	provider?: string;
+	source?: DecisionSource; // what Apply saves; set with provider
 }
 
 // CompletenessFacetGroup is one missing-facet group, pre-split into

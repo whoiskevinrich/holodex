@@ -1452,9 +1452,9 @@ func personLabelExpr(idCol string) string {
 		FROM field_source_decisions d
 		LEFT JOIN entity_enrichment en
 		       ON en.entity_type = d.entity_type AND en.entity_id = d.entity_id
-		      AND en.field_key = 'name' AND d.source = '%s' || en.provider
+		      AND %s
 		WHERE d.entity_type = '%s' AND d.entity_id = %s AND d.field_key = 'name' AND d.source != '%s')), ''), e.name)`,
-		fieldsource.Manual, fieldsource.ForProvider(""), model.EnrichEntityPerson, idCol, fieldsource.File)
+		fieldsource.Manual, strings.Replace(decidedNameJoin("en"), "?", "'name'", 1), model.EnrichEntityPerson, idCol, fieldsource.File)
 }
 
 // missingFacetClause is the store-backed "entity is missing facet ?" predicate

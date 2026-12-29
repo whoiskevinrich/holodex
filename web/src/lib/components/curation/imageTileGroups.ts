@@ -30,7 +30,7 @@ export function imageTileGroups(chips: SourceChip[], providers: string[] = [], b
 	const names = [...new Set([...providers, ...provChips.map((c) => providerOf(c.key))])];
 	for (const name of names) {
 		const own = provChips.filter((c) => providerOf(c.key) === name);
-		if (!own.length && chips.some((c) => c.sources.includes(name))) continue;
+		if (!own.length && chips.some((c) => c.sources.some((s) => s.split('#')[0] === name))) continue;
 		groups.push({ key: `provider:${name}`, caption: own[0]?.labels[0] ?? name, chips: own });
 	}
 	return groups;

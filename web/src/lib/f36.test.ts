@@ -654,3 +654,39 @@ describe('writeButtonLabel', () => {
 		for (const n of [0, 1, 2]) expect(writeButtonLabel(n)).not.toMatch(/change/i);
 	});
 });
+
+// HOLODEX-706: an attribute the owner added as a source is a choice of its own beside the value
+// the same provider supplies under the field's own name.
+describe('an attribute added as a source', () => {
+	const own = { source: 'provider:provider-1', provider: 'provider-1', value: 'June is an actor.' };
+	const story = { source: 'provider:provider-1#story', provider: 'provider-1', attached_key: 'story', value: 'June grew up.' };
+	const bio = (picked: string, ...candidates: object[]) =>
+		({
+			canonical: 'bio',
+			label: 'Bio',
+			values: ['x'],
+			candidates: [{ source: 'record', value: '' }, ...candidates],
+			decision: { source: picked, standing: true }
+		}) as unknown as ResolvedField;
+
+	it('gets its own chip, named by provider and attribute', () => {
+		const chips = sourceChips(bio(own.source, own, story), 'record');
+		expect(chips.map((c) => c.labels.join(' + '))).toEqual(['record', 'provider-1', 'provider-1 · story', 'manual']);
+		expect(chips.map((c) => c.attached)).toEqual([undefined, undefined, [{ provider: 'provider-1', key: 'story' }], undefined]);
+		expect(providerOf(story.source)).toBe('provider-1');
+	});
+	it('selects the one that was picked', () => {
+		for (const c of [own, story]) {
+			const f = bio(c.source, own, story);
+			expect(selectedChipKey(f, sourceChips(f, 'record'), 'record')).toBe(c.source);
+		}
+	});
+	it('stays restorable and selected when its text folds into another chip', () => {
+		const same = { ...story, value: own.value };
+		const f = bio(same.source, own, same);
+		const chips = sourceChips(f, 'record');
+		expect(chips).toHaveLength(3);
+		expect(chips[1].attached).toEqual([{ provider: 'provider-1', key: 'story' }]);
+		expect(selectedChipKey(f, chips, 'record')).toBe(own.source);
+	});
+});

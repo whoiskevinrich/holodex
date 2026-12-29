@@ -34,6 +34,8 @@ type QueueRow struct {
 	// Provider is the candidate's namespace (e.g. "tmdb") — set only on
 	// candidate-ready rows, mirroring FacetScore.Provider.
 	Provider string `json:"provider,omitempty"`
+	// Source is the decision Apply saves, mirroring FacetScore.Source.
+	Source string `json:"source,omitempty"`
 }
 
 // FacetGroup is one missing-facet group in the remediation queue, pre-split
@@ -133,6 +135,7 @@ func (h *Handlers) remediationQueue(ctx context.Context) ([]FacetGroup, error) {
 		}
 		if f.Actionable {
 			row.Provider = f.Provider
+			row.Source = f.Source
 			g.CandidateReady = append(g.CandidateReady, row)
 		} else {
 			g.NeedsResearch = append(g.NeedsResearch, row)

@@ -314,6 +314,7 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 	for field, src := range map[string]string{
 		"title":      "provider:otherdb",              // kept copy not matched to otherdb
 		"tagline":    "provider:tmdb",                 // kept copy matched: carries
+		"overview":   "provider:tmdb#story",           // an attached key of a matched provider: carries
 		"collection": "provider:film:" + itoa64(film), // link moves with it: carries
 	} {
 		if err := r.SetDecision(ctx, model.EnrichEntityVideo, tr, field, src, ""); err != nil {
@@ -324,8 +325,8 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if preview.Edits != 2 {
-		t.Fatalf("preview edits = %d, want 2 (tagline, collection)", preview.Edits)
+	if preview.Edits != 3 {
+		t.Fatalf("preview edits = %d, want 3 (tagline, overview, collection)", preview.Edits)
 	}
 	if _, err := r.KeepOneVideo(ctx, k, tr); err != nil {
 		t.Fatal(err)
@@ -333,7 +334,7 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 	if n := countT(t, d, `SELECT count(*) FROM field_source_decisions WHERE entity_type='video' AND entity_id=? AND field_key='title'`, k); n != 0 {
 		t.Fatal("a decision pinned to an unmatched provider carried")
 	}
-	if n := countT(t, d, `SELECT count(*) FROM field_source_decisions WHERE entity_type='video' AND entity_id=? AND field_key IN ('tagline','collection')`, k); n != 2 {
+	if n := countT(t, d, `SELECT count(*) FROM field_source_decisions WHERE entity_type='video' AND entity_id=? AND field_key IN ('tagline','overview','collection')`, k); n != 3 {
 		t.Fatal("readable provider and film decisions did not carry")
 	}
 }

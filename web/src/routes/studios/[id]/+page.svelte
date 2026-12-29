@@ -129,6 +129,7 @@
 	// F39 (ADR-056): display-only auto-registered non-canonical fields, read-only after
 	// the curatable ones.
 	const extraFields = $derived(resolved.filter((f) => f.auto_registered && f.values.length > 0));
+	let attachConfirming = $state(false); // AutoFieldRows shows a confirmation with Undo
 
 	function apply(res: StudioDetailResponse) {
 		studio = res.studio;
@@ -474,7 +475,7 @@
 				decide={decideField}
 				error={actionError}
 				status={enrichStatus.text}
-				hasMore={mergeFields.length > 0 || extraFields.length > 0}
+				hasMore={mergeFields.length > 0 || extraFields.length > 0 || attachConfirming}
 			>
 				{#snippet afterRow(f: ResolvedField)}
 					<PromotedFieldEdit {isOwner} field={f} entityType="studio" entityNoun="studios" onchanged={reloadDetail} />
@@ -502,6 +503,8 @@
 					{isOwner}
 					entityType="studio"
 					entityNoun="studios"
+					{resolved}
+					bind:confirming={attachConfirming}
 					onchanged={reloadDetail}
 				/>
 			</EntityDetails>

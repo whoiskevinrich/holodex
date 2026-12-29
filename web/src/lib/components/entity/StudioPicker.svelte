@@ -269,7 +269,7 @@
 					>
 						<span class="max-w-[10rem] truncate">{chip.value || '—'}</span>
 						<span class="shrink-0 text-[0.65rem] text-muted"
-							>·{chip.sources.join(' + ')}{busyKey === chip.key ? '…' : ''}</span
+							>·{chip.labels.join(' + ')}{busyKey === chip.key ? '…' : ''}</span
 						>
 					</button>
 				{/each}

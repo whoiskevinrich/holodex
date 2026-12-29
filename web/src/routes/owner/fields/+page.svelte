@@ -94,9 +94,9 @@
 
 <div class="space-y-5">
 	<p class="text-sm text-muted">
-		Provider keys you've attached to a Holodex field. An attached key stops showing as its own
-		row — its value becomes a candidate of the field instead. Removing an attachment brings the
-		row back.
+		Provider keys you've used as a source for a Holodex field. An attached key stops showing as
+		its own row; its value becomes a choice in the field instead. Removing an attachment brings
+		the row back.
 	</p>
 
 	{#if loading}

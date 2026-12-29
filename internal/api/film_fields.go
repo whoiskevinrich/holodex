@@ -177,7 +177,7 @@ func (h *Handlers) setFilmFieldDecision(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
-	if p := fieldsource.Provider(source); p != "" && !h.providerMatched(r.Context(), model.EnrichEntityFilm, id, p) {
+	if !h.providerSourceAllowed(r.Context(), model.EnrichEntityFilm, id, field.Canonical, source) {
 		writeError(w, http.StatusBadRequest, "provider is not matched to this film")
 		return
 	}

@@ -83,11 +83,11 @@
 			.filter((g) => g.total > 0);
 	}
 
-	// Applying pins the field to the candidate's provider — the same per-field
+	// Applying pins the field to the candidate's source — the same per-field
 	// source-decision mechanism the detail pages already use (F36/F37/F38), just
 	// invoked from the queue instead of a field's own dropdown.
 	function apply(row: QueueRow, canonical: string) {
-		const req: DecisionRequest = { source: `provider:${row.provider}` };
+		const req: DecisionRequest = { source: row.source! };
 		if (row.entity_type === 'video') return api.setFieldDecision(row.entity_id, canonical, req);
 		if (row.entity_type === 'person') return api.setPersonFieldDecision(row.entity_id, canonical, req);
 		return api.setStudioFieldDecision(row.entity_id, canonical, req);

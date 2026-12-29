@@ -13,9 +13,10 @@
 	// candidates — and the Save/Cancel footer — stay on screen together at paragraph length.
 	// The rows themselves live in SourceRadioList (HOLODEX-400) so the writeback dialog can
 	// embed the same chooser; this modal only supplies the chrome and the Save commit.
-	import type { DecisionSource, ResolvedField } from '#lib/types.ts';
-	import { onMount } from 'svelte';
-	import { resolveSelection, sourceChips, startsOnCustom } from '#lib/f36.ts';
+	import type { DecisionSource, PromotionEntityType, ResolvedField } from '#lib/types.ts';
+	import { onMount, tick } from 'svelte';
+	import { api } from '#lib/api.ts';
+	import { resolveSelection, sourceChips, startsOnCustom, type AttachedSource } from '#lib/f36.ts';
 	import { toMessage } from '#lib/format.ts';
 	import ConfirmDialog from '../shared/ConfirmDialog.svelte';
 	import SourceRadioList from './SourceRadioList.svelte';
@@ -24,11 +25,15 @@
 		field,
 		decide,
 		baselineKey = 'file',
+		attachable,
 		onclose
 	}: {
 		field: ResolvedField;
 		decide: (source: DecisionSource, manualValue?: string) => Promise<void>;
 		baselineKey?: string;
+		// Offers Restore row on attributes the owner added as sources (HOLODEX-706). Absent on a
+		// film, whose fields take none.
+		attachable?: { entityType: PromotionEntityType; noun: string; onchanged: () => Promise<void> | void };
 		onclose: () => void;
 	} = $props();
 
@@ -58,8 +63,65 @@
 	let busy = $state(false);
 	let error = $state('');
 
+	// Restore row / Undo apply at once, for every entity of the type: they change which sources the
+	// field has, not which one is picked, so they don't wait for Save.
+	// `was` and `now` are the staged pick before and after, so Undo can bring it back.
+	let restored = $state<Array<AttachedSource & { at: number; was: string | null; now: string | null }>>([]);
+	let moving = $state(false);
+	let bodyEl = $state<HTMLElement | null>(null);
+
+	async function move(change: () => Promise<unknown>, focus: string, after?: () => void) {
+		if (moving || busy) return;
+		moving = true;
+		error = '';
+		try {
+			await change();
+			await attachable?.onchanged();
+			after?.();
+			// The pick may have been the source that just left: show what the field uses now.
+			if (!chips.some((c) => c.key === stagedKey)) stagedKey = resolveSelection(field, chips, baselineKey).key;
+		} catch (e) {
+			error = toMessage(e);
+		} finally {
+			moving = false;
+		}
+		// The pressed button is gone, so put focus on what replaced it.
+		await tick();
+		bodyEl?.querySelector<HTMLElement>(focus)?.focus();
+	}
+
+	function restore(source: AttachedSource, at: number) {
+		const { provider, key } = source;
+		const line = { provider, key, at, was: stagedKey, now: stagedKey };
+		return move(
+			async () => {
+				await api.unclaimField(attachable!.entityType, provider, key);
+				restored = [...restored, line];
+			},
+			`[data-undo="${CSS.escape(`${provider}#${key}`)}"]`
+		).then(() => {
+			restored = restored.map((r) => (r.provider === provider && r.key === key ? { ...r, now: stagedKey } : r));
+		});
+	}
+
+	function undoRestore(source: AttachedSource) {
+		const { provider, key } = source;
+		const line = restored.find((r) => r.provider === provider && r.key === key);
+		return move(
+			async () => {
+				await api.claimField(attachable!.entityType, provider, key, field.canonical);
+				restored = restored.filter((r) => r.provider !== provider || r.key !== key);
+			},
+			'input:checked',
+			() => {
+				// Unless the owner picked another source since.
+				if (line && stagedKey === line.now && chips.some((c) => c.key === line.was)) stagedKey = line.was;
+			}
+		);
+	}
+
 	async function save() {
-		if (busy) return;
+		if (busy || moving) return;
 		const chip = chips.find((c) => c.key === stagedKey);
 		if (!chip) {
 			error = 'This field changed while the dialog was open — close it and try again.';
@@ -94,6 +156,19 @@
 	{#snippet body()}
 		<!-- The candidate rows live in SourceRadioList (HOLODEX-400) so the writeback dialog can
 		     embed the same chooser; this modal only supplies the chrome and the Save commit. -->
-		<SourceRadioList {field} {chips} bind:stagedKey bind:stagedCustomValue bind:customEl disabled={busy} />
+		<div bind:this={bodyEl}>
+			<SourceRadioList
+				{field}
+				{chips}
+				bind:stagedKey
+				bind:stagedCustomValue
+				bind:customEl
+				disabled={busy || moving}
+				onrestore={attachable ? restore : undefined}
+				{restored}
+				restoredNoun={attachable?.noun}
+				onundo={undoRestore}
+			/>
+		</div>
 	{/snippet}
 </ConfirmDialog>
