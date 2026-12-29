@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strconv"
 	"testing"
 
@@ -337,25 +338,41 @@ func TestVideoPairs_KeepOneSkipsUnreadableDecisions(t *testing.T) {
 	}
 }
 
-// A poster decided as the file's own cover art names the trashed file's image, so it stays
-// behind; a poster from a provider both copies are matched to still carries (HOLODEX-700).
-func TestVideoPairs_KeepOneLeavesTheFilePoster(t *testing.T) {
-	for source, want := range map[string]string{"file": "", "provider:provider-1": "provider:provider-1"} {
-		t.Run(source, func(t *testing.T) {
+// A poster or overview decided as the file's own names the trashed file's, so it stays behind;
+// one from a provider both copies are matched to still carries (HOLODEX-700, HOLODEX-705).
+func TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster(t *testing.T) {
+	for _, tc := range []struct {
+		field, source string
+		marked        bool // the trashed copy also has another edit on the field, which carries
+		want          string
+	}{
+		{"poster_url", "file", false, ""},
+		{"poster_url", "provider:provider-1", false, "provider:provider-1"},
+		{"overview", "file", false, ""},
+		{"overview", "file", true, ""},
+		{"overview", "provider:provider-1", true, "provider:provider-1"},
+		{"title", "file", false, "file"},
+	} {
+		t.Run(fmt.Sprintf("%s %s marked=%t", tc.field, tc.source, tc.marked), func(t *testing.T) {
 			r := newRepo(t)
 			ctx := context.Background()
 			keep := seedVideo(t, r, "/m/keep.mkv")
 			trash := seedVideo(t, r, "/m/trash.mkv")
 			matchVideo(t, r, keep, "provider-1", "100")
 			matchVideo(t, r, trash, "provider-1", "100")
-			if err := r.SetDecision(ctx, model.EnrichEntityVideo, trash, "poster_url", source, ""); err != nil {
+			if err := r.SetDecision(ctx, model.EnrichEntityVideo, trash, tc.field, tc.source, ""); err != nil {
 				t.Fatal(err)
+			}
+			if tc.marked {
+				if err := r.SetFacetNotApplicable(ctx, model.EnrichEntityVideo, trash, tc.field); err != nil {
+					t.Fatal(err)
+				}
 			}
 			if _, err := r.KeepOneVideo(ctx, keep, trash); err != nil {
 				t.Fatal(err)
 			}
-			if got, _ := r.PosterDecision(ctx, keep); got != want {
-				t.Fatalf("kept copy's poster decision = %q, want %q", got, want)
+			if got, _ := r.VideoDecision(ctx, keep, tc.field); got != tc.want {
+				t.Fatalf("kept copy's %s decision = %q, want %q", tc.field, got, tc.want)
 			}
 		})
 	}

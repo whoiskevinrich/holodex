@@ -50,7 +50,8 @@ manual}`, plus `local:<kind>` for `poster_url` (next section); the grammar is in
 back to the default.
 
 - **Pin the source, not the value.** `file` and `provider:<name>` follow the live layer, so a rescan
-  or re-enrich flows through; only `manual` is a frozen literal.
+  or re-enrich flows through; only `manual` is a frozen literal. A write moves two decisions to `file`: a poster,
+  and a provider's overview ([writeback.md](writeback.md)).
 - **Replace fields only.** Merge fields (`multi`/`merge`) resolve as a deduplicated union and are
   curated per value in `metadata_curation`; there is no winner.
 - **Undecided default.** Under `default_source: file` (the default, `holodex.yaml`) the baseline

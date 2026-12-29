@@ -413,6 +413,7 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 		}
 	}
 	writeQ.SetPostWrite(postWrite)
+	writeQ.SetOverviewWritten(handlers.OverviewWritten)
 	handlers.SetWriteQueue(writeQ)
 
 	// Video file maintenance (F77, file-maintenance.md): picture re-encodes run in their own

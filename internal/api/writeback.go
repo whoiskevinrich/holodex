@@ -427,14 +427,18 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// The poster's choice as this write is requested: once the poster is in the file, the
-	// file becomes the choice unless the owner has chosen again since (HOLODEX-700).
-	var posterDecided string
-	if slices.ContainsFunc(body.Fields, func(f writebackField) bool { return f.Field == fieldsource.LocalField }) {
-		if i := slices.IndexFunc(decisions, func(d repo.DecisionWrite) bool { return d.FieldKey == fieldsource.LocalField }); i >= 0 {
-			posterDecided = decisions[i].Source
-		} else if posterDecided, err = h.repo.PosterDecision(r.Context(), id); err != nil {
-			h.fail(w, "look up poster decision", err)
+	// The poster's and overview's choices as this write is requested: once the value is in
+	// the file, the file becomes the choice unless the owner has chosen again since
+	// (HOLODEX-700, HOLODEX-705).
+	decided := map[string]string{}
+	for _, field := range []string{fieldsource.LocalField, repo.OverviewField} {
+		if !slices.ContainsFunc(body.Fields, func(f writebackField) bool { return f.Field == field }) {
+			continue
+		}
+		if i := slices.IndexFunc(decisions, func(d repo.DecisionWrite) bool { return d.FieldKey == field }); i >= 0 {
+			decided[field] = decisions[i].Source
+		} else if decided[field], err = h.repo.VideoDecision(r.Context(), id, field); err != nil {
+			h.fail(w, "look up "+field+" decision", err)
 			return
 		}
 	}
@@ -465,11 +469,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			if len(cleaned) == 0 && !isSet {
 				continue
 			}
-			jf := writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person}
-			if f.Field == fieldsource.LocalField {
-				jf.Decided = posterDecided
-			}
-			jobFields = append(jobFields, jf)
+			jobFields = append(jobFields, writequeue.JobField{Field: f.Field, Values: cleaned, Source: f.Source, Person: f.person, Decided: decided[f.Field]})
 		}
 		if len(jobFields) == 0 && (len(body.Fields) > 0 || len(decisions) == 0) {
 			writeError(w, http.StatusBadRequest, "no writable fields after sanitization")
@@ -607,7 +607,7 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 	if h.thumbs != nil && h.thumbs.Enabled() {
 		var poster *repo.WrittenPoster
 		if i := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.IsImage }); i >= 0 {
-			poster = &repo.WrittenPoster{Decided: posterDecided, Value: mapped[i].Values[0]}
+			poster = &repo.WrittenPoster{Decided: decided[fieldsource.LocalField], Value: mapped[i].Values[0]}
 		}
 		if err := h.thumbs.ReadBackCover(r.Context(), id, v.FilePath, poster); err != nil {
 			h.log.Warn("post-writeback thumbnail re-extract", "id", id, "err", err)
@@ -622,6 +622,9 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 			h.log.Warn("post-writeback re-extract", "id", id, "err", err)
 		}
 	}
+	if i := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.Field == repo.OverviewField }); i >= 0 {
+		h.OverviewWritten(r.Context(), id, repo.WrittenOverview{Decided: decided[repo.OverviewField], Value: mapped[i].Values[0]})
+	}
 
 	written := make([]string, len(mapped))
 	for i, m := range mapped {
@@ -631,6 +634,30 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		unmapped = []string{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"written": written, "skipped": unmapped})
+}
+
+// OverviewWritten makes the file a written overview's decision, once the file has been read
+// back and holds the text written (HOLODEX-705). Only a provider's overview moves: a custom
+// one never drifts, and a film's follows the film. Best-effort, as the read-back is.
+func (h *Handlers) OverviewWritten(ctx context.Context, videoID int64, w repo.WrittenOverview) {
+	name := fieldsource.Provider(w.Decided)
+	if name == "" || strings.HasPrefix(name, "film:") || h.mappings == nil {
+		return
+	}
+	f, ok := h.mappings.Current().ByCanonical(repo.OverviewField)
+	if !ok {
+		return
+	}
+	v, extra, err := h.repo.GetVideo(ctx, videoID)
+	if err == nil {
+		if strings.TrimSpace(resolver.FileValue(v, extra, f)) != strings.TrimSpace(w.Value) {
+			return
+		}
+		err = h.repo.DecideWrittenOverview(ctx, videoID, w)
+	}
+	if err != nil {
+		h.log.Warn("decide written overview", "id", videoID, "err", err)
+	}
 }
 
 // writebackRevert restores every field snapshotted under batchID to its

@@ -34,6 +34,9 @@ type clearEnv struct {
 	mu      sync.Mutex
 	written map[string][]writeback.FieldWrite // file path → the batch written to it
 	poster  *repo.WrittenPoster               // the poster the last write handed to the read-back
+
+	writeErr error             // what the next write returns
+	readBack func(path string) // stands in for the re-read of the written file
 }
 
 func (e *clearEnv) writes(path string) []writeback.FieldWrite {
@@ -83,7 +86,7 @@ func clearServer(t *testing.T, yaml string) *clearEnv {
 		env.mu.Lock()
 		defer env.mu.Unlock()
 		env.written[path] = fs
-		return nil
+		return env.writeErr
 	}
 	h := api.NewHandlers(r, log, nil, filepath.Join(dir, "thumbnails"), nil, nil)
 	h.SetMetadataFields(store, cache.Noop{})
@@ -100,7 +103,11 @@ func clearServer(t *testing.T, yaml string) *clearEnv {
 		}
 		return f.FileTagSources()
 	})
-	q.SetPostWrite(func(_ context.Context, _ int64, _ string, poster *repo.WrittenPoster) {
+	q.SetOverviewWritten(h.OverviewWritten)
+	q.SetPostWrite(func(_ context.Context, _ int64, path string, poster *repo.WrittenPoster) {
+		if env.readBack != nil {
+			env.readBack(path)
+		}
 		env.mu.Lock()
 		defer env.mu.Unlock()
 		env.poster = poster

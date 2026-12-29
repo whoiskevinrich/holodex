@@ -84,6 +84,44 @@ func (r *Repo) DecisionsForEntities(ctx context.Context, entityType string, ids 
 	return out, rows.Err()
 }
 
+// VideoDecision returns a video field's standing decision source, "" when undecided.
+func (r *Repo) VideoDecision(ctx context.Context, videoID int64, fieldKey string) (string, error) {
+	var src string
+	err := r.db.QueryRowContext(ctx, `
+		SELECT source FROM field_source_decisions
+		WHERE entity_type = 'video' AND entity_id = ? AND field_key = ?`, videoID, fieldKey).Scan(&src)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("%s decision: %w", fieldKey, err)
+	}
+	return src, nil
+}
+
+// OverviewField is the one text field whose provider choice moves to the file once written
+// (HOLODEX-705).
+const OverviewField = "overview"
+
+// WrittenOverview is an overview a writeback wrote to the file: the video's overview decision
+// when the write was requested ("" when undecided), and the text written.
+type WrittenOverview struct {
+	Decided string
+	Value   string
+}
+
+// DecideWrittenOverview makes the file the video's overview decision. The caller has read the
+// written text back. A choice made since the write was requested stands.
+func (r *Repo) DecideWrittenOverview(ctx context.Context, videoID int64, w WrittenOverview) error {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	cur, err := r.VideoDecision(ctx, videoID, OverviewField)
+	if err != nil || cur != w.Decided {
+		return err
+	}
+	return r.setDecisionLocked(ctx, "video", videoID, OverviewField, fieldsource.File, "")
+}
+
 // SetDecision records one standing decision (upsert by the unique entity+field key).
 // Setting or clearing a decision is DB-only — no file is ever touched (RD5); the file
 // changes solely via the explicit "Write decisions to file" action. manualValue is

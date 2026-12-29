@@ -763,6 +763,12 @@ func baselineValue(baseline BaselineSource, f mapping.Field) (val string, src ma
 	return "", mapping.Source{}, false, declared
 }
 
+// FileValue returns the file value backing a video's field f, "" when the file has none.
+func FileValue(v *model.Video, extra []model.ExtraMetadata, f mapping.Field) string {
+	val, _, _, _ := baselineValue(NewVideoBaseline(v, extra), f)
+	return val
+}
+
 // decidedItem builds the single ResolvedValue for a decided replace field, applying
 // the field's output casing and carrying any F30 no-write flag for the value.
 func decidedItem(raw, ns string, fc FieldCuration, f mapping.Field, manual bool) []ResolvedValue {

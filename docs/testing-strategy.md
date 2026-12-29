@@ -8314,4 +8314,18 @@ Spec [writeback-poster-sources.md](specs/writeback-poster-sources.md) P0-5a. Ris
 | D2 | `internal/thumbnail` `TestReadBackCover` | The decision and the served poster move only when a poster was written and its art was read back | risks 2 to 4 |
 | D3 | `internal/api` `TestWritebackPoster_CarriesItsDecision` | The read-back gets the choice sent with the write, else the stored one, and none for a write with no poster | risks 1, 3 |
 | D4 | `internal/writequeue` `TestWrittenPosterBecomesTheFileChoice` (integration) | A real MP4 (exiftool) and a real MKV (mkvpropedit): the upload is embedded, read back, and the decision is `file` | P0-5a |
-| D5 | `internal/repo` `TestVideoPairs_KeepOneLeavesTheFilePoster` | Keeping one of two duplicates leaves the trashed file's own cover art choice behind; a provider's still carries | duplicate-videos P0-5 |
+| D5 | `internal/repo` `TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster` | Keeping one of two duplicates leaves the trashed file's own cover art choice behind; a provider's still carries | duplicate-videos P0-5 |
+
+## 64. A written overview becomes the file's choice (F36 P1-9, HOLODEX-705)
+
+Spec [field-source-of-truth.md](specs/field-source-of-truth.md) P1-9. Risks, highest first:
+
+1. The decision moves when the file doesn't hold the provider's text, so the page shows other text.
+2. A choice the owner made while the write was running is lost.
+3. A Custom or film overview, or another text field, moves too.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| E1 | `internal/api` `TestWrittenOverviewBecomesTheFileChoice` | Through the real queue: a provider's overview moves; a mismatched read-back, a failed write, a newer choice, a Custom and a film overview, and a provider's title stand | risks 1 to 3 |
+| E2 | `internal/api` `TestWrittenOverview_RealFile` (integration) | A real MP4 and MKV: a multi-line overview is written, scanned back, and the decision is `file` | P1-9 |
+| E3 | `internal/repo` `TestVideoPairs_KeepOneLeavesTheFileOverviewAndPoster` | Keeping one of two duplicates leaves the trashed file's own overview and poster choices behind; a provider's still carries | duplicate-videos P0-5 |

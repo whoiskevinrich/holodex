@@ -42,6 +42,10 @@ type WriteFunc func(ctx context.Context, path string, fields []writeback.FieldWr
 // back (HOLODEX-700), and never decides whether the read-back runs.
 type PostWriteFunc func(ctx context.Context, videoID int64, path string, poster *repo.WrittenPoster)
 
+// OverviewWrittenFunc runs after the post-write hook when the job wrote an overview: the
+// file becomes its decision if the text reads back as written (HOLODEX-705).
+type OverviewWrittenFunc func(ctx context.Context, videoID int64, w repo.WrittenOverview)
+
 // JobField is one curated, write-enabled canonical field in a queued job's payload.
 // Tag names are intentionally NOT stored — they are re-resolved from the file's
 // container at processing time so a stale/forged tag can't be replayed (security C2).
@@ -57,8 +61,9 @@ type JobField struct {
 	// Person is the part of a genres field's Values that is there only because of an actor
 	// (F98). Computed by the server, never taken from a client.
 	Person []string `json:"person,omitempty"`
-	// Decided is a poster_url field's standing decision when the job was queued, "" when
-	// undecided (repo.WrittenPoster). Computed by the server, never taken from a client.
+	// Decided is a poster_url or overview field's standing decision when the job was queued,
+	// "" when undecided (repo.WrittenPoster, repo.WrittenOverview). Computed by the server,
+	// never taken from a client.
 	Decided string `json:"decided,omitempty"`
 }
 
@@ -87,6 +92,7 @@ type Queue struct {
 	repo          *repo.Repo
 	write         WriteFunc
 	postWrite     PostWriteFunc
+	overview      OverviewWrittenFunc
 	clearSrc      ClearSourcesFunc
 	readTagKeys   func(ctx context.Context, path, container string) (map[string][]string, error)
 	readCurrent   func(ctx context.Context, path string, mapped []writeback.Mapped) (map[string]string, error)
@@ -140,6 +146,9 @@ func (q *Queue) SetWritebackRename(fn WritebackRenameFunc) { q.renameOnWrite = f
 
 // SetPostWrite wires the optional post-write hook (e.g. cover-art re-extract).
 func (q *Queue) SetPostWrite(fn PostWriteFunc) { q.postWrite = fn }
+
+// SetOverviewWritten wires the optional written-overview hook.
+func (q *Queue) SetOverviewWritten(fn OverviewWrittenFunc) { q.overview = fn }
 
 // SetClearSources wires the live-mapping lookup a Clear job expands through.
 // Unset, a Clear deletes the write target alone.
@@ -439,6 +448,13 @@ func (q *Queue) process(ctx context.Context, job *repo.WritebackJob) {
 			poster = &repo.WrittenPoster{Decided: fields[f].Decided, Value: mapped[m].Values[0]}
 		}
 		q.postWrite(ctx, job.VideoID, path, poster)
+	}
+	// After the read-back, so the stored file layer holds what the file now says.
+	if q.overview != nil {
+		if m := slices.IndexFunc(mapped, func(m writeback.Mapped) bool { return m.Field == repo.OverviewField && len(m.Values) > 0 }); m >= 0 {
+			f := slices.IndexFunc(fields, func(f JobField) bool { return f.Field == repo.OverviewField })
+			q.overview(ctx, job.VideoID, repo.WrittenOverview{Decided: fields[f].Decided, Value: mapped[m].Values[0]})
+		}
 	}
 	finish(true, "", len(mapped), detailLine(path, len(mapped), unmapped, snapBatch))
 }
