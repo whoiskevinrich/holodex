@@ -1435,12 +1435,21 @@ export const api = {
 	// legacy synchronous path (F28) returns {written, skipped} (200, HOLODEX-216)
 	// naming exactly which submitted fields landed; 422 only when every field has
 	// no tag mapping for the file's container.
-	writebackMedia: (id: number, req: WritebackRequest) =>
-		sendAuthed<{ job_id?: number; queued?: number; written?: string[]; skipped?: string[] }>(
-			'POST',
-			`/media/${id}/writeback`,
-			req
-		),
+	// The dialog's choices go in the same request (HOLODEX-699): all of it is saved and queued,
+	// or none. A choice that would duplicate another video throws with that video's name.
+	writebackMedia: async (id: number, req: WritebackRequest): Promise<void> => {
+		try {
+			await sendAuthed('POST', `/media/${id}/writeback`, req);
+			return;
+		} catch (e) {
+			const conflict = e instanceof ApiError ? (e.body?.conflict as VideoCollisionRef | undefined) : undefined;
+			if (!conflict) throw e;
+			const pick =
+				req.decisions?.find((d) => d.field === 'title' && d.source === 'manual') ??
+				req.decisions?.find((d) => d.field === 'studio');
+			throw new Error(collisionMessage(pick?.field ?? 'title', pick?.manual_value, conflict));
+		}
+	},
 
 	// One queued write's state, for polling it to completion (ADR-073): "pending" /
 	// "running" while in flight, "done" once the queue row is gone (it deletes on

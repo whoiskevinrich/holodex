@@ -22,11 +22,24 @@ func (h *Handlers) partsFor(ctx context.Context, ids []int64) (map[int64]string,
 	return h.fileFactFor(ctx, "part", ids)
 }
 
+// partsWith is partsFor as it will read once video id's part is decided as given: the
+// collision gates run before the request's own decisions are stored (HOLODEX-699).
+func (h *Handlers) partsWith(id int64, part resolver.Decision) repo.PartLookup {
+	return func(ctx context.Context, ids []int64) (map[int64]string, error) {
+		return h.fileFactWith(ctx, "part", ids, map[int64]resolver.Decision{id: part})
+	}
+}
+
 // fileFactFor is partsFor for any file-fact field whose sources are file tags, the
 // filename namespace and decisions only — part and edition (both "a file fact, never a
 // film property" in the mapping). A field that reads a video column would need the full
 // baseline this skips.
 func (h *Handlers) fileFactFor(ctx context.Context, canonical string, ids []int64) (map[int64]string, error) {
+	return h.fileFactWith(ctx, canonical, ids, nil)
+}
+
+// fileFactWith is fileFactFor with pending decisions, by video, replacing the stored ones.
+func (h *Handlers) fileFactWith(ctx context.Context, canonical string, ids []int64, pending map[int64]resolver.Decision) (map[int64]string, error) {
 	if h.mappings == nil || len(ids) == 0 {
 		return nil, nil
 	}
@@ -41,7 +54,7 @@ func (h *Handlers) fileFactFor(ctx context.Context, canonical string, ids []int6
 	if len(ids) > chunk {
 		out := make(map[int64]string, len(ids))
 		for start := 0; start < len(ids); start += chunk {
-			part, err := h.fileFactFor(ctx, canonical, ids[start:min(start+chunk, len(ids))])
+			part, err := h.fileFactWith(ctx, canonical, ids[start:min(start+chunk, len(ids))], pending)
 			if err != nil {
 				return nil, err
 			}
@@ -79,8 +92,15 @@ func (h *Handlers) fileFactFor(ctx context.Context, canonical string, ids []int6
 		// part's and edition's sources never read a video column (they are file tags,
 		// the filename namespace and a decision), so an id-only baseline is a complete one.
 		v := model.Video{ID: id}
+		decided := decisionsFromRows(decisions[id])
+		if d, ok := pending[id]; ok {
+			if decided == nil {
+				decided = resolver.Decisions{}
+			}
+			decided[field.Canonical] = d
+		}
 		resolved := resolver.Resolve(&v, extra[id], enrichmentFromRows(enrich[id]),
-			curationFromRows(curation[id]), fields, h.resolveOptions(decisionsFromRows(decisions[id])))
+			curationFromRows(curation[id]), fields, h.resolveOptions(decided))
 		if len(resolved) > 0 && len(resolved[0].Values) > 0 {
 			out[id] = resolved[0].Values[0]
 		}

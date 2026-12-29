@@ -182,6 +182,12 @@ global rule decide for them.
   - Given a studio the owner removed from the video without choosing a source, Then the provider's studio isn't picked.
   - Given a release date in the read-back gap set, Then it isn't picked.
   - Given a file with no title and a provider offering one, Then the title isn't picked.
+- **P1-8 — One pick decides and selects** ([HOLODEX-699](https://whoiskevinrich.atlassian.net/browse/HOLODEX-699); [handoff](../design/writeback-one-pick-handoff.md)). In the Write metadata to file dialog, a filled choice always means the field is decided, was just picked, or was picked for the owner (P1-7). An undecided field opens with nothing chosen, whichever value Holodex is showing for it. One click both decides the field and selects it for writing. Nothing is saved until Write, which saves the choices and queues the file write together: all of it happens, or none of it does. Each field says in words what Write will do to it.
+  - Given an undecided title whose file has a value, When the dialog opens, Then no title is chosen and the row says "Not decided".
+  - Given that title, When the owner clicks the provider's value once, Then the row says "Will write", And pressing Write saves the decision and queues the value.
+  - Given that title, When the owner clicks the file's value, Then the row says "Keeps file value", And pressing Write saves the decision and leaves the file alone.
+  - Given two picks, one of which would make this video a duplicate of another, When the owner presses Write, Then neither is saved, nothing is queued, and the dialog names the other video.
+  - Given any picks, When the owner cancels, Then nothing is saved or queued.
 
 ### Future considerations (P2)
 

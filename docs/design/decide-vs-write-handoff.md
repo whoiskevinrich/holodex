@@ -23,7 +23,8 @@ fields as their own group, and gives each question its own word:
 
 ## A. Write metadata to file dialog (`writeback/WritebackFormDialog.svelte`)
 
-Rows and choosers are unchanged; only the grouping and captions change. Three groups, in this order,
+Row statuses and the footer are now in [writeback-one-pick-handoff.md](writeback-one-pick-handoff.md),
+which replaced the gutter glyphs named below. Only the grouping and captions change here. Three groups, in this order,
 each shown only when it has rows:
 
 | Group | Caption | Holds | Gutter glyphs it can show |
@@ -41,8 +42,8 @@ each shown only when it has rows:
   rows sort on their open-time value.
 - **Order inside a group** is today's tier order (mapped and differing, then no file tag, then matches
   the file, then nothing to decide).
-- **Empty To write** keeps its line, reworded: `Nothing to write — the file has every value you
-  picked.` (was "No decisions to write — nothing in this file lags a source you picked."). Mockup C.
+- **Empty To write** keeps a line; its current wording is in
+  [writeback-one-pick-handoff.md](writeback-one-pick-handoff.md) §C. Mockup C shows the earlier wording.
 - **A settled video** has no To decide group (mockup D). Its list row shows the link mark and a check.
 - **Footer** is unchanged: `Write N fields to file`, `Save N decisions`, or both. *Decisions* there are
   picks saved in Holodex only, which is the plain meaning.

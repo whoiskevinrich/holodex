@@ -706,6 +706,9 @@ export interface VideoWritebackStatus {
 // WritebackRequest asks the server to embed a batch of resolved field values
 // into the media file's tags in a single exiftool pass (F28, ADR-041).
 export interface WritebackRequest {
+	// The choices behind the values, stored in the same transaction as the queued write
+	// (HOLODEX-699). With no fields, they are stored alone.
+	decisions?: Array<{ field: string; source: DecisionSource; manual_value?: string; clear?: true }>;
 	fields: Array<
 		| {
 				field: string;

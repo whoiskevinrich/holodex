@@ -846,3 +846,30 @@ describe('collisionMessage', () => {
 		expect(collisionMessage('studio', undefined, conflict)).toBe('This studio already matches another video: Other');
 	});
 });
+
+// HOLODEX-699: the dialog shows whatever this throws, so a refusal keeps the server's reason.
+describe('writebackMedia', () => {
+	afterEach(() => vi.unstubAllGlobals());
+	const answer = (status: number, body?: unknown) =>
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body === undefined ? null : JSON.stringify(body), { status })));
+	const req = { decisions: [{ field: 'title', source: 'manual' as const, manual_value: 'Harbor Light' }], fields: [] };
+
+	it('resolves when the choices are saved, with or without a queued write', async () => {
+		answer(204);
+		await expect(api.writebackMedia(7, req)).resolves.toBeUndefined();
+		answer(202, { job_id: 1 });
+		await expect(api.writebackMedia(7, req)).resolves.toBeUndefined();
+	});
+
+	it('names the video a choice would duplicate', async () => {
+		answer(409, { error: 'x', conflict: { id: 2, title: 'Harbor Light', people: [], studios: [] } });
+		await expect(api.writebackMedia(7, req)).rejects.toThrow('"Harbor Light" already matches another video: Harbor Light');
+	});
+
+	it("passes on the server's own reason for any other refusal", async () => {
+		answer(400, { error: 'provider is not matched to this item' });
+		await expect(api.writebackMedia(7, req)).rejects.toThrow('provider is not matched to this item');
+		answer(409, { error: 'item is deleted' });
+		await expect(api.writebackMedia(7, req)).rejects.toThrow('item is deleted');
+	});
+});

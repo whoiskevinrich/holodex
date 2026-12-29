@@ -167,6 +167,28 @@ func (q *Queue) EnqueueBatch(ctx context.Context, videoID int64, fields []JobFie
 	return id, nil
 }
 
+// EnqueueWithDecisions stores decisions for one video and queues its write in a single
+// transaction (HOLODEX-699). check runs first and a collision stores nothing. No fields
+// stores the decisions alone and returns job id 0.
+func (q *Queue) EnqueueWithDecisions(ctx context.Context, videoID int64, fields []JobField, decisions []repo.DecisionWrite, check func() (*repo.VideoCollision, error)) (int64, *repo.VideoCollision, error) {
+	var payload string
+	if len(fields) > 0 {
+		b, err := json.Marshal(fields)
+		if err != nil {
+			return 0, nil, fmt.Errorf("marshal writeback payload: %w", err)
+		}
+		payload = string(b)
+	}
+	id, collision, err := q.repo.SaveDecisionsAndEnqueue(ctx, videoID, decisions, payload, check)
+	if err != nil || collision != nil {
+		return 0, collision, err
+	}
+	if id != 0 {
+		q.kick()
+	}
+	return id, nil, nil
+}
+
 // BatchJob is one video's fields for EnqueueMany.
 type BatchJob struct {
 	VideoID int64

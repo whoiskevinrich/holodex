@@ -2957,28 +2957,12 @@
 			filePath={video.file_path}
 			providers={videoProviders.filter((p) => enrichedByProvider.has(p))}
 			writeback={api.writebackMedia}
-			decide={async (canonical, source, manualValue, clear) => {
-				// `clear`: the dialog's None (HOLODEX-659) — an explicit clear, ADR-120.
-				const res = await api.setFieldDecision(
-					id,
-					canonical,
-					clear
-						? { source: 'manual', clear: true }
-						: { source, ...(source === 'manual' ? { manual_value: manualValue ?? '' } : {}) }
-				);
-				// ensureDecision doesn't inspect this return value — a collision must throw so
-				// submit() aborts before writeback() commits the colliding value to the file
-				// (HOLODEX-270 review fix).
-				if (res.conflict) {
-					throw new Error(collisionMessage(canonical, manualValue, res.conflict));
-				}
-			}}
 			onclose={() => (writebackOpen = false)}
 			onenqueued={async () => {
 				// Fire-and-forget (ADR-091): the dialog has already closed by the time this
 				// fires. One reload picks up the fresh pending writeback_status row (the
 				// enqueue commits before the 202 is sent, so it's already visible) plus any
-				// decisions ensureDecision() created, and the $effect above takes it from
+				// decisions saved with it, and the $effect above takes it from
 				// there — polling until the job settles, then reloading again so resolved[]
 				// recomputes in_sync against the post-write baseline (ADR-073 D1). Same
 				// reason decideField/clearProvider/onApplied reload.

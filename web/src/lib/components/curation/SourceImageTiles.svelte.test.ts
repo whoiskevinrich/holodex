@@ -16,7 +16,7 @@ async function mount(candidates: FieldCandidate[], providers: string[] = [], dec
 	const field: ResolvedField = { canonical: 'poster_url', label: 'Poster', display: 'image_url', values: [], candidates, decision };
 	const chips = sourceChips(field).filter((c) => !c.manual || c.value);
 	const selection = resolveSelection(field, chips);
-	const screen = await render(SourceImageTiles, { field, chips, providers, selection, stagedKey: selection.key });
+	const screen = await render(SourceImageTiles, { field, chips, providers, stagedKey: selection.key });
 	return screen.container;
 }
 const radios = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[role=radio]')];

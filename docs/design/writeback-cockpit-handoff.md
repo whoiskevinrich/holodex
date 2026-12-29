@@ -124,6 +124,10 @@ mapping (the server logs which read-back key to add), not a warning on the row.
 
 ### 1. Row classes
 
+> **Gutter superseded by [HOLODEX-699](writeback-one-pick-handoff.md)** (2026-12-28): the icon column,
+> the "matches the file" line and the pending chip are gone from the dialog. Each row carries a worded
+> status, and an undecided row opens with nothing chosen.
+
 Replace-field rows fall into one of four classes. The class is derived from three things the
 dialog already computes: `isWritable(field)`, `rowMatchesFile(row)` (live staged value vs. the
 `·file` candidate), and `field.in_sync`.

@@ -63,6 +63,54 @@ func (r *Repo) EnqueueWriteback(ctx context.Context, videoID int64, payload, bat
 	return res.LastInsertId()
 }
 
+// DecisionWrite is one decision for SaveDecisionsAndEnqueue.
+type DecisionWrite struct {
+	FieldKey    string
+	Source      string
+	ManualValue string
+}
+
+// SaveDecisionsAndEnqueue stores a video's decisions and appends its batch-write job in one
+// transaction (HOLODEX-699): both land or neither does. check runs first under the same
+// writeMu hold, as in SetDecisionChecked; a collision stores nothing. An empty payload
+// queues no job and returns id 0.
+func (r *Repo) SaveDecisionsAndEnqueue(ctx context.Context, videoID int64, decisions []DecisionWrite, payload string, check func() (*VideoCollision, error)) (int64, *VideoCollision, error) {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+	if check != nil {
+		if collision, err := check(); err != nil || collision != nil {
+			return 0, collision, err
+		}
+	}
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, nil, err
+	}
+	defer tx.Rollback() //nolint:errcheck // no-op after Commit
+	for _, d := range decisions {
+		if err := upsertDecision(ctx, tx, model.EnrichEntityVideo, videoID, d.FieldKey, d.Source, d.ManualValue); err != nil {
+			return 0, nil, err
+		}
+	}
+	var id int64
+	if payload != "" {
+		now := time.Now().UTC().Format(timeLayout)
+		res, err := tx.ExecContext(ctx, `
+			INSERT INTO writeback_queue (video_id, payload, batch_id, status, enqueued_at, updated_at)
+			VALUES (?, ?, '', 'pending', ?, ?)`, videoID, payload, now, now)
+		if err != nil {
+			return 0, nil, fmt.Errorf("enqueue writeback: %w", err)
+		}
+		if id, err = res.LastInsertId(); err != nil {
+			return 0, nil, fmt.Errorf("enqueue writeback: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, nil, fmt.Errorf("commit decisions and writeback: %w", err)
+	}
+	return id, nil, nil
+}
+
 // WritebackJobInsert is one row for EnqueueWritebackBatch.
 type WritebackJobInsert struct {
 	VideoID int64

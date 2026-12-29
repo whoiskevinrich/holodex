@@ -66,28 +66,35 @@ func decodeDecisionBody(w http.ResponseWriter, r *http.Request, canonical string
 	if !decodeJSON(w, r, &body) {
 		return body, "", false
 	}
+	manualValue, ok = validateDecisionBody(w, body, canonical, allowLocal)
+	return body, manualValue, ok
+}
+
+// validateDecisionBody is decodeDecisionBody's validation, for a body already decoded
+// (the writeback request's decisions, HOLODEX-699). It writes the 400 itself.
+func validateDecisionBody(w http.ResponseWriter, body decisionBody, canonical string, allowLocal bool) (manualValue string, ok bool) {
 	if !fieldsource.Valid(body.Source) || (!allowLocal && fieldsource.Local(body.Source) != "") {
 		msg := "source must be 'file', 'manual', or 'provider:<name>'"
 		if allowLocal {
 			msg = "source must be 'file', 'manual', 'provider:<name>', or 'local:frame|upload|automatic'"
 		}
 		writeError(w, http.StatusBadRequest, msg)
-		return body, "", false
+		return "", false
 	}
 	if body.Clear {
 		if body.Source != fieldsource.Manual || strings.TrimSpace(body.ManualValue) != "" {
 			writeError(w, http.StatusBadRequest, "clear takes source 'manual' and no manual_value")
-			return body, "", false
+			return "", false
 		}
-		return body, "", true
+		return "", true
 	}
 	if body.Source == fieldsource.Manual {
 		if manualValue = enrich.SanitizeFieldValue(canonical, body.ManualValue); manualValue == "" {
 			writeError(w, http.StatusBadRequest, "manual_value required for a manual decision")
-			return body, "", false
+			return "", false
 		}
 	}
-	return body, manualValue, true
+	return manualValue, true
 }
 
 // setFieldDecision records a standing decision pinning a replace field to a source
@@ -121,19 +128,8 @@ func (h *Handlers) setFieldDecision(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if body.Clear && !clearableFields[field.Canonical] {
-		writeError(w, http.StatusBadRequest, "field "+field.Canonical+" can't be cleared")
+	if !h.videoDecisionAllowed(w, r, id, field, body) {
 		return
-	}
-	if p := fieldsource.Provider(body.Source); p != "" && !h.providerMatched(r.Context(), model.EnrichEntityVideo, id, p) {
-		writeError(w, http.StatusBadRequest, "provider is not matched to this item")
-		return
-	}
-	if kind := fieldsource.Local(body.Source); kind != "" {
-		if _, held := h.localPosters(r.Context(), id)[kind]; !held {
-			writeError(w, http.StatusBadRequest, "no "+kind+" poster is held for this item")
-			return
-		}
 	}
 
 	// Title composite-key collision gate (HOLODEX-270): a manual title edit that
@@ -189,6 +185,26 @@ func (h *Handlers) setFieldDecision(w http.ResponseWriter, r *http.Request) {
 	h.relinkIfEntity(r.Context(), id, field.Canonical)
 	h.presentIfPoster(r.Context(), id, field.Canonical)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// videoDecisionAllowed checks a decision against the video: the field can be cleared, the
+// provider is matched, the local poster is held. It writes the 400 itself.
+func (h *Handlers) videoDecisionAllowed(w http.ResponseWriter, r *http.Request, id int64, field mapping.Field, body decisionBody) bool {
+	if body.Clear && !clearableFields[field.Canonical] {
+		writeError(w, http.StatusBadRequest, "field "+field.Canonical+" can't be cleared")
+		return false
+	}
+	if p := fieldsource.Provider(body.Source); p != "" && !h.providerMatched(r.Context(), model.EnrichEntityVideo, id, p) {
+		writeError(w, http.StatusBadRequest, "provider is not matched to this item")
+		return false
+	}
+	if kind := fieldsource.Local(body.Source); kind != "" {
+		if _, held := h.localPosters(r.Context(), id)[kind]; !held {
+			writeError(w, http.StatusBadRequest, "no "+kind+" poster is held for this item")
+			return false
+		}
+	}
+	return true
 }
 
 // presentIfPoster re-presents the served poster after a poster_url decision
