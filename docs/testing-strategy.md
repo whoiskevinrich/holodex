@@ -8417,7 +8417,7 @@ one that replaced it. Both only exist across a navigation, so the nav harness ca
 
 | # | Where | Covers |
 |---|---|---|
-| W1 | `layout.svelte.test.ts` | The box is empty on all five details pages and holds each list's and the results page's `?q=`, before the page under it draws; other pages leave it alone |
+| W1 | `layout.svelte.test.ts` | The box is empty on all five details pages and holds each list's and the results page's `?q=`, before the page under it draws; other pages leave it alone; a video a run opened by itself keeps the box, any other empties it |
 | W2 | `searchText.svelte.test.ts` | People, Studios, Tags and an entity grid: typing writes the URL and the read; the first read is already filtered; a same-page arrival follows the URL both ways; previewing another tab leaves the URL; a page that has been replaced never writes its URL |
 | W3 | `searchText.svelte.test.ts` | One read per search, not per keystroke; Clear filters and the Tags tabs keep the text; an entity page opened filtered shows its own count, not the last entity's or a late answer |
 
@@ -8429,6 +8429,7 @@ one that replaced it. Both only exist across a navigation, so the nav harness ca
 | `search-text-stays-with-its-list-visitor` | The same with Owner view off |
 | `search-text-back-under-owner-only-sort` | People, Studios, Media under Least enriched: text, sort and scroll |
 | `entity-page-keeps-its-own-text` | A person's video text survives Back and a reload with the total count shown, and doesn't follow to the next person; Back from that person shows the first one's count |
+| `run-advance-keeps-the-text` | A run moving on at `ended` keeps the text, tab and open panel; Next empties the box |
 | `search-results-keep-their-term` | Enter, open a result (box empty), Back: the term is in the box again |
 | `search-text-does-not-cross-lists` | A list's text doesn't reach another list; a list's own link clears it; "View all" for the list already open |
 

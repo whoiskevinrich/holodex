@@ -295,6 +295,9 @@ The search text belongs to the page it was typed on. It never follows the reader
 
 - **Opening a details page empties the box**: Person, Media, Studio, Tag and Film. The text that
   narrowed the list never narrows the videos on the details page.
+- **A run that moves to its next video by itself empties nothing**: the text, its tab and an open
+  panel stay, because the reader opened nothing. Next, Previous and any link are the reader's own
+  move and empty the box.
 - **Each page's text is in its own address** (`?q=`): Media, People, Studios, Tags, the video
   list on a Person, Studio or Tag page, and the search results page. On arrival the box shows that page's text, or nothing.
 - **Back restores the page as it was left**: its text in the box, its filters, sort and scroll
@@ -321,6 +324,8 @@ The search text belongs to the page it was typed on. It never follows the reader
 - [x] Given the list is under an owner-only sort, then Back restores the text, the sort and the
       scroll position.
 - [x] Given I typed on `/people`, when I click **Studios**, then Studios opens unfiltered.
+- [x] Given a run is playing and I am typing, when it moves to its next video by itself, then the box
+      keeps my text, tab and open panel; when I press **Next**, then the box is empty.
 - [x] Given I opened a result from `/search`, when I press Back, then the box shows the term I
       searched for.
 

@@ -111,9 +111,9 @@
 	// filtered list has the URL it first loaded with in `page.url`.
 	const pathname = $derived(page.url.pathname);
 	$effect.pre(() => {
-		void pathname;
+		const path = pathname;
 		untrack(() => {
-			if (ownsSearchText(page.route.id)) navSearch.arrive(pageScope, new URLSearchParams(location.search));
+			if (ownsSearchText(page.route.id) && navSearch.keepAt !== path) navSearch.arrive(pageScope, new URLSearchParams(location.search));
 		});
 	});
 

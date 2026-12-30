@@ -20,7 +20,9 @@ vi.mock('$app/state', () => ({
 		get route() {
 			return route;
 		},
-		url: new URL('http://localhost/people')
+		get url() {
+			return new URL(location.href);
+		}
 	}
 }));
 vi.mock('#lib/activity.svelte.ts', () => ({ activity }));
@@ -76,6 +78,18 @@ describe('the nav box on arrival', () => {
 		const { box, seen } = await arriveAt(id, `${id.replace('[id]', '5')}?q=ana`);
 		await expect.element(box).toHaveValue('ana');
 		expect(seen).toBe('ana');
+	});
+
+	it('is kept, tab and all, when a run opened the video by itself, and no other', async () => {
+		navSearch.activeTab = 'studios';
+		navSearch.keepAt = '/media/5';
+		const kept = await arriveAt('/media/[id]', '/media/5?run=x');
+		await expect.element(kept.box).toHaveValue('har');
+		expect(navSearch.activeTab).toBe('studios');
+		navSearch.keepAt = '/media/6'; // the reader went elsewhere while the run was moving on
+		const { seen } = await arriveAt('/media/[id]', '/media/5');
+		expect(seen).toBe('');
+		navSearch.keepAt = '';
 	});
 
 	it('is left alone on a page with no list', async () => {

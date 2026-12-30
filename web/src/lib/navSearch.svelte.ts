@@ -70,6 +70,9 @@ class NavSearch {
 	// and there's nothing for the /search aggregation fetch below to do. Driven by
 	// +layout.svelte via setInPlace, since only it knows the current route.
 	inPlace = $state(false);
+	// The path a run is moving to by itself (media/[id]'s `ended`), '' otherwise. Nobody opened
+	// that page, so arriving there leaves the box as it is (NS7).
+	keepAt = '';
 
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private reqId = 0;

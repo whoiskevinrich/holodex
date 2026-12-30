@@ -799,6 +799,36 @@ const SCENARIOS = [
 		}
 	},
 	{
+		// A run that moves on by itself opened nothing the reader asked for, so half-typed text,
+		// its tab and its open panel stay. Next is the reader's own move, so it empties the box.
+		key: 'run-advance-keeps-the-text',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			await goto(page, `${base}/`);
+			await page.getByRole('button', { name: '▶ Play all', exact: true }).first().click();
+			await page.waitForURL((u) => /^\/media\/\d+$/.test(u.pathname), { timeout: 5000 });
+			const next = page.getByRole('link', { name: 'Next', exact: true });
+			await next.waitFor({ timeout: 5000 });
+			await page.locator('#global-search-input').fill('stress');
+			await page.locator('[data-search-box]').getByRole('tab', { name: 'People', exact: true }).click();
+			const first = new URL(page.url()).pathname;
+			await page.locator('main video').first().dispatchEvent('ended');
+			await page.waitForURL((u) => u.pathname !== first, { timeout: 5000 });
+			await page.waitForTimeout(700);
+			expect((await boxText(page)) === 'stress', `the run moved to ${here(page)} and left "${await boxText(page)}" in the box`);
+			const tab = page.locator('[data-search-box]').getByRole('tab', { name: 'People', exact: true });
+			expect((await tab.count()) > 0, 'the run moving on closed the search panel');
+			expect((await tab.getAttribute('aria-selected')) === 'true', 'the run moving on changed the search tab');
+			await page.keyboard.press('Escape');
+
+			const second = new URL(page.url()).pathname;
+			await next.click();
+			await page.waitForURL((u) => u.pathname !== second, { timeout: 5000 });
+			await page.waitForTimeout(700);
+			expect((await boxText(page)) === '', `Next to ${here(page)} left "${await boxText(page)}" in the box`);
+		}
+	},
+	{
 		key: 'search-text-does-not-cross-lists',
 		qa: '§67.3 · NS7 · R7',
 		run: async ({ page }) => {
