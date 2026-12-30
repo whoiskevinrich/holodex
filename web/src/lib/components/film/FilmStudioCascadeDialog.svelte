@@ -256,7 +256,7 @@
 						onclick={() => pickAt(i)}
 						onkeydown={(e) => onOptionKey(e, i)}
 						onfocus={() => (active = i)}
-						onmouseenter={() => (active = i)}
+						onmousemove={() => (active = i)}
 						class="cursor-pointer rounded-theme border-l-2 px-3 py-2 {i === active
 							? 'border-accent bg-surface-2'
 							: 'border-transparent'}"
@@ -280,7 +280,7 @@
 						onclick={() => pickAt(i)}
 						onkeydown={(e) => onOptionKey(e, i)}
 						onfocus={() => (active = i)}
-						onmouseenter={() => (active = i)}
+						onmousemove={() => (active = i)}
 						class="cursor-pointer rounded-theme border-l-2 px-3 py-2 text-xs text-accent {i === active
 							? 'border-accent bg-surface-2'
 							: 'border-transparent'}"

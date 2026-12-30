@@ -166,7 +166,7 @@
 					aria-selected={i === active}
 					aria-label="{t.name}{alias ? `, via ${alias}` : ''},{peopleOnly(t) || videoCount(t.video_count ?? 0)}"
 					onmousedown={(e) => e.preventDefault()}
-					onmouseenter={() => (active = i)}
+					onmousemove={() => (active = i)}
 					onclick={() => add(t.name)}
 					class="flex cursor-pointer items-center gap-3 border-l-2 px-3 py-1.5 {i === active
 						? 'border-accent bg-surface-2'
@@ -194,7 +194,7 @@
 					role="option"
 					aria-selected={i === active}
 					onmousedown={(e) => e.preventDefault()}
-					onmouseenter={() => (active = i)}
+					onmousemove={() => (active = i)}
 					onclick={() => add(typed)}
 					class="cursor-pointer truncate border-l-2 px-3 py-1.5 text-muted {matches.length
 						? 'border-t border-t-rule'

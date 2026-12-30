@@ -273,7 +273,7 @@
 						aria-selected={flatIndex === activeRowIndex}
 						tabindex={flatIndex === activeRowIndex ? 0 : -1}
 						onfocus={() => (activeRowIndex = flatIndex)}
-						onmouseenter={() => (activeRowIndex = flatIndex)}
+						onmousemove={() => (activeRowIndex = flatIndex)}
 						onkeydown={(e) => onRowKey(e, flatIndex)}
 						onclick={() => onnavigate?.()}
 						class={kind === 'viewall'
