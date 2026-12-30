@@ -3,6 +3,7 @@ package api_test
 import (
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -10,14 +11,17 @@ import (
 	"holodex/internal/query"
 )
 
-// F87 P0-16 (testing-strategy §57): GET /people?expr=, the owner's tag query on the People
-// list, over newPersonTagFixture's people: P One stand-up (a child of comedian), P Older
+// F87 P0-16 (testing-strategy §57): GET /people?expr=, the tag query on the People list, over newPersonTagFixture's people: P One stand-up (a child of comedian), P Older
 // comedian, P Three musician.
 
 // people GETs the People list for expr plus more parameters, and returns the names in order.
 func (f *personTagFixture) people(t *testing.T, expr, more string) []string {
 	t.Helper()
 	code, body := getJSONTok(t, f.peopleURL(expr)+more, "s3cret")
+	if vcode, visitor := getJSONTok(t, f.peopleURL(expr)+more, ""); !strings.Contains(more, "missing=") && !strings.Contains(more, "has=") &&
+		(vcode != code || !slices.Equal(numIDs(idsOf(visitor)), numIDs(idsOf(body))) || visitor["total"] != body["total"]) {
+		t.Errorf("people %s%s: a visitor gets %d %v, the owner %d %v", expr, more, vcode, visitor, code, body)
+	}
 	if code != http.StatusOK {
 		t.Fatalf("people %s%s = %d %v", expr, more, code, body)
 	}
@@ -29,6 +33,16 @@ func (f *personTagFixture) people(t *testing.T, expr, more string) []string {
 		t.Errorf("people %s%s: total %d for %v", expr, more, total, names)
 	}
 	return names
+}
+
+// idsOf is a list response's item ids.
+func idsOf(body map[string]any) any {
+	items, _ := body["items"].([]any)
+	ids := make([]any, len(items))
+	for i, it := range items {
+		ids[i] = it.(map[string]any)["id"]
+	}
+	return ids
 }
 
 func (f *personTagFixture) peopleURL(expr string) string {
@@ -167,24 +181,26 @@ func TestPeopleListTakesOnlyTagConditions(t *testing.T) {
 	}
 }
 
-// A visitor is refused before the query is read: a broken one answers exactly as a good one,
-// so nothing about it reaches them. The list without it still opens.
-func TestPeopleListTagQueryIsOwnerOnly(t *testing.T) {
+// F101 SEC-18: a visitor's query is taken, and refused, exactly as the owner's. Beside an
+// owner-only filter the whole request is refused before the query is read, so a broken one
+// answers as a good one. people() compares the two readers' lists.
+func TestPeopleListTagQueryIsOpenToVisitors(t *testing.T) {
 	f := newPersonTagFixture(t)
 	f.tagPeople(t)
-	for _, expr := range []string{`tag:comedian`, `tag:nobody-has-this`, `((`, ` `, `duration:<2m`, strings.Repeat("x", 2000)} {
+	for _, expr := range []string{`tag:comedian`, `tag:nobody-has-this`, `((`, ` `, `duration:<2m`, `matched:any`, strings.Repeat("x", 2000)} {
 		code, body := getJSONTok(t, f.peopleURL(expr), "")
-		if code != http.StatusUnauthorized || body["query_error"] != nil || body["items"] != nil {
-			t.Errorf("visitor %.20q = %d %v, want a bare 401", expr, code, body)
+		if ownerCode, owner := getJSONTok(t, f.peopleURL(expr), "s3cret"); code != ownerCode || !reflect.DeepEqual(body["query_error"], owner["query_error"]) {
+			t.Errorf("%.20q: visitor %d %v, owner %d %v", expr, code, body["query_error"], ownerCode, owner["query_error"])
 		}
-	}
-	if code, body := getJSONTok(t, f.e.srv.URL+"/api/v1/people", ""); code != http.StatusOK || body["total"] != float64(7) {
-		t.Errorf("visitor list = %d %v, want all seven people", code, body["total"])
+		code, body = getJSONTok(t, f.peopleURL(expr)+"&link=linked", "")
+		if code != http.StatusUnauthorized || body["query_error"] != nil || body["items"] != nil {
+			t.Errorf("visitor %.20q with link = %d %v, want a bare 401", expr, code, body)
+		}
 	}
 }
 
 // The parse the page draws its chips from reads the query as the list does: `tag` alone,
-// each condition carrying the owner key, fixes from Tags people have, a visitor refused. The
+// with no owner key, fixes from Tags people have, and a visitor answered as the owner. The
 // default parse is unchanged.
 func TestPeopleListParse(t *testing.T) {
 	f := newPersonTagFixture(t)
@@ -193,10 +209,14 @@ func TestPeopleListParse(t *testing.T) {
 		t.Helper()
 		return getJSONTok(t, f.e.srv.URL+"/api/v1/query/parse?expr="+url.QueryEscape(expr)+more, token)
 	}
-	code, body := parse(`tag:"funny person"`, "&list=people", "s3cret")
-	tree, _ := body["tree"].(map[string]any)
-	if code != http.StatusOK || body["canonical"] != "tag:"+itoa(f.tag["comedian"]) || tree["label"] != "comedian" || tree["owner_only"] != true {
-		t.Errorf("people parse = %d %v", code, body)
+	var code int
+	var body map[string]any
+	for _, token := range []string{"s3cret", ""} {
+		code, body = parse(`tag:"funny person"`, "&list=people", token)
+		tree, _ := body["tree"].(map[string]any)
+		if code != http.StatusOK || body["canonical"] != "tag:"+itoa(f.tag["comedian"]) || tree["label"] != "comedian" || tree["owner_only"] != nil {
+			t.Errorf("people parse, token %q = %d %v", token, code, body)
+		}
 	}
 	if code, body = parse(`tag:comedian`, "", ""); code != http.StatusOK || body["tree"].(map[string]any)["owner_only"] != nil {
 		t.Errorf("a video query's tag = %d %v, want it open with no key", code, body)
@@ -205,9 +225,5 @@ func TestPeopleListParse(t *testing.T) {
 	qe, _ := body["query_error"].(map[string]any)
 	if got, _ := qe["suggestions"].([]any); code != http.StatusBadRequest || len(got) != 1 || got[0] != "comedian" {
 		t.Errorf("fixes for tag:come = %d %v, want comedian alone (nobody has comet)", code, qe)
-	}
-	code, body = parse(`tag:comedian`, "&list=people", "")
-	if qe, _ = body["query_error"].(map[string]any); code != http.StatusUnauthorized || qe["code"] != query.CodeOwnerOnly {
-		t.Errorf("visitor people parse = %d %v, want 401 owner_only", code, body)
 	}
 }

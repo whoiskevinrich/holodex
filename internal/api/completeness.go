@@ -396,7 +396,9 @@ func (h *Handlers) DrainCompletenessInBackground(ctx context.Context) <-chan str
 	return done
 }
 
-func (h *Handlers) drainCompletenessStrict(ctx context.Context) error {
+// drainCompletenessStrict drains the given entity types, or every type for none, and
+// reports a failure.
+func (h *Handlers) drainCompletenessStrict(ctx context.Context, only ...string) error {
 	return h.repo.DrainCompleteness(ctx, func(entityType string, ids []int64) ([]repo.CompletenessRow, error) {
 		var rows []repo.CompletenessRow
 		switch entityType {
@@ -437,7 +439,7 @@ func (h *Handlers) drainCompletenessStrict(ctx context.Context) error {
 			// write lands here) — no rows, and the drain clears the flags.
 		}
 		return rows, nil
-	})
+	}, only...)
 }
 
 // completenessRow projects a live Completeness onto the store's shape: the missing

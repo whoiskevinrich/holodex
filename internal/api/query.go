@@ -96,7 +96,7 @@ func ParseExpr(ctx context.Context, r *repo.Repo, src string, fields query.Field
 	return bindExpr(ctx, r, q, err, isOwner)
 }
 
-// parsePeopleExpr is ParseExpr for the People list's query (P0-16): `tag` alone, the owner's.
+// parsePeopleExpr is ParseExpr for the People list's query (P0-16): `tag` alone, open to visitors.
 func parsePeopleExpr(ctx context.Context, r *repo.Repo, src string, isOwner bool) (*query.Query, error) {
 	q, err := query.ParsePeople(src)
 	return bindExpr(ctx, r, q, err, isOwner)

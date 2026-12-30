@@ -1365,6 +1365,10 @@ type NamedListFilter struct {
 	// Expr is the People list's tag query (F87 P0-16), a canonical query.ParsePeople tree;
 	// nil for none. People only.
 	Expr query.Node
+	// AttrKey and AttrNorm keep the people whose winning value for a field is this one
+	// (F101), AttrNorm in query.NormValue's form; an empty key for any. People only. The
+	// index must be current (PeopleDirty), or a value the owner removed still matches.
+	AttrKey, AttrNorm string
 	// SimilarTo keeps the people linked to this one as similar (F99); 0 for any. People only.
 	SimilarTo int64
 	// Seed fixes the "random" sort's shuffle (ADR-045), so pages tile.
@@ -1415,6 +1419,11 @@ func (f NamedListFilter) build(entityType, idCol string, declared []string) (str
 	if f.Expr != nil {
 		clause, a := compileEnv{personCol: idCol}.expr(f.Expr)
 		clauses, args = append(clauses, "("+clause+")"), append(args, a...)
+	}
+	if f.AttrKey != "" {
+		// Not tied to the row, so the (field_key, norm_value) index answers it once.
+		clauses = append(clauses, idCol+" IN (SELECT person_id FROM person_resolved_values WHERE field_key = ? AND norm_value = ?)")
+		args = append(args, f.AttrKey, f.AttrNorm)
 	}
 	if len(f.IDs) > 0 {
 		clauses = append(clauses, idCol+" IN ("+placeholders(len(f.IDs))+")")
@@ -1513,6 +1522,22 @@ func (r *Repo) ListPeopleFiltered(ctx context.Context, f NamedListFilter) ([]mod
 // CountPeople is the number of people ListPeopleFiltered reads with f's paging removed.
 func (r *Repo) CountPeople(ctx context.Context, f NamedListFilter) (int, error) {
 	return r.namedCount(ctx, "people", "video_people", "person_id", model.EnrichEntityPerson, f, false)
+}
+
+// FirstPersonWithValue is the lowest id among the listed people (an active video) whose
+// winning value for key is norm; 0 for nobody. The index must be current, as for AttrKey.
+func (r *Repo) FirstPersonWithValue(ctx context.Context, key, norm string) (int64, error) {
+	var id int64
+	err := r.db.QueryRowContext(ctx, `
+		SELECT COALESCE(MIN(rv.person_id), 0) FROM person_resolved_values rv
+		WHERE rv.field_key = ? AND rv.norm_value = ? AND EXISTS (
+			SELECT 1 FROM video_people j
+			JOIN videos v ON v.id = j.video_id AND v.active = 1 AND v.deleted_at IS NULL
+			WHERE j.person_id = rv.person_id)`, key, norm).Scan(&id)
+	if err != nil {
+		return 0, fmt.Errorf("first person with value: %w", err)
+	}
+	return id, nil
 }
 
 // PeopleLetterOffsets is the People list's A–Z restart offsets (namedLetterOffsets).

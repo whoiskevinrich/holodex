@@ -1499,28 +1499,34 @@ func (h *Handlers) metadataKeys(w http.ResponseWriter, r *http.Request) {
 // listPeople handles GET /people (F19): name-sorted (or count-, random- or enriched-sorted)
 // people with active-video counts. The enriched sorts, missing_facet and the F90 filters
 // (link, has, missing) are owner-only, same posture as listMedia (gateNamedList); the
-// owner's items carry `enriched`.
+// owner's items carry `enriched`. The tag query (expr) and the attribute value (attr, value)
+// are open to visitors (F101).
 func (h *Handlers) listPeople(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f, p := namedListFilterFromQuery(q)
 	if !h.gateNamedList(w, r, f, model.EnrichEntityPerson) {
 		return
 	}
-	// The tag query is the owner's (F87 P0-16): a visitor is refused before it is parsed.
+	isOwner := h.auth.authorized(r)
 	if src := q.Get("expr"); src != "" {
-		if !h.requireOwnerInline(w, r) {
-			return
-		}
-		parsed, err := parsePeopleExpr(r.Context(), h.repo, src, true)
+		parsed, err := parsePeopleExpr(r.Context(), h.repo, src, isOwner)
 		if err != nil {
 			h.writeQueryError(w, "list people", err)
 			return
 		}
 		f.Expr = parsed.Root
 	}
-	isOwner := h.auth.authorized(r)
+	var ok bool
+	if f.AttrKey, f.AttrNorm, ok = attrFilterFromQuery(q); !ok {
+		writeError(w, http.StatusBadRequest, "attr and value don't name a value people can be filtered by")
+		return
+	}
 	if isOwner {
 		h.drainCompleteness(r.Context())
+	}
+	if f.AttrKey != "" && !h.peopleIndexCurrent(r.Context()) {
+		writeError(w, http.StatusServiceUnavailable, "this list isn't ready yet")
+		return
 	}
 	people, err := h.repo.ListPeopleFiltered(r.Context(), f)
 	if err != nil {
@@ -1543,6 +1549,19 @@ func (h *Handlers) listPeople(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "list people", err)
 		return
 	}
+	if f.AttrKey != "" {
+		label, err := h.attrLabel(r.Context(), f.AttrKey, f.AttrNorm)
+		if err != nil {
+			h.fail(w, "list people", err)
+			return
+		}
+		if label != "" {
+			if extra == nil {
+				extra = map[string]any{}
+			}
+			extra["attr_label"] = label
+		}
+	}
 	writeJSON(w, http.StatusOK, p.envelope(people, total, extra))
 }
 
@@ -1560,6 +1579,7 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 	// /media?person=<id> with paging (ADR-121 D6, HOLODEX-501).
 	authorized := h.auth.authorized(r)
 	resolved, fields := h.personResolve(r, id, p, authorized)
+	markFilterable(resolved)
 	images := h.personImageSet(r, id) // F25: per-role presence + version + gallery
 	var completeness *resolver.Completeness
 	if authorized {
