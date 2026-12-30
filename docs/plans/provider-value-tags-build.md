@@ -12,10 +12,10 @@ Where this file and those disagree, they win: stop and ask.
 | # | Slice | Who | Depends on | Status |
 |---|---|---|---|---|
 | 0 | Cross into build, draft PR, test plan section, F97 spec edits | Coordinator | plan approved | done |
-| 1 | Backend | Child session | 0 | started |
-| 2 | Frontend | Child session, at the same time as 1 | 0 | started |
-| 3 | Merge 1 and 2, full checks, security review | Coordinator | 1, 2, owner's yes to merge | not started |
-| 4 | Browser check against the real backend, fixes | Slice 2's session | 3 | not started |
+| 1 | Backend | Child session | 0 | done: `770db526` on `claude/holodex-707-backend-e43155` |
+| 2 | Frontend | Child session, at the same time as 1 | 0 | done: `b76b509d` on `claude/holodex-707-frontend-c692b4` |
+| 3 | Merge 1 and 2, full checks, security review | Coordinator | 1, 2, owner's yes to merge | done: `2d30a46a` |
+| 4 | Browser check against the real backend, fixes | Slice 2's session | 3 | started |
 
 `HOLODEX-707-provider-value-tags` is the integration branch, and one PR carries everything.
 
@@ -48,6 +48,16 @@ leaves every person's tags as they were"; `go vet` and `go test` pass on
 **Done when** component tests cover every state in the handoff's tables against a mocked API;
 `npm run check` and `npm run test` pass; `/code-review high --fix` is run. The browser check is slice 4.
 
+### Slice 4: browser check
+
+Nobody in the stress fixture has a value to map after a reseed. Run `enrich-stub` beside the stress backend and
+enrich two people from `alpha`, which gives both the same Nationality. For endings, set Nationality by hand to
+"London, England, United Kingdom" on one person and "Belfast, United Kingdom" on another. Then follow section
+66.3 of the testing strategy.
+
+Known edges: a merge of two people ends any wait, so the survivor is tagged from what they now show. Someone
+with no watchable video keeps their mapped tags after a mapping-file reload, until a refresh or an edit.
+
 ## Contract
 
 All `/admin` routes are owner-only. Errors use the usual `{"error": "…"}`. Refused tag names return what
@@ -76,8 +86,9 @@ the deny-list has the tag, `tagged` is how many people have the tag because of t
 - `to_tag` = `matches` − `already` − `removed`. When the match is already mapped to another tag, these are the
   people who would move.
 - `saved_to_files`: the tag's actor switch is on.
-- `near_miss`: `{"id", "name"}` of an existing tag that a new name looks like, for the "Looks a lot like…"
-  offer. `null` when the name is already a tag or an alias, or looks like none.
+- `near_miss`: an existing tag that a new name looks like, for the "Looks a lot like…" offer. The same
+  `EntityRef` as `GET /tags/{id}/near-miss`, whose counts are left out when 0. `null` when the name is already
+  a tag or an alias, or looks like none.
 
 With nobody to tag, the page shows no choice and sends `existing: "now"`.
 
@@ -85,10 +96,13 @@ With nobody to tag, the page shows no choice and sends `existing: "now"`.
 
 - `tag_mapping_fields`, beside `person` and `resolved`: one entry per row that can be mapped and has a value:
   `{"field_key", "values": [{"value", "in_force", "options": [{"match_kind", "value", "mapping"}]}]}`.
-  `options` lists the whole value, then its endings from longest to shortest. `mapping` is the mapping on
+  `options` lists the whole value, then its endings from longest to shortest. A value that is exactly a mapped
+  ending lists that ending too, so `in_force` is always in `options`. `mapping` is the mapping on
   exactly that match, or `null`. `in_force` is the id of the mapping that applies, or `0`. The server works
   out the endings, so the page has no matcher of its own.
 - `person.tags[].mapped_from`: `[{"label", "value"}]`, one per mapping that gives the tag. Absent when none.
+- `person.tags[].source`: `"manual"` on a tag that has `mapped_from` and that the owner also added. Absent
+  otherwise.
 
 **`GET /tags/{id}`**, for the owner only: `tag.tag_mapping_count`, how many mappings point at the tag. Absent
 when none.

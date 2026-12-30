@@ -8367,18 +8367,18 @@ right. Risks, highest first:
 | # | Where | Case | Covers |
 |---|---|---|---|
 | M1 | `internal/db` | Migration 0086: existing person tags become the owner's; uniqueness and cascades; a deleted tag empties its ledger rows; down then up | P0-4 |
-| M2 | matcher, table test | Case and outer spaces; whole value; "Guinea" against "Conakry, Guinea" and "Port Moresby, Papua New Guinea"; a value that is exactly the ending; whole before longest ending before shorter; each value of a multi-value field | P0-1, P0-10, risk 6 |
-| M3 | `internal/repo` | Map, then delete: every person's tags are as they were. Also with a hand-added tag, two mappings to one tag, and a less specific mapping that takes over | P0-3, P0-4, risks 1, 2 |
-| M4 | `internal/repo` | Remove a mapped tag, then settle, repoint and re-save: it stays off. Adding by hand undoes that and survives the mapping's deletion. Removals through a tag merge and a person merge, with a hand-added tag on either side | P0-5, risk 1 |
+| M2 | `internal/repo` matcher, table test | Case and outer spaces; whole value; "Guinea" against "Conakry, Guinea" and "Port Moresby, Papua New Guinea"; a value that is exactly the ending; whole before longest ending before shorter; each value of a multi-value field | P0-1, P0-10, risk 6 |
+| M3 | `internal/api` | Map, then delete: every person's tags are as they were. Also with a hand-added tag, two mappings to one tag, and a less specific mapping that takes over | P0-3, P0-4, risks 1, 2 |
+| M4 | `internal/api` | Remove a mapped tag, then settle, repoint and re-save: it stays off. Adding by hand undoes that and survives the mapping's deletion. Removals through a tag merge and a person merge, with a hand-added tag on either side | P0-5, risk 1 |
 | M5 | `internal/api`, one case per path | Enrich apply, refresh, refresh-all, the refresh when a page opens, the background sweep, provider clear, decision, curation, person merge: the tag comes on and goes off with the write, not at the next drain. An unreachable provider changes nothing | P0-3, risk 3 |
-| M6 | `internal/repo` | The drain settles after a mapping-file reload, a promotion and a claimed key | risk 3 |
-| M7 | `internal/repo`, `internal/api` | Waiting matches: a new and a repointed mapping; kept through a drain, a boot and an edit to another field; ended by each kind of refresh (a click, a page opening, the sweep) and by an edit to that field. A person enriched later is tagged at once | P0-2, risk 4 |
+| M6 | `internal/api` | The drain settles after a mapping-file reload, a promotion and a claimed key | risk 3 |
+| M7 | `internal/api` | Waiting matches: a new and a repointed mapping; kept through a drain, a boot and an edit to another field; ended by each kind of refresh (a click, a page opening, the sweep) and by an edit to that field. A person enriched later is tagged at once | P0-2, risk 4 |
 | M8 | `internal/api` | Preview and delete-preview equal what the save and delete then do, with removals, more specific mappings, and people with no watchable video. A preview writes nothing | P0-2, P0-3, risk 5 |
-| M9 | `internal/repo` | Tag rename, merge, delete and deny, and lifting the denial, with applied and waiting matches | P0-8 |
-| M10 | `internal/repo` | Person merge: hand-added tags of both kept, mapped tags follow the survivor's values | P0-8, risk 1 |
-| M11 | `internal/repo` | Cleanup: a person with only a mapped tag goes, with a hand-added one stays; a tag on nobody is kept while a mapping points at it | P0-3, P0-9 |
+| M9 | `internal/api` | Tag rename, merge, delete and deny, and lifting the denial, with applied and waiting matches | P0-8 |
+| M10 | `internal/api` | Person merge: hand-added tags of both kept, mapped tags follow the survivor's values | P0-8, risk 1 |
+| M11 | `internal/api` | Cleanup: a person with only a mapped tag goes, with a hand-added one stays; a tag on nobody is kept while a mapping points at it | P0-3, P0-9 |
 | M12 | `internal/api` | Every route in the build plan's contract: shapes, 404, refused names, fields that can't be mapped, a visitor refused, and no mapping data in a visitor's person or tag | P0-1, P0-7, risk 7 |
-| M13 | `internal/repo`, `internal/api` | A mapped tag in `tag:` search, counts and file writeback behaves as a hand-added one; once off the person, the next writeback takes it out of the file | P0-4, P0-6 |
+| M13 | `internal/api` | A mapped tag in `tag:` search, counts and file writeback behaves as a hand-added one; once off the person, the next writeback takes it out of the file | P0-4, P0-6 |
 
 ### 66.2 Frontend (`cd web && npm run test`)
 
