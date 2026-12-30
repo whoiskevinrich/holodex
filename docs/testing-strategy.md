@@ -8347,7 +8347,7 @@ Spec [claimed-provider-keys.md](specs/claimed-provider-keys.md) P1.2. Risks, hig
 | F4 | `web/src/lib/f36.test.ts` | Labels, selection, and a restorable attribute when its text folds into another source | risks 1, 4 |
 | F5 | `web/src/lib/components/curation/SourceEditModal.svelte.test.ts` | Restore, focus and Undo; a failed restore; no button without `attachable` | risk 4 |
 
-## 66. Tags from provider values (F100, HOLODEX-707)
+## 66. Tags from provider values (F100, HOLODEX-707, HOLODEX-709)
 
 Spec [provider-value-tags.md](specs/provider-value-tags.md); storage and settling in
 [entity-relationships.md](architecture/entity-relationships.md#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links).
@@ -8361,6 +8361,8 @@ right. Risks, highest first:
 5. The number shown before saving or deleting isn't what happens.
 6. An ending matches part of a name, or a less specific mapping also applies.
 7. A visitor sees or changes a mapping.
+8. Changing one tag of a mapping moves another one, or ends another one's wait.
+9. The move to several tags changes someone's tags, or loses a wait.
 
 ### 66.1 Server (`go test ./...`)
 
@@ -8380,6 +8382,20 @@ right. Risks, highest first:
 | M12 | `internal/api` | Every route in the build plan's contract: shapes, 404, refused names, fields that can't be mapped, a visitor refused, and no mapping data in a visitor's person or tag | P0-1, P0-7, risk 7 |
 | M13 | `internal/api` | A mapped tag in `tag:` search, counts and file writeback behaves as a hand-added one; once off the person, the next writeback takes it out of the file | P0-4, P0-6 |
 
+Several tags per mapping (HOLODEX-709). M1 to M13 still hold, with the new request and response shapes.
+
+| # | Where | Case | Covers |
+|---|---|---|---|
+| M14 | `internal/db` | Migration 0087 from 0086: a match that has its tag, one waiting for a new mapping, one waiting for a swap, a removal and a hand-added tag. `person_tags` is the same before and after. Down with one tag per mapping changes nothing. Down with several keeps the lowest id, leaves no stray mapped tag, and keeps hand-added tags and removals | P0-11, risk 9 |
+| M15 | `internal/api` | Add a tag and take it off again, both with *now*, on a mapping that applies, one that waits, an ending, and a waiting one that outranks the ending. Everyone's tags and waits are the same before and after | P0-11, risk 8 |
+| M16 | `internal/api` | Waits per tag: one waits while another is given; one refresh settles all of them; a drain settles none; putting back a tag that waits to go keeps it on whoever has it; taking off a tag that is waited for cancels the wait; a new match in between gets every current tag | P0-2, P0-11, risks 4, 8 |
+| M17 | `internal/api` | A closer mapping that waits leaves the wider one's tags on until a refresh. After that, only the closer one's are on the person. A new wider mapping never tags them. Taking the waited-for tag off drops the wider one's tags at once, with either choice, and the preview counts them. Someone skipped because the closer one's tag is denied goes to the wider one when that mapping or tag is deleted | P0-10, P0-11, risk 6 |
+| M18 | `internal/api` | Two tags of one mapping merged, with the pair given and waiting, and given and given, and with a removal of the one merged away or of the survivor. The mapping lists the survivor once, also when it is picked by name and by alias | P0-1, P0-5, P0-8 |
+| M19 | `internal/api` | Deleting a tag: a mapping with others keeps them on the person, and one with no other goes; both counts on `GET /tags/{id}` | P0-8 |
+| M20 | `internal/api` | One of two tags denied: the other goes to a new match; lifting gives the skipped one, and not one that was waiting; another tag can be added and the denied one taken off; a swap to a tag that is then denied keeps the old one through a refresh | P0-8 |
+| M21 | `internal/api` | The owner takes one of two mapped tags off a person: the other stays, and the first stays off through a drain and through leaving and rejoining the mapping | P0-5, risk 1 |
+| M22 | `internal/api` | The preview counts each tag by itself and people once, with adds and removes together, hand-added tags and another mapping giving the same tag, and its total is what the save changes. A save with no tag left is a 422; a refused name is named; the same tag twice, or added and removed, is no change | P0-1, P0-2, risk 5 |
+
 ### 66.2 Frontend (`cd web && npm run test`)
 
 | # | Where | Case | Covers |
@@ -8392,12 +8408,25 @@ right. Risks, highest first:
 | N6 | `owner/mappings` page | Grouping, a count of 0, blocked, Change, Delete, loading, error and empty | P0-7, P0-8 |
 | N7 | `TagDeleteDialog` | The mappings line, for one, several and none | P0-8 |
 
+Several tags per mapping (HOLODEX-709):
+
+| # | Where | Case | Covers |
+|---|---|---|---|
+| N8 | `TagMappingPill` | Every name in order; one blocked among others; the tags of two values, each once | P0-1 |
+| N9 | `TagMappingEditor` | Only what changed is sent; adding, taking off and putting back; the lines and the wording of the choice for one added tag, several, and a removal; Save mapping with no tag, and with text left in the input; a refused name leaves the other chips, and its reason stays while the owner types; focus after a pick and after a × | P0-1, P0-2, P0-11, risks 5, 8 |
+| N10 | `TagMappingEditor`, delete | A line per tag; the line left after a save or delete, for one tag and several | P0-3 |
+| N11 | `owner/mappings` page | Several tags in one row, a blocked one among them, one count; several blocked on one line | P0-7, P0-8 |
+| N12 | `TagDeleteDialog` | Each of the three sentences | P0-8 |
+
 ### 66.3 QA
 
 1. `[agent]` On the stress fixture with the real backend, beside the mockup at 1280px and phone width: map a
    value, change it, delete it, and check a second person's page after each. Repeat as a visitor.
-2. `[agent]` Save with "as each one is refreshed", restart the backend, and check that nobody was tagged.
-3. `[human]` On the real library, map a value many people share. The count looks right before saving, and a few
+2. `[agent]` Add a second tag to a mapping, then take the first off, with each choice, and check two people after each.
+   Map to six long tag names, and check the row at 1280px and phone width.
+3. `[agent]` Save with "as each one is refreshed", restart the backend, and check that nobody was tagged.
+4. `[human]` On the real library, a mapping made before the update still shows its tag and count.
+5. `[human]` On the real library, map a value many people share. The count looks right before saving, and a few
    of those people have the tag after.
 
 ## 67. Each page keeps its own search text (NS7, HOLODEX-708)
