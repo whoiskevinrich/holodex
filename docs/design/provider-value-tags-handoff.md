@@ -12,7 +12,7 @@ Attached keys list), [person-tags-handoff.md](person-tags-handoff.md),
 
 ## Overview
 
-An attribute on a person's or video's page gains a **Map to tag** pill. It opens an inline editor under the
+An attribute on a person's page gains a **Map to tag** pill. It opens an inline editor under the
 row, where the owner picks a tag and says what to do about everyone who already matches. A new tab in the
 owner area lists every mapping.
 
@@ -33,7 +33,7 @@ owner area lists every mapping.
 | `curation/TagMappingEditor.svelte` (**new**) | The editor in panels 3 to 9. A sibling of `ClaimFieldEditor`, with the same shell |
 | `curation/TagMappingPill.svelte` (**new**) | The pill, unmapped and mapped. It uses the pill style already in `AutoFieldRows` |
 | `curation/AutoFieldRows.svelte` | A third pill, after "Use as source for…" and "Promote". Still only one editor open at a time |
-| `people/[id]/+page.svelte`, `media/[id]/+page.svelte` | The pill after each eligible row's `SourceBadge` or `CurationFieldRow`, and the editor under the row, across both columns |
+| `people/[id]/+page.svelte` | The pill after each eligible row's `SourceBadge` or `CurationFieldRow`, and the editor under the row, across both columns |
 | `entity/TagAddInput.svelte` | Its suggestions and keys are reused. It needs a way to hand back the picked name without adding a tag to anything |
 | `entity/TagLinkChip.svelte`, `entity/TagSourceCard.svelte` | A new source line, and the hover card on a person's tags too |
 | `entity/TagDeleteDialog.svelte` | One line that counts the mappings |
@@ -66,14 +66,13 @@ Top to bottom:
    “British”" (panel 3). With commas, radio buttons offer the whole value, then each ending from longest to
    shortest (panel 4). A choice that is already mapped shows its tag: "→ english". Picking it changes that
    mapping, and picking any other makes a new one, so a mapped row can still get a closer or a wider mapping.
-   The mapping in force is picked at first, or else the whole value. On a video, "person" becomes "video".
+   The mapping in force is picked at first, or else the whole value.
 2. **Tag.** The usual tag input and suggestions (panel 5). Picking a tag replaces the input with a chip, whose
    × brings the input back.
 3. **The count.** It appears once a tag is picked, and updates when the match changes.
 4. **The choice.** "Tag the other 39 now", picked at first, or "Tag each one when it is next refreshed".
-5. **The file line**, only for a tag that is saved to files. For people: "This tag is saved to files. The next
-   writeback adds it to the videos these people act in." For videos: "This tag is saved to files. The next
-   writeback adds it to them."
+5. **The file line**, only for a tag that is saved to files: "This tag is saved to files. The next writeback adds
+   it to the videos these people act in."
 6. **Cancel** and **Save mapping**.
 
 An attribute with several values has a **Value** select above step 1. It lists the row's values and starts on
@@ -97,21 +96,20 @@ the first one that isn't mapped.
 the count and the choice: "Move the 42 people now" or "Move each one when it is next refreshed".
 
 **Deleting** (panel 7). The question replaces the editor's content. "3 keep it" shows only when somebody does,
-and says why: "because you added it yourself", "because the file has it", or "for another reason" when the
-reasons differ. **Keep it** goes back to the editor.
+and says why: "because you added it yourself", or "for another reason" when another mapping gives it or
+the reasons differ. **Keep it** goes back to the editor.
 
 ## Tag chips
 
-The owner sees where a mapped tag came from on hover, on people and videos (panel 10):
+The owner sees where a mapped tag came from on hover (panel 10):
 
-- The new line reads "From Nationality “British”". Other sources keep their own lines, as on a video today.
+- The new line reads "From Nationality “British”".
 - On a person, only a tag with a mapping gets a hover card. A tag the owner added has nothing to explain.
 - Removing a mapped tag works as it does now, with no question.
 
 ## Owner area: Tag mappings
 
-- One section for people and one for videos, each headed with its count. Inside, a line per attribute, then its
-  mappings by value (panel 12).
+- One list, headed with its count. Inside, a line per attribute, then its mappings by value (panel 12).
 - A row reads: what matches, the tag as a link, how many it tags, then **Change** and **Delete** (`btn-ghost`).
 - **Change** opens the editor under the row. There the match is fixed: to map something else, the
   owner starts from a page that shows the value. **Delete** opens the editor on its question.
@@ -140,5 +138,4 @@ The owner sees where a mapped tag came from on hover, on people and videos (pane
 
 - The row's third pill in `AutoFieldRows`: the same pill, wrapping with the other two.
 - The Value select: a standard select, as in "Use as source for…".
-- The video page: the same row and editor, with "video" in the text.
 - P1-1 in the spec.

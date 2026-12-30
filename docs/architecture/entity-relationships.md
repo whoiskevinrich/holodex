@@ -1,7 +1,7 @@
 # Entity relationships
 
 This doc owns how entities link to videos and to each other: derived person and studio links, the
-tag join with its hierarchy, deny-list and categories, tags that follow a mapped value, and films as owner-asserted groupings of
+tag join with its hierarchy, deny-list and categories, person tags that follow a mapped value, and films as owner-asserted groupings of
 videos with their field vocabulary. What makes two rows the same entity belongs to
 [entity-identity.md](entity-identity.md); how a resolved value is chosen, including the sole-linked-film
 default, to [field-resolution.md](field-resolution.md); how a value reaches the file to
@@ -107,7 +107,7 @@ Decided in [`44486cf6`](https://github.com/whoiskevinrich/holodex/commit/44486cf
 ## Tag links carry provenance; a rescan replaces only file rows
 
 Tags stay on the scan-time pattern, not the resolved-field derivation above. `video_tags.source`
-(`file`, `manual`, `provider:<name>` or `mapping`, default `file`) borrows the `fieldsource` vocabulary but is
+(`file`, `manual` or `provider:<name>`, default `file`) borrows the `fieldsource` vocabulary but is
 not validated as a decision source; tags are outside the field-resolution model.
 `replaceAssociations` deletes and reinserts only `source = 'file'` rows, so manual and provider tags
 survive every rescan (`TestUpsertPreservesNonFileTags`).
@@ -152,85 +152,66 @@ Decided in [`63a4d698`](https://github.com/whoiskevinrich/holodex/commit/63a4d69
 
 ## Mapped tags keep their reasons in a ledger beside the tag links
 
-A mapping puts a tag on every person or video that shows a value
-([provider-value-tags.md](../specs/provider-value-tags.md) owns the rules). A tag link has one row and one
-`source`, so it can't say that a mapping *also* wants the tag. The mappings' reasons live in their own tables,
-and the link stays the one answer to "is this tag on it".
+A mapping puts a tag on every person who shows a value
+([provider-value-tags.md](../specs/provider-value-tags.md) owns the rules). A `person_tags` row can't say that
+the owner *and* a mapping want the tag, or that two mappings do. The mappings' reasons live in their own table,
+and the link stays the one answer to "is this tag on them".
 
-- **The mapping.** `tag_mappings(id, entity_type, field_key, match_kind, norm_value, value, tag_id)`, unique on
-  entity type, field, kind and `norm_value`. `match_kind` is `whole` or `ending`. `tag_id` cascades.
-- **The ledger.** `person_mapped_tags(person_id, mapping_id, tag_id)` and `video_mapped_tags(video_id,
-  mapping_id, tag_id)`, keyed on the first two columns, both cascading. A row means "this mapping matches
-  here". Its `tag_id` is the tag the mapping gives here **now**, and goes to `NULL` if that tag is deleted.
-- **The link.** `source = 'mapping'` means only mappings want the tag. `person_tags` gains a `source` column,
-  `manual` by default. Any other reason takes the row over from `mapping`, and `mapping` never takes over
-  another. One statement pair, run at the end of every transaction that touches a link, a removal or the
-  ledger, restores the invariant for the entities involved: a ledger tag with no link and no removal gets a
-  `mapping` link, and a `mapping` link with no ledger row goes. So a rescan that drops a `file` link leaves the
-  mapping's.
+- **The mapping.** `tag_mappings(id, field_key, match_kind, norm_value, value, tag_id)`, unique on field, kind
+  and `norm_value`. `match_kind` is `whole` or `ending`. `tag_id` cascades.
+- **The ledger.** `person_mapped_tags(person_id, mapping_id, tag_id)`, keyed on the first two columns, both
+  cascading. A row means "this mapping matches here". Its `tag_id` is the tag the mapping gives here **now**,
+  and goes to `NULL` if that tag is deleted.
+- **The link.** `person_tags` gains a `source` column. `mapping` means only mappings want the tag. `manual`, the
+  default, is the owner's, and always takes the row over. One statement pair, run at the end of every
+  transaction that touches a link, a removal or the ledger, restores the invariant for the people involved: a
+  ledger tag with no link and no removal gets a `mapping` link, and a `mapping` link with no ledger row goes.
 - **Waiting matches.** When the owner saves with "as each one is refreshed", every current match gets a ledger
   row that keeps what it had: `NULL` for a new mapping, the old tag for a repointed one. A row whose `tag_id`
   differs from its mapping's is therefore waiting, with no extra flag. A mapping that a waiting one outranks
   keeps its row, and so its tag, until that wait ends.
-- **Removals.** A video's removal is already recorded by the `genres` suppress that `DetachTagFromVideo`
-  writes. It holds spellings, and a rename or merge keeps the old name as an alias, so checking all of a tag's
-  spellings survives both. People have no such field, so `person_tag_removals(person_id, tag_id)` holds theirs,
-  written when a tag with a ledger row is detached, and moved by both merges. A `manual` link always clears
-  a removal, after a merge too.
-
-**Rejected:** a link row per reason (`source` in the primary key). Every tag count, search, playlist and
-clone reads one row per tag, and each would need a `DISTINCT`. **Rejected:** working mapped tags out at read
-time. Every reader of `video_tags` and `person_tags` would union a second source, and "as each one is
-refreshed" needs stored state anyway. **Rejected:** a `mapping:<id>` source with no ledger. Two mappings to one
-tag, or a mapping and the file, would overwrite each other's reason. **Rejected:** one polymorphic ledger,
-for the lost foreign keys, as with person tags.
-
-### What the existing paths must respect
-
+- **Removals.** `person_tag_removals(person_id, tag_id)` is written when a tag with a ledger row is detached. A
+  `manual` link always clears it, after a merge too.
 - **Merge.** `person_tags` moves with `UPDATE OR IGNORE`, which would keep a survivor's `mapping` row over a
-  loser's `manual` one. It needs an upgrading insert like `video_tags` has, and that one must rank `mapping`
-  below `file`. Merging tags repoints `tag_mappings`, the ledgers and the removals. Merging people drops the
-  loser's ledger rows, and the survivor is settled again from what its page shows.
-- **Copies.** The ledger is *derived* in `CloneTables`: a trim's new edition settles its own. Keeping one of
-  two duplicates carries only `manual` tags, and must treat a `mapping` link on the kept copy as it
-  does a `file` one, so the owner's tag still carries.
-- **Orphan sweep.** Only `manual` person tags and a person's removals are authored data. For a tag, a mapping
-  that points at it is.
-- **Files.** A mapped tag that Holodex wrote must not come back from the file as the file's own: see
-  [writeback.md](writeback.md#tags-written-because-of-a-mapping-are-recorded-per-video-too).
+  loser's `manual` one. So a step before the move turns the survivor's row `manual` where the loser's is.
+  Merging tags repoints `tag_mappings`, the ledger and the removals. Merging people moves the removals and drops
+  the loser's ledger rows, and the survivor is settled again (next section).
+- **Files.** Nothing new. A mapped tag is a `person_tags` row, so `videos.person_file_tags`
+  [already records it](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
+
+**Rejected:** a link row per reason (`source` in the primary key). Every tag count, search and writeback reads
+one row per tag, and each would need a `DISTINCT`. **Rejected:** working mapped tags out at read time. Every
+reader of `person_tags` would union a second source, and "as each one is refreshed" needs stored state anyway.
+**Rejected:** a `mapping:<id>` source with no ledger. Two mappings to one tag would overwrite each other's
+reason.
 
 Decided in: pending squash (HOLODEX-707).
 
 ## Mapped tags settle where a value can move, with the completeness drain as the backstop
 
-*Settling* an entity compares its shown values with the mappings, rewrites its ledger rows and restores the
-links. One function does it, given the entity's resolved fields.
+*Settling* a person compares their shown values with the mappings, rewrites their ledger rows and restores the
+links. One function does it, given the person's resolved fields.
 
-- **At once.** The paths that relink a video (scan, enrich apply and refresh, decision, curation, extraction)
-  also settle it, after their write commits. A person has the same paths, less the scan. These are also the
-  moments that count as "refreshed": an enrich or a scan ends the wait on all of the entity's rows, and a
-  decision or curation on that field's rows only.
-- **Backstop.** Some changes reach many entities with no write to each: a mapping-file reload, a promotion, a
-  claimed key, a new provider order, a film's own fields. They already flag
+- **At once.** Enrich apply and refresh, a provider clear, a decision, a curation and a merge settle the person
+  after their write commits. An enrich or refresh also ends the wait on all of the person's rows, and a decision
+  or curation on that field's rows only.
+- **Backstop.** Some changes reach many people with no write to each: a mapping-file reload, a promotion, a
+  claimed key, a new provider order. They already flag
   [`completeness_dirty`](field-resolution.md#completeness-is-a-materialized-cache-invalidated-by-sql-triggers-into-a-dirty-set),
-  and the drain already resolves each flagged entity under `writeMu`, so it settles from that same pass. A
+  and the drain already resolves each flagged person under `writeMu`, so it settles from that same pass. A
   drain **never ends a wait**: boot and a reload flag the whole library, which would apply every deferred
-  mapping at once.
-- **It converges.** The drain clears an entity's flag before settling it. A tag that settling adds flags the
-  video again, and the next pass finds nothing to change. Genres can't be mapped, so a mapped tag never
-  feeds a mapped value.
-- **No result, no change.** The drain scores nothing for a video that is missing or in the trash, or for a
-  person with no watchable video. Their ledger stays as it is, and coming back flags them.
+  mapping at once. Settling flags nobody, because `person_tags` has no completeness trigger.
+- **No result, no change.** The drain scores nothing for a person with no watchable video. Their ledger stays
+  as it is, and a video coming back flags them.
 - **Matching is one Go function** over a value, never SQL. `whole` compares `query.NormValue`'s form. `ending`
   compares the last comma-separated parts, each trimmed. The most specific mapping wins per value.
-- **Counting and saving** read the [value index](field-resolution.md#winning-values-are-indexed-in-resolved_values-for-queries-on-the-completeness-dirty-set):
-  the matcher runs over a field's distinct values, then the ids come from those values. The index is widened to every
-  field that can be mapped, auto-registered ones included. Both drain first, and **wait** for a boot drain
-  rather than skip it: a match missing from the index would later look new and be tagged at once, though the
-  owner chose to wait. The save settles all its matches in one transaction.
-- **What the index leaves out.** It has no rows for a missing or trashed video, or for a person with no
-  watchable video. The save resolves those directly, for the same reason: a restored video must find its
-  waiting row.
+- **Counting and saving** read the
+  [person value index](field-resolution.md#a-persons-winning-values-get-a-sibling-index-computed-fields-are-rewritten-to-sql-over-their-inputs):
+  the matcher runs over a field's distinct values, then the ids come from those values. The index is widened to
+  every field that can be mapped, auto-registered ones included. Both drain first, and **wait** for a boot
+  drain rather than skip it: a match missing from the index would later look new and be tagged at once, though
+  the owner chose to wait. For the same reason, both resolve the people the index leaves out, those with no
+  watchable video, directly. The save settles all its matches in one transaction.
 - **Deleting a mapping**, or a tag that has some, reads the affected ids from the ledger before the cascade
   clears it, and settles them in the same transaction. A less specific mapping then takes over at once. No
   trigger flags them, so the drain would not.

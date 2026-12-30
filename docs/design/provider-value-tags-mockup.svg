@@ -161,7 +161,7 @@
 <g transform="translate(604 1270) scale(.5)" fill="none" stroke="#9b9082" stroke-width="2" stroke-linejoin="round"><path d="M3 11V4a1 1 0 011-1h7l10 10-8 8z"/><path d="M7.5 7.5h.01" stroke-width="3" stroke-linecap="round"/></g>
 <text x="620" y="1280" font-size="12" fill="#9b9082" >Map to tag</text>
 <text x="24" y="1360" font-size="12" fill="#e8a33d" >12 · Owner area, Tag mappings</text>
-<text x="24" y="1390" font-size="14" fill="#9b9082" >Values that add a tag by themselves. Make one from an attribute on any person or video page.</text>
+<text x="24" y="1390" font-size="14" fill="#9b9082" >Values that add a tag by themselves. Make one from an attribute on any person's page.</text>
 <rect x="24" y="1406" width="912" height="342" rx="2" fill="#15110e" stroke="#2a2622" />
 <text x="36" y="1430" font-size="12" fill="#9b9082" >PEOPLE · 6</text>
 <line x1="24" y1="1442" x2="936" y2="1442" stroke="#2a2622"/>
@@ -217,5 +217,5 @@
 <text x="882" y="1730" font-size="12" fill="#f3ece1" >Delete</text>
 <text x="24" y="1784" font-size="12" fill="#e8a33d" >13 · No mappings yet</text>
 <rect x="24" y="1796" width="912" height="72" rx="2" fill="#0c0a09" stroke="#2a2622" />
-<text x="480" y="1837" font-size="14" fill="#9b9082" text-anchor="middle">No tag mappings yet. Make one with “Map to tag” beside an attribute on any person or video page.</text>
+<text x="480" y="1837" font-size="14" fill="#9b9082" text-anchor="middle">No tag mappings yet. Make one with “Map to tag” beside an attribute on any person's page.</text>
 </svg>

@@ -273,10 +273,7 @@ media detail page still resolves live.
   each time it is built, so a promotion needs no code or schema change to be queried, and it is
   folded in the way `mergePromotions` folds it: a promotion replaces a mapped field of its key, and
   takes its label and render from the provider hints where it sets none. The promotion triggers
-  already mark everything dirty, so the index catches up on the next drain. It also holds each field a
-  [tag mapping](entity-relationships.md#mapped-tags-settle-where-a-value-can-move-with-the-completeness-drain-as-the-backstop)
-  can use, auto-registered keys included. Only the catalogue makes a field queryable, so those rows add
-  nothing to the query language. Dates are stored as `YYYY-MM-DD`, so a range compares
+  already mark everything dirty, so the index catches up on the next drain. Dates are stored as `YYYY-MM-DD`, so a range compares
   lexically; a year or year-month stands for its first day.
 - **Invalidation.** It reuses the completeness triggers and `completeness_dirty` rather than adding
   a second dirty set. A drain runs the resolver once per dirty video and rewrites both caches from
@@ -401,8 +398,9 @@ the bracket's inner expression compiles against the person row with the same typ
 person. It is a cache like the video index; the person page still resolves live.
 
 - **Which fields.** The person's merged fields, Person promotions included, under the same
-  exclusions as the video index (`_` keys, computed fields, images, reserved names), plus the fields a tag
-  mapping can use, and the inputs a computed Person field depends on (`birthdate`, `deathdate`)
+  exclusions as the video index (`_` keys, computed fields, images, reserved names), plus every field a
+  [tag mapping](entity-relationships.md#mapped-tags-settle-where-a-value-can-move-with-the-completeness-drain-as-the-backstop)
+  can use, auto-registered keys included (only the catalogue makes a field queryable), and the inputs a computed Person field depends on (`birthdate`, `deathdate`)
   even when they aren't otherwise queryable.
 - **Invalidation and drain.** The person branch of the completeness drain already resolves each
   dirty person; it writes these rows from that same pass, on the same triggers and mark-all events.
