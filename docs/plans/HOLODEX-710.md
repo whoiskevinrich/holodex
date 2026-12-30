@@ -32,19 +32,18 @@ Q5 to Q10 in the plan. Q8 (visitors may filter People by attribute or tag) holds
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Build it, then the frontend
-2. [ ] [testing] New cases, and the old visitor rule in section 57 of `docs/testing-strategy.md`
-3. [ ] [security] Review the code against SEC-16 to SEC-20; the design passed on paper
+1. [ ] [—] Merge the PR, as the owner asked, once CI passes
+2. [ ] [—] Owner's checks, items 10 and 11 of the handoff's QA list, on the real library
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate, write-spec, architecture, security-review, design-handoff, implement
-- handoff: Crossed into build. The owner approved the design with option A for all three choices, at ba413af8; the draft PR is open. The visitor filters passed the security review on paper, and the code is reviewed again. The build starts at item 1.
+- skills: coordinate, write-spec, architecture, security-review, design-handoff, implement, code-review, testing-strategy, handoff
+- handoff: Built, reviewed and tested. The security review of the code found nothing, SEC-16 to SEC-20 hold, and the coordinator read the whole change. A config reload that indexed values in the old provider order is fixed too. One spec line stays unticked: the exception for an attribute sent as both short and long text, which no test proves. Known and left: a link with owner-only filters stays on "Loading…" if the capabilities request fails. Next is merging the PR once CI passes.
