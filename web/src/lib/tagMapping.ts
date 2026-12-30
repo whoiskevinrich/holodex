@@ -14,13 +14,32 @@ export function matchText(m: Pick<TagMatch, 'match_kind' | 'value'>): string {
 	return `${m.match_kind === 'ending' ? 'ends with' : 'is'} “${m.value}”`;
 }
 
-// The line left under a row after a save. Nothing to add when nobody needed the tag.
-export function savedLine(tag: string, existing: 'now' | 'refresh', taggedNow: number): string {
-	if (existing === 'refresh') return 'Saved. Each match is tagged when it is next refreshed.';
-	if (!taggedNow) return 'Saved.';
-	return `Saved. ${taggedNow} more ${taggedNow === 1 ? 'person is' : 'people are'} tagged “${tag}”.`;
+// "“british”", "“british” and “european”", "“a”, “b” and “c”".
+export function quotedList(names: string[]): string {
+	const quoted = names.map((n) => `“${n}”`);
+	return quoted.length < 2 ? quoted.join('') : `${quoted.slice(0, -1).join(', ')} and ${quoted.at(-1)}`;
 }
 
-export function deletedLine(tag: string, lost: number): string {
-	return `Mapping deleted.${lost ? ` ${peopleCount(lost)} lost “${tag}”.` : ''}`;
+// The line left under a row after a save. `onlyAdded` is the tag, when adding it was all that
+// the save did.
+export function savedLine(s: {
+	existing: 'now' | 'refresh';
+	changed: number;
+	onlyAdded?: string;
+	tookOff: boolean;
+}): string {
+	if (s.existing === 'refresh') {
+		return `Saved. Each match ${s.tookOff ? 'changes' : 'is tagged'} when it is next refreshed.`;
+	}
+	if (!s.changed) return 'Saved.';
+	if (s.onlyAdded) {
+		return `Saved. ${s.changed} more ${s.changed === 1 ? 'person is' : 'people are'} tagged “${s.onlyAdded}”.`;
+	}
+	return `Saved. Tags changed on ${peopleCount(s.changed)}.`;
+}
+
+// `tags` are the names the mapping gave.
+export function deletedLine(tags: string[], lost: number): string {
+	const what = tags.length === 1 ? `“${tags[0]}”` : 'a tag';
+	return `Mapping deleted.${lost ? ` ${peopleCount(lost)} lost ${what}.` : ''}`;
 }

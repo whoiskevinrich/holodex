@@ -1680,7 +1680,7 @@ func (h *Handlers) getTag(w http.ResponseWriter, r *http.Request) {
 	} else if t.WritebackCounts, err = h.repo.TagWritebackCounts(r.Context(), id); err != nil {
 		h.fail(w, "tag writeback counts", err)
 		return
-	} else if t.TagMappingCount, err = h.repo.CountTagMappings(r.Context(), id); err != nil {
+	} else if t.TagMappingCount, t.TagMappingOnlyCount, err = h.repo.CountTagMappings(r.Context(), id); err != nil {
 		h.fail(w, "count tag mappings", err)
 		return
 	}

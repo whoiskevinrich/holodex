@@ -505,16 +505,21 @@ describe('/people/[id] tag mappings (F100)', () => {
 		tag_mapping_fields: [field('home_town', 'Leeds'), field('extra_key', 'Plain')]
 	});
 	const editor = (label: string) => ({ name: `Map ${label} to a tag` });
-	const counts = { matches: 3, already: 0, more_specific: 0, removed: 0, to_tag: 3, saved_to_files: false, near_miss: null };
+	const counts = {
+		matches: 3,
+		more_specific: 0,
+		people: 3,
+		add: [{ sent: 'yorkshire', id: null, name: 'yorkshire', gain: 3, already: 0, removed: 0, saved_to_files: false, near_miss: null }],
+		remove: [],
+		outranked: []
+	};
+	const saved = { mapping: { id: 9, tags: [{ id: 5, name: 'yorkshire', blocked: false, tagged: 3 }] }, changed: 3 };
 
 	async function open() {
 		activity.effectiveOwner = true;
 		api.getPerson.mockImplementation(async (n) => withFields(n));
 		api.previewTagMapping.mockReset().mockResolvedValue(counts);
-		api.saveTagMapping.mockReset().mockResolvedValue({
-			mapping: { id: 9, tag: { id: 5, name: 'yorkshire' } },
-			tagged_now: 3
-		});
+		api.saveTagMapping.mockReset().mockResolvedValue(saved);
 		const screen = await render(Page);
 		await screen.getByRole('button', { name: /Details/ }).click();
 		return screen;
@@ -579,7 +584,7 @@ describe('/people/[id] tag mappings (F100)', () => {
 		await vi.waitFor(() => expect(land).toBeDefined());
 		params.set('id', '2');
 		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
-		land({ mapping: { id: 9, tag: { id: 5, name: 'yorkshire' } }, tagged_now: 3 });
+		land(saved);
 		await new Promise((r) => setTimeout(r, 50));
 		expect(screen.container.textContent).not.toContain('Saved.');
 		expect(api.getPerson.mock.calls.map((c) => c[0])).toEqual([1, 2]);

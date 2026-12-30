@@ -25,8 +25,9 @@
 		exclude: ReadonlySet<number>;
 		// Adds the name; resolves to the attached tag, or undefined when the add failed.
 		onadd?: (name: string) => Promise<Tag | undefined>;
-		// Takes the name and adds nothing. An existing tag's own name when the text is its alias.
-		onpick?: (name: string) => void;
+		// Takes the name and adds nothing. With the tag, and its own name, when the text is a name
+		// or alias of one.
+		onpick?: (name: string, tag?: Tag) => void;
 		// Esc with no list open.
 		onclose: () => void;
 	} = $props();
@@ -82,7 +83,8 @@
 	async function add(name: string) {
 		active = -1;
 		if (onpick) {
-			onpick(search.items.find((t) => namesTag(t, name))?.name ?? name);
+			const tag = search.items.find((t) => namesTag(t, name));
+			onpick(tag?.name ?? name, tag);
 			return;
 		}
 		const tag = await onadd?.(name);

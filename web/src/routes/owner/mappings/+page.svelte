@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Tag mappings (F100, docs/design/provider-value-tags-handoff.md, "Owner area: Tag mappings"): every
-	// value that gives a tag, by attribute, each changed or deleted in the person page's own
+	// value that gives tags, by attribute, each changed or deleted in the person page's own
 	// editor. A deleted row leaves a line in its place until the owner leaves the page.
 	import { tick } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import { peopleCount, toMessage } from '#lib/format.ts';
-	import { matchText, type TagMappingResult } from '#lib/tagMapping.ts';
+	import { matchText, quotedList, type TagMappingResult } from '#lib/tagMapping.ts';
 	import type { Tag, TagMapping } from '#lib/types.ts';
 	import TagMappingEditor from '#lib/components/curation/TagMappingEditor.svelte';
 	import TagLinkChip from '#lib/components/entity/TagLinkChip.svelte';
@@ -85,7 +85,7 @@
 
 <div class="space-y-5">
 	<p class="text-sm text-muted">
-		Values that add a tag by themselves. Make one from an attribute on any person's page.
+		Values that add tags by themselves. Make one from an attribute on any person's page.
 	</p>
 
 	{#if loading}
@@ -108,17 +108,31 @@
 						{#if r.gone}
 							<p data-line tabindex="-1" class="text-xs text-muted focus:outline-none">{r.line}</p>
 						{:else}
-							<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-								<span class="min-w-0 basis-full text-ink wrap-anywhere sm:basis-72">{matchText(m)}</span>
-								<span class="flex min-w-0 items-center gap-3 sm:w-40">
-									<span class="text-muted" aria-hidden="true">→</span>
-									<TagLinkChip tag={m.tag as Tag} />
-								</span>
-								<span class="text-xs tabular-nums text-muted">{peopleCount(m.tagged)}</span>
-								{#if m.blocked}
-									<span class="text-xs text-warn">Blocked: this name is on the deny-list</span>
-								{/if}
-								<span class="flex basis-full gap-2 sm:ml-auto sm:basis-auto">
+							{@const blocked = m.tags.filter((t) => t.blocked).map((t) => t.name)}
+							<div class="flex flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
+								<span class="min-w-0 basis-full py-1 text-ink wrap-anywhere sm:w-1/3 sm:shrink-0 sm:basis-auto"
+									>{matchText(m)}</span
+								>
+								<div class="flex min-w-0 basis-full items-start gap-3 sm:flex-1 sm:basis-0">
+									<span class="py-1 text-muted" aria-hidden="true">→</span>
+									<div class="min-w-0">
+										<div class="flex flex-wrap items-center gap-2">
+											{#each m.tags as t (t.id)}<TagLinkChip tag={t as unknown as Tag} />{/each}
+										</div>
+										{#if blocked.length}
+											<p class="mt-1 text-xs text-warn wrap-anywhere">
+												{quotedList(blocked)}
+												{blocked.length === 1
+													? 'is blocked: this name is on the deny-list'
+													: 'are blocked: these names are on the deny-list'}
+											</p>
+										{/if}
+									</div>
+								</div>
+								<span class="basis-full py-1.5 text-xs tabular-nums text-muted sm:w-20 sm:shrink-0 sm:basis-auto"
+									>{peopleCount(m.tagged)}</span
+								>
+								<span class="flex basis-full gap-2 sm:shrink-0 sm:basis-auto">
 									<button
 										type="button"
 										data-change

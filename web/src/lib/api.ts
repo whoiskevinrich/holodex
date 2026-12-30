@@ -83,6 +83,7 @@ import type {
 	FieldTarget,
 	PromotionEntityType,
 	TagMapping,
+	TagMappingChange,
 	TagMappingCounts,
 	TagMappingLosses,
 	TagMatch
@@ -1686,12 +1687,12 @@ export const api = {
 	listFieldTargets: (entityType: PromotionEntityType) =>
 		getAuthed<FieldTarget[]>(`/admin/field-targets/${entityType}`),
 
-	// Tag mappings (F100, owner-gated): a value on a person's page that gives a tag.
+	// Tag mappings (F100, owner-gated): a value on a person's page that gives tags.
 	// `saveTagMapping` makes the mapping, or changes the one with that match.
 	listTagMappings: () => getAuthed<TagMapping[]>('/admin/tag-mappings'),
 	// Writes nothing, so it isn't sent through sendAuthed: that would mark the lists out of date
 	// and the owner's unsaved picks as saved.
-	previewTagMapping: async (req: TagMatch & { tag_name: string }) => {
+	previewTagMapping: async (req: TagMappingChange) => {
 		const path = '/admin/tag-mappings/preview';
 		const res = await fetch(`${BASE}${path}`, {
 			method: 'POST',
@@ -1702,13 +1703,13 @@ export const api = {
 		});
 		checkRedirect(res);
 		if (!res.ok) {
-			const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-			throw new ApiError(res.status, path, error);
+			const body = (await res.json().catch(() => ({}))) as { error?: string };
+			throw new ApiError(res.status, path, body.error, body);
 		}
 		return res.json() as Promise<TagMappingCounts>;
 	},
-	saveTagMapping: (req: TagMatch & { tag_name: string; existing: 'now' | 'refresh' }) =>
-		sendAuthed<{ mapping: TagMapping; tagged_now: number }>('PUT', '/admin/tag-mappings', req),
+	saveTagMapping: (req: TagMappingChange & { existing: 'now' | 'refresh' }) =>
+		sendAuthed<{ mapping: TagMapping; changed: number }>('PUT', '/admin/tag-mappings', req),
 	previewTagMappingDelete: (id: number) =>
 		getAuthed<TagMappingLosses>(`/admin/tag-mappings/${id}/delete-preview`),
 	deleteTagMapping: (id: number) => sendAuthed<{ lost: number }>('DELETE', `/admin/tag-mappings/${id}`)

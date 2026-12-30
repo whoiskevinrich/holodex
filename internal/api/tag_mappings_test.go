@@ -106,17 +106,49 @@ func (e *tmEnv) ok(t *testing.T, method, path string, body any) map[string]any {
 	return out
 }
 
-func matchBody(kind, value, tag string) map[string]any {
-	return map[string]any{"field_key": "nationality", "match_kind": kind, "value": value, "tag_name": tag}
+func matchBody(kind, value string, add ...string) map[string]any {
+	return map[string]any{"field_key": "nationality", "match_kind": kind, "value": value, "add": add}
 }
 
-// save makes or changes a mapping and returns its id and how many people gained the tag.
-func (e *tmEnv) save(t *testing.T, kind, value, tag, existing string) (id int64, tagged int) {
+// put adds tags to the mapping of a match and takes tags off it, by name, making it if it's
+// new. Returns its id and how many people changed.
+func (e *tmEnv) put(t *testing.T, kind, value, existing string, add, remove []string) (id int64, changed int) {
 	t.Helper()
-	body := matchBody(kind, value, tag)
+	body := e.change(t, kind, value, add, remove)
 	body["existing"] = existing
 	out := e.ok(t, http.MethodPut, "/admin/tag-mappings", body)
-	return int64(out["mapping"].(map[string]any)["id"].(float64)), int(out["tagged_now"].(float64))
+	return int64(out["mapping"].(map[string]any)["id"].(float64)), int(out["changed"].(float64))
+}
+
+func (e *tmEnv) change(t *testing.T, kind, value string, add, remove []string) map[string]any {
+	t.Helper()
+	body := matchBody(kind, value, add...)
+	ids := []int64{}
+	for _, name := range remove {
+		ids = append(ids, e.tagID(t, name))
+	}
+	body["remove"] = ids
+	return body
+}
+
+// save makes tag the only tag of a match's mapping: a new mapping, or a swap in one save.
+func (e *tmEnv) save(t *testing.T, kind, value, tag, existing string) (id int64, changed int) {
+	t.Helper()
+	all, err := e.repo.TagMappings(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var others []string
+	for _, m := range all {
+		if m.FieldKey == "nationality" && m.MatchKind == kind && strings.EqualFold(m.Value, value) {
+			for _, had := range m.Tags {
+				if !strings.EqualFold(had.Name, tag) {
+					others = append(others, had.Name)
+				}
+			}
+		}
+	}
+	return e.put(t, kind, value, existing, []string{tag}, others)
 }
 
 func (e *tmEnv) delete(t *testing.T, id int64) int {
@@ -211,7 +243,7 @@ func TestTagMapping_MapThenDeleteRestoresEveryone(t *testing.T) {
 
 	id, tagged := e.save(t, "whole", "British", "British", "now")
 	if tagged != 2 {
-		t.Errorf("tagged_now = %d, want 2", tagged)
+		t.Errorf("changed = %d, want 2", tagged)
 	}
 	e.wantTags(t, "mapped", ana, "british", "comedian")
 	e.wantTags(t, "mapped", ben, "british")
@@ -234,7 +266,7 @@ func TestTagMapping_OtherReasonsKeepTheTag(t *testing.T) {
 	leo := e.from(t, "Leo", "London, England, United Kingdom")
 
 	first, _ := e.save(t, "whole", "British", "british", "now")
-	body := map[string]any{"field_key": "accent", "match_kind": "whole", "value": "Scottish", "tag_name": "british", "existing": "now"}
+	body := map[string]any{"field_key": "accent", "match_kind": "whole", "value": "Scottish", "add": []string{"british"}, "existing": "now"}
 	e.ok(t, http.MethodPut, "/admin/tag-mappings", body)
 	if lost := e.delete(t, first); lost != 0 {
 		t.Errorf("lost = %d with a second mapping to the tag, want 0", lost)
@@ -444,7 +476,7 @@ func TestTagMapping_OwnerEditsSettle(t *testing.T) {
 	e.enrich(t, "person", ana, "provider-1", map[string][]string{"skills": {"Juggling", "Fencing"}})
 	for _, v := range []string{"Juggling", "Fencing"} {
 		e.ok(t, http.MethodPut, "/admin/tag-mappings", map[string]any{
-			"field_key": "skills", "match_kind": "whole", "value": v, "tag_name": v, "existing": "now"})
+			"field_key": "skills", "match_kind": "whole", "value": v, "add": []string{v}, "existing": "now"})
 	}
 	e.wantTags(t, "each value of a list", ana, "fencing", "juggling")
 	cur := map[string]any{"field": "skills", "value": "Juggling", "action": "suppress"}
@@ -476,7 +508,7 @@ func TestTagMapping_DrainSettles(t *testing.T) {
 
 	// A promotion changes how a key is read: a web address isn't mapped, plain text is.
 	e.ok(t, http.MethodPut, "/admin/tag-mappings", map[string]any{
-		"field_key": "citizenship", "match_kind": "whole", "value": "British", "tag_name": "british", "existing": "now"})
+		"field_key": "citizenship", "match_kind": "whole", "value": "British", "add": []string{"british"}, "existing": "now"})
 	e.wantTags(t, "the key's own mapping", ana, "british")
 	if err := e.repo.SetPromotion(ctx, "person", "citizenship", "Citizen of", "", "", 0); err != nil {
 		t.Fatal(err)
@@ -496,7 +528,7 @@ func TestTagMapping_WaitingMatches(t *testing.T) {
 	e := newTMEnv(t)
 	ana := e.from(t, "Ana", "British")
 	if _, tagged := e.save(t, "whole", "British", "british", "refresh"); tagged != 0 {
-		t.Errorf("tagged_now = %d for matches that wait", tagged)
+		t.Errorf("changed = %d for matches that wait", tagged)
 	}
 	e.reload(t)
 	<-e.h.DrainCompletenessInBackground(context.Background()) // what a boot runs
@@ -524,18 +556,24 @@ func TestTagMapping_WaitingMatches(t *testing.T) {
 	e.reload(t)
 	e.wantTags(t, "outranked by one that waits", leo, "briton")
 	// The less specific one still applies to him meanwhile, so repointing it moves him.
-	_, raw := e.call(t, "s3cret", http.MethodPost, "/admin/tag-mappings/preview", matchBody("ending", uk, "islander"))
-	if !strings.Contains(raw, `"matches":1,"more_specific":0`) {
+	_, raw := e.call(t, "s3cret", http.MethodPost, "/admin/tag-mappings/preview", e.change(t, "ending", uk, []string{"islander"}, []string{"briton"}))
+	if !strings.Contains(raw, `"matches":1,"more_specific":0,"outranked":[],"people":1`) {
 		t.Errorf("preview under one that waits = %s", raw)
 	}
 	if _, tagged := e.save(t, "ending", uk, "islander", "now"); tagged != 1 {
-		t.Errorf("tagged_now = %d, want the preview's 1", tagged)
+		t.Errorf("changed = %d, want the preview's 1", tagged)
 	}
 	e.wantTags(t, "repointed under one that waits", leo, "islander")
-	// Deleting the waiting one changes nothing; saving it again as "now" ends the wait.
+	// Deleting the waiting one changes nothing. Neither does saving a tag it already has: a
+	// save settles only what it changes. Made again with "now", it takes him.
 	e.delete(t, england)
 	e.wantTags(t, "waiting mapping deleted", leo, "islander")
-	e.save(t, "ending", "England, "+uk, "english", "refresh")
+	england, _ = e.save(t, "ending", "England, "+uk, "english", "refresh")
+	if _, changed := e.save(t, "ending", "England, "+uk, "english", "now"); changed != 0 {
+		t.Errorf("a save that changes no tag changed %d people", changed)
+	}
+	e.wantTags(t, "saved unchanged", leo, "islander")
+	e.delete(t, england)
 	e.save(t, "ending", "England, "+uk, "english", "now")
 	e.wantTags(t, "tagged after all", leo, "english")
 }
@@ -566,15 +604,16 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 
 	state := func() string {
 		var tables []string
-		for _, q := range []string{`SELECT COUNT(*) FROM tags`, `SELECT COUNT(*) FROM tag_mappings`, `SELECT COUNT(*) FROM person_mapped_tags`} {
+		for _, q := range []string{`SELECT COUNT(*) FROM tags`, `SELECT COUNT(*) FROM tag_mappings`,
+			`SELECT COUNT(*) FROM tag_mapping_tags`, `SELECT COUNT(*) FROM person_mapped_tags`} {
 			tables = append(tables, fmt.Sprint(e.count(t, q)))
 		}
 		return strings.Join(append(tables, e.personTags(t)...), "|")
 	}
-	preview := func(kind, value, tag string) string {
+	preview := func(kind, value string, add, remove []string) string {
 		t.Helper()
 		before := state()
-		code, raw := e.call(t, "s3cret", http.MethodPost, "/admin/tag-mappings/preview", matchBody(kind, value, tag))
+		code, raw := e.call(t, "s3cret", http.MethodPost, "/admin/tag-mappings/preview", e.change(t, kind, value, add, remove))
 		if code != http.StatusOK {
 			t.Fatalf("preview: %d %s", code, raw)
 		}
@@ -583,29 +622,35 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 		}
 		return raw
 	}
-	want := `{"already":1,"matches":4,"more_specific":1,"near_miss":null,"removed":1,"saved_to_files":true,"to_tag":2}`
-	if got := preview("ending", uk, "British"); got != want {
+	want := fmt.Sprintf(`{"add":[{"sent":"British","id":%d,"name":"british","gain":2,"already":1,"removed":1,"saved_to_files":true,"near_miss":null}],`+
+		`"matches":4,"more_specific":1,"outranked":[],"people":2,"remove":[]}`, british)
+	if got := preview("ending", uk, []string{"British"}, nil); got != want {
 		t.Errorf("preview = %s\nwant %s", got, want)
 	}
 	id, tagged := e.save(t, "ending", uk, "british", "now")
 	if tagged != 2 {
-		t.Errorf("tagged_now = %d, want the preview's 2", tagged)
+		t.Errorf("changed = %d, want the preview's 2", tagged)
 	}
 	e.wantTags(t, "no watchable video", hid, "british")
 	e.wantTags(t, "closer mapping", cat, "welsh")
 
-	// Pointed elsewhere, the ones to tag are the ones who move, the removal's owner too.
-	want = `{"already":0,"matches":4,"more_specific":1,"near_miss":null,"removed":0,"saved_to_files":false,"to_tag":4}`
-	if got := preview("ending", uk, "from the islands"); got != want {
+	// Swapped, everyone gains the new tag, the removal's owner too, and the hand-added one
+	// keeps the old.
+	want = fmt.Sprintf(`{"add":[{"sent":"From the  Islands","id":null,"name":"from the islands","gain":4,"already":0,"removed":0,"saved_to_files":false,"near_miss":null}],`+
+		`"matches":4,"more_specific":1,"outranked":[],"people":4,"remove":[{"id":%d,"name":"british","lose":2,"keep":1,"keep_reason":"manual"}]}`, british)
+	if got := preview("ending", uk, []string{"From the  Islands"}, []string{"british"}); got != want {
 		t.Errorf("repoint preview = %s\nwant %s", got, want)
 	}
-	if got := preview("whole", "Nobody", "brit-ish"); !strings.Contains(got, fmt.Sprintf(`"near_miss":{"id":%d,"name":"british",`, british)) {
+	if got := preview("whole", "Nobody", []string{"brit-ish"}, nil); !strings.Contains(got, fmt.Sprintf(`"near_miss":{"id":%d,"name":"british",`, british)) {
 		t.Errorf("no near miss in %s", got)
 	}
 
+	losing := func(name string, lose, keep int, reason string) string {
+		return fmt.Sprintf(`{"people":%d,"tags":[{"id":%d,"name":"%s","lose":%d,"keep":%d,"keep_reason":"%s"}]}`, lose, e.tagID(t, name), name, lose, keep, reason)
+	}
 	path := "/admin/tag-mappings/" + itoa(id)
 	before := state()
-	if _, raw := e.call(t, "s3cret", http.MethodGet, path+"/delete-preview", nil); raw != `{"keep":1,"keep_reason":"manual","lose":2}` {
+	if _, raw := e.call(t, "s3cret", http.MethodGet, path+"/delete-preview", nil); raw != losing("british", 2, 1, "manual") {
 		t.Errorf("delete preview = %s", raw)
 	}
 	if after := state(); after != before {
@@ -613,7 +658,7 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 	}
 	e.save(t, "whole", uk, "british", "now")
 	// Ana has it from the closer mapping now, so she is no longer this one's.
-	if _, raw := e.call(t, "s3cret", http.MethodGet, path+"/delete-preview", nil); raw != `{"keep":1,"keep_reason":"manual","lose":1}` {
+	if _, raw := e.call(t, "s3cret", http.MethodGet, path+"/delete-preview", nil); raw != losing("british", 1, 1, "manual") {
 		t.Errorf("delete preview with a closer mapping = %s", raw)
 	}
 	if lost := e.delete(t, id); lost != 1 {
@@ -626,11 +671,11 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 	fay := e.from(t, "Fay", "York, England, "+uk)
 	e.reload(t)
 	e.wantTags(t, "new match", fay, "british")
-	if _, raw := e.call(t, "s3cret", http.MethodGet, "/admin/tag-mappings/"+itoa(closer)+"/delete-preview", nil); raw != `{"keep":2,"keep_reason":"other","lose":0}` {
+	if _, raw := e.call(t, "s3cret", http.MethodGet, "/admin/tag-mappings/"+itoa(closer)+"/delete-preview", nil); raw != losing("british", 0, 2, "other") {
 		t.Errorf("delete preview with another mapping = %s", raw)
 	}
 	none, _ := e.save(t, "whole", "Nobody", "nobody", "now")
-	if _, raw := e.call(t, "s3cret", http.MethodGet, "/admin/tag-mappings/"+itoa(none)+"/delete-preview", nil); raw != `{"keep":0,"keep_reason":"","lose":0}` {
+	if _, raw := e.call(t, "s3cret", http.MethodGet, "/admin/tag-mappings/"+itoa(none)+"/delete-preview", nil); raw != losing("nobody", 0, 0, "") {
 		t.Errorf("delete preview with no matches = %s", raw)
 	}
 }
@@ -693,8 +738,8 @@ func TestTagMapping_TagLifecycle(t *testing.T) {
 	e.ok(t, http.MethodPost, "/tags/"+itoa(ukTag)+"/merge", map[string]any{"from_id": brit})
 	e.wantTags(t, "merged", ana, "uk")
 	e.wantTags(t, "merged, waiting", wes)
-	if n := e.ok(t, http.MethodGet, "/tags/"+itoa(ukTag), nil)["tag"].(map[string]any)["tag_mapping_count"]; n != 2.0 {
-		t.Errorf("tag_mapping_count = %v, want 2", n)
+	if tag := e.ok(t, http.MethodGet, "/tags/"+itoa(ukTag), nil)["tag"].(map[string]any); tag["tag_mapping_count"] != 2.0 || tag["tag_mapping_only_count"] != 2.0 {
+		t.Errorf("mapping counts = %v and %v, want 2 and 2", tag["tag_mapping_count"], tag["tag_mapping_only_count"])
 	}
 
 	// Deleted: its mappings go, and a less specific one takes over at once.
@@ -772,8 +817,8 @@ func TestTagMapping_Routes(t *testing.T) {
 	id := e.mappingID(t, "united kingdom")
 	british := e.tagID(t, "british")
 	mapping := fmt.Sprintf(`{"field_key":"nationality","match_kind":"ending","value":"united kingdom","id":%d,"label":"Nationality",`+
-		`"tag":{"id":%d,"name":"british"},"blocked":false,"tagged":1}`, id, british)
-	if want := `{"mapping":` + mapping + `,"tagged_now":1}`; code != http.StatusOK || raw != want {
+		`"tags":[{"id":%d,"name":"british","blocked":false,"tagged":1}],"tagged":1}`, id, british)
+	if want := `{"changed":1,"mapping":` + mapping + `}`; code != http.StatusOK || raw != want {
 		t.Errorf("PUT = %d %s\nwant %s", code, raw, want)
 	}
 	// The same match changes the mapping rather than making another.
@@ -872,10 +917,8 @@ func TestTagMapping_Routes(t *testing.T) {
 		change map[string]any
 		code   int
 	}{
-		"denied":          {map[string]any{"tag_name": "Gnome"}, http.StatusUnprocessableEntity},
-		"too long":        {map[string]any{"tag_name": strings.Repeat("x", 500)}, http.StatusBadRequest},
-		"category":        {map[string]any{"tag_name": "mood"}, http.StatusConflict},
-		"no tag":          {map[string]any{"tag_name": " "}, http.StatusBadRequest},
+		"blank tag":       {map[string]any{"add": []string{"british", " "}}, http.StatusBadRequest},
+		"no tag":          {map[string]any{"value": "Swiss", "add": nil}, http.StatusUnprocessableEntity},
 		"no value":        {map[string]any{"value": " "}, http.StatusBadRequest},
 		"empty ending":    {map[string]any{"match_kind": "ending", "value": " , "}, http.StatusBadRequest},
 		"kind":            {map[string]any{"match_kind": "start"}, http.StatusBadRequest},
@@ -892,6 +935,23 @@ func TestTagMapping_Routes(t *testing.T) {
 		if code, raw := e.call(t, "s3cret", http.MethodPut, "/admin/tag-mappings", put(c.change)); code != c.code || !strings.Contains(raw, `"error"`) {
 			t.Errorf("%s: %d %s, want %d", name, code, raw, c.code)
 		}
+	}
+
+	// A refused name is named, by a preview too, and nothing of the save is kept.
+	tagsBefore := e.count(t, `SELECT COUNT(*) FROM tags`)
+	for name, want := range map[string]int{"Gnome": http.StatusUnprocessableEntity, strings.Repeat("x", 500): http.StatusBadRequest, "mood": http.StatusConflict} {
+		b := put(map[string]any{"value": "Swiss", "add": []string{"brand new", name}})
+		for _, c := range []struct{ method, path string }{{http.MethodPut, "/admin/tag-mappings"}, {http.MethodPost, "/admin/tag-mappings/preview"}} {
+			if code, raw := e.call(t, "s3cret", c.method, c.path, b); code != want || !strings.Contains(raw, `"error"`) || !strings.Contains(raw, `"tag_name":"`+name+`"`) {
+				t.Errorf("%s %.10s: %d %s, want %d and the name", c.method, name, code, raw, want)
+			}
+		}
+	}
+	if n := e.count(t, `SELECT COUNT(*) FROM tags`); n != tagsBefore {
+		t.Errorf("refused saves left %d tags behind", n-tagsBefore)
+	}
+	if n := e.count(t, `SELECT COUNT(*) FROM tag_mappings WHERE value = 'Swiss'`); n != 0 {
+		t.Error("a refused save made a mapping")
 	}
 
 	path := "/admin/tag-mappings/" + itoa(id)

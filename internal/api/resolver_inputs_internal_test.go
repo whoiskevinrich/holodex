@@ -30,10 +30,10 @@ import (
 var drainOutputs = []string{"completeness_dirty", "entity_completeness_missing", "resolved_values", "entity_field_state", "person_resolved_values"}
 
 // notInputs are read along the way but decide no value: studio_image_halo says how a studio
-// image is drawn, and it comes along with the studio's images. The other three are read to
+// image is drawn, and it comes along with the studio's images. The others are read to
 // settle mapped tags from the values just resolved (F100), and every write to them settles
 // the people it concerns itself.
-var notInputs = []string{"studio_image_halo", "tag_mappings", "person_mapped_tags", "person_tags"}
+var notInputs = []string{"studio_image_halo", "tag_mappings", "tag_mapping_tags", "person_mapped_tags", "person_tags"}
 
 func r1Fixture(t *testing.T) (*Handlers, *sql.DB, *bytes.Buffer) {
 	t.Helper()

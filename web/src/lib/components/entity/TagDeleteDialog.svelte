@@ -30,7 +30,16 @@
 	const on = $derived([links && videoCount(links), people && peopleCount(people)].filter(Boolean).join(' and '));
 	const children = $derived(tag?.children?.length ?? 0);
 	const fileTagged = $derived(tag?.file_tagged_count ?? 0);
-	const mappings = $derived(tag?.tag_mapping_count ?? 0);
+	// The tag's mappings lose it, and one that gives no other tag goes too (F100).
+	const mappingLine = $derived.by(() => {
+		const all = tag?.tag_mapping_count ?? 0;
+		const only = tag?.tag_mapping_only_count ?? 0;
+		const mappings = `${all} tag mapping${all === 1 ? '' : 's'}`;
+		if (!all) return '';
+		if (only === all) return `${mappings} ${all === 1 ? 'is' : 'are'} deleted too.`;
+		if (!only) return `It is taken out of ${mappings}.`;
+		return `It is taken out of ${mappings}, and ${only} of them ${only === 1 ? 'is deleted because it gives' : 'are deleted because they give'} no other tag.`;
+	});
 
 	onMount(async () => {
 		try {
@@ -71,7 +80,7 @@
 				aliases, image and settings.
 				{#if children}Its {children} child tag{children === 1 ? '' : 's'} move{children === 1 ? 's' : ''} to the
 					top level.{/if}
-				{#if mappings}{mappings} tag mapping{mappings === 1 ? ' is' : 's are'} deleted too.{/if}
+				{mappingLine}
 				This can't be undone.
 			</p>
 			<label class="flex items-start gap-2">

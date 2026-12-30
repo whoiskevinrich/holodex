@@ -27,11 +27,15 @@ describe('TagDeleteDialog copy', () => {
 
 	// F100 P0-8 (testing-strategy §66 N7).
 	it.each([
-		[undefined, null],
-		[1, '1 tag mapping is deleted too.'],
-		[2, '2 tag mappings are deleted too.']
-	])('counts %s tag mappings', async (tag_mapping_count, copy) => {
-		api.getTag.mockResolvedValue({ tag: { id: 1, ref: 'tag:1', name: 'comedian', tag_mapping_count }, people: [] });
+		[undefined, undefined, null],
+		[1, 1, '1 tag mapping is deleted too.'],
+		[2, 2, '2 tag mappings are deleted too.'],
+		[1, undefined, 'It is taken out of 1 tag mapping.'],
+		[2, undefined, 'It is taken out of 2 tag mappings.'],
+		[3, 1, 'It is taken out of 3 tag mappings, and 1 of them is deleted because it gives no other tag.'],
+		[3, 2, 'It is taken out of 3 tag mappings, and 2 of them are deleted because they give no other tag.']
+	])('counts %s tag mappings, %s with no other tag', async (tag_mapping_count, tag_mapping_only_count, copy) => {
+		api.getTag.mockResolvedValue({ tag: { id: 1, ref: 'tag:1', name: 'comedian', tag_mapping_count, tag_mapping_only_count }, people: [] });
 		const screen = await render(TagDeleteDialog, { id: 1, name: 'comedian', ondeleted: vi.fn(), oncancel: vi.fn() });
 		const text = () => document.body.textContent!.replace(/\s+/g, ' ');
 		await expect.poll(text).toContain("can't be undone");

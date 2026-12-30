@@ -280,9 +280,10 @@ type Tag struct {
 	// MappedFrom is the values whose mappings give this tag to the one person it was read
 	// alongside (F100). Owner only, on GET /people/{id}.
 	MappedFrom []TagMappedFrom `json:"mapped_from,omitempty"`
-	// TagMappingCount is how many value mappings point at this tag (F100). Owner only, on
-	// the tag-detail read.
-	TagMappingCount int `json:"tag_mapping_count,omitempty"`
+	// TagMappingCount is how many value mappings give this tag (F100), and TagMappingOnlyCount
+	// how many of them give no other. Owner only, on GET /tags/{id}; absent when 0.
+	TagMappingCount     int `json:"tag_mapping_count,omitempty"`
+	TagMappingOnlyCount int `json:"tag_mapping_only_count,omitempty"`
 	// WritebackEnabled is whether this tag's name contributes to a video's
 	// Genre writeback value (HOLODEX-239, ADR-077 D1) — defaults true, so an
 	// existing tag behaves identically until an owner explicitly excludes it.

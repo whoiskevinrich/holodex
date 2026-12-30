@@ -8,11 +8,11 @@ import (
 // F100 (HOLODEX-707), testing-strategy §66.1 M2: which mapping applies to a value.
 func TestTagMatcher(t *testing.T) {
 	mappings := []TagMapping{
-		{TagMatch: TagMatch{"nationality", MatchWhole, "British"}, TagName: "british"},
-		{TagMatch: TagMatch{"nationality", MatchEnding, "Guinea"}, TagName: "guinea"},
-		{TagMatch: TagMatch{"nationality", MatchEnding, "United Kingdom"}, TagName: "uk"},
-		{TagMatch: TagMatch{"nationality", MatchEnding, "England,United  Kingdom"}, TagName: "english"},
-		{TagMatch: TagMatch{"nationality", MatchWhole, "London, England, United Kingdom"}, TagName: "londoner"},
+		{TagMatch: TagMatch{"nationality", MatchWhole, "British"}, Tags: []MappedTag{{Name: "british"}}},
+		{TagMatch: TagMatch{"nationality", MatchEnding, "Guinea"}, Tags: []MappedTag{{Name: "guinea"}}},
+		{TagMatch: TagMatch{"nationality", MatchEnding, "United Kingdom"}, Tags: []MappedTag{{Name: "uk"}}},
+		{TagMatch: TagMatch{"nationality", MatchEnding, "England,United  Kingdom"}, Tags: []MappedTag{{Name: "english"}}},
+		{TagMatch: TagMatch{"nationality", MatchWhole, "London, England, United Kingdom"}, Tags: []MappedTag{{Name: "londoner"}}},
 	}
 	for i := range mappings {
 		mappings[i].ID = int64(i + 1)
@@ -37,7 +37,7 @@ func TestTagMatcher(t *testing.T) {
 	} {
 		got := ""
 		if tm := m.InForce(c.field, c.value); tm != nil {
-			got = tm.TagName
+			got = tm.Tags[0].Name
 		}
 		if got != c.want {
 			t.Errorf("%s %q gives %q, want %q", c.field, c.value, got, c.want)
@@ -48,7 +48,7 @@ func TestTagMatcher(t *testing.T) {
 		for _, o := range m.Options("nationality", value) {
 			s := o.MatchKind + ":" + o.Value
 			if o.Mapping != nil {
-				s += "=" + o.Mapping.TagName
+				s += "=" + o.Mapping.Tags[0].Name
 			}
 			out = append(out, s)
 		}

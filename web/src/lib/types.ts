@@ -291,8 +291,10 @@ export interface Tag {
 	from_people?: EntityRef[];
 	// Owner only, a person's tags only (F100): the values whose mappings gave this tag.
 	mapped_from?: { label: string; value: string }[];
-	// Owner only, detail read only (F100): how many tag mappings point at this tag.
+	// Owner only, detail read only (F100): how many tag mappings give this tag, and how many of
+	// them give no other.
 	tag_mapping_count?: number;
+	tag_mapping_only_count?: number;
 	// Owner only (HOLODEX-657): this tag's videos that video_count leaves out — missing from
 	// disk, and in Trash. On the /tags list and the detail read; absent when zero.
 	missing_count?: number;
@@ -652,12 +654,20 @@ export interface TagMatch {
 	value: string;
 }
 
-// TagMapping gives everyone matching it a tag (F100). `blocked`: the tag's name is on the
-// deny-list. `tagged`: how many people have the tag because of this mapping.
+// TagMapping gives everyone matching it its tags (F100), which come by name. `tagged`: how many
+// people have at least one of them because of this mapping.
 export interface TagMapping extends TagMatch {
 	id: number;
 	label: string;
-	tag: { id: number; name: string };
+	tags: MappedTag[];
+	tagged: number;
+}
+
+// MappedTag is one tag of a mapping. `blocked`: its name is on the deny-list. `tagged`: how many
+// people have it because of the mapping.
+export interface MappedTag {
+	id: number;
+	name: string;
 	blocked: boolean;
 	tagged: number;
 }
@@ -676,23 +686,49 @@ export interface TagMappingField {
 	values: TagMappingValue[];
 }
 
-// TagMappingCounts is what saving a mapping would do. `to_tag` leaves out those who have the
-// tag (`already`) and those the owner took it off (`removed`).
+// TagMappingChange is one save of a mapping: only the tags to add, by name, and to take off.
+export interface TagMappingChange extends TagMatch {
+	add: string[];
+	remove: number[];
+}
+
+// TagMappingCounts is what a save would do if it changed everyone now. `people` would gain or
+// lose any tag.
 export interface TagMappingCounts {
 	matches: number;
-	already: number;
 	more_specific: number;
+	people: number;
+	add: TagGain[]; // one per name sent, in that order
+	remove: TagLoss[];
+	outranked: { id: number; name: string; lose: number }[];
+}
+
+// TagGain is an added tag: `sent` as it was sent, `name` the tag that leads to. `id` is null for
+// a new tag. `gain` leaves out those who have it (`already`) and those the owner took it off
+// (`removed`).
+export interface TagGain {
+	sent: string;
+	id: number | null;
+	name: string;
+	gain: number;
+	already: number;
 	removed: number;
-	to_tag: number;
 	saved_to_files: boolean;
 	near_miss: EntityRef | null;
 }
 
-// TagMappingLosses is what deleting a mapping would do.
-export interface TagMappingLosses {
+export interface TagLoss {
+	id: number;
+	name: string;
 	lose: number;
 	keep: number;
 	keep_reason: 'manual' | 'other' | '';
+}
+
+// TagMappingLosses is what deleting a mapping would do, to `people` in all.
+export interface TagMappingLosses {
+	people: number;
+	tags: TagLoss[];
 }
 
 // CurationAction is a value-level owner decision (F30, ADR-048).
