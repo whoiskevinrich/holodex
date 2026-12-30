@@ -11,6 +11,11 @@ release_note: Click a value on a person's page to see everyone who shares it.
 Done when clicking a short text or chip value on a person's page opens the People list filtered to exactly the people
 who show that value, for the owner and for visitors, and Back returns to the person.
 
+**Design package:** [clickable-attribute-values.md](../specs/clickable-attribute-values.md) (F101) ·
+[clickable-attribute-values-handoff.md](../design/clickable-attribute-values-handoff.md) ·
+[mockup](../design/clickable-attribute-values-mockup.svg) · [choices](../design/clickable-attribute-values-options.svg) ·
+[SEC-16 to SEC-20](../architecture/security-perimeter.md)
+
 **Plan:** [attribute-values-and-filters.md](attribute-values-and-filters.md), slice 3. The coordinator session owns
 this worklog.
 
@@ -20,9 +25,9 @@ Q5 to Q10 in the plan. Q8 (visitors may filter People by attribute or tag) holds
 
 ## Gates — definition of done
 
-- [ ] spec `write-spec` → `docs/specs/**`
-- [ ] architecture `architecture` → `docs/architecture/**`
-- [ ] design `design-handoff` → `docs/design/**`
+- [x] spec `write-spec` → `docs/specs/**`
+- [x] architecture `architecture` → `docs/architecture/**`
+- [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -30,13 +35,13 @@ Q5 to Q10 in the plan. Q8 (visitors may filter People by attribute or tag) holds
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [spec] What a click does, for each role, and what a visitor may filter by
-2. [ ] [architecture] Exact matching on fields that aren't promoted, and the visitor boundary
-3. [ ] [security] Review the visitor boundary on paper, before the owner signs off
-4. [ ] [design] Mockups of the clickable values and the filter chip, for the owner's sign-off
+1. [ ] [design] Owner's sign-off on the mockup and its three choices
+2. [ ] [backend] Build it, then the frontend
+3. [ ] [testing] New cases, and the old visitor rule in section 57 of `docs/testing-strategy.md`
+4. [ ] [security] Review the code against SEC-16 to SEC-20; the design passed on paper
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate
-- handoff: Slices 1 and 2 are merged. The design documents are next, written by a child session; no code before the owner's sign-off.
+- skills: coordinate, write-spec, architecture, security-review, design-handoff
+- handoff: The design documents are written, reviewed and checked by the coordinator, and the visitor filters pass the security review on paper. They wait for the owner's sign-off; the build starts after it.
