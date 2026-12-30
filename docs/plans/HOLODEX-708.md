@@ -22,16 +22,17 @@ Q11, Q12 and Q13 in the plan.
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [~] design — nothing new to look at: the search box empties and lists restore, with no new control or layout
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [~] backend — the list endpoints already take the search text
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Build it, with tests for every page in Q13
+1. [ ] [—] Merge the PR, as the owner asked, once CI passes
+2. [ ] [—] Start slice 2 (HOLODEX-709) from the merged `main`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate, implement, write-spec
-- handoff: The leak reproduced on People, Studios and Tags, and the spec is settled as NS7 in nav-search-live-filter.md. The design gate is skipped, so no sign-off was needed. Crossed into build with a draft PR; the child session starts at item 1 of Up next.
+- skills: coordinate, implement, write-spec, testing-strategy, code-review, handoff
+- handoff: The leak reproduced on People, Studios and Tags, and the spec is settled as NS7 in nav-search-live-filter.md. The design gate is skipped, so no sign-off was needed. Built, reviewed and tested; the coordinator also decided that a run moving on by itself keeps the text in the box. Next is merging the PR once CI passes.
