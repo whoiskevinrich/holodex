@@ -20,6 +20,11 @@ describe('tagSourceLines', () => {
 		[person({ people: [mara, jon] }), ['From Mara Ellison and Jon Reyes, actors']],
 		[person({ people: [mara, jon, { id: 3, name: 'Ana' }] }), ['From Mara Ellison, Jon Reyes and Ana, actors']],
 		[person({ people: [], saved: false }), ['Came from an actor']],
+		[tag({ mapped_from: [{ label: 'Nationality', value: 'British' }] }), ['From Nationality “British”']],
+		[
+			tag({ mapped_from: [{ label: 'Nationality', value: 'UK' }, { label: 'Nationality', value: 'UK' }], source: 'manual' }),
+			['From Nationality “UK”', 'Set in Holodex']
+		],
 		[tag({}), []] // off the media page a tag has no source
 	])('%#', (t, want) => expect(tagSourceLines(t)).toEqual(want));
 });

@@ -5,6 +5,7 @@
 	// so it uses aria-activedescendant — focus must stay in the input while the owner types —
 	// not the roving tabindex the picker dialogs use (D3). It owns the input and its list only;
 	// the caller owns the add itself, its errors, the near-miss nudge and the Add/Done buttons.
+	// A caller that only wants a name (TagMappingEditor, F100) passes `onpick` instead of `onadd`.
 	import { onDestroy } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import { matchedAlias, namesTag, suggestTags } from '#lib/tagInput.ts';
@@ -16,13 +17,16 @@
 		value = $bindable(''),
 		exclude,
 		onadd,
+		onpick,
 		onclose
 	}: {
 		value?: string;
 		// Ids of the tags already on it — never suggested.
 		exclude: ReadonlySet<number>;
 		// Adds the name; resolves to the attached tag, or undefined when the add failed.
-		onadd: (name: string) => Promise<Tag | undefined>;
+		onadd?: (name: string) => Promise<Tag | undefined>;
+		// Takes the name and adds nothing. An existing tag's own name when the text is its alias.
+		onpick?: (name: string) => void;
 		// Esc with no list open.
 		onclose: () => void;
 	} = $props();
@@ -53,6 +57,11 @@
 		input?.focus();
 	}
 
+	// Closes the list, so it doesn't cover the caller's error line. Typing reopens it.
+	export function closeList() {
+		dismissed = true;
+	}
+
 	// The caller's Add button: same as Enter with nothing highlighted.
 	export function addTyped() {
 		if (typed) void add(typed);
@@ -72,10 +81,14 @@
 
 	async function add(name: string) {
 		active = -1;
-		const tag = await onadd(name);
+		if (onpick) {
+			onpick(search.items.find((t) => namesTag(t, name))?.name ?? name);
+			return;
+		}
+		const tag = await onadd?.(name);
 		if (!tag) {
-			// The list floats over the caller's error line, so close it; typing reopens it.
-			dismissed = true;
+			// The list floats over the caller's error line.
+			closeList();
 			return;
 		}
 		announcement = `Added ${tag.name}`;
