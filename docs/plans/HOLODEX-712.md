@@ -28,7 +28,7 @@ appear under a resting pointer leave the first match highlighted and Enter links
 
 ### 2026-12-30 · session
 - skills: holodex-jira, holodex-ship, code-review, handoff
-- Other pickers set the highlight on `mouseenter` too and were left alone. Enter can take the wrong row in `EnrichPicker`, `CategoryPicker`, `EntityPicker`, `EntityPickerDialog`, `PersonPicker`, `StudioPicker`, `TagAddInput`, `FilmStudioCascadeDialog` and `FieldConditions`; Tab can in `QuerySuggestPanel`. Read from the code, not reproduced.
+- Other pickers set the highlight on `mouseenter` too and were left alone → HOLODEX-713. Enter can take the wrong row in `EnrichPicker`, `CategoryPicker`, `EntityPicker`, `EntityPickerDialog`, `PersonPicker`, `StudioPicker`, `TagAddInput`, `FilmStudioCascadeDialog` and `FieldConditions`; Tab can in `QuerySuggestPanel`. Read from the code, not reproduced.
 - Review found one thing, fixed: the new test could catch a late `mouseover` from outside the rows. It now waits for one inside a row.
 - handoff: The fix and its test are done and every gate is settled. Next: the owner merges the PR.
 
