@@ -76,8 +76,8 @@ func (r *Repo) DetachTagFromPerson(ctx context.Context, personID, tagID int64) e
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO person_tag_removals (person_id, tag_id)
 		SELECT ?1, ?2 WHERE EXISTS (
-			SELECT 1 FROM person_mapped_tags pm JOIN tag_mappings m ON m.id = pm.mapping_id
-			 WHERE pm.person_id = ?1 AND (pm.tag_id = ?2 OR m.tag_id = ?2))
+			SELECT 1 FROM person_mapped_tags pm WHERE pm.person_id = ?1 AND (pm.tag_id = ?2 OR EXISTS (
+				SELECT 1 FROM tag_mapping_tags mt WHERE mt.mapping_id = pm.mapping_id AND mt.tag_id = ?2)))
 		ON CONFLICT DO NOTHING`, personID, tagID); err != nil {
 		return fmt.Errorf("detach person tag: record removal: %w", err)
 	}

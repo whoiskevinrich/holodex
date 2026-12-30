@@ -19,8 +19,9 @@ import (
 // cascades and the tags_ad_* triggers take the rest: video, person and category links, the
 // image row, aliases, alias suppressions, external ids and the FTS entry. Children
 // move to the top level (parent_tag_id ON DELETE SET NULL). The image file on disk is
-// the caller's to remove. The tag's mappings go too, and the people they tagged are settled
-// in the same transaction, so a less specific mapping takes over at once (F100). Returns
+// the caller's to remove. The tag leaves its mappings, and one that gave no other goes too.
+// The people they matched are settled in the same transaction, so a less specific mapping
+// takes over at once (F100). Returns
 // ErrNotFound for an unknown id.
 func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 	r.writeMu.Lock()
@@ -51,9 +52,16 @@ func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 	}
 
 	mapped, err := queryIDs(ctx, tx, `SELECT DISTINCT person_id FROM person_mapped_tags
-		WHERE mapping_id IN (SELECT id FROM tag_mappings WHERE tag_id = ?)`, id)
+		WHERE mapping_id IN (SELECT mapping_id FROM tag_mapping_tags WHERE tag_id = ?)`, id)
 	if err != nil {
 		return err
+	}
+	if len(fields) > 0 {
+		matcher, err := loadTagMatcher(ctx, tx)
+		if err != nil {
+			return err
+		}
+		mapped = union(mapped, matcher.peopleFitting(values, func(m *TagMapping) bool { return m.has(id) }))
 	}
 
 	steps := []identityStep{
@@ -63,6 +71,8 @@ func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 		{"drop review pairs", `DELETE FROM identity_review_queue WHERE entity_type = ? AND ? IN (id_lo, id_hi)`, []any{model.EntityTag, id}},
 		{"drop keep-separate", `DELETE FROM entity_keep_separate WHERE entity_type = ? AND ? IN (id_lo, id_hi)`, []any{model.EntityTag, id}},
 		{"delete tag", `DELETE FROM tags WHERE id = ?`, []any{id}},
+		{"delete emptied mappings", `DELETE FROM tag_mappings WHERE NOT EXISTS (
+			SELECT 1 FROM tag_mapping_tags mt WHERE mt.mapping_id = tag_mappings.id)`, nil},
 	}
 	if deny {
 		steps = append([]identityStep{{"deny name",

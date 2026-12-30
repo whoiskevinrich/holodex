@@ -28,19 +28,28 @@ func (h *Handlers) mountVideoTags(r chi.Router) {
 // what happens with the resolved tag afterward: link to a video vs. return bare).
 // Reports whether it wrote a response.
 func (h *Handlers) writeTagResolveError(w http.ResponseWriter, op string, err error) bool {
-	switch {
-	case err == nil:
+	if err == nil {
 		return false
-	case errors.Is(err, repo.ErrTagDenied):
-		writeError(w, http.StatusUnprocessableEntity, "term is on the deny-list")
-	case errors.Is(err, repo.ErrTagNameTooLong):
-		writeError(w, http.StatusBadRequest, "name is too long")
-	case errors.Is(err, repo.ErrTagNameCollidesWithCategory):
-		writeError(w, http.StatusConflict, "that name already belongs to a category")
-	default:
+	}
+	if status, msg := tagRefusal(err); status != 0 {
+		writeError(w, status, msg)
+	} else {
 		h.fail(w, op, err)
 	}
 	return true
+}
+
+// tagRefusal is the status and message for a refused tag name, or 0 for any other error.
+func tagRefusal(err error) (status int, msg string) {
+	switch {
+	case errors.Is(err, repo.ErrTagDenied):
+		return http.StatusUnprocessableEntity, "term is on the deny-list"
+	case errors.Is(err, repo.ErrTagNameTooLong):
+		return http.StatusBadRequest, "name is too long"
+	case errors.Is(err, repo.ErrTagNameCollidesWithCategory):
+		return http.StatusConflict, "that name already belongs to a category"
+	}
+	return 0, ""
 }
 
 // attachVideoTag resolves-or-creates a tag by name and links it to the video,

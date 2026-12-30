@@ -20,7 +20,7 @@ import (
 )
 
 // Tags from provider values (F100, HOLODEX-707): the owner maps a value on a person's page
-// to a tag, and everyone showing it has the tag. internal/repo/tag_mappings.go does the
+// to tags, and everyone showing it has them. internal/repo/tag_mappings.go does the
 // tagging; this file has the routes, the person page's fields and the calls that settle.
 
 // mountTagMappings registers the mapping routes, inside the requireOwner group.
@@ -33,25 +33,30 @@ func (h *Handlers) mountTagMappings(r chi.Router) {
 }
 
 type tagMappingView struct {
-	FieldKey  string     `json:"field_key"`
-	MatchKind string     `json:"match_kind"`
-	Value     string     `json:"value"`
-	ID        int64      `json:"id"`
-	Label     string     `json:"label"`
-	Tag       tagRefView `json:"tag"`
-	Blocked   bool       `json:"blocked"`
-	Tagged    int        `json:"tagged"`
+	FieldKey  string          `json:"field_key"`
+	MatchKind string          `json:"match_kind"`
+	Value     string          `json:"value"`
+	ID        int64           `json:"id"`
+	Label     string          `json:"label"`
+	Tags      []mappedTagView `json:"tags"`
+	Tagged    int             `json:"tagged"`
 }
 
-type tagRefView struct {
-	ID   int64  `json:"id"`
-	Name string `json:"name"`
+type mappedTagView struct {
+	ID      int64  `json:"id"`
+	Name    string `json:"name"`
+	Blocked bool   `json:"blocked"`
+	Tagged  int    `json:"tagged"`
 }
 
 func newTagMappingView(m repo.TagMapping, label string) tagMappingView {
+	tags := make([]mappedTagView, len(m.Tags))
+	for i, t := range m.Tags {
+		tags[i] = mappedTagView(t)
+	}
 	return tagMappingView{
 		FieldKey: m.FieldKey, MatchKind: m.MatchKind, Value: m.Value, ID: m.ID, Label: label,
-		Tag: tagRefView{ID: m.TagID, Name: m.TagName}, Blocked: m.Blocked, Tagged: m.Tagged,
+		Tags: tags, Tagged: m.Tagged,
 	}
 }
 
@@ -95,36 +100,43 @@ func (h *Handlers) listTagMappings(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// tagMappingBody is a match with the tag to give it.
+// tagMappingBody is a match with the tags to add to it and take off it.
 type tagMappingBody struct {
-	FieldKey  string `json:"field_key"`
-	MatchKind string `json:"match_kind"`
-	Value     string `json:"value"`
-	TagName   string `json:"tag_name"`
-	Existing  string `json:"existing"` // PUT only: "now" | "refresh"
+	FieldKey  string   `json:"field_key"`
+	MatchKind string   `json:"match_kind"`
+	Value     string   `json:"value"`
+	Add       []string `json:"add"`
+	Remove    []int64  `json:"remove"`
+	Existing  string   `json:"existing"` // PUT only: "now" | "refresh"
 }
 
-func (h *Handlers) decodeTagMapping(w http.ResponseWriter, r *http.Request) (match repo.TagMatch, body tagMappingBody, ok bool) {
+func (h *Handlers) decodeTagMapping(w http.ResponseWriter, r *http.Request) (change repo.TagMappingChange, existing string, ok bool) {
+	var body tagMappingBody
 	if !decodeJSON(w, r, &body) {
-		return match, body, false
+		return change, "", false
 	}
-	match = repo.TagMatch{
-		FieldKey:  strings.ToLower(strings.TrimSpace(body.FieldKey)),
-		MatchKind: body.MatchKind,
-		Value:     strings.TrimSpace(body.Value),
+	change = repo.TagMappingChange{
+		Match: repo.TagMatch{
+			FieldKey:  strings.ToLower(strings.TrimSpace(body.FieldKey)),
+			MatchKind: body.MatchKind,
+			Value:     strings.TrimSpace(body.Value),
+		},
+		Remove: body.Remove,
 	}
-	body.TagName = strings.TrimSpace(body.TagName)
+	for _, name := range body.Add {
+		change.Add = append(change.Add, strings.TrimSpace(name))
+	}
 	switch {
-	case !match.Valid():
+	case !change.Match.Valid():
 		writeError(w, http.StatusBadRequest, "field_key, match_kind ('whole' or 'ending') and value are required")
-	case body.TagName == "":
-		writeError(w, http.StatusBadRequest, "tag_name is required")
-	case !mappableFieldKey(match.FieldKey):
+	case slices.Contains(change.Add, ""):
+		writeError(w, http.StatusBadRequest, "a tag to add needs a name")
+	case !mappableFieldKey(change.Match.FieldKey):
 		writeError(w, http.StatusUnprocessableEntity, "that field can't be mapped to a tag")
 	default:
-		return match, body, true
+		return change, body.Existing, true
 	}
-	return match, body, false
+	return change, "", false
 }
 
 // drainForMapping brings the person index up to date, waiting for a boot drain: a match
@@ -137,60 +149,122 @@ func (h *Handlers) drainForMapping(w http.ResponseWriter, r *http.Request) bool 
 	return true
 }
 
+// tagGainView is a repo.TagGain. ID is null for a tag the save would create.
+type tagGainView struct {
+	Sent         string           `json:"sent"`
+	ID           *int64           `json:"id"`
+	Name         string           `json:"name"`
+	Gain         int              `json:"gain"`
+	Already      int              `json:"already"`
+	Removed      int              `json:"removed"`
+	SavedToFiles bool             `json:"saved_to_files"`
+	NearMiss     *model.EntityRef `json:"near_miss"`
+}
+
+type tagLossView struct {
+	ID         int64  `json:"id"`
+	Name       string `json:"name"`
+	Lose       int    `json:"lose"`
+	Keep       int    `json:"keep"`
+	KeepReason string `json:"keep_reason"` // "manual" | "other" | ""
+}
+
+type outrankedView struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	Lose int    `json:"lose"`
+}
+
+func tagLossViews(losses []repo.TagLoss) []tagLossView {
+	out := make([]tagLossView, len(losses))
+	for i, l := range losses {
+		out[i] = tagLossView{ID: l.ID, Name: l.Name, Lose: l.Lose, Keep: l.Keep}
+		switch {
+		case l.Keep > 0 && l.KeepManual:
+			out[i].KeepReason = "manual"
+		case l.Keep > 0:
+			out[i].KeepReason = "other"
+		}
+	}
+	return out
+}
+
 func (h *Handlers) previewTagMapping(w http.ResponseWriter, r *http.Request) {
-	match, body, ok := h.decodeTagMapping(w, r)
+	change, _, ok := h.decodeTagMapping(w, r)
 	if !ok || !h.drainForMapping(w, r) {
 		return
 	}
-	c, err := h.repo.PreviewTagMapping(r.Context(), match, body.TagName)
-	if h.writeTagResolveError(w, "preview tag mapping", err) {
+	c, err := h.repo.PreviewTagMapping(r.Context(), change)
+	if h.writeTagMappingError(w, "preview tag mapping", err) {
 		return
 	}
+	add := make([]tagGainView, len(c.Add))
+	for i, a := range c.Add {
+		add[i] = tagGainView{
+			Sent: a.Sent, Name: a.Name, Gain: a.Gain, Already: a.Already, Removed: a.Removed,
+			SavedToFiles: a.SavedToFiles, NearMiss: a.NearMiss,
+		}
+		if a.ID != 0 {
+			add[i].ID = &a.ID
+		}
+	}
+	outranked := make([]outrankedView, len(c.Outranked))
+	for i, l := range c.Outranked {
+		outranked[i] = outrankedView{ID: l.ID, Name: l.Name, Lose: l.Lose}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"matches": c.Matches, "already": c.Already, "more_specific": c.MoreSpecific, "removed": c.Removed,
-		"to_tag": c.ToTag, "saved_to_files": c.SavedToFiles, "near_miss": c.NearMiss,
+		"matches": c.Matches, "more_specific": c.MoreSpecific, "people": c.People,
+		"add": add, "remove": tagLossViews(c.Remove), "outranked": outranked,
 	})
 }
 
 func (h *Handlers) putTagMapping(w http.ResponseWriter, r *http.Request) {
-	match, body, ok := h.decodeTagMapping(w, r)
+	change, existing, ok := h.decodeTagMapping(w, r)
 	if !ok {
 		return
 	}
-	if body.Existing != "now" && body.Existing != "refresh" {
+	if existing != "now" && existing != "refresh" {
 		writeError(w, http.StatusBadRequest, "existing must be 'now' or 'refresh'")
 		return
 	}
 	if !h.drainForMapping(w, r) {
 		return
 	}
-	m, tagged, err := h.repo.SaveTagMapping(r.Context(), match, body.TagName, body.Existing == "refresh")
-	if h.writeTagResolveError(w, "save tag mapping", err) {
+	m, c, err := h.repo.SaveTagMapping(r.Context(), change, existing == "refresh")
+	if h.writeTagMappingError(w, "save tag mapping", err) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"mapping": newTagMappingView(m, h.mappedFieldLabels(r.Context())(m.FieldKey)), "tagged_now": tagged,
+		"mapping": newTagMappingView(m, h.mappedFieldLabels(r.Context())(m.FieldKey)), "changed": c.People,
 	})
 }
 
+// writeTagMappingError is writeTagResolveError for a save of several names: a refusal says
+// which one. Reports whether it wrote a response.
+func (h *Handlers) writeTagMappingError(w http.ResponseWriter, op string, err error) bool {
+	var refused *repo.TagNameError
+	if errors.Is(err, repo.ErrMappingNeedsTag) {
+		writeError(w, http.StatusUnprocessableEntity, "a mapping needs at least one tag")
+		return true
+	}
+	if errors.As(err, &refused) {
+		if status, msg := tagRefusal(err); status != 0 {
+			writeJSON(w, status, map[string]string{"error": msg, "tag_name": refused.Name})
+			return true
+		}
+	}
+	return h.writeTagResolveError(w, op, err)
+}
+
 func (h *Handlers) previewDeleteTagMapping(w http.ResponseWriter, r *http.Request) {
-	loss, ok := h.removeTagMapping(w, r, h.repo.PreviewDeleteTagMapping)
-	if !ok {
-		return
+	if loss, ok := h.removeTagMapping(w, r, h.repo.PreviewDeleteTagMapping); ok {
+		writeJSON(w, http.StatusOK, map[string]any{"people": loss.People, "tags": tagLossViews(loss.Tags)})
 	}
-	reason := ""
-	switch {
-	case loss.Keep > 0 && loss.KeepManual:
-		reason = "manual"
-	case loss.Keep > 0:
-		reason = "other"
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"lose": loss.Lose, "keep": loss.Keep, "keep_reason": reason})
 }
 
 func (h *Handlers) deleteTagMapping(w http.ResponseWriter, r *http.Request) {
 	if loss, ok := h.removeTagMapping(w, r, h.repo.DeleteTagMapping); ok {
-		writeJSON(w, http.StatusOK, map[string]any{"lost": loss.Lose})
+		writeJSON(w, http.StatusOK, map[string]any{"lost": loss.People})
 	}
 }
 

@@ -100,7 +100,7 @@ var entityIdentityByType = map[string]entityIdentity{
 		// or removes the file to match.
 		// The people move too, once each (F97), and so does all that mappings hold (F100).
 		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}, {"person_tags", "tag_id", false},
-			{"tag_mappings", "tag_id", false}, {"person_mapped_tags", "tag_id", false}, {"person_tag_removals", "tag_id", false}},
+			{"tag_mapping_tags", "tag_id", false}, {"person_mapped_tags", "tag_id", false}, {"person_tag_removals", "tag_id", false}},
 	},
 	model.EnrichEntityFilm: {
 		table: "films", assoc: "film_videos", assocFK: "film_id",
@@ -467,7 +467,12 @@ func (r *Repo) mergeEntities(ctx context.Context, entityType string, canonicalID
 			AND tag_id IN (SELECT tag_id FROM person_tags WHERE person_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}})
 	case model.EntityTag:
 		steps = append(steps, identityStep{"keep manual tags", `UPDATE person_tags SET source = 'manual' WHERE tag_id = ?
-			AND person_id IN (SELECT person_id FROM person_tags WHERE tag_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}})
+			AND person_id IN (SELECT person_id FROM person_tags WHERE tag_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}},
+			// One mapping can give both tags. Its rows for the loser are then skipped by the
+			// move, so whoever it gives the loser must first be given the survivor.
+			identityStep{"keep given tags", `UPDATE person_mapped_tags SET given = 1 WHERE tag_id = ?1 AND EXISTS (
+				SELECT 1 FROM person_mapped_tags l WHERE l.person_id = person_mapped_tags.person_id
+				   AND l.mapping_id = person_mapped_tags.mapping_id AND l.tag_id = ?2 AND l.given = 1)`, []any{canonicalID, mergedID}})
 	}
 	// 1b. Repoint any extra id references (tags.parent_tag_id) onto the survivor.
 	for _, mv := range cfg.idMoves {

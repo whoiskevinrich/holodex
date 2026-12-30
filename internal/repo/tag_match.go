@@ -1,6 +1,7 @@
 package repo
 
 import (
+	"slices"
 	"strings"
 
 	"holodex/internal/query"
@@ -28,15 +29,26 @@ func (m TagMatch) Valid() bool {
 	return m.FieldKey != "" && (m.MatchKind == MatchWhole || m.MatchKind == MatchEnding) && normMatch(m.MatchKind, m.Value) != ""
 }
 
-// TagMapping is a stored mapping with the tag it gives.
+// TagMapping is a stored mapping with the tags it gives, by name. It has at least one.
 type TagMapping struct {
 	TagMatch
+	ID     int64
+	Tags   []MappedTag
+	Tagged int // people with at least one of Tags because of this mapping
+	norm   string
+}
+
+// MappedTag is one of the tags a mapping gives.
+type MappedTag struct {
 	ID      int64
-	TagID   int64
-	TagName string
-	Blocked bool // the deny-list has the tag
-	Tagged  int  // people with the tag because of this mapping; TagMappings only
-	norm    string
+	Name    string
+	Blocked bool // the deny-list has it
+	Tagged  int  // people with it because of the mapping
+}
+
+// has reports whether m gives a tag.
+func (m *TagMapping) has(tagID int64) bool {
+	return slices.ContainsFunc(m.Tags, func(t MappedTag) bool { return t.ID == tagID })
 }
 
 // TagMatcher finds the mappings that fit a value.
