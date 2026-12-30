@@ -4,6 +4,10 @@ status: in-progress
 profile: full
 depends-on: [HOLODEX-709]
 release_note: Click a value on a person's page to see everyone who shares it.
+approved:
+  design:
+    on: 2026-12-30
+    at: ba413af8
 ---
 
 # HOLODEX-710 · Click a person's attribute value to see everyone who shares it
@@ -35,13 +39,12 @@ Q5 to Q10 in the plan. Q8 (visitors may filter People by attribute or tag) holds
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner's sign-off on the mockup and its three choices
-2. [ ] [backend] Build it, then the frontend
-3. [ ] [testing] New cases, and the old visitor rule in section 57 of `docs/testing-strategy.md`
-4. [ ] [security] Review the code against SEC-16 to SEC-20; the design passed on paper
+1. [ ] [backend] Build it, then the frontend
+2. [ ] [testing] New cases, and the old visitor rule in section 57 of `docs/testing-strategy.md`
+3. [ ] [security] Review the code against SEC-16 to SEC-20; the design passed on paper
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate, write-spec, architecture, security-review, design-handoff
-- handoff: The design documents are written, reviewed and checked by the coordinator, and the visitor filters pass the security review on paper. They wait for the owner's sign-off; the build starts after it.
+- skills: coordinate, write-spec, architecture, security-review, design-handoff, implement
+- handoff: Crossed into build. The owner approved the design with option A for all three choices, at ba413af8; the draft PR is open. The visitor filters passed the security review on paper, and the code is reviewed again. The build starts at item 1.
