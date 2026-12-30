@@ -167,7 +167,7 @@
 					onclick={() => confirm(c.name, true)}
 					onkeydown={(e) => onOptionKey(e, i)}
 					onfocus={() => (active = i)}
-					onmouseenter={() => (active = i)}
+					onmousemove={() => (active = i)}
 					class="cursor-pointer rounded-theme border-l-2 px-3 py-2 {i === active
 						? 'border-accent bg-surface-2'
 						: 'border-transparent'}"

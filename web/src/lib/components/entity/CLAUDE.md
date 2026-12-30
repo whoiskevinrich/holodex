@@ -83,6 +83,11 @@ tabindex, so Tab reaches the results. A *text input* whose list only suggests â€
 the input, which is why the option `<li>`s carry `svelte-ignore a11y_click_events_have_key_events`.
 Don't "fix" either one into the other.
 
+In both kinds, and in any list whose highlight the keyboard acts on, a row takes the highlight on
+`onmousemove`, never `onmouseenter`. The browser also fires `mouseenter` when a row appears under a
+resting pointer, and Enter or Tab would then take that row (HOLODEX-712, HOLODEX-713). Add a new list
+to `components/restingPointer.svelte.test.ts`.
+
 ### Frame follows source aspect, never config or role name
 
 Never cover-crop an image into a frame its source can't fill. An image's aspect ratio is a
