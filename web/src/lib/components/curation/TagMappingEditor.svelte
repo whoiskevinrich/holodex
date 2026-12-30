@@ -1,14 +1,14 @@
 <script lang="ts">
-	// Maps a value on a person's page to a tag (F100, docs/design/provider-value-tags-handoff.md, "The
-	// editor"): what matches, the tag, how many people that tags, and whether to tag them now. On a
-	// match that is already mapped it changes or deletes that mapping. Same shell as
+	// Maps a value on a person's page to tags (F100, docs/design/provider-value-tags-handoff.md, "The
+	// editor"): what matches, its tags, who gains or loses each one, and whether to change them now.
+	// On a match that is already mapped it changes or deletes that mapping. Same shell as
 	// ClaimFieldEditor. The owner's Tag mappings list mounts it with one value and one option, so
 	// the match is fixed there.
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { api, ApiError } from '#lib/api.ts';
 	import { peopleCount, toMessage, usageCount } from '#lib/format.ts';
-	import { deletedLine, matchText, savedLine, type TagMappingResult } from '#lib/tagMapping.ts';
-	import type { TagMappingCounts, TagMappingLosses, TagMappingValue } from '#lib/types.ts';
+	import { deletedLine, matchText, quotedList, savedLine, type TagMappingResult } from '#lib/tagMapping.ts';
+	import type { EntityRef, Tag, TagGain, TagLoss, TagMappingCounts, TagMappingLosses, TagMappingValue } from '#lib/types.ts';
 	import TagAddInput from '../entity/TagAddInput.svelte';
 
 	let {
@@ -47,20 +47,37 @@
 	);
 	const mapping = $derived(option.mapping);
 
-	let tagName = $state<string | null>(untrack(() => mapping?.tag.name ?? null));
-	// The owner's own pick, kept for the other matches that aren't mapped yet.
-	let ownPick: string | null = null;
+	// What a save sends: the tags picked here, and the ids of the mapping's own that are taken off.
+	// A picked tag's id is null until something says that the name is an existing tag's.
+	type Pick = { id: number | null; name: string };
+	let picks = $state.raw<Pick[]>([]);
+	let off = $state.raw<number[]>([]);
+	const saved = $derived(mapping?.tags ?? []);
+	// After a save the page re-reads the mapping before this closes, so a pick can be saved already.
+	const chips = $derived<Pick[]>([
+		...saved.filter((t) => !off.includes(t.id)),
+		...picks.filter((p) => !saved.some((t) => t.name === p.name))
+	]);
+	const chipIds = $derived(new Set(chips.flatMap((c) => c.id ?? [])));
+	const changed = $derived(picks.length > 0 || off.length > 0);
+	// The picks, kept for the other matches that aren't mapped yet.
+	let ownPicks: Pick[] = [];
 	let text = $state('');
-	let tagError = $state('');
+	// The line under the input. With a `text`, it shows for as long as the input holds that.
+	let tagError = $state<{ text?: string; line: string } | null>(null);
+	const tagLine = $derived(tagError && (tagError.text ?? text) === text ? tagError.line : '');
+	let announcement = $state('');
 	let choice = $state<'now' | 'refresh'>('now');
 
-	let counts = $state<TagMappingCounts | null>(null);
+	let counts = $state.raw<TagMappingCounts | null>(null);
 	let counting = $state(false);
 	let countError = $state('');
 	let countSeq = 0; // the latest count asked for, before a save or a delete
-	let addAnyway = $state(''); // the new name whose look-alike the owner turned down
-	const lookAlike = $derived(counts && addAnyway !== tagName ? counts.near_miss : null);
-	const unchanged = $derived(!!mapping && tagName?.toLowerCase() === mapping.tag.name.toLowerCase());
+	let addAnyway = $state.raw<string[]>([]); // the new names whose look-alikes the owner turned down
+	const lookAlike = $derived(counts?.add.find((a) => a.near_miss && !addAnyway.includes(a.name)));
+	// One tag added and nothing else reads as a sentence. Any other change has a line per tag.
+	const onlyAdded = $derived(counts?.add.length === 1 && !counts.remove.length ? counts.add[0] : undefined);
+	const toFiles = $derived(counts?.add.filter((a) => a.saved_to_files).map((a) => a.name) ?? []);
 
 	let asking = $state(untrack(() => deleting));
 	let losses = $state<TagMappingLosses | null>(null);
@@ -87,7 +104,7 @@
 	}
 	const focusLost = () => !document.activeElement || document.activeElement === document.body;
 
-	// Another match: its own tag, or else what the owner picked. Not only on a click, because a
+	// Another match: its own tags, or else what the owner picked. Not only on a click, because a
 	// re-read of the person can change the match too.
 	const matchKey = $derived(optionKey(option));
 	let shownMatch = untrack(() => matchKey);
@@ -95,7 +112,8 @@
 		const moved = matchKey !== shownMatch;
 		shownMatch = matchKey;
 		untrack(() => {
-			tagName = mapping?.tag.name ?? ownPick;
+			off = [];
+			picks = mapping ? [] : ownPicks;
 			writeError = '';
 			// The delete question was about the other match.
 			if (asking && moved) void keepIt();
@@ -103,61 +121,125 @@
 		});
 	});
 
-	const match = () => ({ field_key: fieldKey, match_kind: option.match_kind, value: option.value });
+	const change = () => ({
+		field_key: fieldKey,
+		match_kind: option.match_kind,
+		value: option.value,
+		add: picks.map((p) => p.name),
+		remove: off
+	});
 
 	async function count() {
 		const seq = ++countSeq;
 		counts = null;
 		countError = '';
-		counting = !!tagName && !unchanged;
-		if (!tagName || !counting) return;
-		const name = tagName;
+		// A mapping left with no tag can't be saved, so there is nothing to count.
+		counting = changed && chips.length > 0;
+		if (!counting) return;
 		try {
-			const res = await api.previewTagMapping({ ...match(), tag_name: name });
-			if (seq === countSeq) counts = res;
+			const res = await api.previewTagMapping(change());
+			if (seq !== countSeq) return;
+			if (sameTags(res.add)) counts = res;
+			else return void count();
 		} catch (e) {
 			// An answer for an earlier match or tag says nothing about this one.
 			if (seq !== countSeq) return;
-			if (e instanceof ApiError && [400, 409, 422].includes(e.status)) await refuse(name, e);
-			else countError = toMessage(e);
-		} finally {
-			if (seq === countSeq) counting = false;
+			const refused = refusedName(e);
+			if (refused !== undefined && picks.some((p) => p.name === refused)) return void refuse(refused, e);
+			countError = toMessage(e);
 		}
+		counting = false;
 	}
 
+	// Takes the tags that the names lead to. False when one is a tag that is already here, or was
+	// taken off: the change is then another one, to be counted again.
+	function sameTags(add: TagGain[]): boolean {
+		const next: Pick[] = [];
+		let same = true;
+		for (const { id, name } of add) {
+			const own = saved.some((t) => t.id === id);
+			if (own) off = off.filter((o) => o !== id);
+			if (own || next.some((p) => (id === null ? p.name === name : p.id === id))) same = false;
+			else next.push({ id, name });
+		}
+		setPicks(next);
+		return same;
+	}
+
+	function setPicks(next: Pick[]) {
+		const gone = picks.filter((p) => !next.some((n) => n.name === p.name));
+		ownPicks = [...ownPicks.filter((p) => ![...gone, ...next].some((x) => x.name === p.name)), ...next];
+		picks = next;
+	}
+
+	const refusedName = (e: unknown) =>
+		e instanceof ApiError && typeof e.body?.tag_name === 'string' ? e.body.tag_name : undefined;
 	const refusal = (name: string, e: unknown) =>
 		e instanceof ApiError && e.status === 422 ? `“${name}” is on the deny-list.` : toMessage(e);
 
-	// The name goes back into the input, to be corrected.
-	async function refuse(name: string, e: ApiError) {
-		tagName = ownPick = null;
-		text = name;
-		tagError = refusal(name, e);
+	// The name goes back into the input, to be corrected, unless the owner is already typing the
+	// next one there. The other tags stay.
+	async function refuse(name: string, e: unknown) {
+		setPicks(picks.filter((p) => p.name !== name));
+		const line = refusal(name, e);
+		if (text.trim()) {
+			tagError = { line: line.startsWith('“') ? line : `“${name}”: ${line}` };
+		} else {
+			text = name;
+			tagError = { text, line };
+		}
+		announcement = '';
+		void count();
 		await tick();
 		input?.closeList();
 		if (focusLost()) input?.focus();
 	}
 
-	async function pick(name: string) {
-		tagName = ownPick = name;
+	// The input keeps the focus, for the next tag.
+	function pick(name: string, tag?: Pick | Tag | EntityRef) {
 		text = '';
-		tagError = writeError = '';
+		tagError = null;
+		writeError = '';
+		const id = tag?.id ?? null;
+		const same = (t: Pick) => (id !== null && t.id === id) || t.name.toLowerCase() === name.toLowerCase();
+		if (chips.some(same)) return;
+		const own = saved.find(same);
+		if (own) off = off.filter((o) => o !== own.id);
+		else setPicks([...picks, { id, name }]);
+		announcement = `Added ${name}`;
 		void count();
-		await tick();
-		focusOn('[data-unpick]');
 	}
 
-	async function unpick() {
-		tagName = ownPick = null;
+	async function takeOff(chip: Pick) {
+		const at = chips.indexOf(chip);
+		if (picks.includes(chip)) setPicks(picks.filter((p) => p !== chip));
+		else if (chip.id !== null) off = [...off, chip.id];
+		announcement = '';
+		tagError = null;
+		writeError = '';
+		void count();
+		await tick();
+		const next = root?.querySelectorAll<HTMLElement>('[data-take-off]')[at];
+		if (next) next.focus();
+		else input?.focus();
+	}
+
+	// Swaps a new name for the tag it looks like, in the same place.
+	async function useExisting({ name, near_miss: near }: TagGain) {
+		if (!near) return;
+		const own = saved.find((t) => t.id === near.id);
+		if (own) off = off.filter((o) => o !== own.id);
+		const drop = own || picks.some((p) => p.id === near.id);
+		setPicks(picks.flatMap((p) => (p.name !== name ? p : drop ? [] : { id: near.id, name: near.name })));
 		void count();
 		await tick();
 		input?.focus();
 	}
 
-	async function keepNew() {
-		addAnyway = tagName ?? '';
+	async function keepNew(name: string) {
+		addAnyway = [...addAnyway, name];
 		await tick();
-		focusOn('[data-unpick]');
+		if (focusLost()) input?.focus();
 	}
 
 	// Runs a write and hands the result on. A failure keeps everything the owner picked.
@@ -179,24 +261,39 @@
 		}
 	}
 
+	function askInput(line: string) {
+		tagError = { text, line };
+		input?.closeList();
+		input?.focus();
+	}
+
 	function save() {
 		if (busy) return;
-		if (!tagName) {
-			tagError = 'Pick a tag first.';
-			input?.closeList();
-			input?.focus();
-			return;
+		if (text.trim()) return askInput(`Press Enter to add “${text.trim()}”, or clear it.`);
+		if (!chips.length) {
+			return askInput(
+				mapping ? 'A mapping needs at least one tag. To stop tagging, delete the mapping.' : 'Pick a tag first.'
+			);
 		}
-		if (unchanged) return onclose();
+		if (!changed) return onclose();
 		if (!counts) return;
-		const name = tagName;
-		const existing = counts.to_tag ? choice : 'now';
+		const req = { ...change(), existing: counts.people ? choice : ('now' as const) };
+		const only = counts.outranked.length ? undefined : onlyAdded?.name;
 		void write(
 			async () => {
-				const res = await api.saveTagMapping({ ...match(), tag_name: name, existing });
-				return { line: savedLine(res.mapping.tag.name, existing, res.tagged_now), mapping: res.mapping };
+				const res = await api.saveTagMapping(req);
+				const line = savedLine({
+					existing: req.existing,
+					changed: res.changed,
+					onlyAdded: only,
+					tookOff: req.remove.length > 0
+				});
+				return { line, mapping: res.mapping };
 			},
-			(e) => refusal(name, e),
+			(e) => {
+				const refused = refusedName(e);
+				return refused === undefined ? toMessage(e) : refusal(refused, e);
+			},
 			'[data-save]'
 		);
 	}
@@ -232,11 +329,12 @@
 
 	function remove() {
 		if (!mapping || !losses) return;
-		const { id, tag } = mapping;
+		const { id } = mapping;
+		const names = losses.tags.map((t) => t.name);
 		void write(
 			async () => {
 				const { lost } = await api.deleteTagMapping(id);
-				return { line: deletedLine(tag.name, lost), mapping: null };
+				return { line: deletedLine(names, lost), mapping: null };
 			},
 			toMessage,
 			'[data-delete]'
@@ -251,6 +349,17 @@
 	}
 
 	const has = (n: number) => (n === 1 ? 'has' : 'have');
+	const loses = (n: number) => (n === 1 ? 'loses' : 'lose');
+	const keeps = (l: TagLoss) =>
+		l.keep
+			? ` ${l.keep} ${l.keep === 1 ? 'keeps' : 'keep'} it, ${l.keep_reason === 'manual' ? 'because you added it yourself' : 'for another reason'}.`
+			: '';
+	function gainLine(a: TagGain): string {
+		const gain = a.gain ? `${a.gain} ${a.gain === 1 ? 'gains' : 'gain'} it` : 'nobody gains it';
+		const already = a.already ? `, ${a.already} already ${has(a.already)} it` : '';
+		const removed = a.removed ? ` You removed it from ${a.removed}, so it stays off there.` : '';
+		return `“${a.name}”: ${gain}${already}.${removed}`;
+	}
 	const quietClass = 'btn-quiet text-xs';
 	const deleteClass = 'text-xs text-warn hover:underline';
 </script>
@@ -285,18 +394,16 @@
 			<p class="text-sm text-ink">Delete this mapping?</p>
 			<div aria-live="polite" class="space-y-1">
 				{#if losses}
-					<p class="text-ink wrap-anywhere">
-						{losses.lose ? peopleCount(losses.lose) : 'Nobody'}
-						{losses.lose > 1 ? 'lose' : 'loses'} “{mapping.tag.name}”.
-					</p>
-					{#if losses.keep}
-						<p class="text-muted">
-							{losses.keep}
-							{losses.keep === 1 ? 'keeps' : 'keep'} it, {losses.keep_reason === 'manual'
-								? 'because you added it yourself'
-								: 'for another reason'}.
+					{#each losses.tags as l (l.id)}
+						{@const who = l.lose ? peopleCount(l.lose) : 'nobody'}
+						<p class="text-ink wrap-anywhere">
+							{#if losses.tags.length === 1}
+								{l.lose ? who : 'Nobody'} {l.lose > 1 ? 'lose' : 'loses'} “{l.name}”.{keeps(l)}
+							{:else}
+								“{l.name}”: {who} {l.lose > 1 ? 'lose' : 'loses'} it.{keeps(l)}
+							{/if}
 						</p>
-					{/if}
+					{/each}
 				{:else if countError}
 					{@render countFailed(countLosses)}
 				{:else}
@@ -350,7 +457,7 @@
 								class="mt-0.5 accent-accent"
 							/>
 							<span class="min-w-0 wrap-anywhere"
-								>{matchText(o)}{#if o.mapping}{' '}<span class="ml-3 text-muted">→ {o.mapping.tag.name}</span>{/if}</span
+								>{matchText(o)}{#if o.mapping}{' '}<span class="ml-3 text-muted">→ {o.mapping.tags.map((t) => t.name).join(', ')}</span>{/if}</span
 							>
 						</label>
 					{/each}
@@ -358,101 +465,136 @@
 			{/if}
 
 			<div class="space-y-1">
-				<p class="text-muted">Tag</p>
-				{#if tagName}
-					<span
-						class="inline-flex items-center gap-1 rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink"
-					>
-						<span class="wrap-anywhere">{tagName}</span>
-						<button
-							type="button"
-							data-unpick
-							onclick={unpick}
-							aria-label={`Pick another tag instead of ${tagName}`}
-							class="ml-0.5 -m-0.5 rounded p-0.5 text-muted hover:text-accent focus-visible:text-accent">×</button
+				<p class="text-muted">Tags</p>
+				<div class="flex flex-wrap items-center gap-2">
+					{#each chips as c (c.name)}
+						<span
+							class="inline-flex min-w-0 items-center gap-1 rounded-full border border-rule bg-surface-2 px-2.5 py-1 text-sm text-ink"
 						>
-					</span>
-				{:else}
-					<div>
-						<TagAddInput bind:this={input} bind:value={text} exclude={new Set()} onpick={pick} {onclose} />
-					</div>
-				{/if}
-				<p aria-live="polite" class="text-warn wrap-anywhere">{tagName ? '' : tagError}</p>
+							<span class="min-w-0 wrap-anywhere">{c.name}</span>
+							<button
+								type="button"
+								data-take-off
+								onclick={() => takeOff(c)}
+								aria-label={`Take off ${c.name}`}
+								class="ml-0.5 -m-0.5 rounded p-0.5 text-muted hover:text-accent focus-visible:text-accent">×</button
+							>
+						</span>
+					{/each}
+					<TagAddInput bind:this={input} bind:value={text} exclude={chipIds} onpick={pick} {onclose} />
+				</div>
+				<p aria-live="polite" class="text-warn wrap-anywhere">{tagLine}</p>
+				<p aria-live="polite" class="sr-only">{announcement}</p>
 			</div>
 
-			<div aria-live="polite" class="space-y-1">
+			<div aria-live="polite" class="space-y-1 wrap-anywhere">
 				{#if counting}
 					<p class="text-muted">Counting…</p>
 				{:else if countError}
 					{@render countFailed(count)}
-				{:else if mapping && unchanged}
-					<p class="text-ink">
-						{peopleCount(mapping.tagged)}
-						{has(mapping.tagged)} this tag because of this mapping.
-					</p>
+				{:else if mapping && !changed}
+					{#if saved.length === 1}
+						<p class="text-ink">
+							{peopleCount(saved[0].tagged)}
+							{has(saved[0].tagged)} this tag because of this mapping.
+						</p>
+					{:else}
+						{#each saved as t (t.id)}
+							<p class="text-ink">
+								“{t.name}”: {peopleCount(t.tagged)}
+								{has(t.tagged)} it because of this mapping.
+							</p>
+						{/each}
+					{/if}
 				{:else if counts}
-					<p class="text-ink">
-						{#if counts.to_tag}
-							{peopleCount(counts.matches)}
-							{counts.matches === 1 ? 'matches' : 'match'}.
-							{#if counts.already}{counts.already} already {has(counts.already)} this tag.{/if}
-						{:else if counts.already && !counts.removed}
-							Everyone who matches already has this tag.
-						{:else}
-							Nobody else to tag.
-						{/if}
-					</p>
-					{#if counts.removed}
-						<p class="text-muted">
-							You removed this tag from {counts.removed} of them, so it stays off there.
+					{#if onlyAdded && !counts.people}
+						<p class="text-ink">
+							{onlyAdded.already && !onlyAdded.removed
+								? `Everyone who matches already has “${onlyAdded.name}”.`
+								: 'Nobody else to tag.'}
+						</p>
+					{:else}
+						<p class="text-ink">
+							{counts.matches ? peopleCount(counts.matches) : 'Nobody'}
+							{counts.matches > 1 ? 'match' : 'matches'}.
+							{#if onlyAdded?.already}{onlyAdded.already} already {has(onlyAdded.already)} this tag.{/if}
 						</p>
 					{/if}
+					{#if onlyAdded}
+						{#if onlyAdded.removed}
+							<p class="text-muted">
+								You removed this tag from {onlyAdded.removed} of them, so it stays off there.
+							</p>
+						{/if}
+					{:else}
+						{#each counts.add as a (a.name)}
+							<p class="text-ink">{gainLine(a)}</p>
+						{/each}
+						{#each counts.remove as l (l.id)}
+							<p class="text-ink">“{l.name}”: {l.lose || 'nobody'} {l.lose ? loses(l.lose) : 'loses'} it.{keeps(l)}</p>
+						{/each}
+					{/if}
+					{#each counts.outranked as l (l.id)}
+						<p class="text-ink">
+							“{l.name}”: {l.lose}
+							{loses(l.lose)} it, because a less specific mapping gave it.
+						</p>
+					{/each}
 					{#if counts.more_specific}
 						<p class="text-muted">
 							{counts.more_specific}
 							{counts.more_specific === 1
 								? 'other matches a more specific mapping and keeps'
-								: 'others match a more specific mapping and keep'} that tag.
+								: 'others match a more specific mapping and keep'} its tags.
 						</p>
 					{/if}
 				{/if}
 			</div>
 
-			{#if lookAlike}
+			{#if lookAlike?.near_miss}
+				{@const a = lookAlike}
+				{@const near = lookAlike.near_miss}
 				<div class="flex flex-wrap items-center gap-2 rounded-theme border border-rule px-3 py-2">
-					<p class="text-sm text-ink">
-						Looks a lot like <span class="font-semibold">{lookAlike.name}</span
-						>{#if lookAlike.video_count !== undefined || lookAlike.people_count !== undefined}&nbsp;({usageCount(
-								lookAlike
-							)}){/if} — use that instead?
+					<p class="text-sm text-ink wrap-anywhere">
+						{#if counts && counts.add.length > 1}“{a.name}” looks{:else}Looks{/if} a lot like <span
+							class="font-semibold">{near.name}</span
+						>{#if near.video_count !== undefined || near.people_count !== undefined}&nbsp;({usageCount(near)}){/if} — use
+						that instead?
 					</p>
-					<button type="button" onclick={() => pick(lookAlike.name)} class="btn-accent px-3 py-1.5 text-sm">
+					<button type="button" onclick={() => useExisting(a)} class="btn-accent px-3 py-1.5 text-sm">
 						Use existing
 					</button>
-					<button type="button" onclick={keepNew} class="btn-ghost px-3 py-1.5 text-sm">Add as new anyway</button>
+					<button type="button" onclick={() => keepNew(a.name)} class="btn-ghost px-3 py-1.5 text-sm"
+						>Add as new anyway</button
+					>
 				</div>
 			{/if}
 
-			{#if counts?.to_tag}
+			{#if counts?.people}
 				<fieldset aria-label="People who already match" class="min-w-0 space-y-1">
-					{#if mapping}
-						{@render radio('now', `Move the ${peopleCount(counts.to_tag)} now`)}
-						{@render radio('refresh', 'Move each one when it is next refreshed')}
+					{#if counts.remove.length || (onlyAdded && !onlyAdded.gain)}
+						{@render radio('now', 'Change them now')}
+						{@render radio('refresh', 'Change each one when it is next refreshed')}
 					{:else}
 						{@render radio(
 							'now',
-							counts.already || counts.removed
-								? `Tag the other ${counts.to_tag} now`
-								: `Tag the ${peopleCount(counts.to_tag)} now`
+							!onlyAdded
+								? 'Tag them now'
+								: onlyAdded.already || onlyAdded.removed
+									? `Tag the other ${onlyAdded.gain} now`
+									: `Tag the ${peopleCount(onlyAdded.gain)} now`
 						)}
 						{@render radio('refresh', 'Tag each one when it is next refreshed')}
 					{/if}
 				</fieldset>
 			{/if}
 
-			{#if counts?.saved_to_files}
-				<p class="text-muted">
-					This tag is saved to files. The next writeback adds it to the videos these people act in.
+			{#if toFiles.length}
+				<p class="text-muted wrap-anywhere">
+					{quotedList(toFiles)}
+					{toFiles.length === 1 ? 'is' : 'are'} saved to files. The next writeback adds {toFiles.length === 1
+						? 'it'
+						: 'them'} to the videos these people act in.
 				</p>
 			{/if}
 
@@ -466,7 +608,7 @@
 					type="button"
 					data-save
 					onclick={save}
-					disabled={!!tagName && !unchanged && !counts}
+					disabled={changed && chips.length > 0 && !counts}
 					class="rounded-theme bg-accent px-3 py-1 text-accent-ink"
 				>
 					Save mapping

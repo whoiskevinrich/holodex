@@ -43,6 +43,9 @@
    variable did not appear on `:root`. */
 @theme {
 	--container-stage: 2600px;
+	/* A pill whose text can wrap (`rounded-wrap-pill`, F100's TagMappingPill). One line looks the
+	   same as rounded-full, and the corners of several don't cut into the text. */
+	--radius-wrap-pill: 0.75rem;
 }
 
 /* The detail pages' two-zone shell (HOLODEX-331): a subject column that stops growing,
