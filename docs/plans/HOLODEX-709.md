@@ -4,6 +4,10 @@ status: in-progress
 profile: full
 depends-on: [HOLODEX-707]
 release_note: One provider value can now add several tags to a person.
+approved:
+  design:
+    on: 2026-12-30
+    at: b2b5837d
 ---
 
 # HOLODEX-709 · Map one provider value to several tags
@@ -34,12 +38,11 @@ Q1 to Q4 in the plan, and its "Later" section for what this slice must leave roo
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner's sign-off on the mockup and its two choices
-2. [ ] [testing] Add the new cases to section 66 of `docs/testing-strategy.md`
-3. [ ] [backend] Build it
+1. [ ] [testing] Add the new cases to section 66 of `docs/testing-strategy.md`
+2. [ ] [backend] Build it, then the frontend
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate, write-spec, architecture, design-handoff
-- handoff: The spec, architecture and mockups are done and checked by the coordinator. They wait for the owner's sign-off; the build starts after it.
+- skills: coordinate, write-spec, architecture, design-handoff, implement
+- handoff: Crossed into build. The owner approved the design with option A for both choices, at b2b5837d; the draft PR is open. The test-plan edit (item 1) needs the owner's OK, because auto mode blocked it. The build starts at item 2.
