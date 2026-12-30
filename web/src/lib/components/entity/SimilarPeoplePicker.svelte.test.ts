@@ -82,6 +82,34 @@ describe('SimilarPeoplePicker', () => {
 		expect(add.mock.calls.map(([p]) => p.id)).toEqual([2, 4]);
 	});
 
+	it('leaves the highlight alone when results appear under a resting pointer, until it moves', async () => {
+		const { screen, input, add } = await mount();
+		const harrietRow = screen.getByRole('option', { name: /Harriet/ });
+		const wesRow = screen.getByRole('option', { name: /Wes/ });
+		await input.fill('har');
+		await wesRow.hover();
+		await expect.element(wesRow).toHaveAttribute('aria-selected', 'true');
+
+		// The pointer stays put while the rows go and come back beneath it.
+		await input.fill('');
+		await expect.element(wesRow).not.toBeInTheDocument();
+		const entered = new Promise<string | null>((resolve) =>
+			screen.container.addEventListener('mouseover', (e) => {
+				const row = (e.target as Element).closest('[role=option]');
+				if (row) resolve(row.textContent);
+			})
+		);
+		await input.fill('har');
+		expect(await entered).toContain('Wes Hartigan');
+		await expect.element(harrietRow).toHaveAttribute('aria-selected', 'true');
+		await userEvent.keyboard('{Enter}');
+		await expect.element(screen.getByRole('button', { name: 'Remove Harriet Sloan' })).toBeInTheDocument();
+		expect(add.mock.calls.map(([p]) => p.id)).toEqual([2]);
+
+		await wesRow.hover({ position: { x: 5, y: 5 } });
+		await expect.element(wesRow).toHaveAttribute('aria-selected', 'true');
+	});
+
 	it('says when nothing matches, and offers nobody new', async () => {
 		api.search.mockResolvedValue({ people: [self, hidden] });
 		const { screen, input } = await mount();
