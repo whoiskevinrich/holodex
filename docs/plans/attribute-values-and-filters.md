@@ -11,7 +11,7 @@ both change the rows on the person page.
 |---|---|---|---|---|---|
 | 1 | Filters and Back | plan approved | feature | [HOLODEX-708](https://whoiskevinrich.atlassian.net/browse/HOLODEX-708) | done: [whoiskevinrich/holodex#678](https://github.com/whoiskevinrich/holodex/pull/678) |
 | 2 | Several tags per value | 1 merged | full | [HOLODEX-709](https://whoiskevinrich.atlassian.net/browse/HOLODEX-709) | done: [whoiskevinrich/holodex#680](https://github.com/whoiskevinrich/holodex/pull/680) |
-| 3 | Click a value, see matching people | 1 and 2 merged | full | [HOLODEX-710](https://whoiskevinrich.atlassian.net/browse/HOLODEX-710) | not started |
+| 3 | Click a value, see matching people | 1 and 2 merged | full | [HOLODEX-710](https://whoiskevinrich.atlassian.net/browse/HOLODEX-710) | in design |
 | Later | Tags from calculated values | not scheduled | | [HOLODEX-711](https://whoiskevinrich.atlassian.net/browse/HOLODEX-711) | backlog |
 
 ## How each slice runs

@@ -1,6 +1,6 @@
 # Design handoff: Tags from provider values
 
-**Status:** One tag per mapping is built. Several tags per mapping is approved by the owner (2026-12-30), not built yet
+**Status:** Built, with several tags per mapping approved by the owner (2026-12-30)
 **Jira:** [HOLODEX-707](https://whoiskevinrich.atlassian.net/browse/HOLODEX-707),
 [HOLODEX-709](https://whoiskevinrich.atlassian.net/browse/HOLODEX-709) (several tags per mapping)
 **Spec:** [provider-value-tags.md](../specs/provider-value-tags.md) (F100). It owns every rule; this doc owns
