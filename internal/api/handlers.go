@@ -1394,6 +1394,13 @@ func (h *Handlers) adminReloadConfig(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.repo.SetDeclaredProviders(h.enrich.Store().Current().Names())
+		// Again, now the new provider order is in use: a drain since the flagging above
+		// scored by the old one and cleared the flags. The first stays, since the reloads in
+		// between can fail with the new mappings already in place.
+		if err := h.repo.MarkAllCompletenessDirty(r.Context()); err != nil {
+			h.fail(w, "reload config", err)
+			return
+		}
 		// Re-sync provider brand icons to the reloaded registry (ADR-059): a newly added
 		// provider gets its icon, a removed one is pruned. Off the request path — a
 		// provider describe/fetch must not block the reload response — and best-effort.
