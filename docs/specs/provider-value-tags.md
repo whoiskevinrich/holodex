@@ -9,7 +9,7 @@
 **Feature block**: **F100**. The owner says which tag a provider's value stands for, and every person or
 video with that value gets the tag.
 
-**Design**: to be written
+**Design**: [provider-value-tags-handoff.md](../design/provider-value-tags-handoff.md)
 **Architecture**: needed. A tag on a person or video can now have more than one reason to be there (P0-4).
 
 ## Problem Statement

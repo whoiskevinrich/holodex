@@ -11,7 +11,8 @@ release_note: You can now map a provider's value to a tag, and every person or v
 The owner says which tag a value stands for, and every person or video showing that value gets the tag. Done
 when every P0 line of the spec has a test, and making a mapping then deleting it leaves all tags as they were.
 
-**Design package:** [provider-value-tags.md](../specs/provider-value-tags.md) · design handoff to be written
+**Design package:** [provider-value-tags.md](../specs/provider-value-tags.md) ·
+[provider-value-tags-handoff.md](../design/provider-value-tags-handoff.md)
 
 ## Decisions (owner, 2026-12-29)
 
@@ -19,8 +20,6 @@ The product rules are in the spec, RD1 to RD6. For the design handoff:
 
 - **Editor A**: map one value from the row where it shows on the person's or video's page, in an inline editor
   like the existing "Use as source for…" one. A table of all of an attribute's values stays P1-1.
-- Editor A's mockup existed only in chat and predates P0-10. The committed one needs the choice between the
-  whole value and its ending.
 
 ## Architecture
 
@@ -37,7 +36,7 @@ For the architecture gate:
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [ ] architecture `architecture` → `docs/architecture/**`
-- [ ] design `design-handoff` → `docs/design/**`
+- [x] design `design-handoff` → `docs/design/**` — written; the owner has not signed it off yet
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -45,12 +44,12 @@ For the architecture gate:
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Design handoff for editor A, with the mockup committed
-2. [ ] [—] Architecture: reasons for a tag, and remembered removals
+1. [ ] [—] Owner's sign-off on the design handoff and its mockup
+2. [ ] [—] Architecture: reasons for a tag, and remembered removals — `docs/architecture/entity-relationships.md`
 3. [ ] [—] Edit the F97 and F50 specs as "Changes to Other Specs" lists, with the build
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-29 · session
-- skills: handoff, code-review
-- handoff: The spec is written and the owner chose editor A. Next is the design handoff, then architecture.
+- skills: handoff, code-review, design-handoff
+- handoff: The spec and the design handoff are written, and the design waits for the owner's sign-off. Next is architecture.
