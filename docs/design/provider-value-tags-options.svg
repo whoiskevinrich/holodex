@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1224" width="960" height="1224" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
+<title>Two open choices for several tags per mapping, side by side</title>
+<desc>Choice 1: adding another tag in the editor, with the input always there or behind a button. Choice 2: the Tag mappings list, with all tags together and one count or a line and a count per tag.</desc>
+<rect width="960" height="1224" fill="#0c0a09"/>
+<text x="24" y="34" font-size="16" fill="#f3ece1">Choice 1. How the editor takes another tag</text>
+<text x="24" y="62" font-size="12" fill="#e8a33d">A · Recommended. The input stays after the tags</text>
+<text x="492" y="62" font-size="12" fill="#e8a33d">B · A button brings the input back</text>
+<rect x="24" y="74" width="444" height="214" rx="2" fill="#181310" stroke="#e8a33d"/>
+<text x="36" y="98" font-size="12" fill="#9b9082">Tag every person whose Nationality is “British”</text>
+<text x="36" y="124" font-size="12" fill="#9b9082">Tags</text>
+<rect x="36" y="134" width="74.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="47" y="153" font-size="14" fill="#f3ece1">british</text>
+<text x="92.4" y="153" font-size="14" fill="#9b9082">×</text>
+<rect x="118.4" y="132" width="200" height="32" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="130.4" y="153" font-size="14" fill="#9b9082">Add a tag</text>
+<text x="36" y="188" font-size="12" fill="#f3ece1">42 people match. 3 already have this tag.</text>
+<circle cx="42" cy="204" r="6" fill="none" stroke="#e8a33d"/>
+<circle cx="42" cy="204" r="3" fill="#e8a33d"/>
+<text x="56" y="208" font-size="12" fill="#f3ece1">Tag the other 39 now</text>
+<circle cx="42" cy="226" r="6" fill="none" stroke="#9b9082"/>
+<text x="56" y="230" font-size="12" fill="#f3ece1">Tag each one when it is next refreshed</text>
+<rect x="356.802" y="252" width="99.1984" height="24" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="368.802" y="268" font-size="12" fill="#1a1206">Save mapping</text>
+<text x="309.802" y="268" font-size="12" fill="#9b9082">Cancel</text>
+<rect x="492" y="74" width="444" height="214" rx="2" fill="#181310" stroke="#e8a33d"/>
+<text x="504" y="98" font-size="12" fill="#9b9082">Tag every person whose Nationality is “British”</text>
+<text x="504" y="124" font-size="12" fill="#9b9082">Tags</text>
+<rect x="504" y="134" width="74.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="515" y="153" font-size="14" fill="#f3ece1">british</text>
+<text x="560.4" y="153" font-size="14" fill="#9b9082">×</text>
+<rect x="586.4" y="136" width="96" height="24" rx="2" fill="none" stroke="#2a2622"/>
+<text x="595.4" y="152" font-size="12" fill="#f3ece1">+ Add another</text>
+<text x="504" y="188" font-size="12" fill="#f3ece1">42 people match. 3 already have this tag.</text>
+<circle cx="510" cy="204" r="6" fill="none" stroke="#e8a33d"/>
+<circle cx="510" cy="204" r="3" fill="#e8a33d"/>
+<text x="524" y="208" font-size="12" fill="#f3ece1">Tag the other 39 now</text>
+<circle cx="510" cy="226" r="6" fill="none" stroke="#9b9082"/>
+<text x="524" y="230" font-size="12" fill="#f3ece1">Tag each one when it is next refreshed</text>
+<rect x="824.802" y="252" width="99.1984" height="24" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="836.802" y="268" font-size="12" fill="#1a1206">Save mapping</text>
+<text x="777.802" y="268" font-size="12" fill="#9b9082">Cancel</text>
+<text x="24" y="308" font-size="12" fill="#9b9082">Type, Enter, type, Enter. Several tags are easy to discover.</text>
+<text x="24" y="325" font-size="12" fill="#9b9082">An empty input also shows when one tag is enough.</text>
+<text x="492" y="308" font-size="12" fill="#9b9082">Calmer with one tag, as today.</text>
+<text x="492" y="325" font-size="12" fill="#9b9082">One more click for each tag after the first.</text>
+<text x="24" y="372" font-size="16" fill="#f3ece1">Choice 2. How the Tag mappings list shows several tags</text>
+<text x="24" y="400" font-size="12" fill="#e8a33d">A · Recommended. All tags together, and one count: people with at least one of them</text>
+<rect x="24" y="412" width="912" height="266" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="36" y="436" font-size="12" fill="#9b9082">PEOPLE · 3</text>
+<line x1="24" y1="448" x2="936" y2="448" stroke="#2a2622"/>
+<text x="36" y="470" font-size="14" fill="#f3ece1">Nationality</text>
+<line x1="24" y1="484" x2="936" y2="484" stroke="#2a2622"/>
+<text x="36" y="512" font-size="14" fill="#f3ece1">is “British”</text>
+<text x="324" y="512" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="493" width="60.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="512" font-size="14" fill="#f3ece1">british</text>
+<rect x="414.4" y="493" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="425.4" y="512" font-size="14" fill="#f3ece1">european</text>
+<text x="720" y="511" font-size="12" fill="#9b9082">42 people</text>
+<rect x="871.702" y="494" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="511" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="494" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="511" font-size="12" fill="#f3ece1">Change</text>
+<line x1="24" y1="530" x2="936" y2="530" stroke="#2a2622"/>
+<text x="36" y="558" font-size="14" fill="#f3ece1">ends with “United Kingdom”</text>
+<text x="324" y="558" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="539" width="60.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="558" font-size="14" fill="#f3ece1">british</text>
+<rect x="414.4" y="539" width="124.8" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="425.4" y="558" font-size="14" fill="#f3ece1">english speaking</text>
+<rect x="547.2" y="539" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="558.2" y="558" font-size="14" fill="#f3ece1">european</text>
+<rect x="346" y="573" width="210.094" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="592" font-size="14" fill="#f3ece1">from the british isles or ireland</text>
+<rect x="564.094" y="573" width="90.2969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="575.094" y="592" font-size="14" fill="#f3ece1">uk resident</text>
+<text x="720" y="557" font-size="12" fill="#9b9082">61 people</text>
+<rect x="871.702" y="540" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="557" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="540" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="557" font-size="12" fill="#f3ece1">Change</text>
+<line x1="24" y1="610" x2="936" y2="610" stroke="#2a2622"/>
+<text x="36" y="638" font-size="14" fill="#f3ece1">is “Scottish”</text>
+<text x="324" y="638" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="619" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="638" font-size="14" fill="#f3ece1">european</text>
+<rect x="434.797" y="619" width="53.2" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="445.797" y="638" font-size="14" fill="#f3ece1">scots</text>
+<text x="720" y="637" font-size="12" fill="#9b9082">9 people</text>
+<text x="346" y="664" font-size="12" fill="#e2603f">“scots” is blocked: this name is on the deny-list</text>
+<rect x="871.702" y="620" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="637" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="620" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="637" font-size="12" fill="#f3ece1">Change</text>
+<text x="24" y="698" font-size="12" fill="#9b9082">One mapping reads as one row. Counts per tag are in the editor.</text>
+<text x="24" y="732" font-size="12" fill="#e8a33d">B · One line and one count per tag</text>
+<rect x="24" y="744" width="912" height="436" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="36" y="768" font-size="12" fill="#9b9082">PEOPLE · 3</text>
+<line x1="24" y1="780" x2="936" y2="780" stroke="#2a2622"/>
+<text x="36" y="802" font-size="14" fill="#f3ece1">Nationality</text>
+<line x1="24" y1="816" x2="936" y2="816" stroke="#2a2622"/>
+<text x="36" y="844" font-size="14" fill="#f3ece1">is “British”</text>
+<text x="324" y="844" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="825" width="60.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="844" font-size="14" fill="#f3ece1">british</text>
+<text x="720" y="843" font-size="12" fill="#9b9082">42 people</text>
+<rect x="346" y="859" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="878" font-size="14" fill="#f3ece1">european</text>
+<text x="720" y="877" font-size="12" fill="#9b9082">40 people</text>
+<rect x="871.702" y="826" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="843" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="826" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="843" font-size="12" fill="#f3ece1">Change</text>
+<line x1="24" y1="896" x2="936" y2="896" stroke="#2a2622"/>
+<text x="36" y="924" font-size="14" fill="#f3ece1">ends with “United Kingdom”</text>
+<text x="324" y="924" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="905" width="60.4" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="924" font-size="14" fill="#f3ece1">british</text>
+<text x="720" y="923" font-size="12" fill="#9b9082">61 people</text>
+<rect x="346" y="939" width="124.8" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="958" font-size="14" fill="#f3ece1">english speaking</text>
+<text x="720" y="957" font-size="12" fill="#9b9082">58 people</text>
+<rect x="346" y="973" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="992" font-size="14" fill="#f3ece1">european</text>
+<text x="720" y="991" font-size="12" fill="#9b9082">61 people</text>
+<rect x="346" y="1007" width="210.094" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="1026" font-size="14" fill="#f3ece1">from the british isles or ireland</text>
+<text x="720" y="1025" font-size="12" fill="#9b9082">61 people</text>
+<rect x="346" y="1041" width="90.2969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="1060" font-size="14" fill="#f3ece1">uk resident</text>
+<text x="720" y="1059" font-size="12" fill="#9b9082">61 people</text>
+<rect x="871.702" y="906" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="923" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="906" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="923" font-size="12" fill="#f3ece1">Change</text>
+<line x1="24" y1="1078" x2="936" y2="1078" stroke="#2a2622"/>
+<text x="36" y="1106" font-size="14" fill="#f3ece1">is “Scottish”</text>
+<text x="324" y="1106" font-size="14" fill="#9b9082">→</text>
+<rect x="346" y="1087" width="80.7969" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="1106" font-size="14" fill="#f3ece1">european</text>
+<text x="720" y="1105" font-size="12" fill="#9b9082">9 people</text>
+<rect x="346" y="1121" width="53.2" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="357" y="1140" font-size="14" fill="#f3ece1">scots</text>
+<text x="720" y="1139" font-size="12" fill="#9b9082">9 people</text>
+<text x="346" y="1166" font-size="12" fill="#e2603f">“scots” is blocked: this name is on the deny-list</text>
+<rect x="871.702" y="1088" width="52.2984" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="880.702" y="1105" font-size="12" fill="#f3ece1">Delete</text>
+<rect x="805.202" y="1088" width="58.5" height="26" rx="2" fill="none" stroke="#2a2622"/>
+<text x="814.202" y="1105" font-size="12" fill="#f3ece1">Change</text>
+<text x="24" y="1200" font-size="12" fill="#9b9082">Shows at a glance where counts differ. A mapping with five tags is five lines tall.</text>
+</svg>
