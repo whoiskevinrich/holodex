@@ -2,9 +2,8 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { api } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import { navSearch } from '#lib/navSearch.svelte.ts';
 	import type { Studio } from '#lib/types.ts';
-	import { settledQuery } from '#lib/pagedList.svelte.ts';
+	import { inPlaceSearch } from '#lib/inPlaceSearch.svelte.ts';
 	import { SparseList, letterAt } from '#lib/sparseList.svelte.ts';
 	import { RovingList, WindowVirtualizer, wholeListPage } from '#lib/windowVirtualizer.svelte.ts';
 	import VirtualRows from '#lib/components/shared/VirtualRows.svelte';
@@ -54,7 +53,7 @@
 
 	// NS2: `navSearch.inPlace` is only true while this route is mounted AND the box's
 	// tab matches this page's own scope (Studios); the search runs on the server (F80 EL5).
-	const search = settledQuery(() => (navSearch.inPlace ? navSearch.query : ''));
+	const search = inPlaceSearch(list, 'studios');
 	const query = $derived(search.value);
 
 	// The People list's whole-list scroll (F80 EL11, HOLODEX-601): one list as tall as the
@@ -91,7 +90,7 @@
 		restartOn: () => {
 			void sortBy;
 			void query;
-			void ownerFilters.query;
+			void ownerFilters.key;
 			if (sortBy === 'random') void shuffleSeed.value;
 		},
 		root: () => listEl

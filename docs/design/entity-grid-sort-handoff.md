@@ -48,7 +48,7 @@ No new component and no new styling. Everything is the F73 controls as browse re
 - **Owner-only sorts** (Completeness): listed in the select's "Owner" group for the owner only. A
   visitor's link carrying one falls back to the default.
 - **Title filter typed in the nav box**: the sort holds and the debounce is unchanged.
-- **← Back from a video**: the scroll snapshot is keyed by the sort, so it restores under the same
+- **← Back from a video**: the scroll snapshot is keyed by the sort and title filter, so it restores under the same
   sort and seed. A snapshot from another sort is dropped and the page opens at the top.
 - **Play all / Shuffle / Save as playlist…**: carry `sort`, and `seed` while Random is on, so the
   run and the saved query follow the on-screen order.

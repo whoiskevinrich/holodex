@@ -148,6 +148,86 @@ async function backTo(page, url, y) {
 	expect(Math.abs(at - y) <= 2, `Back restored scrollY ${at}, expected ${y}`);
 }
 
+/** The nav box's text. @param {import('playwright').Page} page */
+const boxText = (page) => page.locator('#global-search-input').inputValue();
+
+/**
+ * typeText types in the nav box and waits for the list to answer: the URL carries the text,
+ * and the request that asked for it is done.
+ *
+ * @param {import('playwright').Page} page
+ * @param {string} text
+ */
+async function typeText(page, text) {
+	const answered = page
+		.waitForResponse((r) => new URL(r.url()).searchParams.get('q') === text, { timeout: 5000 })
+		.catch(() => {});
+	await page.locator('#global-search-input').fill(text);
+	await answered;
+	await page.keyboard.press('Escape');
+	await settle(page);
+	expect(new URL(page.url()).searchParams.get('q') === text, `typing "${text}" left the URL at ${here(page)}`);
+}
+
+/**
+ * keepsItsText is spec NS7 on one list: open an entry, type something else there, come Back,
+ * reload, and open the address cold. The list keeps its own text throughout and the details
+ * page never gets it.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{path: string, text: string, y: number, row: string, detail: RegExp}} list
+ */
+async function keepsItsText(page, { path, text, y, row, detail }) {
+	await goto(page, `${base}${path}`);
+	await typeText(page, text);
+	const url = here(page);
+	await scrollTo(page, y);
+	/** @type {string[]} */
+	const leaked = [];
+	const watch = (/** @type {import('playwright').Request} */ q) => {
+		const u = new URL(q.url());
+		if (u.pathname === '/api/v1/media' && u.searchParams.get('q')) leaked.push(u.search);
+	};
+	page.on('request', watch);
+	await openVisible(page, row, detail);
+	await page.waitForTimeout(400); // past the box's typing pause
+	page.off('request', watch);
+	expect((await boxText(page)) === '', `${here(page)}, opened from ${url}, has "${await boxText(page)}" in the box`);
+	expect(leaked.length === 0, `${here(page)}, opened from ${url}, filtered its videos: ${leaked[0]}`);
+
+	await page.locator('#global-search-input').fill('zzq');
+	await page.waitForTimeout(400);
+	await backTo(page, url, y);
+	expect((await boxText(page)) === text, `Back to ${url} has "${await boxText(page)}" in the box, expected "${text}"`);
+
+	for (const [how, arrive] of /** @type {const} */ ([
+		['a reload', () => page.reload({ waitUntil: 'networkidle' })],
+		['a cold open', async () => { await goto(page, 'about:blank'); await goto(page, `${base}${url}`); }]
+	])) {
+		/** @type {(string | null)[]} */
+		const asked = [];
+		const api = `/api/v1/${path === '/' ? 'media' : path.slice(1)}`;
+		const list = (/** @type {import('playwright').Request} */ q) => {
+			const u = new URL(q.url());
+			if (u.pathname === api) asked.push(u.searchParams.get('q'));
+		};
+		page.on('request', list);
+		await arrive();
+		await settle(page);
+		page.off('request', list);
+		expect((await boxText(page)) === text, `${how} of ${url} has "${await boxText(page)}" in the box`);
+		expect(here(page) === url, `${how} of ${url} moved to ${here(page)}`);
+		expect(asked.length > 0 && asked.every((q) => q === text), `${how} of ${url} asked for ${JSON.stringify(asked)}`);
+	}
+}
+
+const TEXT_LISTS = [
+	{ path: '/people', text: 'stress b', y: 600, row: PERSON_ROW, detail: /^\/people\/\d+$/ },
+	{ path: '/studios', text: 'stress b', y: 600, row: 'main a[href^="/studios/"]', detail: /^\/studios\/\d+$/ },
+	{ path: '/tags', text: 'stress b', y: 300, row: 'main a[href^="/tags/"]', detail: /^\/tags\/\d+$/ },
+	{ path: '/', text: 'stress', y: 600, row: MEDIA_CARD, detail: /^\/media\/\d+$/ }
+];
+
 /**
  * trash deletes the open video through the real UI with the DELETE answered in the
  * browser, so the app runs its whole removal exit and the fixture is untouched.
@@ -619,6 +699,130 @@ const SCENARIOS = [
 				await goto(page, `${base}${path}#films`);
 				expect(await landed('films'), `a cold load of ${path}#films did not land on #films`);
 			} else console.log(`      (${path} has no films; #films not checked)`);
+		}
+	},
+	{
+		key: 'search-text-stays-with-its-list',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			for (const list of TEXT_LISTS) await keepsItsText(page, list);
+		}
+	},
+	{
+		// The same with Owner view off: search text is for everyone.
+		key: 'search-text-stays-with-its-list-visitor',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			await page.addInitScript(() => localStorage.setItem('holodex-owner-view', 'false'));
+			for (const list of TEXT_LISTS) await keepsItsText(page, list);
+		}
+	},
+	{
+		key: 'search-text-back-under-owner-only-sort',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			for (const list of TEXT_LISTS.filter((l) => l.path !== '/tags')) {
+				await goto(page, `${base}${list.path}?sort=enriched_asc`);
+				await typeText(page, list.text);
+				const url = here(page);
+				await scrollTo(page, 600);
+				await openVisible(page, list.row, list.detail);
+				await backTo(page, url, 600);
+				expect((await boxText(page)) === list.text, `Back to ${url} lost the text`);
+				expect((await page.locator(SORT).inputValue()) === 'enriched_asc', `Back to ${url} lost the sort`);
+			}
+		}
+	},
+	{
+		// The videos on a person's page keep their own text too, and moving on to another
+		// person's page neither carries it nor rewrites that page's address.
+		key: 'entity-page-keeps-its-own-text',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			const people = (await (await fetch(`${base}/api/v1/people?sort=count&limit=2`)).json()).items;
+			const path = `/people/${people[0].id}`;
+			const videos = await (await fetch(`${base}/api/v1/media?person=${people[0].id}&limit=1`)).json();
+			const text = videos.items[0].title.slice(0, 12).trim();
+			await goto(page, `${base}${path}`);
+			await typeText(page, text);
+			const url = here(page);
+			await page.locator(MEDIA_CARD).first().click();
+			await page.waitForURL((u) => /^\/media\/\d+$/.test(u.pathname), { timeout: 5000 });
+			await settle(page);
+			expect((await boxText(page)) === '', `the video opened from ${url} has "${await boxText(page)}" in the box`);
+			await page.goBack();
+			await page.waitForURL((u) => u.pathname === path, { timeout: 5000 });
+			await page.locator('#videos').waitFor({ timeout: 5000 }); // the video page has media cards too
+			expect(here(page) === url && (await boxText(page)) === text, `Back landed on ${here(page)} with "${await boxText(page)}"`);
+			await page.reload({ waitUntil: 'networkidle' });
+			await settle(page);
+			expect((await boxText(page)) === text, `a reload of ${url} has "${await boxText(page)}" in the box`);
+			const count = `${videos.total.toLocaleString()} videos`;
+			expect((await page.getByText(count, { exact: true }).count()) > 0, `a reload of ${url} lost the person's "${count}"`);
+
+			const other = `/people/${people[1].id}`;
+			await page.evaluate((href) => {
+				const a = document.createElement('a');
+				a.href = href;
+				document.querySelector('main')?.append(a);
+				a.click();
+			}, other);
+			await page.waitForURL((u) => u.pathname === other, { timeout: 5000 });
+			await page.locator(MEDIA_CARD).first().waitFor({ timeout: 5000 });
+			await page.waitForTimeout(400);
+			expect(here(page) === other && (await boxText(page)) === '', `the next person opened at ${here(page)} with "${await boxText(page)}"`);
+
+			await page.goBack();
+			await page.waitForURL((u) => u.pathname === path, { timeout: 5000 });
+			const counted = await page.getByText(count, { exact: true }).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+			expect(counted, `Back from ${other} to ${url} lost the person's "${count}"`);
+		}
+	},
+	{
+		// The results page's term is in its address too, so Back leaves it there to edit.
+		key: 'search-results-keep-their-term',
+		qa: '§67.3 · NS7',
+		run: async ({ page }) => {
+			await goto(page, `${base}/people`);
+			await page.locator('#global-search-input').fill('stress b');
+			await page.keyboard.press('Enter');
+			await page.waitForURL((u) => u.pathname === '/search', { timeout: 5000 });
+			await settle(page);
+			await page.locator(PERSON_ROW).first().click();
+			await page.waitForURL((u) => /^\/people\/\d+$/.test(u.pathname), { timeout: 5000 });
+			await settle(page);
+			expect((await boxText(page)) === '', `${here(page)} has "${await boxText(page)}" in the box`);
+			await page.goBack();
+			await page.waitForURL((u) => u.pathname === '/search', { timeout: 5000 });
+			await settle(page);
+			expect((await boxText(page)) === 'stress b', `Back to ${here(page)} has "${await boxText(page)}" in the box`);
+		}
+	},
+	{
+		key: 'search-text-does-not-cross-lists',
+		qa: '§67.3 · NS7 · R7',
+		run: async ({ page }) => {
+			await goto(page, `${base}/people`);
+			await typeText(page, 'stress p');
+			for (const path of ['/studios', '/tags', '/']) {
+				await clickNav(page, path, (u) => u.pathname === path);
+				await page.waitForTimeout(400);
+				expect(here(page) === path && (await boxText(page)) === '', `${path} opened at ${here(page)} with "${await boxText(page)}"`);
+				await clickNav(page, '/people', (u) => u.pathname === '/people');
+				await typeText(page, 'stress p');
+			}
+			await clickNav(page, '/people', (u) => u.pathname === '/people' && !u.search);
+			await page.waitForTimeout(400);
+			expect(here(page) === '/people' && (await boxText(page)) === '', `People's own link kept ${here(page)}`);
+
+			// "View all" for the list already open, from another tab of the panel.
+			await page.locator('#global-search-input').fill('stress p');
+			await page.getByRole('tab', { name: 'All', exact: true }).click();
+			await page.locator('a[href="/people?q=stress%20p"]').click();
+			await page.waitForTimeout(700);
+			expect((await boxText(page)) === 'stress p', `View all left "${await boxText(page)}" in the box`);
+			const { total } = await (await fetch(`${base}/api/v1/people?q=stress%20p&limit=1`)).json();
+			expect((await page.getByText(`${total.toLocaleString()} people`, { exact: true }).count()) > 0, `View all did not show the ${total} matches`);
 		}
 	},
 	{

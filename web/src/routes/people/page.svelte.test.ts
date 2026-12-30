@@ -132,7 +132,7 @@ describe('/people name search', () => {
 		const screen = await open('?expr=tag%3A12&link=linked');
 		await expect.poll(() => lastList().q).toBe('Jane (II)');
 		await screen.getByRole('button', { name: 'Clear', exact: true }).click();
-		await expect.poll(() => location.search).toBe('');
+		await expect.poll(() => location.search).toBe('?q=Jane+%28II%29');
 		expect(navSearch.query).toBe('Jane (II)');
 	});
 });

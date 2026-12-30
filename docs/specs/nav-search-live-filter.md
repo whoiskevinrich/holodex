@@ -217,7 +217,7 @@ the route; verified live against `backend-amv`.
       `navSearch.svelte.ts`'s `setQuery`/`setInPlace`).
 - [x] Given I type on `/tags`, then behavior matches today's Tags filter exactly, just
       driven by the top box.
-- [ ] Given I type on `/people`, `/studios` or `/tags`, then the address carries `?q=`, and
+- [x] Given I type on `/people`, `/studios` or `/tags`, then the address carries `?q=`, and
       opening that address shows the same filtered list with the text in the box.
 
 #### NS4 — Remove standalone duplicate inputs
@@ -295,8 +295,8 @@ The search text belongs to the page it was typed on. It never follows the reader
 
 - **Opening a details page empties the box**: Person, Media, Studio, Tag and Film. The text that
   narrowed the list never narrows the videos on the details page.
-- **Each page's text is in its own address** (`?q=`): Media, People, Studios, Tags, and the video
-  list on a Person, Studio or Tag page. On arrival the box shows that page's text, or nothing.
+- **Each page's text is in its own address** (`?q=`): Media, People, Studios, Tags, the video
+  list on a Person, Studio or Tag page, and the search results page. On arrival the box shows that page's text, or nothing.
 - **Back restores the page as it was left**: its text in the box, its filters, sort and scroll
   position. Text typed on the details page is not carried back.
 - **A reload or a shared link** restores the text the same way, for the owner and for visitors.
@@ -310,17 +310,19 @@ The search text belongs to the page it was typed on. It never follows the reader
 - Media and Film pages have no list to filter. Text typed there searches everything, and stays there.
 
 **Acceptance criteria — NS7**
-- [ ] Given I typed on `/people`, `/studios`, `/tags` or `/`, when I open an entry, then the box is
+- [x] Given I typed on `/people`, `/studios`, `/tags` or `/`, when I open an entry, then the box is
       empty and the details page shows all its videos.
-- [ ] Given I then type something else on the details page and press Back, then the list shows my
+- [x] Given I then type something else on the details page and press Back, then the list shows my
       first text, the same results and the same scroll position.
-- [ ] Given I typed on a person's, studio's or tag's page and opened a video, when I press Back,
+- [x] Given I typed on a person's, studio's or tag's page and opened a video, when I press Back,
       then that page's videos are still filtered by it.
-- [ ] Given a filtered list, when I reload or open its address in a new tab, then the text and the
+- [x] Given a filtered list, when I reload or open its address in a new tab, then the text and the
       results are the same.
-- [ ] Given the list is under an owner-only sort, then Back restores the text, the sort and the
+- [x] Given the list is under an owner-only sort, then Back restores the text, the sort and the
       scroll position.
-- [ ] Given I typed on `/people`, when I click **Studios**, then Studios opens unfiltered.
+- [x] Given I typed on `/people`, when I click **Studios**, then Studios opens unfiltered.
+- [x] Given I opened a result from `/search`, when I press Back, then the box shows the term I
+      searched for.
 
 ### Nice-to-Have (P1)
 

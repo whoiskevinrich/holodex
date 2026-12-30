@@ -51,6 +51,39 @@ beforeEach(() => {
 	parseQuery.mockReset().mockResolvedValue({ ok: true, canonical: 'tag:12', tree: { kind: 'cond', expr: 'tag:12' } });
 });
 
+// NS7 (testing-strategy §67): the box on arrival, before the page under it is drawn.
+describe('the nav box on arrival', () => {
+	const arriveAt = async (id: string, url: string) => {
+		navSearch.query = 'har';
+		route.id = id;
+		history.replaceState(null, '', url);
+		let seen = '';
+		const children = createRawSnippet(() => {
+			seen = navSearch.query;
+			return { render: () => '<p>page</p>' };
+		});
+		const screen = await render(Layout, { children });
+		return { box: screen.getByLabelText('Search everything'), seen };
+	};
+
+	it.each(['/media/[id]', '/films/[id]', '/people/[id]', '/studios/[id]', '/tags/[id]'])('is empty on %s', async (id) => {
+		const { box, seen } = await arriveAt(id, id.replace('[id]', '5'));
+		await expect.element(box).toHaveValue('');
+		expect(seen).toBe('');
+	});
+
+	it.each(['/', '/people', '/studios', '/tags', '/people/[id]', '/search'])("has %s's own text", async (id) => {
+		const { box, seen } = await arriveAt(id, `${id.replace('[id]', '5')}?q=ana`);
+		await expect.element(box).toHaveValue('ana');
+		expect(seen).toBe('ana');
+	});
+
+	it('is left alone on a page with no list', async () => {
+		const { box } = await arriveAt('/films', '/films');
+		await expect.element(box).toHaveValue('har');
+	});
+});
+
 describe('Enter in the nav box', () => {
 	it("filters the People list with the owner's tag query, keeping the filters and sort", async () => {
 		const screen = await type(TAG, { search: '?link=linked&sort=count&expr=tag%3A9' });

@@ -180,6 +180,23 @@ describe('Entity video grids', () => {
 	});
 });
 
+// NS7 (HOLODEX-708): the nav box's text is a query key like any other.
+describe('Search text in the URL', () => {
+	it.each([
+		['people', peopleSchema, 'expr=tag%3A12&link=linked&q=ana&sort=count'],
+		['studios', studiosSchema, 'has=bio&q=ana&sort=count'],
+		['tags', tagsSchema, 'q=ana&sort=count&type=categories'],
+		['entity videos', entityVideosSchema, 'q=ana&sort=title_asc']
+	])('round-trips on %s beside the other params', (_, schema, url) => {
+		const s = schema as typeof peopleSchema;
+		expect(serialize(s, parseList(s, q(url), true).state).toString()).toBe(url);
+	});
+	it('is trimmed, and left out when blank', () => {
+		expect(parseList(studiosSchema, q('q=+ana+'), false).state.query).toEqual({ q: 'ana' });
+		expect(parseList(studiosSchema, q('q=++'), false).state.query).toEqual({});
+	});
+});
+
 describe('Media query edge cases', () => {
 	it('passes mapped-facet params through a round trip (their keys load later)', () => {
 		const url = q('genre=Drama&resolution=4K&sort=title_asc');

@@ -23,6 +23,8 @@ import {
 export class ListController<S extends string, Q> {
 	state: ListState<S, Q> = $state() as ListState<S, Q>;
 	#owner: boolean;
+	/** Called on each arrival after the first, with the URL's params (inPlaceSearch). */
+	onarrive?: (params: URLSearchParams) => void;
 
 	constructor(
 		private schema: ListSchema<S, Q>,
@@ -32,7 +34,9 @@ export class ListController<S extends string, Q> {
 		this.#owner = owner;
 		this.#arrive(new URLSearchParams(location.search));
 		afterNavigate(({ to }) => {
-			if (to?.url.pathname === path) this.#arrive(to.url.searchParams);
+			if (to?.url.pathname !== path) return;
+			this.#arrive(to.url.searchParams);
+			this.onarrive?.(to.url.searchParams);
 		});
 	}
 
@@ -45,10 +49,18 @@ export class ListController<S extends string, Q> {
 	 */
 	listen(): () => void {
 		const onpop = () => {
-			if (location.pathname === this.path) this.#arrive(new URLSearchParams(location.search));
+			if (!this.current) return;
+			const params = new URLSearchParams(location.search);
+			this.#arrive(params);
+			this.onarrive?.(params);
 		};
 		window.addEventListener('popstate', onpop);
 		return () => window.removeEventListener('popstate', onpop);
+	}
+
+	/** Whether this list's page is the one in the address bar. */
+	get current(): boolean {
+		return location.pathname === this.path;
 	}
 
 	/** The canonical view key for ADR-032 snapshots (D5). */

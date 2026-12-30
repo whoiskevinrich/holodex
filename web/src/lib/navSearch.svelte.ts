@@ -3,6 +3,7 @@
 // SearchResultsPanel instance. A singleton — there is exactly one nav search box.
 import { tick } from 'svelte';
 import { api } from './api';
+import { lastNavigation } from './lastNavigation';
 import { isQueryMode } from './query';
 import { toMessage } from './format';
 import type { SearchResponse } from './types';
@@ -50,6 +51,14 @@ export function pageScopeFor(routeId: string | null): SearchTab | null {
 	}
 }
 
+// ownsSearchText: the pages whose text is theirs alone (NS7, HOLODEX-708), so arriving on one
+// replaces whatever the box held. Every page with a scope, the search results, and the two
+// details pages that have no list to filter; elsewhere (the owner pages) the box is left as it is.
+const TEXT_WITHOUT_SCOPE = ['/search', '/media/[id]', '/films/[id]'];
+export function ownsSearchText(routeId: string | null): boolean {
+	return pageScopeFor(routeId) !== null || TEXT_WITHOUT_SCOPE.includes(routeId ?? '');
+}
+
 class NavSearch {
 	query = $state('');
 	activeTab = $state<SearchTab>('all');
@@ -95,6 +104,20 @@ class NavSearch {
 			clearTimeout(this.timer);
 			this.run(this.query.trim());
 		}
+	}
+
+	// Arriving on a page that owns its text (NS7): the box takes the text from that page's URL,
+	// or empties, on the page's own tab, so the list is filtered from its first read. A query
+	// run with Enter arrives by goto with its ?expr=, and keeps its text.
+	arrive(scope: SearchTab | null, params: URLSearchParams) {
+		const ranQuery = lastNavigation.type === 'goto' && params.has('expr') && isQueryMode(this.query);
+		const text = ranQuery ? this.query : (params.get('q') ?? '');
+		// Enter opened the results of the text already in the box: its preview still stands.
+		if (!scope && text && text === this.query.trim()) return;
+		this.clear();
+		this.inPlace = scope !== null;
+		if (scope) this.activeTab = scope;
+		this.setQuery(text);
 	}
 
 	// Cancels any pending debounce/in-flight fetch and clears whatever it would have

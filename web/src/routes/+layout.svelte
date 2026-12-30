@@ -1,11 +1,12 @@
 <script lang="ts">
 	import '../app.css';
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { goto, afterNavigate, onNavigate } from '$app/navigation';
 	import { ownerView } from '#lib/ownerView.svelte.ts';
 	import { activity } from '#lib/activity.svelte.ts';
 	import { searchHistory } from '#lib/searchHistory.svelte.ts';
-	import { navSearch, pageScopeFor } from '#lib/navSearch.svelte.ts';
+	import { navSearch, ownsSearchText, pageScopeFor } from '#lib/navSearch.svelte.ts';
 	import { dismissable } from '#lib/actions/dismissable.ts';
 	import ActivityIndicator from '#lib/components/activity/ActivityIndicator.svelte';
 	import SearchResultsPanel from '#lib/components/entity/SearchResultsPanel.svelte';
@@ -103,11 +104,17 @@
 		navSearch.setInPlace(inPlaceActive);
 	});
 
-	// Landing on a page with its own scope pre-selects the matching tab (NS2's
-	// "default tab on load"). Pages without a scope leave the tab exactly as the
-	// owner last set it.
-	$effect(() => {
-		if (pageScope) navSearch.activeTab = pageScope;
+	// Landing on a page gives the box that page's own text and tab (NS7, and NS2's "default
+	// tab on load"). Pages without either leave both as they were. A pre-effect, so it runs
+	// before the new page mounts and reads the box, and after the old one is gone. Same-page
+	// arrivals are the list's own (inPlaceSearch). The address bar, not `page.url`: Back to a
+	// filtered list has the URL it first loaded with in `page.url`.
+	const pathname = $derived(page.url.pathname);
+	$effect.pre(() => {
+		void pathname;
+		untrack(() => {
+			if (ownsSearchText(page.route.id)) navSearch.arrive(pageScope, new URLSearchParams(location.search));
+		});
 	});
 
 	// Load persisted UI state on mount.

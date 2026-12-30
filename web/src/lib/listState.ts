@@ -154,6 +154,17 @@ export const FILM_SORTS: readonly SortOption<FilmSort>[] = [
 	{ value: 'random', label: 'Random' }
 ];
 
+// The nav box's search text, ?q= (spec NS7): the same on every list that filters in place.
+export type SearchText = { q?: string };
+const parseText = (p: URLSearchParams): SearchText => {
+	const q = p.get('q')?.trim();
+	return q ? { q } : {};
+};
+function withText(p: URLSearchParams, { q }: SearchText): URLSearchParams {
+	if (q) p.set('q', q);
+	return p;
+}
+
 type NoQuery = Record<string, never>;
 const noQuery = {
 	parseQuery: (): NoQuery => ({}),
@@ -162,36 +173,38 @@ const noQuery = {
 
 // People and Studios carry the owner's F90 filters (?link=&has=&missing=); a visitor's
 // page sends none of them (the server 401s them).
-const entityFilters = { parseQuery: parseEntityFilters, toParams: entityFiltersToParams };
-/** People's query: the filters plus the owner's tag query (F87 P0-16), ?expr=. */
-export type PeopleQuery = EntityFilterQuery & { expr?: string };
+export type StudiosQuery = EntityFilterQuery & SearchText;
+/** People's query: the filters, the text and the owner's tag query (F87 P0-16), ?expr=. */
+export type PeopleQuery = StudiosQuery & { expr?: string };
 export const peopleSchema: ListSchema<EntitySort, PeopleQuery> = {
 	page: 'people',
 	sorts: ENTITY_SORTS,
 	defaultSort: 'name',
 	parseQuery: (p) => {
 		const expr = p.get('expr');
-		return { ...parseEntityFilters(p), ...(expr ? { expr } : {}) };
+		return { ...parseEntityFilters(p), ...parseText(p), ...(expr ? { expr } : {}) };
 	},
 	toParams: (q) => {
-		const p = entityFiltersToParams(q);
+		const p = withText(entityFiltersToParams(q), q);
 		if (q.expr) p.set('expr', q.expr);
 		return p;
 	}
 };
-export const studiosSchema: ListSchema<EntitySort, EntityFilterQuery> = {
+export const studiosSchema: ListSchema<EntitySort, StudiosQuery> = {
 	page: 'studios',
 	sorts: ENTITY_SORTS,
 	defaultSort: 'name',
-	...entityFilters
+	parseQuery: (p) => ({ ...parseEntityFilters(p), ...parseText(p) }),
+	toParams: (q) => withText(entityFiltersToParams(q), q)
 };
 // The person, tag and studio video grids (HOLODEX-38, spec SP6): the media sorts, one
 // preference shared by all three entity kinds. The facet is the route's, not the URL's.
-export const entityVideosSchema: ListSchema<SortOrder, NoQuery> = {
+export const entityVideosSchema: ListSchema<SortOrder, SearchText> = {
 	page: 'entity-videos',
 	sorts: MEDIA_SORTS,
 	defaultSort: DEFAULT_SORT,
-	...noQuery
+	parseQuery: parseText,
+	toParams: (q) => withText(new URLSearchParams(), q)
 };
 export const filmsSchema: ListSchema<FilmSort, NoQuery> = {
 	page: 'films',
@@ -201,15 +214,15 @@ export const filmsSchema: ListSchema<FilmSort, NoQuery> = {
 };
 
 const TAG_TYPES: readonly TagType[] = ['all', 'tags', 'categories'];
-export const tagsSchema: ListSchema<PeopleTagSort, { type: TagType }> = {
+export const tagsSchema: ListSchema<PeopleTagSort, SearchText & { type: TagType }> = {
 	page: 'tags',
 	sorts: TAG_SORTS,
 	defaultSort: 'name',
 	parseQuery: (p) => {
 		const t = p.get('type');
-		return { type: TAG_TYPES.includes(t as TagType) ? (t as TagType) : 'all' };
+		return { type: TAG_TYPES.includes(t as TagType) ? (t as TagType) : 'all', ...parseText(p) };
 	},
-	toParams: (q) => new URLSearchParams(q.type === 'all' ? '' : { type: q.type })
+	toParams: (q) => withText(new URLSearchParams(q.type === 'all' ? '' : { type: q.type }), q)
 };
 
 // Media's query is its existing filter codec (filters.ts) minus the sort, which this
