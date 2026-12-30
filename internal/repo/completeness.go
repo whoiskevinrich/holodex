@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"holodex/internal/model"
@@ -65,6 +66,16 @@ func (r *Repo) DirtyCompleteness(ctx context.Context) (map[string][]int64, error
 	return out, rows.Err()
 }
 
+// PeopleDirty reports whether any person awaits a recompute, so person_resolved_values may
+// hold a value their page no longer shows.
+func (r *Repo) PeopleDirty(ctx context.Context) (dirty bool, err error) {
+	if err := r.db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM completeness_dirty WHERE entity_type = ?)`,
+		model.EnrichEntityPerson).Scan(&dirty); err != nil {
+		return true, fmt.Errorf("people dirty: %w", err)
+	}
+	return dirty, nil
+}
+
 // DrainCompleteness runs one drain of the dirty set (ADR-099 D4). It snapshots the
 // dirty (entity_type, ids), then works through them in chunks, so the "everything is
 // dirty" case (boot, reload, a tag delete) never binds more ids into one IN (...)
@@ -85,12 +96,17 @@ func (r *Repo) DirtyCompleteness(ctx context.Context) (map[string][]int64, error
 //
 // An empty set returns before taking writeMu, so a read that drains first (a visitor's
 // included, F89) waits on no writer when there's nothing to do.
-func (r *Repo) DrainCompleteness(ctx context.Context, compute func(entityType string, ids []int64) ([]CompletenessRow, error)) error {
+//
+// only names the entity types to drain; none means every type.
+func (r *Repo) DrainCompleteness(ctx context.Context, compute func(entityType string, ids []int64) ([]CompletenessRow, error), only ...string) error {
 	dirty, err := r.DirtyCompleteness(ctx)
 	if err != nil {
 		return err
 	}
 	for entityType, ids := range dirty {
+		if len(only) > 0 && !slices.Contains(only, entityType) {
+			continue
+		}
 		for len(ids) > 0 {
 			n := min(len(ids), drainChunk)
 			if err := r.drainBatch(ctx, entityType, ids[:n], compute); err != nil {

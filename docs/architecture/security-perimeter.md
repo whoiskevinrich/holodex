@@ -267,11 +267,8 @@ through the same parser and the same checks.
   `401` as `missing_facet`. Saving a public smart playlist whose `expr` holds an owner-only condition
   is refused, as for today's owner-only keys.
 - **A person's Tags are open to visitors inside `person:( … )`**, because the person's page shows them.
-  The same conditions as `GET /people?expr=` are owner-only: that handler refuses the key for a visitor
-  before parsing, with the [SEC-13](#field-and-link-filters-has-the-enriched-sort-and-the-people-and-studios-filters-are-owner-only)
-  check and its `401`. It accepts only `tag` conditions, under the caps above.
-  `/query/parse?list=people` marks every condition owner-only, so a visitor gets a syntax error or the
-  `401`, never a looked-up name.
+  The same conditions as `GET /people?expr=` are open too, under
+  [SEC-18](#people-filters-a-visitor-may-use-an-attribute-value-and-a-tag-query).
 - **Name resolution answers alike for every reader.** No Tag, person or studio is hidden from
   visitors, so unknown and ambiguous names report the same way to both. Any future per-entity
   visibility must make a hidden name resolve as unknown for a visitor.
@@ -429,3 +426,53 @@ can already see. It would tell a visitor which fields the owner has left empty, 
 one rule into a per-field one.
 
 Decided in [`a2cc306f`](https://github.com/whoiskevinrich/holodex/commit/a2cc306f) (HOLODEX-626).
+
+## People filters a visitor may use: an attribute value and a tag query
+
+F101 opens two `GET /people` filters to visitors: the clicked value (`attr` and `value`) and the tag query (`expr`).
+People's pages already show visitors every value and tag these can match, so each filter answers only what reading
+every page would. The spec cites these rules by number.
+
+- **SEC-16 — The key and the value each pass one fixed test, the same for every caller.**
+  - The key is trimmed and lower-cased first. It must be one a tag mapping may use (`mappableFieldKey`) and not one
+    `HiddenFromVisitors` names. That excludes the name, `_` keys, bio, dates, website, computed fields and every key
+    registered for another entity.
+  - The value must not be blank, a link or a full date (`linkOrDate`), or over 1,000 bytes.
+  - The tests read the request and the code's own field registry, never the library, the mapping file, promotions or
+    provider declarations. So a refusal says nothing about this library. It is a `400` with one message.
+  - A key that passes but that nobody has is an empty list, the same as a value nobody has.
+  - A provider's own long-text key passes, since only the registry is read. If the owner promoted it, a typed address can
+    match its text, which people's pages show in full.
+  - A field added later that visitors can't see must be added to `HiddenFromVisitors`. If hiding ever becomes the
+    owner's choice, that field must answer visitors with the empty list, because a refusal would then reveal the choice.
+- **SEC-17 — It matches winning values only** (SEC-8), of people the list would show that visitor anyway.
+  - It reads `person_resolved_values`, never `entity_enrichment`. A value that lost, was suppressed or was replaced has
+    no row once its person is drained.
+  - It never reads rows that may be out of date: while any person is still dirty after the request's own drain, the
+    request is a `503`. The body is the same whoever is dirty and whatever was asked.
+  - The list's own join on active, untrashed videos applies to the rows, the total and the letter offsets alike.
+- **SEC-18 — The tag query is open to visitors as `person:( … )` already is.** It takes `tag` conditions only, under
+  the same caps, through the one parse, owner check and canonicalisation. `/query/parse?list=people` no longer marks
+  them owner-only. Tag names resolve alike for every reader, as they do for `/media?expr=`.
+- **SEC-19 — The label is one a person's page shows.** An unpromoted key's label can come from a provider's
+  declaration, which visitors have no other way to read. So the response takes it from the resolved row of one person
+  who matches the value and passes the same active-video join: the lowest id, so that it doesn't change. `q` and the other
+  filters don't count here, or the chip's name would change as they do. With no such person there is no label, and the
+  client writes the key as words. The label is never looked up from the promotions or declarations directly.
+- **SEC-20 — Owner-only inputs still refuse the whole request.** SEC-13's check runs first and is unchanged: `link`,
+  `has`, `missing`, `missing_facet` and the enriched sorts are a `401` for a visitor, whatever else the request holds.
+  Nothing is dropped to make the rest run, in the server or in the People page: when a visitor's URL holds `link`, `has`
+  or `missing`, the page shows the refusal and asks for no list. An owner-only sort narrows nothing, so the page falls
+  back to the visitor's own sort before it asks. SEC-15 holds: a visitor's rows gain no key.
+- **Cost.** The attribute clause is one lookup by an index, and the label is one more and a single person's resolve. The
+  key and value are bound parameters. The tag query's caps bound it as they do on `/media`, over a smaller table. The drain covers
+  every dirty person, which after a promotion or a provider change can be all of them. A visitor's `person:( … )` query
+  can already set off that much and more, and a repeat finds nothing to do.
+
+**Rejected:** a `401` for a refused attribute key. It would say that the field exists and belongs to the owner.
+**Rejected:** checking the key against the fields this library has. The answer would then tell visitors which ones.
+**Rejected:** dropping owner-only filters from a visitor's request, for SEC-13's reason.
+**Rejected:** serving stored rows when the drain can't finish, as `person:( … )` does. A person could be found by a value
+the owner had just removed, for as long as the drain kept failing.
+
+Decided in: pending squash (HOLODEX-710).

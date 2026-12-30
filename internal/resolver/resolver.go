@@ -132,6 +132,10 @@ type ResolvedField struct {
 	// Removed lists a merge field's removed values, on the owner's detail read only
 	// (Options.ListRemoved, F30.3g). nil for every visitor read.
 	Removed []RemovedValue `json:"removed,omitempty"`
+
+	// Filterable lists the values the People list can be filtered by (F101), on a person's
+	// detail read only, for every reader. The API stamps it; the resolver never sets it.
+	Filterable []string `json:"filterable,omitempty"`
 }
 
 // RemovedValue is one value the owner removed from a merge field (F30.3g). NotSent

@@ -394,10 +394,13 @@ export interface EntityListOpts {
 	link?: 'linked' | 'unlinked';
 	has?: readonly string[];
 	missing?: readonly string[];
-	// People's owner-only tag query (F87 P0-16).
+	// People's tag query (F87 P0-16), and one value of one attribute (F101); both are open to
+	// visitors. The pair goes as the URL holds it, and the server refuses a half or repeated one.
 	expr?: string;
+	attr?: readonly string[];
+	value?: readonly string[];
 }
-export type EntityListPage<T> = QueuePage<T> & { letters?: Record<string, number> };
+export type EntityListPage<T> = QueuePage<T> & { letters?: Record<string, number>; attr_label?: string };
 
 function entityListQuery(o: EntityListOpts): string {
 	return queueQuery({
@@ -410,7 +413,9 @@ function entityListQuery(o: EntityListOpts): string {
 		link: o.link,
 		has: o.has,
 		missing: o.missing,
-		expr: o.expr
+		expr: o.expr,
+		attr: o.attr,
+		value: o.value
 	});
 }
 

@@ -9,6 +9,7 @@
 	// person page. Faces live in the page's dedicated People section, so the chip stays
 	// text-only here to avoid showing the same cast twice in two treatments.
 	import type { ResolvedValue } from '#lib/types.ts';
+	import { valueLinkName, valueLinkTitle } from '#lib/valueLinks.ts';
 	import { providers } from '#lib/providers.svelte.ts';
 	import ProviderIcon from '../enrichment/ProviderIcon.svelte';
 
@@ -18,6 +19,8 @@
 		showRemove = true,
 		showWriteToggle = true,
 		person,
+		href,
+		fieldLabel = '',
 		mark = '',
 		radio,
 		removed,
@@ -32,6 +35,10 @@
 		// no file, so `nowrite` has no referent on person merge fields).
 		showWriteToggle?: boolean;
 		person?: { id: number; headshot_version?: number };
+		// The value's address (F101), on a plain chip: the whole chip is the link without the
+		// owner's controls, and only its text beside them. `fieldLabel` names the attribute in it.
+		href?: string;
+		fieldLabel?: string;
 		// The provider whose 12px icon this chip carries (HOLODEX-144, chip-row-provenance-handoff.md).
 		// CurationFieldRow decides it for the whole row: set only in a mixed row, and only on a
 		// provider value. Plain branch only — the radio chips keep their ·source text.
@@ -103,7 +110,17 @@
 	// Hit-area padding keeps the tap target ~20px while the glyph stays 12px; the
 	// negative margin absorbs the padding so chip layout doesn't shift.
 	const ctrl = 'rounded p-1 -m-0.5 text-muted hover:text-accent focus-visible:text-accent';
+	const focusRing = 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent';
 </script>
+
+{#snippet sourceMark()}
+	{#if mark}
+		<!-- Decorative: the chip's aria-label already names the source. -->
+		<span class="inline-flex shrink-0" title={`from ${item.sources.join(' and ')}`}>
+			<ProviderIcon name={mark} iconUrl={providers.iconUrl(mark)} size={12} decorative />
+		</span>
+	{/if}
+{/snippet}
 
 {#if removed}
 	<!-- Removed chip (F30.3g): dashed = not in effect, a status — not an add affordance. Restore
@@ -161,6 +178,16 @@
 		aria-label="Edit value"
 		class="inline-block w-32 rounded-theme border border-rule bg-bg px-2 py-0.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
 	/>
+{:else if href && !isOwner}
+	<a
+		{href}
+		title={valueLinkTitle(item.value, fieldLabel)}
+		aria-label={`${valueLinkName(item.value, fieldLabel)}${mark ? `, from ${provenance}` : ''}`}
+		class="curation-chip group inline-flex min-h-6.5 items-center gap-1 rounded-full border border-rule bg-surface-2 px-2 py-0.5 text-xs text-ink hover:text-accent focus-visible:text-accent {focusRing}"
+	>
+		<span class="underline decoration-muted underline-offset-2 group-hover:decoration-accent group-focus-visible:decoration-accent">{item.value}</span>
+		{@render sourceMark()}
+	</a>
 {:else}
 	<span
 		class="curation-chip inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs {item.no_write
@@ -170,15 +197,19 @@
 	>
 		{#if person}
 			<a href={`/people/${person.id}`} class="hover:text-accent focus-visible:text-accent">{item.value}</a>
+		{:else if href}
+			<!-- The padding is a taller target; the margin keeps the chip's height. -->
+			<a
+				{href}
+				title={valueLinkTitle(item.value, fieldLabel)}
+				aria-label={valueLinkName(item.value, fieldLabel)}
+				class="-my-1 rounded-theme py-1 underline decoration-muted underline-offset-2 hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent {focusRing}"
+				>{item.value}</a
+			>
 		{:else}
 			<span>{item.value}</span>
 		{/if}
-		{#if mark}
-			<!-- Decorative: the chip's aria-label already names the source. -->
-			<span class="inline-flex shrink-0" title={`from ${item.sources.join(' and ')}`}>
-				<ProviderIcon name={mark} iconUrl={providers.iconUrl(mark)} size={12} decorative />
-			</span>
-		{/if}
+		{@render sourceMark()}
 
 		{#if isOwner}
 			<!-- Controls reveal on hover/focus (.curation-actions in app.css) to reduce

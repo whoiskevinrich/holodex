@@ -312,6 +312,17 @@ describe('S1–S3 sort lists', () => {
 });
 
 // §57 W2 (F87 P0-16): the People list's tag query is in the URL beside its filters and sort.
+describe("People's clicked value (F101)", () => {
+	const round = (s: string) => serialize(peopleSchema, parseList(peopleSchema, new URLSearchParams(s), false).state).toString();
+	it('is part of the canonical URL and the key Back restores by', () => {
+		expect(round('value=British&attr=nationality&link=linked')).toBe('attr=nationality&link=linked&value=British');
+		expect(parseList(peopleSchema, new URLSearchParams('attr=a&value=x, y&q=har'), false).state.query).toEqual({ attr: ['a'], value: ['x, y'], q: 'har' });
+	});
+	it.each(['attr=nationality', 'value=British', 'attr=&value=', 'attr=a&attr=b&value=x'])('keeps %s as it is, for the server to refuse', (s) => {
+		expect(round(s)).toBe(s);
+	});
+});
+
 describe('People tag query', () => {
 	it('round-trips ?expr= with the filters and sort, and keys the saved scroll by it', () => {
 		const { state } = parseList(peopleSchema, q('expr=tag%3A12+-tag%3A3&link=linked&sort=count'), true);

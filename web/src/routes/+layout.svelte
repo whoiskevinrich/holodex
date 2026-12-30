@@ -94,11 +94,9 @@
 	// handoff's Part A) instead of the full results body.
 	const pageScope = $derived(pageScopeFor(page.route.id));
 	const inPlaceActive = $derived(pageScope !== null && navSearch.activeTab === pageScope);
-	// The owner's tag query on the People page filters that list; every other query, and all
-	// of a visitor's, searches videos (F87 P0-16).
-	const peopleQuery = $derived(
-		inPlaceActive && pageScope === 'people' && activity.effectiveOwner && isTagQuery(navSearch.query)
-	);
+	// A tag query on the People page filters that list; every other query searches videos
+	// (F87 P0-16).
+	const peopleQuery = $derived(inPlaceActive && pageScope === 'people' && isTagQuery(navSearch.query));
 
 	$effect(() => {
 		navSearch.setInPlace(inPlaceActive);

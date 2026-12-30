@@ -31,6 +31,8 @@ export class WindowVirtualizer {
 	lanes = $state(1);
 	/** The list's top in page coordinates (the core's scrollMargin). */
 	margin = 0;
+	/** Reads the list's place on the page again; set while a list is drawn (windowList). */
+	remeasure: () => void = () => {};
 
 	#v: Virtualizer<Window, Element>;
 	#opts: Options;
@@ -302,6 +304,10 @@ export function windowList<T>(o: {
 	// Untracked: mounting reads the pitch and row count, and re-mounting on each change would
 	// drop the core's observers and its scrolling flag mid-drag.
 	$effect(() => untrack(() => virt.mount()));
+	$effect(() => {
+		virt.remeasure = measure;
+		return () => (virt.remeasure = () => {});
+	});
 
 	// Re-read whenever the drawn rows, the lanes, the total or the focus change.
 	$effect(() => {
@@ -389,6 +395,9 @@ export function wholeListPage<T>(o: {
 	beforeNavigate(() => {
 		// A list that never laid out (a failed or empty read) has no position to restore.
 		if (virt.rowCount === 0) return listScroll.save(o.id, { key: o.key(), scrollY: window.scrollY });
+		// Something above the list may have opened or closed since it was last measured (a
+		// person's Details), and Back would land off by its height.
+		virt.remeasure();
 		const anchor = virt.firstVisible * virt.lanes;
 		listScroll.save(o.id, {
 			key: o.key(),

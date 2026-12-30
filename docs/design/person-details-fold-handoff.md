@@ -24,7 +24,7 @@ load. The owner's ask: "the Details section should be collapsible and collapsed 
 | D2 | **Only the field list folds.** The Enrich provider chips stay in the header. | You can enrich without opening the card. The media fold does the same with Refresh/Extract. |
 | D3 | **Closed for the visitor as well as the owner.** | The owner chose this explicitly on 2026-10-04, knowing it departs from the media Metadata fold, which stays open for visitors with no chevron. The values stay visible, one click away. |
 | D4 | **The `· N fields` count is always shown.** N counts compact, merge, extra long-text and auto-registered rows. | The count is what keeps a closed fold honest, as the score does for Completeness. |
-| D5 | **Not persisted.** It closes on every load, and also when the route component is reused for another person. | Nobody asked for persistence. A per-browser memory would be state that can't be tested here. |
+| D5 | **Not persisted, except for Back and reload after clicking a value** ([F101](clickable-attribute-values-handoff.md), D5). It closes on every other load, and also when the route component is reused for another person. | Nobody asked for persistence. A per-browser memory would be state that can't be tested here. |
 | D6 | **A `#field-<canonical>` deep link opens the fold**, but only when the target row is inside it. | Same hazard as HOLODEX-398: the row exists but is clipped and `inert`. `#field-photo-upload` and `#enrich-providers` live outside the fold and are left alone. |
 
 ## Mechanics

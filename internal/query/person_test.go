@@ -251,7 +251,7 @@ func (s suggestSpy) Suggest(_ context.Context, kind, _ string, _ int) ([]string,
 }
 
 // P0-16 (testing-strategy §57 P1): the People list's query is the inside of a bracket, `tag`
-// alone, and every condition is the owner's.
+// alone, open to visitors (F101).
 func TestParsePeople(t *testing.T) {
 	for _, src := range []string{`tag:12`, `tag:12 -tag:"a b"`, `tag:com* OR tag:12`, `-(tag:1 OR (tag:2 tag:3))`} {
 		q, err := ParsePeople(src)
@@ -270,8 +270,8 @@ func TestParsePeople(t *testing.T) {
 				t.Errorf("%s: %s isn't on the person", src, c.Value)
 			}
 		}
-		if q.CheckOwner(true) != nil || !isCode(q.CheckOwner(false), CodeOwnerOnly) {
-			t.Errorf("%s: want the owner let in and a visitor refused", src)
+		if q.CheckOwner(true) != nil || q.CheckOwner(false) != nil {
+			t.Errorf("%s: want the owner and a visitor let in", src)
 		}
 	}
 	for _, src := range []string{`name:x`, `tag:a age:<30`, `comedian`, `"tag:a"`, `person:(tag:a)`, `tag:a OR -matched:any`} {

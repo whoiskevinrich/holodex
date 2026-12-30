@@ -26,6 +26,7 @@
 	import { EntityFilters } from '#lib/entityFilters.svelte.ts';
 	import { parsedExpr } from '#lib/parsedExpr.svelte.ts';
 	import { hasFieldCondition, printNames } from '#lib/query.ts';
+	import { keyAsWords } from '#lib/valueLinks.ts';
 	import DuplicatesBanner from '#lib/components/duplicates/DuplicatesBanner.svelte';
 	import SweepStatusLine from '#lib/components/activity/SweepStatusLine.svelte';
 	import { shuffleSeed } from '#lib/sortPreference.svelte.ts';
@@ -59,18 +60,31 @@
 	const search = inPlaceSearch(list, 'people', { isText: (t) => !hasFieldCondition(t) });
 	const query = $derived(search.value);
 
-	// The owner's tag query (F87 P0-16), ?expr=: its chips come from the server's parse. It is
-	// sent whoever is looking, so the server refuses a visitor's link; a refused query shows
-	// its notice in place of the list, never the list without it.
+	// The tag query (F87 P0-16), ?expr=: its chips come from the server's parse. A refused query
+	// shows its notice in place of the list, never the list without it.
 	const expr = $derived(list.state.query.expr);
-	const parsedQuery = parsedExpr(() => (isOwner ? expr : undefined), false, true);
-	const refused = $derived(
-		isOwner
-			? parsedQuery.refused?.message
-			: expr && activity.caps
-				? 'Part of this query is only available to the owner.'
-				: undefined
+	const parsedQuery = parsedExpr(() => expr, false, true);
+
+	// The value clicked on a person's page (F101), ?attr=&value=. The server checks it and names
+	// it; until it has, or when no listed person has the value, the key stands in for the name.
+	const attr = $derived(list.state.query.attr);
+	const value = $derived(list.state.query.value);
+	const pair = $derived(!!(attr || value));
+	const pairKey = $derived(JSON.stringify([attr, value])); // equal while the pair is
+	let named = $state({ key: '', label: '' });
+	const pairChip = $derived(
+		attr?.length === 1 && value?.length === 1 && attr[0].trim() && value[0].trim()
+			? `${named.key === attr[0] ? named.label : keyAsWords(attr[0])}: ${value[0]}`
+			: ''
 	);
+	function removePair() {
+		const { attr: _a, value: _v, ...rest } = list.state.query;
+		list.setQuery(rest);
+	}
+
+	// Asks for no list at all: this waits for the capabilities, since an owner looks like a
+	// visitor until they load.
+	const withheld = $derived(ownerFilters.withheld);
 	function editQueryText() {
 		const tree = parsedQuery.tree;
 		void navSearch.editQuery(tree ? printNames(tree) : (expr ?? ''));
@@ -85,8 +99,10 @@
 	// (F80 EL11, HOLODEX-601): name, count, enriched, or Random with the session seed so
 	// pages tile (SP2, ADR-045). The A–Z index needs the name sort and no search, in every
 	// view; its letters come with the first read of each list.
-	const people = new SparseList<Person>((offset, limit, fresh) =>
-		api.listPeople({
+	const people = new SparseList<Person>(async (offset, limit, fresh) => {
+		if (withheld) return { items: [], total: 0, limit, offset };
+		const key = attr?.[0] ?? '';
+		const page = await api.listPeople({
 			sort: sortBy,
 			q: query,
 			seed: shuffleSeed.value,
@@ -94,9 +110,30 @@
 			offset,
 			letters: fresh && sortBy === 'name' && !query,
 			...ownerFilters.query,
-			expr
-		})
-	);
+			expr,
+			attr,
+			value
+		});
+		if (page.attr_label && key === attr?.[0]) named = { key, label: page.attr_label };
+		return page;
+	});
+	// A 400 is the pair's fault only when the query beside it is known to be a good one.
+	const pairRefused = $derived(pair && people.errorStatus === 400 && (!expr || !!parsedQuery.tree));
+	// The notice in place of the list, and its way out.
+	const refused = $derived.by((): { text: string; action: string; act: () => void } | null => {
+		if (withheld) {
+			return activity.caps
+				? { text: 'Part of this list is only available to the owner.', action: 'Clear filters', act: clearAll }
+				: null;
+		}
+		const bad = parsedQuery.refused;
+		if (bad) return { text: bad.message, action: 'Edit query', act: editQueryText };
+		if (!pair) return null;
+		if (pairRefused) return { text: 'This filter can’t be used.', action: 'Clear filters', act: clearAll };
+		if (people.errorStatus === 503) return { text: 'This list isn’t ready yet.', action: 'Try again', act: () => void people.load() };
+		return null;
+	});
+	const chipCount = $derived(parsedQuery.count + (pairChip && !pairRefused ? 1 : 0) + ownerFilters.chips.length);
 	const showIndex = $derived(sortBy === 'name' && !query);
 	let listEl = $state<HTMLElement>();
 	const virt = new WindowVirtualizer(78);
@@ -140,6 +177,8 @@
 			void query;
 			void ownerFilters.key;
 			void expr;
+			void pairKey;
+			void withheld;
 			if (sortBy === 'random') void shuffleSeed.value;
 		},
 		root: () => listEl
@@ -176,7 +215,7 @@
 		actions={isOwner && !selecting ? [{ label: 'Merge people…', onselect: startSelect }] : []}
 		count={selecting ? selectHint : countLine}
 		mode={selecting ? selectBar : undefined}
-		chipCount={parsedQuery.count + ownerFilters.chips.length}
+		{chipCount}
 		onclear={clearAll}
 	>
 		{#snippet sort()}
@@ -195,6 +234,9 @@
 				onremove={(path) => list.setQuery({ ...list.state.query, expr: parsedQuery.without(path) })}
 				onedit={editQueryText}
 			/>
+			{#if pairChip && !pairRefused}
+				<FilterChip label={pairChip} onremove={removePair} />
+			{/if}
 			{#each ownerFilters.chips as c (c.id)}
 				<FilterChip label={c.label} negated={c.negated} ownerOnly onremove={c.remove} />
 			{/each}
@@ -213,7 +255,7 @@
 	</ListToolbar>
 
 	{#snippet countLine()}
-		{#if !people.loading && !people.error && !refused}{peopleCount(people.total)}{/if}<DuplicatesBanner
+		{#if !people.loading && !people.error && !refused && !withheld}{peopleCount(people.total)}{/if}<DuplicatesBanner
 			entityType="person"
 			inline
 		/>
@@ -243,22 +285,27 @@
 			class="flex flex-wrap items-center gap-3 rounded-theme border border-warn bg-surface px-3 py-2 text-sm text-ink"
 			role="alert"
 		>
-			<span>{refused}</span>
-			<button type="button" onclick={editQueryText} class="btn-ghost px-3 py-1.5 text-sm">Edit query</button>
+			<span>{refused.text}</span>
+			<button type="button" onclick={refused.act} class="btn-ghost px-3 py-1.5 text-sm">{refused.action}</button>
 		</div>
-	{:else if people.loading && people.total === 0}
+	{:else if withheld || (people.loading && people.total === 0)}
 		<p class="py-16 text-center text-sm text-muted">Loading…</p>
 	{:else if people.error}
 		<p class="py-16 text-center text-sm text-warn">Couldn’t load people: {people.error}</p>
+	{:else if people.total === 0 && (pair || ownerFilters.count)}
+		<div class="py-16 text-center text-sm text-muted">
+			<p>No people match these filters.</p>
+			<div class="mt-2 flex justify-center gap-2">
+				<button type="button" class="btn-quiet px-3 py-1.5 text-sm" onclick={clearAll}>Clear filters</button>
+				{#if expr}
+					<button type="button" onclick={editQueryText} class="btn-ghost px-3 py-1.5 text-sm">Edit query</button>
+				{/if}
+			</div>
+		</div>
 	{:else if people.total === 0 && expr}
 		<p class="py-16 text-center text-sm text-muted">No people match this query.</p>
 		<div class="flex justify-center">
 			<button type="button" onclick={editQueryText} class="btn-ghost px-3 py-1.5 text-sm">Edit query</button>
-		</div>
-	{:else if people.total === 0 && ownerFilters.count}
-		<div class="py-16 text-center text-sm text-muted">
-			<p>No people match these filters.</p>
-			<button type="button" class="btn-quiet mt-2 px-3 py-1.5 text-sm" onclick={ownerFilters.clear}>Clear filters</button>
 		</div>
 	{:else if people.total === 0 && !query}
 		<p class="py-16 text-center text-sm text-muted">No people indexed yet.</p>

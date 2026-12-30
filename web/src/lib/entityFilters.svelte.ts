@@ -46,6 +46,11 @@ export class EntityFilters {
 		const { link, has, missing } = this.get();
 		return { ...(link ? { link } : {}), ...(has ? { has } : {}), ...(missing ? { missing } : {}) };
 	}
+	/** The URL holds the owner's filters and the reader isn't the owner. People refuses the whole
+	 * list then (SEC-20): shown without them it would pass for the filtered one. */
+	get withheld(): boolean {
+		return !this.owner() && entityFilterCount(this.get()) > 0;
+	}
 	/** `query` as a string, equal while the filters are: what a list restarts on. */
 	readonly key = $derived.by(() => entityFiltersToParams(this.query).toString());
 	get link(): LinkState {

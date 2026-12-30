@@ -25,6 +25,7 @@
 		showWriteToggle = true,
 		curate,
 		clearCuration,
+		href,
 		onchanged
 	}: {
 		field: ResolvedField;
@@ -36,6 +37,8 @@
 		// Optional transport override (F37). When absent, the media endpoints are used.
 		curate?: (req: CurationRequest) => Promise<unknown>;
 		clearCuration?: (req: CurationRequest) => Promise<unknown>;
+		// The address a value's chip links to (F101, the Person page's rows).
+		href?: (value: string) => string | undefined;
 		onchanged: () => Promise<void> | void;
 	} = $props();
 
@@ -198,6 +201,8 @@
 			showRemove={isSet}
 			{showWriteToggle}
 			person={personFor(it.value)}
+			href={href?.(it.value)}
+			fieldLabel={field.label}
 			mark={provenance.marks[i]}
 			onedit={edit}
 			onremove={remove}

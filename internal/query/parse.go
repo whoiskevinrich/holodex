@@ -51,8 +51,7 @@ func ParseStored(src string, fields Fields) (*Query, error) {
 }
 
 // ParsePeople reads the People list's query (P0-16): the inside of a `person:( … )` bracket,
-// `tag` conditions only. Every condition is the owner's (RD13), so CheckOwner refuses a
-// visitor and each chip draws the key.
+// `tag` conditions only, open to visitors as they are in the bracket (F101).
 func ParsePeople(src string) (*Query, error) {
 	return parse(src, parser{inPerson: true, peopleList: true})
 }
@@ -326,7 +325,7 @@ func (p *parser) term(t token) (Node, error) {
 		return nil, e
 	}
 	valPos := t.pos + len(field) + 1
-	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end, InPerson: p.inPerson, Owner: p.peopleList}
+	c := &Cond{Field: field, Op: OpEq, Pos: t.pos, End: t.end, InPerson: p.inPerson}
 	switch {
 	case !p.inPerson && field == FieldReleased:
 		c.Owner = spec.OwnerOnly
