@@ -65,6 +65,7 @@ func (h *Handlers) setPersonFieldDecision(w http.ResponseWriter, r *http.Request
 		h.fail(w, "set person decision", err)
 		return
 	}
+	h.settlePersonField(r.Context(), id, field.Canonical)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -80,6 +81,7 @@ func (h *Handlers) clearPersonFieldDecision(w http.ResponseWriter, r *http.Reque
 		h.fail(w, "clear person decision", err)
 		return
 	}
+	h.settlePersonField(r.Context(), id, field.Canonical)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -152,6 +154,7 @@ func (h *Handlers) setPersonCuration(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "set person curation", err)
 		return
 	}
+	h.settlePersonField(r.Context(), id, body.Field)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -178,6 +181,7 @@ func (h *Handlers) clearPersonCuration(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "clear person curation", err)
 		return
 	}
+	h.settlePersonField(r.Context(), id, body.Field)
 	w.WriteHeader(http.StatusNoContent)
 }
 

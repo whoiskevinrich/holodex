@@ -190,7 +190,11 @@ type Handlers struct {
 // they disable thumbnail bumping, admin rescan, and search instrumentation
 // respectively in tests or health-only mode.
 func NewHandlers(r *repo.Repo, log *slog.Logger, thumbs thumbnailer, thumbDir string, sc rescanner, m searchMetrics) *Handlers {
-	return &Handlers{repo: r, log: log, thumbs: thumbs, thumbDir: thumbDir, scanner: sc, metrics: m, now: time.Now}
+	h := &Handlers{repo: r, log: log, thumbs: thumbs, thumbDir: thumbDir, scanner: sc, metrics: m, now: time.Now}
+	if r != nil {
+		r.SetPersonValues(h.personShownValues)
+	}
+	return h
 }
 
 // clock returns the read-path time for the F45 derived-field pass (ADR-063 §D5),
@@ -218,7 +222,12 @@ func (h *Handlers) SetMetadataFields(store *mapping.Store, c cache.Cache) {
 // SetEnrichment wires the metadata source plugin service (F22, ADR-033). A nil
 // service disables the enrichment endpoints and the person-page enriched fields.
 // Called once at startup before serving.
-func (h *Handlers) SetEnrichment(svc *enrich.Service) { h.enrich = svc }
+func (h *Handlers) SetEnrichment(svc *enrich.Service) {
+	h.enrich = svc
+	if svc != nil {
+		svc.SetAfterPersonStored(h.settleRefreshedPerson)
+	}
+}
 
 // SetRefresh wires the per-item refresh service (F31, ADR-047). A nil service
 // disables POST /media/{id}/refresh (503). Called once at startup before serving.
@@ -514,6 +523,8 @@ func (h *Handlers) Mount(r chi.Router) {
 		// In-app field promotion — promote an auto-registered field to curatable (F44, ADR-062).
 		h.mountFieldPromotions(r)
 		h.mountFieldClaims(r)
+		// Tags from provider values — value-to-tag mappings (F100).
+		h.mountTagMappings(r)
 		// People on the unified model — person decisions/curation + rename (F37).
 		h.mountPersonDecisions(r)
 		// Studio on the unified model — studio decisions/curation (F38, ADR-053).
@@ -1594,6 +1605,12 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 		"completeness":   completeness,
 		"external_links": links,
 	}
+	if authorized {
+		if body["tag_mapping_fields"], err = h.personTagMappings(r.Context(), p, resolved); err != nil {
+			h.fail(w, "person tag mappings", err)
+			return
+		}
+	}
 	if skipped := h.skippedAliases(r, model.EnrichEntityPerson, id, authorized); len(skipped) > 0 {
 		body["skipped_aliases"] = skipped
 	}
@@ -1662,6 +1679,9 @@ func (h *Handlers) getTag(w http.ResponseWriter, r *http.Request) {
 		clearTagOwnerCounts(t)
 	} else if t.WritebackCounts, err = h.repo.TagWritebackCounts(r.Context(), id); err != nil {
 		h.fail(w, "tag writeback counts", err)
+		return
+	} else if t.TagMappingCount, err = h.repo.CountTagMappings(r.Context(), id); err != nil {
+		h.fail(w, "count tag mappings", err)
 		return
 	}
 	// F97: the people with this tag or one under it, as the People list shows them.
