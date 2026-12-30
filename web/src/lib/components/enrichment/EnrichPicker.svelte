@@ -395,7 +395,7 @@
 					onclick={() => confirm(c)}
 					onkeydown={(e) => onOptionKey(e, i)}
 					onfocus={() => (active = i)}
-					onmouseenter={() => (active = i)}
+					onmousemove={() => (active = i)}
 					class="flex cursor-pointer items-start gap-3 rounded-theme border-l-2 px-3 py-2 {i === active
 						? 'border-accent bg-surface-2'
 						: 'border-transparent'}"

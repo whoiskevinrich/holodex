@@ -8445,3 +8445,16 @@ tab dropping `q`. They keep it anyway, for when the box is on another tab.
 - `table-back-restores-view-rows-scroll` can't run: it clicks a Load more button Media's Table no longer has.
   It failed the same way before this change.
 - The harness uses Owner view off as the visitor, against a backend that treats every client as the owner.
+
+## 68. A resting pointer never moves a picker's highlight (HOLODEX-713)
+
+The browser fires `mouseenter` when a row appears under a pointer that hasn't moved, so a list that
+highlights on it lets Enter or Tab take a row nobody pointed at. The similar-people picker's own case
+is §61.2 W2.
+
+| # | File | Case |
+|---|---|---|
+| W1 | `components/restingPointer.svelte.test.ts` | Each picker: rows go and come back under a resting pointer; the highlight is where it would be with no mouse; moving the pointer within the row highlights it; Enter (and Tab in `TagAddInput`) takes the right row. `FilmAttachDialog`'s search box takes nothing on Enter, so its case Tabs to the row first |
+| W2 | `routes/layout.svelte.test.ts` | The nav box: Tab inserts the first query suggestion; the first search result stays the Tab stop; no recent search is highlighted until the pointer moves |
+
+Every case failed on `mouseenter` before the change, 2026-12-30.

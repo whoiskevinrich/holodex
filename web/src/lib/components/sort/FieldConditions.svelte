@@ -136,7 +136,7 @@
 								aria-selected={i === highlight}
 								onmousedown={(e) => e.preventDefault()}
 								onclick={() => add(f)}
-								onmouseenter={() => (highlight = i)}
+								onmousemove={() => (highlight = i)}
 								class="cursor-pointer truncate px-3 py-1.5 text-sm text-ink {i === highlight ? 'bg-surface-2' : 'hover:bg-surface-2'}"
 								title={f.label}
 							>

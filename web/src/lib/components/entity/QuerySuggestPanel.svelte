@@ -81,7 +81,7 @@
 					aria-selected={i === highlight}
 					onmousedown={(e) => e.preventDefault()}
 					onclick={() => onpick(i)}
-					onmouseenter={() => onhover(i)}
+					onmousemove={() => onhover(i)}
 					class="flex cursor-pointer items-center justify-between gap-3 px-3 py-1.5 text-sm text-ink {i === highlight
 						? 'bg-surface-2'
 						: 'hover:bg-surface-2'}"

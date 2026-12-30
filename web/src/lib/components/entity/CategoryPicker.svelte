@@ -184,7 +184,7 @@
 				onclick={() => pickExisting(c)}
 				onkeydown={(ev) => onOptionKey(ev, i)}
 				onfocus={() => (active = i)}
-				onmouseenter={() => (active = i)}
+				onmousemove={() => (active = i)}
 				class="flex cursor-pointer items-center justify-between gap-2 rounded-theme border-l-2 px-3 py-2 {i === active
 					? 'border-accent bg-surface-2'
 					: 'border-transparent'}"
@@ -203,7 +203,7 @@
 				onclick={createAndAssign}
 				onkeydown={(ev) => onOptionKey(ev, i)}
 				onfocus={() => (active = i)}
-				onmouseenter={() => (active = i)}
+				onmousemove={() => (active = i)}
 				class="flex cursor-pointer items-center gap-1 rounded-theme border-l-2 px-3 py-2 text-sm text-accent {i === active
 					? 'border-accent bg-surface-2'
 					: 'border-transparent'}"

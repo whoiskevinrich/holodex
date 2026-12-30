@@ -385,7 +385,7 @@
 										tabindex={i === activeIdx ? 0 : -1}
 										onclick={() => pickHistory(q)}
 										onfocus={() => (activeIdx = i)}
-										onmouseenter={() => (activeIdx = i)}
+										onmousemove={() => (activeIdx = i)}
 										onkeydown={(e) => onHistoryRowKey(e, i)}
 										class="flex-1 truncate px-3 py-1.5 text-left text-sm"
 									>
