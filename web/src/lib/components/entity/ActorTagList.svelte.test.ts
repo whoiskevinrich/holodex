@@ -86,6 +86,14 @@ describe('TagLinkChip source card', () => {
 		expect(container.querySelector('[data-hover-chip]')).toBeNull();
 	});
 
+	it('says which value gave a mapped tag (F100)', async () => {
+		const mapped = { id: 5, name: 'british', mapped_from: [{ label: 'Nationality', value: 'British' }] } as Tag;
+		const { container } = await render(TagLinkChip, { tag: mapped, onremove: () => {} });
+		expect(container.querySelector('a')!.textContent!.trim()).toBe('british, From Nationality “British”');
+		await userEvent.keyboard('{Tab}');
+		await expect.poll(() => container.querySelector('[id^="tag-5-card"]')?.textContent?.trim()).toBe('From Nationality “British”');
+	});
+
 	it('has no card where a tag has no source', async () => {
 		const { container } = await render(TagLinkChip, {
 			tag: { id: 5, name: 'comedy' } as Tag,

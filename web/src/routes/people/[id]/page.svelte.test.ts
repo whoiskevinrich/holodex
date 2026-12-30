@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page as browserPage } from 'vitest/browser';
+import { page as browserPage, userEvent } from 'vitest/browser';
 import '../../../app.css';
 import * as state from '$app/state';
 import type { Person, PersonDetailResponse, ResolvedField, Tag } from '#lib/types.ts';
@@ -20,7 +20,14 @@ const { api, activity } = vi.hoisted(() => ({
 		removePersonTag: vi.fn(),
 		addSimilarPerson: vi.fn(),
 		removeSimilarPerson: vi.fn(),
-		personCard: vi.fn(() => new Promise(() => {}))
+		personCard: vi.fn(() => new Promise(() => {})),
+		previewTagMapping: vi.fn(),
+		saveTagMapping: vi.fn(),
+		deleteTagMapping: vi.fn(),
+		previewTagMappingDelete: vi.fn(),
+		providers: vi.fn(async () => ({ providers: [] })),
+		listFieldTargets: vi.fn(async () => []),
+		listFieldPromotions: vi.fn(async () => [])
 	},
 	activity: { data: null, caps: null, error: '', loading: false, effectiveOwner: false, needToken: false, start: () => {}, stop: () => {} }
 }));
@@ -477,5 +484,108 @@ describe('/people/[id] refresh on open (F22.6c)', () => {
 		await settle();
 		edited.resolve(detail(1, tags(1)));
 		await expect.element(screen.getByRole('link', { name: 'tag 2' })).not.toBeInTheDocument();
+	});
+});
+
+// F100 (testing-strategy §66 N4): the tag mapping pills and their editor, wired to the page.
+describe('/people/[id] tag mappings (F100)', () => {
+	const row = (canonical: string, label: string, value: string, extra: Partial<ResolvedField> = {}) =>
+		({ canonical, label, values: [value], winning_source: 'provider-1', ...extra }) as ResolvedField;
+	const resolved = [
+		row('home_town', 'Home town', 'Leeds'),
+		row('extra_key', 'Extra key', 'Plain', { auto_registered: true, items: [{ value: 'Plain', sources: ['provider-1'] }] }),
+		row('not_mappable', 'Not mappable', '1970')
+	];
+	const field = (field_key: string, value: string) => ({
+		field_key,
+		values: [{ value, in_force: 0, options: [{ match_kind: 'whole' as const, value, mapping: null }] }]
+	});
+	const withFields = (id: number) => ({
+		...detail(id, undefined, resolved),
+		tag_mapping_fields: [field('home_town', 'Leeds'), field('extra_key', 'Plain')]
+	});
+	const editor = (label: string) => ({ name: `Map ${label} to a tag` });
+	const counts = { matches: 3, already: 0, more_specific: 0, removed: 0, to_tag: 3, saved_to_files: false, near_miss: null };
+
+	async function open() {
+		activity.effectiveOwner = true;
+		api.getPerson.mockImplementation(async (n) => withFields(n));
+		api.previewTagMapping.mockReset().mockResolvedValue(counts);
+		api.saveTagMapping.mockReset().mockResolvedValue({
+			mapping: { id: 9, tag: { id: 5, name: 'yorkshire' } },
+			tagged_now: 3
+		});
+		const screen = await render(Page);
+		await screen.getByRole('button', { name: /Details/ }).click();
+		return screen;
+	}
+	async function pickAndSave(screen: Awaited<ReturnType<typeof open>>) {
+		await screen.getByRole('button', editor('Home town')).click();
+		await screen.getByRole('combobox', { name: 'Add a tag' }).fill('yorkshire');
+		await userEvent.keyboard('{Enter}');
+		await screen.getByRole('button', { name: 'Save mapping' }).click();
+	}
+
+	it('gives a visitor no pill, and the owner one only on rows that can be mapped', async () => {
+		api.getPerson.mockResolvedValue(detail(1, undefined, resolved));
+		const visitor = await render(Page);
+		await visitor.getByRole('button', { name: /Details/ }).click();
+		await expect.element(visitor.getByText('Leeds')).toBeInTheDocument();
+		await expect.element(visitor.getByRole('button', { name: /to a tag/ })).not.toBeInTheDocument();
+		visitor.unmount();
+
+		const owner = await open();
+		await expect.element(owner.getByRole('button', editor('Home town'))).toBeInTheDocument();
+		await expect.element(owner.getByRole('button', editor('Extra key'))).toBeInTheDocument();
+		await expect.element(owner.getByRole('button', editor('Not mappable'))).not.toBeInTheDocument();
+	});
+
+	it('keeps one editor open at a time, across rows, other pills and source choices', async () => {
+		const screen = await open();
+		const forms = () => [...screen.container.querySelectorAll('[role="form"]')].map((f) => f.getAttribute('aria-label') ?? 'other');
+		await screen.getByRole('button', editor('Home town')).click();
+		await vi.waitFor(() => expect(forms()).toEqual(['Map Home town to a tag']));
+		await screen.getByRole('button', editor('Extra key')).click();
+		await vi.waitFor(() => expect(forms()).toEqual(['Map Extra key to a tag']));
+		await screen.getByRole('button', { name: 'Use Extra key as source for another field' }).click();
+		await vi.waitFor(() => expect(forms()).toEqual(['other']));
+		await screen.getByRole('button', editor('Home town')).click();
+		await vi.waitFor(() => expect(forms()).toEqual(['Map Home town to a tag']));
+
+		const source = screen.getByRole('button', { name: /^Home town — from/ });
+		await source.click();
+		await vi.waitFor(() => expect(forms()).toEqual([]));
+		await expect.element(source).toHaveAttribute('aria-expanded', 'true');
+		await screen.getByRole('button', editor('Home town')).click();
+		await expect.element(source).toHaveAttribute('aria-expanded', 'false');
+		await vi.waitFor(() => expect(forms()).toHaveLength(1));
+	});
+
+	it('re-reads the person after a save, says what happened and returns the focus', async () => {
+		const screen = await open();
+		await pickAndSave(screen);
+		await expect.element(screen.getByText('Saved. 3 more people are tagged “yorkshire”.')).toBeInTheDocument();
+		expect(api.getPerson).toHaveBeenCalledTimes(2);
+		expect(api.listMedia).toHaveBeenCalledTimes(1);
+		await expect.element(screen.getByRole('form')).not.toBeInTheDocument();
+		await expect.element(screen.getByRole('button', editor('Home town'))).toHaveFocus();
+	});
+
+	it('says nothing on this person about a save made on the one before', async () => {
+		const screen = await open();
+		let land!: (v: unknown) => void;
+		api.saveTagMapping.mockImplementation(() => new Promise((r) => (land = r)));
+		await pickAndSave(screen);
+		await vi.waitFor(() => expect(land).toBeDefined());
+		params.set('id', '2');
+		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
+		land({ mapping: { id: 9, tag: { id: 5, name: 'yorkshire' } }, tagged_now: 3 });
+		await new Promise((r) => setTimeout(r, 50));
+		expect(screen.container.textContent).not.toContain('Saved.');
+		expect(api.getPerson.mock.calls.map((c) => c[0])).toEqual([1, 2]);
+		// And the new person's rows still open.
+		await screen.getByRole('button', { name: /Details/ }).click();
+		await screen.getByRole('button', editor('Home town')).click();
+		await expect.element(screen.getByRole('form')).toBeInTheDocument();
 	});
 });

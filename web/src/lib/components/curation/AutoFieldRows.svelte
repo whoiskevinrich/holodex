@@ -29,7 +29,11 @@
 	//         paragraph they drift far from the label they act on, and a second pill
 	//         doubles the drift. This AMENDS F44's shipped layout — the promote pill
 	//         moves too, so re-QA it here, not just the new one.
+	//
+	// F100: on a person, `tags` adds a third pill that maps the row's value to a tag. Its editor
+	// and the page's own rows share that one state, so one editor is open at a time across both.
 	import type { PromotionEntityType, ResolvedField } from '#lib/types.ts';
+	import type { TagMappingRows } from '#lib/tagMappingRows.svelte.ts';
 	import { api } from '#lib/api.ts';
 	import { providerFromWinningSource, toMessage } from '#lib/format.ts';
 	import ProvenanceBadge from '../enrichment/ProvenanceBadge.svelte';
@@ -37,6 +41,8 @@
 	import ChipValueList from './ChipValueList.svelte';
 	import PromoteFieldEditor from './PromoteFieldEditor.svelte';
 	import ClaimFieldEditor from './ClaimFieldEditor.svelte';
+	import TagMappingEditor from './TagMappingEditor.svelte';
+	import TagMappingPill from './TagMappingPill.svelte';
 
 	let {
 		fields,
@@ -45,6 +51,7 @@
 		entityNoun = '',
 		resolved = [],
 		confirming = $bindable(false),
+		tags,
 		onchanged
 	}: {
 		fields: ResolvedField[];
@@ -55,6 +62,7 @@
 		// True while a confirmation strip shows. The page must keep the section mounted for it: attaching
 		// the only row leaves no field, and hiding the section would take the Undo with it.
 		confirming?: boolean;
+		tags?: TagMappingRows;
 		onchanged?: () => Promise<void> | void;
 	} = $props();
 
@@ -79,11 +87,18 @@
 	let claimingKey = $state<string | null>(null);
 	const canEdit = $derived(isOwner && !!entityType && !!onchanged);
 
+	const tagField = (f: ResolvedField) => (canEdit ? tags?.field(f.canonical) : undefined);
+	$effect(() => {
+		if (tags?.openKey) promotingKey = claimingKey = null;
+	});
+
 	function openPromote(key: string) {
+		tags?.close();
 		claimingKey = null;
 		promotingKey = key;
 	}
 	function openClaim(key: string) {
+		tags?.close();
 		promotingKey = null;
 		claimingKey = key;
 	}
@@ -188,6 +203,17 @@
 			Promote
 		</button>
 	{/if}
+	{@const mappable = tagField(f)}
+	{#if mappable}
+		<span class={inline ? 'ml-1 inline-flex' : 'inline-flex'}>
+			<TagMappingPill
+				label={f.label}
+				values={mappable.values}
+				open={tags!.openKey === f.canonical}
+				onclick={() => tags!.toggle(f.canonical)}
+			/>
+		</span>
+	{/if}
 {/snippet}
 
 {#if fields.length || strips.length}
@@ -261,7 +287,20 @@
 				{:else}
 					{@render controls(f, true)}
 				{/if}
+				{#if tagField(f)}
+					<div aria-live="polite" class="text-xs text-muted">{tags!.lines[f.canonical] ?? ''}</div>
+				{/if}
 			</div>
+			{#if tagField(f) && tags!.openKey === f.canonical}
+				<TagMappingEditor
+					fieldKey={f.canonical}
+					label={f.label}
+					values={tagField(f)!.values}
+					bind:busy={tags!.busy}
+					ondone={tags!.done(f.canonical)}
+					onclose={() => tags!.close()}
+				/>
+			{/if}
 			{#if canEdit && promotingKey === f.canonical}
 				<PromoteFieldEditor
 					entityType={entityType!}
