@@ -21,13 +21,11 @@ only when the pointer really moves.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner merges the PR once CI is green — `docs/plans/HOLODEX-713.md`
-
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
 - skills: holodex-jira, holodex-ship, code-review, handoff
 - Found, not fixed → HOLODEX-714: in `EnrichPicker`, clearing the box and retyping the last search says "No matches" and searches nothing.
-- handoff: The fix and its tests are done and every gate is settled. Next: the owner merges the PR.
+- handoff: Every gate is settled, main (with HOLODEX-712) is merged in and the tests pass. The owner asked for the merge; nothing is left here.
 
 ## Dropped — newest first (the reason is the point)
