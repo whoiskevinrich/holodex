@@ -1,6 +1,6 @@
 # Spec: Click a value to see who shares it (F101)
 
-**Status**: Draft, waiting for the owner's sign-off
+**Status**: Approved by the owner on 2026-12-30
 **Phase**: Phase 3 (browse). Extends [person tags (F97)](person-tags.md), the
 [query language (F87)](query-language.md) on the People page and [Filters on People (F90)](provider-and-field-filters.md).
 **Owner**: Project owner
@@ -126,8 +126,7 @@ owner's.
 **P0-6 Tag queries on the People page for visitors.** Changes F87 P0-16.
 
 - [ ] A visitor who opens a People link holding a tag query sees the list, with its chips.
-- [ ] A visitor can type a tag query on the People page and filter the list, as the owner can. *Open choice 3 in the
-      design: typing could stay owner-only.*
+- [ ] A visitor can type a tag query on the People page and filter the list, as the owner can.
 
 **P0-7 It stays out of the owner's way.**
 
@@ -157,4 +156,4 @@ None.
 
 ## Open Questions
 
-None in behaviour. The design has three choices for the owner's sign-off.
+None.
