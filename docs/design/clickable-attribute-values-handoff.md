@@ -1,6 +1,6 @@
 # Design handoff: Click a value to see who shares it
 
-**Status:** Draft, waiting for the owner's sign-off, with three open choices below
+**Status:** Approved by the owner on 2026-12-30, with the recommended option for all three choices below
 **Jira:** [HOLODEX-710](https://whoiskevinrich.atlassian.net/browse/HOLODEX-710)
 **Spec:** [clickable-attribute-values.md](../specs/clickable-attribute-values.md) (F101). It owns every rule; this doc
 owns what people see
@@ -18,17 +18,17 @@ page's tag query)
 Values in a person's Details become links. A click opens the People list with one chip, such as "Nationality:
 British". Nothing is added to the page: no button, icon or count.
 
-## Open choices
+## The three choices
 
 ![Three choices side by side: a solid or dotted underline, Details open or folded after Back, and a visitor's typed tag query filtering People or searching videos](clickable-attribute-values-options.svg)
 
-| # | Choice | Recommended | The other option |
+| # | Choice | Chosen (owner, 2026-12-30) | Rejected |
 |---|---|---|---|
 | 1 | The underline | **A solid line** in the muted colour. It reads as a link that leaves the page | Dotted. Quieter, but dotted already marks text that opens something in place |
 | 2 | What Back shows | **Details open, at the value.** The next value is one click away | Details folded, as on a fresh visit. No exception to the fold, but each value tried costs a click and finding the place again |
 | 3 | A visitor types a tag query on People | **It filters the list**, as for the owner. Links, chips and typing agree | It searches videos, as today. A visitor could then open such a list only from a link, and it would have no **Edit as text** |
 
-The rest of this doc describes the recommended options.
+The rest of this doc describes the chosen options. The picture shows them as they were offered.
 
 ## Decisions
 
