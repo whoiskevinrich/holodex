@@ -347,6 +347,7 @@ func (h *Handlers) enrichClear(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "clear enrichment", err)
 		return
 	}
+	h.settlePerson(r.Context(), id, nil)
 	w.WriteHeader(http.StatusNoContent)
 }
 

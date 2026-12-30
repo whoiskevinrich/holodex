@@ -72,8 +72,9 @@ var entityIdentityByType = map[string]entityIdentity{
 			SELECT video_id, ?, role FROM video_people WHERE person_id = ?`,
 		// A tag both people have stays once: the loser's row cascades away (F97). A similar
 		// link moves from both ends (F99); one the survivor already has, or the one between
-		// the two (the table's CHECK), is skipped and cascades away.
-		idMoves: []idMove{{"person_tags", "person_id", false}, {"similar_people", "person_id", false}, {"similar_people", "similar_id", false}},
+		// the two (the table's CHECK), is skipped and cascades away. Removals of mapped tags
+		// move too (F100); the ledger rows don't, the caller settles the survivor.
+		idMoves: []idMove{{"person_tags", "person_id", false}, {"person_tag_removals", "person_id", false}, {"similar_people", "person_id", false}, {"similar_people", "similar_id", false}},
 	},
 	model.EnrichEntityStudio: {
 		table: "studios", assoc: "video_studios", assocFK: "studio_id",
@@ -97,8 +98,9 @@ var entityIdentityByType = map[string]entityIdentity{
 		// (F82 P0-10): tag_images.tag_id is UNIQUE, so OR IGNORE keeps the survivor's own
 		// and the loser's row goes with the loser (ON DELETE CASCADE). The api layer moves
 		// or removes the file to match.
-		// The people move too, once each (F97).
-		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}, {"person_tags", "tag_id", false}},
+		// The people move too, once each (F97), and so does all that mappings hold (F100).
+		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}, {"person_tags", "tag_id", false},
+			{"tag_mappings", "tag_id", false}, {"person_mapped_tags", "tag_id", false}, {"person_tag_removals", "tag_id", false}},
 	},
 	model.EnrichEntityFilm: {
 		table: "films", assoc: "film_videos", assocFK: "film_id",
@@ -457,6 +459,16 @@ func (r *Repo) mergeEntities(ctx context.Context, entityType string, canonicalID
 		{"move associations", moveAssocSQL, []any{canonicalID, mergedID}},
 		{"clear merged associations", `DELETE FROM ` + cfg.assoc + ` WHERE ` + cfg.assocFK + ` = ?`, []any{mergedID}},
 	}
+	// 1a. The person_tags move keeps the survivor's row, so a tag the owner added to the
+	//     loser must first make that row the owner's (F100).
+	switch entityType {
+	case model.EnrichEntityPerson:
+		steps = append(steps, identityStep{"keep manual tags", `UPDATE person_tags SET source = 'manual' WHERE person_id = ?
+			AND tag_id IN (SELECT tag_id FROM person_tags WHERE person_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}})
+	case model.EntityTag:
+		steps = append(steps, identityStep{"keep manual tags", `UPDATE person_tags SET source = 'manual' WHERE tag_id = ?
+			AND person_id IN (SELECT person_id FROM person_tags WHERE tag_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}})
+	}
 	// 1b. Repoint any extra id references (tags.parent_tag_id) onto the survivor.
 	for _, mv := range cfg.idMoves {
 		stmt := `UPDATE OR IGNORE ` + mv.table + ` SET ` + mv.fk + ` = ? WHERE ` + mv.fk + ` = ?`
@@ -529,6 +541,9 @@ func (r *Repo) mergeEntities(ctx context.Context, entityType string, canonicalID
 		if _, err := tx.ExecContext(ctx, step.sql, step.args...); err != nil {
 			return nil, fmt.Errorf("merge (%s): %w", step.desc, err)
 		}
+	}
+	if err := restoreMergedLinks(ctx, tx, entityType, canonicalID); err != nil {
+		return nil, err
 	}
 	// The merge resolves any review-queue pair touching the loser (F43 S5) — drop it so
 	// a merged-away duplicate leaves no stale row (covers person/studio/tag).

@@ -33,7 +33,8 @@ var orphanAuthoredSQL = map[string]string{
 		OR EXISTS(SELECT 1 FROM person_images WHERE person_id = e.id AND source != 'enrichment')
 		OR EXISTS(SELECT 1 FROM person_image_suppressions WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM film_people_roles WHERE person_id = e.id)
-		OR EXISTS(SELECT 1 FROM person_tags WHERE person_id = e.id)
+		OR EXISTS(SELECT 1 FROM person_tags WHERE person_id = e.id AND source = 'manual') -- a mapped tag comes back (F100)
+		OR EXISTS(SELECT 1 FROM person_tag_removals WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM similar_people WHERE person_id = e.id)
 		OR EXISTS(SELECT 1 FROM field_source_decisions WHERE entity_type = 'person' AND entity_id = e.id)
 		OR EXISTS(SELECT 1 FROM metadata_curation WHERE entity_type = 'person' AND entity_id = e.id)`,
@@ -53,6 +54,7 @@ var orphanAuthoredSQL = map[string]string{
 		OR EXISTS(SELECT 1 FROM category_tags WHERE tag_id = e.id)
 		OR EXISTS(SELECT 1 FROM tags WHERE parent_tag_id = e.id)
 		OR EXISTS(SELECT 1 FROM tag_images WHERE tag_id = e.id) -- an owner upload (F82)
+		OR EXISTS(SELECT 1 FROM tag_mappings WHERE tag_id = e.id)
 		OR e.parent_tag_id IS NOT NULL OR e.writeback_enabled = 0 OR e.writeback_from_people = 1`,
 }
 

@@ -7,6 +7,7 @@ import (
 
 	"holodex/internal/mapping"
 	"holodex/internal/query"
+	"holodex/internal/registry"
 	"holodex/internal/resolver"
 )
 
@@ -33,8 +34,9 @@ func TestPersonQueryFields(t *testing.T) {
 	}
 }
 
-// The person index keeps age's inputs even when the field list wouldn't index them, and
-// never a computed field (field-resolution.md, "Which fields").
+// The person index keeps age's inputs and every field that can be mapped to a tag (F100)
+// even when the field list wouldn't index them, and never a computed or long-text field
+// (field-resolution.md, "Which fields").
 func TestPersonResolvedValueRowsKeepsAgeInputs(t *testing.T) {
 	fields := []mapping.Field{{Canonical: "name"}}
 	resolved := []resolver.ResolvedField{
@@ -43,13 +45,14 @@ func TestPersonResolvedValueRowsKeepsAgeInputs(t *testing.T) {
 		{Canonical: "deathdate", Values: []string{"2010-01-09"}},
 		{Canonical: "age_at_death", Values: []string{"39"}, Computed: true},
 		{Canonical: "nationality", Values: []string{"Iceland"}},
+		{Canonical: "bio", Values: []string{"An actor."}, Display: registry.Lookup("bio").Display},
 	}
 	var got []string
 	for _, v := range personResolvedValueRows(fields, resolved) {
 		got = append(got, v.FieldKey+"="+v.Value)
 	}
 	slices.Sort(got)
-	want := []string{"birthdate=1970", "deathdate=2010-01-09", "name=Ann Lee"}
+	want := []string{"birthdate=1970", "deathdate=2010-01-09", "name=Ann Lee", "nationality=Iceland"}
 	if !slices.Equal(got, want) {
 		t.Errorf("rows %v, want %v", got, want)
 	}

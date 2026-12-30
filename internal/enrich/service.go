@@ -174,6 +174,8 @@ type Service struct {
 	// calls out of commit order, losing one provider's templates from the cache even
 	// though the DB has both.
 	linkTemplatesMu sync.Mutex
+	// afterPersonStored runs once a person's fetched fields are stored (F100).
+	afterPersonStored func(ctx context.Context, personID int64)
 }
 
 // assetFetcher is the SSRF-guarded asset transport (satisfied by *AssetClient);
@@ -199,6 +201,13 @@ func NewService(store *Store, r EnrichRepo, log *slog.Logger) *Service {
 // assets fetches and stores them; without one, assets are ignored (the field-only
 // path). Called once at startup.
 func (s *Service) SetImageSink(sink ImageSink) { s.images = sink }
+
+// SetAfterPersonStored wires what runs each time a provider's answer for a person is
+// stored. Every enrich and refresh goes through it, the background sweep's too. Called once
+// at startup before serving.
+func (s *Service) SetAfterPersonStored(fn func(ctx context.Context, personID int64)) {
+	s.afterPersonStored = fn
+}
 
 // NewServiceWithClient is NewService with an injected client factory — used by
 // tests and a future in-process provider to run with no network.
@@ -776,6 +785,9 @@ func (s *Service) runEnrich(ctx context.Context, entityType string, entityID int
 
 	if err := s.repo.UpsertEnrichment(ctx, entityType, entityID, provider, externalID, fields); err != nil {
 		return nil, nil, err
+	}
+	if entityType == model.EnrichEntityPerson && s.afterPersonStored != nil {
+		s.afterPersonStored(ctx, entityID)
 	}
 	// The adopted id is also the entity's identity (ADR-096 D2): record it so a later
 	// scan credit / film lookup carrying the same "<namespace>:<id>" resolves to this

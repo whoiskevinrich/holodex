@@ -7,6 +7,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"holodex/internal/model"
 	"holodex/internal/repo"
 )
 
@@ -79,6 +80,11 @@ func (h *Handlers) removeDeniedTag(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		h.fail(w, "remove denied tag", err)
 		return
+	}
+	if id, ok, err := h.repo.LookupEntityIDByName(r.Context(), model.EntityTag, term); err != nil {
+		h.log.Warn("look up tag after lifting its denial", "err", err)
+	} else if ok {
+		h.settleTag(r.Context(), id)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

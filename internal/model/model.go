@@ -274,8 +274,15 @@ type Tag struct {
 	// Source is this tag's provenance on the one video it was read alongside —
 	// "file" / "manual" / "provider:<name>" (F50, ADR-075 D3). Populated only on
 	// Video.Tags (attachAssociations); empty on the /tags list and tag-detail reads,
-	// which have no single video context for a per-link column to describe.
+	// which have no single video context for a per-link column to describe. On a person's
+	// tag it is only ever "manual": the owner added a tag that MappedFrom also gives.
 	Source string `json:"source,omitempty"`
+	// MappedFrom is the values whose mappings give this tag to the one person it was read
+	// alongside (F100). Owner only, on GET /people/{id}.
+	MappedFrom []TagMappedFrom `json:"mapped_from,omitempty"`
+	// TagMappingCount is how many value mappings point at this tag (F100). Owner only, on
+	// the tag-detail read.
+	TagMappingCount int `json:"tag_mapping_count,omitempty"`
 	// WritebackEnabled is whether this tag's name contributes to a video's
 	// Genre writeback value (HOLODEX-239, ADR-077 D1) — defaults true, so an
 	// existing tag behaves identically until an owner explicitly excludes it.
@@ -774,4 +781,11 @@ type JobRun struct {
 	// (HOLODEX-416, ADR-100). Read from job_run_dismissals, never a column on the
 	// run itself; nil for every run the owner has not dismissed.
 	DismissedAt *time.Time `json:"dismissed_at,omitempty"`
+}
+
+// TagMappedFrom is one reason a mapped tag is on a person: the field, by its label, and the
+// mapping's value (F100).
+type TagMappedFrom struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }

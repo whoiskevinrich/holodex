@@ -187,7 +187,9 @@ func resolvedValueRows(fields query.Fields, resolved []resolver.ResolvedField) [
 
 // personResolvedValueRows is what one person's resolve puts in the person index: its
 // queryable Person fields, by the same exclusions as the video index, plus the inputs of
-// the compiled `age` (field-resolution.md, "A person's winning values get a sibling index").
+// the compiled `age`, plus every other field whose values can be mapped to a tag (F100),
+// auto-registered ones included (field-resolution.md, "A person's winning values get a
+// sibling index").
 func personResolvedValueRows(fields []mapping.Field, resolved []resolver.ResolvedField) []repo.ResolvedValue {
 	specs := query.Fields{}
 	for _, f := range fields {
@@ -200,7 +202,18 @@ func personResolvedValueRows(fields []mapping.Field, resolved []resolver.Resolve
 			specs[input] = query.FieldSpec{Kind: query.KindDate}
 		}
 	}
-	return resolvedValueRows(specs, resolved)
+	out := resolvedValueRows(specs, resolved)
+	for _, rf := range resolved {
+		if _, ok := specs[rf.Canonical]; (ok && !query.IsBuiltin(rf.Canonical)) || !mappablePersonField(rf) {
+			continue
+		}
+		for _, v := range rf.Values {
+			if norm, ok := query.NormValue(query.KindText, v); ok {
+				out = append(out, repo.ResolvedValue{FieldKey: rf.Canonical, Norm: norm, Value: v})
+			}
+		}
+	}
+	return out
 }
 
 // drainForFilter brings the index and the change stamp up to date before a read that
