@@ -198,6 +198,8 @@ present or missing status, the not-applicable toggle, and the jump to an empty f
 ([SEC-12 to SEC-15](../architecture/security-perimeter.md#field-and-link-filters-has-the-enriched-sort-and-the-people-and-studios-filters-are-owner-only)).
 - [ ] A visitor's query or shared link using `has` or `matched` is refused as F87 refuses `matched`.
 - [ ] Visitors see no new filters, sorts or columns, and their list responses carry no count or link state.
+- [ ] A visitor who opens a People link holding one of these filters is told that part of the list is the
+      owner's ([F101](clickable-attribute-values.md) P0-5).
 - [ ] Making a smart playlist public is refused while it uses `has` or an enriched sort, as F89 refuses
       other owner-only conditions, and a frozen snapshot may still be published (F89 RD14).
 

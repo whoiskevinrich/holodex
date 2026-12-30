@@ -100,7 +100,8 @@ playlist reads unchanged.
   `/people?expr=tag:12` and `person:(tag:12)` cannot drift. Inside a bracket `tag` compiles to an
   `EXISTS` on `person_tags` over the tag's subtree, never to the video fragment, and its ids join the
   stale-ref check and `rewriteSmartPlaylistRefs`. `GET /query/parse?list=people` reads `expr` the same
-  way, for the page's chips and errors.
+  way, for the page's chips and errors. Both are open to visitors
+  ([SEC-18](security-perimeter.md#people-filters-a-visitor-may-use-an-attribute-value-and-a-tag-query)).
 
 **Rejected:** a flat `tag` parameter on `/people` — it can't say OR or NOT, and it would be a second
 meaning of a tag filter beside the bracket's. **Rejected:** a JSON rule tree as the stored or exchanged form — a second grammar to keep in step
@@ -111,6 +112,41 @@ new meaning — bare words would then match Tags inside existing stored queries,
 that needs a version bump and a rewrite.
 
 Decided in [`7906048d`](https://github.com/whoiskevinrich/holodex/commit/7906048d).
+
+## A clicked value is its own pair of People list keys, never an `expr` condition
+
+F101 ([clickable-attribute-values.md](../specs/clickable-attribute-values.md)) filters People by a value clicked on a
+person's page. `GET /people` takes `attr=<field key>&value=<text>`, and the People page's URL carries the same two
+keys. They are ANDed with `q`, `expr` and the F90 filters in the one list builder, so the rows, the total and the
+A–Z offsets can't disagree.
+
+- **Exact match on the index.** The clause is `e.id IN (SELECT person_id …)` over
+  [`person_resolved_values`](field-resolution.md#a-persons-winning-values-get-a-sibling-index-computed-fields-are-rewritten-to-sql-over-their-inputs)
+  with `field_key = ?` and `norm_value = ?`. The value is normalised by `query.NormValue`, the function that wrote the
+  row. The subquery stands alone, so the `(field_key, norm_value)` index can answer it. An `EXISTS` tied to each person
+  invites a probe per person instead. The build checks the query plan.
+- **The index must be current, or the request fails.** The request drains dirty people first, visitors included, and
+  people only: a failing video or studio can't hold it up. If the boot re-score hasn't reached every dirty person, or
+  the drain fails, the answer is a `503` and no rows. `person:( … )` conditions serve what is stored instead; here the
+  row is the only thing between a visitor and a value the owner removed.
+- **Both keys or neither.** One without the other, a key given twice, a value that normalises to nothing, or one over
+  1,000 bytes is a `400`.
+- **The server says which values are links.** Each resolved field of `GET /people/{id}` lists the values that can be
+  filtered by. One pair of tests, on the key and on the value, picks them and also guards the request, so a link the
+  page offers is never refused. They are [SEC-16](security-perimeter.md#people-filters-a-visitor-may-use-an-attribute-value-and-a-tag-query)'s,
+  and the row must also pass `mappablePersonField`. The client builds the link and holds no rule of its own. Other entities' payloads don't carry the list.
+- **The server names the chip.** The list response carries the attribute's label, because a reload or a shared link has
+  only the key. Whose label it is, is a [security rule](security-perimeter.md#people-filters-a-visitor-may-use-an-attribute-value-and-a-tag-query) (SEC-19).
+- `q` stays the only key that Clear keeps. The pair joins the list's restart and snapshot keys like any other filter.
+
+**Rejected:** an exact operator in the `expr` grammar. The catalogue would have to accept unpromoted fields, for clicked
+queries only, so one string would be valid or not depending on how it was made. It would also reach smart playlists
+and the MCP tool, which have no use for it. **Rejected:** one key per attribute (`?nationality=British`), as Media's
+mapped facets do: a provider can name a key `sort` or `q`. **Rejected:** `attr=<key>:<value>` in one key: provider keys
+aren't barred from holding a colon. **Rejected:** matching in the client: the list is paged on the server.
+**Rejected:** the label in the URL: anyone could then make the chip say anything.
+
+Decided in: pending squash (HOLODEX-710).
 
 ## Related media: one endpoint, seedless `ORDER BY RANDOM()` kept out of the builder
 

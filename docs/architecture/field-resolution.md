@@ -407,6 +407,10 @@ person. It is a cache like the video index; the person page still resolves live.
   A query holding a `person:( … )` condition drains first, visitors included, as a resolved video
   condition does. The per-field share of people with a value (P0-12) is a `GROUP BY field_key` over
   this table against the person count.
+- **A second reader, by key.** The People list's
+  [clicked-value filter](browse-and-list-state.md#a-clicked-value-is-its-own-pair-of-people-list-keys-never-an-expr-condition)
+  reads these rows for any field a tag mapping can use, without the query catalogue. So a field that isn't promoted can
+  be clicked but not typed.
 - **Computed fields.** A condition on a computed field is rewritten at compile time into SQL over its
   stored inputs, with today's date bound as a parameter from the handler's clock seam, never from
   SQLite's `'now'`. `age` is whole years from `birthdate` to `deathdate`, or to today when there is

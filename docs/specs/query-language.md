@@ -347,7 +347,7 @@ the video's own Tags.
 - [ ] A suggestion inside the brackets says how many people have the Tag, and a Tag no person has
       isn't suggested. The help lists `tag` with the Person fields.
 
-**P0-16 A Tag query on the People page finds people (owner-only).** While the search box is set to
+**P0-16 A Tag query on the People page finds people.** While the search box is set to
 People on the People page, a query made only of `tag` conditions filters that list.
 - [ ] `tag:"story time"` + Enter shows the people with that Tag or a descendant of it.
 - [ ] `tag:a tag:b` needs both. OR, NOT, parentheses, aliases and patterns work as in P0-2 and P0-14.
@@ -357,8 +357,8 @@ People on the People page, a query made only of `tag` conditions filters that li
 - [ ] The query is in the page URL, so Back, reload and a bookmark restore it.
 - [ ] Any other query typed there, such as `studio:Paramount`, `tag:a duration:<2m` or one with a bare
       word, searches videos as it does today. The box says which one Enter will do before it is pressed.
-- [ ] For a visitor, every query typed there searches videos, as today. A link to a filtered People
-      list is refused by the server, never shown as an unfiltered list.
+- [ ] It works the same for a visitor ([F101](clickable-attribute-values.md) P0-6). A link that also holds
+      an owner-only filter is refused by the server, never shown as a list without that filter.
 
 ### P1: nice to have
 
@@ -439,7 +439,8 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
 - **RD12 People are found by typing a Tag query on the People page** (2026-12-24). *Why*: it is the box
   and chips the owner already uses on Media. *Rejected*: a Tag dropdown in the People Filters panel,
   for one Tag or for several.
-- **RD13 The People page takes only Tag conditions, and only from the owner** (2026-12-24). *Why*:
+- **RD13 The People page takes only Tag conditions** (2026-12-24; opened to visitors by
+  [F101](clickable-attribute-values.md), 2026-12-30). *Why*:
   finding people by Tag is the need; other fields can follow with no change to this one. Anything else
   typed there still searches videos, so nothing that works today stops.
 

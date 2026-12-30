@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1944" width="960" height="1944" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
+<title>Clicking an attribute value to see who shares it</title>
+<desc>A person’s Details for a visitor and the owner, a value at rest, hovered and focused, at desktop and phone width; then the People list with the filter chip for a visitor and the owner, with nobody matching, refused, and on a phone.</desc>
+<rect width="960" height="1944" fill="#0c0a09"/>
+<text x="24.0" y="34.0" font-size="16" fill="#f3ece1">On a person’s page</text>
+<text x="24.0" y="62.0" font-size="12" fill="#9b9082">1 · Visitor. Details open</text>
+<rect x="24.0" y="72.0" width="912.0" height="190.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(40.0 85.0) scale(0.58)" d="M6 9l6 6 6-6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60.0" y="96.0" font-size="12" fill="#9b9082">DETAILS · 3 FIELDS</text>
+<text x="40.0" y="128.0" font-size="14" fill="#9b9082">Nationality: </text>
+<text x="114.0" y="128.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="114.0" y1="131.0" x2="152.2" y2="131.0" stroke="#9b9082"/>
+<text x="152.2" y="128.0" font-size="14" fill="#f3ece1">, </text>
+<text x="159.0" y="128.0" font-size="14" fill="#f3ece1">Irish</text>
+<line x1="159.0" y1="131.0" x2="184.8" y2="131.0" stroke="#9b9082"/>
+<rect x="192.8" y="115.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="200.8" y="127.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<line x1="40" y1="144" x2="920" y2="144" stroke="#2a2622"/>
+<text x="40.0" y="164.0" font-size="12" fill="#9b9082">Additional details</text>
+<text x="40.0" y="190.0" font-size="14" fill="#9b9082">Short text attribute: </text>
+<text x="163.5" y="190.0" font-size="14" fill="#f3ece1">London, England, United Kingdom</text>
+<line x1="163.5" y1="193.0" x2="374.9" y2="193.0" stroke="#9b9082"/>
+<rect x="382.9" y="177.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="390.9" y="189.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<text x="40.0" y="218.0" font-size="14" fill="#9b9082">Chips attribute:</text>
+<rect x="40.0" y="228.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="51.0" y="246.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="51.0" y1="249.0" x2="112.9" y2="249.0" stroke="#9b9082"/>
+<rect x="129.9" y="228.0" width="103.7" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="140.9" y="246.0" font-size="14" fill="#f3ece1">Second value</text>
+<line x1="140.9" y1="249.0" x2="222.6" y2="249.0" stroke="#9b9082"/>
+<rect x="904.0" y="233.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="912.0" y="245.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<text x="24.0" y="280.0" font-size="12" fill="#9b9082">Each value has its own line, and the comma between two values has none. A value with commas in it is one line, so one link.</text>
+<text x="24.0" y="306.0" font-size="12" fill="#9b9082">2 · A value at rest, hovered and focused, as text and as a chip</text>
+<rect x="24.0" y="314.0" width="912.0" height="80.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40.0" y="332.0" font-size="12" fill="#9b9082">At rest</text>
+<text x="344.0" y="332.0" font-size="12" fill="#9b9082">Hovered</text>
+<text x="648.0" y="332.0" font-size="12" fill="#9b9082">Focused</text>
+<text x="40.0" y="370.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="40.0" y1="373.0" x2="78.2" y2="373.0" stroke="#9b9082"/>
+<rect x="120.0" y="352.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="131.0" y="370.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="131.0" y1="373.0" x2="192.9" y2="373.0" stroke="#9b9082"/>
+<text x="344.0" y="370.0" font-size="14" fill="#e8a33d">British</text>
+<line x1="344.0" y1="373.0" x2="382.2" y2="373.0" stroke="#e8a33d"/>
+<path d="M376.0 370.0l0 14 3.5-3 2.5 5.5 2.4-1-2.5-5.5 4.6-.4z" fill="#f3ece1" stroke="#0c0a09"/>
+<rect x="424.0" y="352.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="435.0" y="370.0" font-size="14" fill="#e8a33d">First value</text>
+<line x1="435.0" y1="373.0" x2="496.9" y2="373.0" stroke="#e8a33d"/>
+<rect x="645.0" y="354.0" width="44.2" height="22.0" rx="2" fill="none" stroke="#e8a33d"/>
+<text x="648.0" y="370.0" font-size="14" fill="#e8a33d">British</text>
+<line x1="648.0" y1="373.0" x2="686.2" y2="373.0" stroke="#e8a33d"/>
+<rect x="728.0" y="352.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#e8a33d"/>
+<text x="739.0" y="370.0" font-size="14" fill="#e8a33d">First value</text>
+<line x1="739.0" y1="373.0" x2="800.9" y2="373.0" stroke="#e8a33d"/>
+<text x="24.0" y="430.0" font-size="12" fill="#9b9082">3 · Owner. The value, the source badge and Map to tag are three controls</text>
+<rect x="24.0" y="440.0" width="444.0" height="74.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40.0" y="464.0" font-size="14" fill="#9b9082">Nationality:</text>
+<text x="40.0" y="496.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="40.0" y1="499.0" x2="78.2" y2="499.0" stroke="#9b9082"/>
+<rect x="94.2" y="483.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="102.2" y="495.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="118.2" y="479.0" width="93.0" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(127.2 485.0) scale(0.5)" d="M3 11V4a1 1 0 011-1h7l10 10-8 8z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143.2" y="495.0" font-size="12" fill="#9b9082">Map to tag</text>
+<text x="492.0" y="430.0" font-size="12" fill="#9b9082">4 · Owner. Source choices open: the choices aren’t links</text>
+<rect x="492.0" y="440.0" width="444.0" height="104.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508.0" y="464.0" font-size="14" fill="#9b9082">Nationality:</text>
+<text x="508.0" y="496.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="508.0" y1="499.0" x2="546.2" y2="499.0" stroke="#9b9082"/>
+<rect x="562.2" y="483.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="570.2" y="495.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="586.2" y="479.0" width="123.6" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(595.2 485.0) scale(0.5)" d="M3 11V4a1 1 0 011-1h7l10 10-8 8z" fill="none" stroke="#f3ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="611.2" y="495.0" font-size="12" fill="#f3ece1">british, european</text>
+<rect x="508.0" y="509.0" width="121.6" height="24.0" rx="12" fill="#181310" stroke="#e8a33d"/>
+<circle cx="521.0" cy="521" r="3.5" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="530.0" y="525.0" font-size="12" fill="#f3ece1">British</text>
+<text x="568.9" y="525.0" font-size="10" fill="#e8a33d">·provider-1</text>
+<rect x="635.6" y="509.0" width="126.4" height="24.0" rx="12" fill="#181310" stroke="#2a2622"/>
+<circle cx="648.6" cy="521" r="3.5" fill="none" stroke="#9b9082"/>
+<text x="657.6" y="525.0" font-size="12" fill="#9b9082">English</text>
+<text x="701.3" y="525.0" font-size="10" fill="#e8a33d">·provider-2</text>
+<rect x="768.0" y="509.0" width="70.2" height="24.0" rx="12" fill="#181310" stroke="#2a2622"/>
+<text x="777.0" y="525.0" font-size="12" fill="#9b9082">+ Custom</text>
+<rect x="846.2" y="509.0" width="62.4" height="24.0" rx="12" fill="none" stroke="#e8a33d"/>
+<text x="856.2" y="525.0" font-size="12" fill="#e8a33d">Confirm</text>
+<text x="24.0" y="580.0" font-size="12" fill="#9b9082">5 · Owner. A promoted attribute with chips, one hovered</text>
+<rect x="24.0" y="590.0" width="444.0" height="74.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40.0" y="614.0" font-size="14" fill="#9b9082">Chips attribute:</text>
+<rect x="40.0" y="630.0" width="107.3" height="22.0" rx="11" fill="#181310" stroke="#2a2622"/>
+<text x="49.0" y="645.0" font-size="12" fill="#e8a33d">First value</text>
+<line x1="49.0" y1="648.0" x2="102.3" y2="648.0" stroke="#e8a33d"/>
+<path transform="translate(108.3 635.0) scale(0.5)" d="M4 20h4L20 8l-4-4L4 16z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(124.3 635.0) scale(0.5)" d="M6 18L18 6M6 6l12 12" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M82.0 645.0l0 14 3.5-3 2.5 5.5 2.4-1-2.5-5.5 4.6-.4z" fill="#f3ece1" stroke="#0c0a09"/>
+<rect x="153.3" y="630.0" width="88.2" height="22.0" rx="11" fill="#181310" stroke="#2a2622"/>
+<text x="162.3" y="645.0" font-size="12" fill="#f3ece1">Second value</text>
+<line x1="162.3" y1="648.0" x2="232.5" y2="648.0" stroke="#9b9082"/>
+<rect x="255.5" y="633.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="263.5" y="645.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="277.5" y="630.0" width="51.4" height="22.0" rx="11" fill="none" stroke="#2a2622"/>
+<text x="286.5" y="645.0" font-size="12" fill="#9b9082">+ Add</text>
+<rect x="336.9" y="629.0" width="93.0" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(345.9 635.0) scale(0.5)" d="M3 11V4a1 1 0 011-1h7l10 10-8 8z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="361.9" y="645.0" font-size="12" fill="#9b9082">Map to tag</text>
+<text x="492.0" y="580.0" font-size="12" fill="#9b9082">6 · Owner. An attribute that isn’t promoted</text>
+<rect x="492.0" y="590.0" width="444.0" height="74.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508.0" y="616.0" font-size="14" fill="#9b9082">Short text attribute: </text>
+<text x="631.5" y="616.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="631.5" y1="619.0" x2="693.4" y2="619.0" stroke="#9b9082"/>
+<rect x="701.4" y="603.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="709.4" y="615.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="508.0" y="629.0" width="133.4" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(517.0 635.0) scale(0.5)" d="M9 15l6-6M8 12l-2 2a4 4 0 006 6l2-2M16 12l2-2a4 4 0 00-6-6l-2 2" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="533.0" y="645.0" font-size="12" fill="#9b9082">Use as source for…</text>
+<rect x="645.4" y="629.0" width="79.6" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(654.4 635.0) scale(0.5)" d="M12 19V5m0 0l-6 6m6-6l6 6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="670.4" y="645.0" font-size="12" fill="#9b9082">Promote</text>
+<rect x="729.0" y="629.0" width="93.0" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(738.0 635.0) scale(0.5)" d="M3 11V4a1 1 0 011-1h7l10 10-8 8z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="754.0" y="645.0" font-size="12" fill="#9b9082">Map to tag</text>
+<text x="24.0" y="700.0" font-size="12" fill="#9b9082">7 · Phone (375). Owner, a long value</text>
+<rect x="24.0" y="710.0" width="327.0" height="150.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(40.0 723.0) scale(0.58)" d="M6 9l6 6 6-6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60.0" y="734.0" font-size="12" fill="#9b9082">DETAILS · 1 FIELD</text>
+<text x="40.0" y="764.0" font-size="14" fill="#9b9082">Nationality:</text>
+<text x="40.0" y="790.0" font-size="14" fill="#f3ece1">Kingston upon Hull, East Riding of</text>
+<line x1="40.0" y1="793.0" x2="250.0" y2="793.0" stroke="#9b9082"/>
+<text x="40.0" y="810.0" font-size="14" fill="#f3ece1">Yorkshire, England, United Kingdom</text>
+<line x1="40.0" y1="813.0" x2="261.6" y2="813.0" stroke="#9b9082"/>
+<rect x="40.0" y="827.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="48.0" y="839.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="64.0" y="823.0" width="93.0" height="24.0" rx="12" fill="none" stroke="#2a2622"/>
+<path transform="translate(73.0 829.0) scale(0.5)" d="M3 11V4a1 1 0 011-1h7l10 10-8 8z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="89.0" y="839.0" font-size="12" fill="#9b9082">Map to tag</text>
+<text x="375.0" y="700.0" font-size="12" fill="#9b9082">8 · Phone (375). Visitor, chips</text>
+<rect x="375.0" y="710.0" width="327.0" height="150.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(391.0 723.0) scale(0.58)" d="M6 9l6 6 6-6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="411.0" y="734.0" font-size="12" fill="#9b9082">DETAILS · 1 FIELD</text>
+<text x="391.0" y="762.0" font-size="12" fill="#9b9082">Additional details</text>
+<text x="391.0" y="786.0" font-size="14" fill="#9b9082">Chips attribute:</text>
+<rect x="391.0" y="798.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="402.0" y="816.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="402.0" y1="819.0" x2="463.9" y2="819.0" stroke="#9b9082"/>
+<rect x="480.9" y="798.0" width="103.7" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="491.9" y="816.0" font-size="14" fill="#f3ece1">Second value</text>
+<line x1="491.9" y1="819.0" x2="573.6" y2="819.0" stroke="#9b9082"/>
+<rect x="590.6" y="798.0" width="53.7" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="601.6" y="816.0" font-size="14" fill="#f3ece1">Third</text>
+<line x1="601.6" y1="819.0" x2="633.3" y2="819.0" stroke="#9b9082"/>
+<rect x="670.0" y="833.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="678.0" y="845.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<text x="24.0" y="906.0" font-size="16" fill="#f3ece1">On the People list</text>
+<text x="24.0" y="934.0" font-size="12" fill="#9b9082">9 · Visitor. After clicking British</text>
+<rect x="24.0" y="944.0" width="912.0" height="308.0" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="40.0" y="978.0" font-size="24" fill="#f3ece1" font-family="Fraunces, Georgia, serif">People</text>
+<rect x="40.0" y="994.0" width="128.3" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="52.0" y="1014.9" font-size="14" fill="#f3ece1">Name — A→Z  ⌄</text>
+<rect x="780.2" y="994.0" width="37.7" height="32.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="790.2" y="1014.0" font-size="12" fill="#f3ece1">List</text>
+<rect x="817.9" y="994.0" width="48.7" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="827.9" y="1014.0" font-size="12" fill="#9b9082">Table</text>
+<rect x="866.6" y="994.0" width="53.4" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="876.6" y="1014.0" font-size="12" fill="#9b9082">Poster</text>
+<rect x="40.0" y="1038.0" width="120.5" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="46.0" y="1052.0" font-size="12" fill="#1a1206">Nationality: British</text>
+<text x="147.5" y="1052.0" font-size="12" fill="#1a1206">×</text>
+<text x="40.0" y="1080.0" font-size="14" fill="#9b9082">42 people</text>
+<rect x="40.0" y="1092.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="56.0" y="1103.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="116.0" y="1132.0" font-size="14" fill="#f3ece1">Alex Morgan</text>
+<text x="312.0" y="1131.0" font-size="12" fill="#9b9082" text-anchor="end">12</text>
+<rect x="336.0" y="1092.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="352.0" y="1103.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="412.0" y="1132.0" font-size="14" fill="#f3ece1">Casey Hart</text>
+<text x="608.0" y="1131.0" font-size="12" fill="#9b9082" text-anchor="end">3</text>
+<rect x="632.0" y="1092.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="648.0" y="1103.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="708.0" y="1132.0" font-size="14" fill="#f3ece1">Drew Ellis</text>
+<text x="904.0" y="1131.0" font-size="12" fill="#9b9082" text-anchor="end">7</text>
+<rect x="40.0" y="1170.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="56.0" y="1181.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="116.0" y="1210.0" font-size="14" fill="#f3ece1">Jamie Lowe</text>
+<text x="312.0" y="1209.0" font-size="12" fill="#9b9082" text-anchor="end">1</text>
+<rect x="336.0" y="1170.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="352.0" y="1181.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="412.0" y="1210.0" font-size="14" fill="#f3ece1">Morgan Tate</text>
+<text x="608.0" y="1209.0" font-size="12" fill="#9b9082" text-anchor="end">5</text>
+<rect x="632.0" y="1170.0" width="288.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="648.0" y="1181.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="708.0" y="1210.0" font-size="14" fill="#f3ece1">Robin Shaw</text>
+<text x="904.0" y="1209.0" font-size="12" fill="#9b9082" text-anchor="end">9</text>
+<text x="24.0" y="1270.0" font-size="12" fill="#9b9082">10 · Owner. Narrowed further with a filter and a tag query</text>
+<rect x="24.0" y="1278.0" width="912.0" height="116.0" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<rect x="40.0" y="1290.0" width="128.3" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="52.0" y="1310.9" font-size="14" fill="#f3ece1">Name — A→Z  ⌄</text>
+<rect x="176.3" y="1290.0" width="78.5" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="188.3" y="1310.9" font-size="14" fill="#f3ece1">Filters · 1</text>
+<rect x="780.2" y="1290.0" width="37.7" height="32.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="790.2" y="1310.0" font-size="12" fill="#f3ece1">List</text>
+<rect x="817.9" y="1290.0" width="48.7" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="827.9" y="1310.0" font-size="12" fill="#9b9082">Table</text>
+<rect x="866.6" y="1290.0" width="53.4" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="876.6" y="1310.0" font-size="12" fill="#9b9082">Poster</text>
+<rect x="40.0" y="1334.0" width="76.0" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="46.0" y="1348.0" font-size="12" fill="#1a1206">comedian</text>
+<text x="103.0" y="1348.0" font-size="12" fill="#1a1206">×</text>
+<rect x="122.0" y="1334.0" width="120.5" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="128.0" y="1348.0" font-size="12" fill="#1a1206">Nationality: British</text>
+<text x="229.5" y="1348.0" font-size="12" fill="#1a1206">×</text>
+<rect x="248.5" y="1334.0" width="73.7" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<circle cx="258.5" cy="1344" r="2.6" fill="none" stroke="#1a1206" stroke-width="1.4"/>
+<path transform="translate(254.5 1338.0) scale(1)" d="M6.6 6h4.4M9.4 6v2.2" fill="none" stroke="#1a1206" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="269.5" y="1348.0" font-size="12" fill="#1a1206">Linked</text>
+<text x="309.2" y="1348.0" font-size="12" fill="#1a1206">×</text>
+<text x="332.2" y="1348.0" font-size="12" fill="#9b9082">Clear</text>
+<text x="369.1" y="1348.0" font-size="12" fill="#9b9082">Edit as text</text>
+<line x1="369.1" y1="1351.0" x2="427.1" y2="1351.0" stroke="#9b9082"/>
+<text x="40.0" y="1378.0" font-size="14" fill="#9b9082">6 people</text>
+<text x="24.0" y="1412.0" font-size="12" fill="#9b9082">Only Linked carries the owner key. Visitors can use the other two.</text>
+<text x="24.0" y="1448.0" font-size="12" fill="#9b9082">11 · Nobody matches</text>
+<rect x="24.0" y="1458.0" width="444.0" height="190.0" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<rect x="40.0" y="1472.0" width="120.5" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="46.0" y="1486.0" font-size="12" fill="#1a1206">Nationality: British</text>
+<text x="147.5" y="1486.0" font-size="12" fill="#1a1206">×</text>
+<text x="40.0" y="1514.0" font-size="14" fill="#9b9082">0 people</text>
+<text x="246.0" y="1566.0" font-size="14" fill="#9b9082" text-anchor="middle">No people match these filters.</text>
+<text x="246.0" y="1604.0" font-size="14" fill="#9b9082" text-anchor="middle">Clear filters</text>
+<text x="492.0" y="1448.0" font-size="12" fill="#9b9082">12 · Visitor. A link that also holds an owner-only filter</text>
+<rect x="492.0" y="1458.0" width="444.0" height="190.0" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<rect x="508.0" y="1472.0" width="120.5" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="514.0" y="1486.0" font-size="12" fill="#1a1206">Nationality: British</text>
+<text x="615.5" y="1486.0" font-size="12" fill="#1a1206">×</text>
+<rect x="508.0" y="1506.0" width="412.0" height="86.0" rx="2" fill="#15110e" stroke="#e2603f"/>
+<text x="520.0" y="1532.0" font-size="14" fill="#f3ece1">Part of this list is only available to the owner.</text>
+<rect x="520.0" y="1546.0" width="93.2" height="34.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="532.0" y="1567.9" font-size="14" fill="#f3ece1">Clear filters</text>
+<text x="24.0" y="1684.0" font-size="12" fill="#9b9082">13 · Phone (375). Visitor, a long value</text>
+<rect x="24.0" y="1694.0" width="375.0" height="226.0" rx="2" fill="#0c0a09" stroke="#2a2622"/>
+<text x="48.0" y="1728.0" font-size="24" fill="#f3ece1" font-family="Fraunces, Georgia, serif">People</text>
+<rect x="48.0" y="1744.0" width="128.3" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="60.0" y="1764.9" font-size="14" fill="#f3ece1">Name — A→Z  ⌄</text>
+<rect x="255.0" y="1744.0" width="40.0" height="32.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<path transform="translate(268.0 1753.0) scale(0.58)" d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="#f3ece1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="295.0" y="1744.0" width="40.0" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<path transform="translate(308.0 1753.0) scale(0.58)" d="M4 5h16v14H4zM4 11h16M10 5v14" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="335.0" y="1744.0" width="40.0" height="32.0" rx="2" fill="none" stroke="#2a2622"/>
+<path transform="translate(348.0 1753.0) scale(0.58)" d="M5 4h5v7H5zM14 4h5v7h-5zM5 14h5v6H5zM14 14h5v6h-5z" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48.0" y="1788.0" width="199.6" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="54.0" y="1802.0" font-size="12" fill="#1a1206">Nationality: London, England, U…</text>
+<text x="234.6" y="1802.0" font-size="12" fill="#1a1206">×</text>
+<text x="48.0" y="1830.0" font-size="14" fill="#9b9082">1 person</text>
+<rect x="48.0" y="1840.0" width="327.0" height="70.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="64.0" y="1851.0" width="48.0" height="48.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="124.0" y="1880.0" font-size="14" fill="#f3ece1">Alex Morgan</text>
+<text x="359.0" y="1879.0" font-size="12" fill="#9b9082" text-anchor="end">12</text>
+<text x="423.0" y="1712.0" font-size="12" fill="#9b9082">The chip is cut at 192px, as every filter chip is.</text>
+<text x="423.0" y="1730.0" font-size="12" fill="#9b9082">The full text is in its tooltip and its remove button’s name.</text>
+</svg>

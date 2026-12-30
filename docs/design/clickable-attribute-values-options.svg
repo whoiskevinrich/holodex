@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" role="img">
+<title>Three open choices for clickable values, side by side</title>
+<desc>Choice 1: a solid or a dotted underline. Choice 2: Back shows Details open at the value, or folded. Choice 3: a visitor’s typed tag query filters People, or searches videos.</desc>
+<rect width="960" height="720" fill="#0c0a09"/>
+<text x="24.0" y="34.0" font-size="16" fill="#f3ece1">Choice 1. The underline</text>
+<text x="24.0" y="62.0" font-size="12" fill="#e8a33d">A · Recommended. A solid line, in the muted colour</text>
+<text x="492.0" y="62.0" font-size="12" fill="#e8a33d">B · A dotted line</text>
+<rect x="24.0" y="74.0" width="444.0" height="110.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40.0" y="100.0" font-size="14" fill="#9b9082">Nationality: </text>
+<text x="114.0" y="100.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="114.0" y1="103.0" x2="152.2" y2="103.0" stroke="#9b9082"/>
+<text x="152.2" y="100.0" font-size="14" fill="#f3ece1">, </text>
+<text x="159.0" y="100.0" font-size="14" fill="#f3ece1">Irish</text>
+<line x1="159.0" y1="103.0" x2="184.8" y2="103.0" stroke="#9b9082"/>
+<rect x="192.8" y="87.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="200.8" y="99.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<text x="40.0" y="132.0" font-size="14" fill="#9b9082">Short text attribute: </text>
+<text x="163.5" y="132.0" font-size="14" fill="#f3ece1">London, England, United Kingdom</text>
+<line x1="163.5" y1="135.0" x2="374.9" y2="135.0" stroke="#9b9082"/>
+<rect x="382.9" y="119.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="390.9" y="131.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="40.0" y="148.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="51.0" y="166.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="51.0" y1="169.0" x2="112.9" y2="169.0" stroke="#9b9082"/>
+<rect x="129.9" y="148.0" width="103.7" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="140.9" y="166.0" font-size="14" fill="#f3ece1">Second value</text>
+<line x1="140.9" y1="169.0" x2="222.6" y2="169.0" stroke="#9b9082"/>
+<rect x="492.0" y="74.0" width="444.0" height="110.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508.0" y="100.0" font-size="14" fill="#9b9082">Nationality: </text>
+<text x="582.0" y="100.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="582.0" y1="103.0" x2="620.2" y2="103.0" stroke="#9b9082" stroke-dasharray="1.5 2"/>
+<text x="620.2" y="100.0" font-size="14" fill="#f3ece1">, </text>
+<text x="627.0" y="100.0" font-size="14" fill="#f3ece1">Irish</text>
+<line x1="627.0" y1="103.0" x2="652.8" y2="103.0" stroke="#9b9082" stroke-dasharray="1.5 2"/>
+<rect x="660.8" y="87.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="668.8" y="99.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<text x="508.0" y="132.0" font-size="14" fill="#9b9082">Short text attribute: </text>
+<text x="631.5" y="132.0" font-size="14" fill="#f3ece1">London, England, United Kingdom</text>
+<line x1="631.5" y1="135.0" x2="842.9" y2="135.0" stroke="#9b9082" stroke-dasharray="1.5 2"/>
+<rect x="850.9" y="119.0" width="16.0" height="16.0" rx="2" fill="#181310" stroke="#2a2622"/>
+<text x="858.9" y="131.0" font-size="10" fill="#9b9082" text-anchor="middle">P</text>
+<rect x="508.0" y="148.0" width="83.9" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="519.0" y="166.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="519.0" y1="169.0" x2="580.9" y2="169.0" stroke="#9b9082" stroke-dasharray="1.5 2"/>
+<rect x="597.9" y="148.0" width="103.7" height="26.0" rx="13" fill="none" stroke="#2a2622"/>
+<text x="608.9" y="166.0" font-size="14" fill="#f3ece1">Second value</text>
+<line x1="608.9" y1="169.0" x2="690.6" y2="169.0" stroke="#9b9082" stroke-dasharray="1.5 2"/>
+<text x="24.0" y="204.0" font-size="12" fill="#9b9082">Reads as a link that leaves the page, which it is.</text>
+<text x="24.0" y="221.0" font-size="12" fill="#9b9082">More visible in a long list of attributes.</text>
+<text x="492.0" y="204.0" font-size="12" fill="#9b9082">Quieter. But a dotted line already means “opens a</text>
+<text x="492.0" y="221.0" font-size="12" fill="#9b9082">form here” elsewhere, such as beside a person’s name.</text>
+<text x="24.0" y="272.0" font-size="16" fill="#f3ece1">Choice 2. What Back shows</text>
+<text x="24.0" y="300.0" font-size="12" fill="#e8a33d">A · Recommended. Details open, at the value you clicked</text>
+<text x="492.0" y="300.0" font-size="12" fill="#e8a33d">B · Details folded, as on a fresh visit</text>
+<rect x="24.0" y="312.0" width="444.0" height="96.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(40.0 325.0) scale(0.58)" d="M6 9l6 6 6-6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60.0" y="336.0" font-size="12" fill="#9b9082">DETAILS · 3 FIELDS</text>
+<rect x="37.0" y="350.0" width="119.2" height="24.0" rx="2" fill="none" stroke="#2a2622"/>
+<text x="40.0" y="367.0" font-size="14" fill="#9b9082">Nationality: </text>
+<text x="114.0" y="367.0" font-size="14" fill="#f3ece1">British</text>
+<line x1="114.0" y1="370.0" x2="152.2" y2="370.0" stroke="#9b9082"/>
+<text x="40.0" y="394.0" font-size="14" fill="#9b9082">Short text attribute: </text>
+<text x="163.5" y="394.0" font-size="14" fill="#f3ece1">First value</text>
+<line x1="163.5" y1="397.0" x2="225.4" y2="397.0" stroke="#9b9082"/>
+<rect x="492.0" y="312.0" width="444.0" height="42.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<path transform="translate(508.0 326.0) scale(0.58)" d="M9 6l6 6-6 6" fill="none" stroke="#9b9082" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="528.0" y="337.0" font-size="12" fill="#9b9082">DETAILS · 3 FIELDS</text>
+<text x="24.0" y="428.0" font-size="12" fill="#9b9082">You can try the next value straight away.</text>
+<text x="24.0" y="445.0" font-size="12" fill="#9b9082">Details still starts folded on every other visit.</text>
+<text x="492.0" y="428.0" font-size="12" fill="#9b9082">No exception to the fold. But every value you try</text>
+<text x="492.0" y="445.0" font-size="12" fill="#9b9082">costs one more click and finding your place again.</text>
+<text x="24.0" y="496.0" font-size="16" fill="#f3ece1">Choice 3. A visitor types tag:comedian on the People page</text>
+<text x="24.0" y="524.0" font-size="12" fill="#e8a33d">A · Recommended. It filters the list, as for the owner</text>
+<text x="492.0" y="524.0" font-size="12" fill="#e8a33d">B · It searches videos, as today</text>
+<rect x="24.0" y="536.0" width="444.0" height="66.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="36.0" y="546.0" width="420.0" height="32.0" rx="2" fill="#0c0a09" stroke="#e8a33d"/>
+<text x="48.0" y="567.0" font-size="14" fill="#f3ece1">tag:comedian</text>
+<text x="456.0" y="594.0" font-size="12" fill="#9b9082" text-anchor="end">Enter filters people</text>
+<rect x="492.0" y="536.0" width="444.0" height="66.0" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="504.0" y="546.0" width="420.0" height="32.0" rx="2" fill="#0c0a09" stroke="#e8a33d"/>
+<text x="516.0" y="567.0" font-size="14" fill="#f3ece1">tag:comedian</text>
+<text x="924.0" y="594.0" font-size="12" fill="#9b9082" text-anchor="end">Enter searches videos</text>
+<rect x="24.0" y="614.0" width="76.0" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="30.0" y="628.0" font-size="12" fill="#1a1206">comedian</text>
+<text x="87.0" y="628.0" font-size="12" fill="#1a1206">×</text>
+<text x="24.0" y="654.0" font-size="14" fill="#9b9082">17 people</text>
+<text x="110.0" y="628.0" font-size="12" fill="#9b9082">Edit as text</text>
+<line x1="110.0" y1="631.0" x2="168.0" y2="631.0" stroke="#9b9082"/>
+<rect x="492.0" y="614.0" width="76.0" height="20.0" rx="2" fill="#e8a33d" stroke="#e8a33d"/>
+<text x="498.0" y="628.0" font-size="12" fill="#1a1206">comedian</text>
+<text x="555.0" y="628.0" font-size="12" fill="#1a1206">×</text>
+<text x="492.0" y="654.0" font-size="14" fill="#9b9082">17 people</text>
+<text x="580.0" y="628.0" font-size="12" fill="#9b9082">(only from a link; no Edit as text)</text>
+<text x="24.0" y="680.0" font-size="12" fill="#9b9082">One rule for everyone. Links, chips and typing agree.</text>
+<text x="492.0" y="680.0" font-size="12" fill="#9b9082">Visitors could open such a list but not make one,</text>
+<text x="492.0" y="697.0" font-size="12" fill="#9b9082">so the page needs a special case for them.</text>
+</svg>

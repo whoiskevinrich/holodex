@@ -64,9 +64,11 @@ help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net
 - **On the People page, a Tag query filters the People list** (panel 3): the same box, chips and `Edit as
   text` as browse. *Rejected*: a `Tag: Any` dropdown in the People Filters panel, and an `Add a tag…`
   dropdown for several Tags.
-- **The panel footer says what Enter does.** `Enter filters people` for a query of Tags only on the
-  People page; `Enter searches videos` for anything else, and always for a visitor.
-- **On the People page each query chip carries the owner key**, like the other chips in that row.
+- **The panel footer says what Enter does**, for the owner and visitors alike. `Enter filters people` for
+  a query of Tags only on the People page; `Enter searches videos` for anything else.
+- **On the People page the query chips carry no owner key**, since visitors can use them (F101,
+  [clickable-attribute-values-handoff.md](clickable-attribute-values-handoff.md)). The Filters panel's chips keep it.
+  The mockup below still draws the key on the query chips.
 
 ![F87 person Tag mockup: suggestions inside person brackets, the one person box on browse, and a Tag query filtering the People list](query-language-person-tag-mockup.svg)
 
@@ -77,7 +79,7 @@ help and `person:( … )` are [HOLODEX-638](https://whoiskevinrich.atlassian.net
 | `Clear` | click | Clears the query and the filters, not the sort |
 | Filters button | query active | Its count covers the panel's filters only, as on browse |
 | People list | query matches nobody | Chips stay; `No people match this query.` and the `Edit query` button |
-| People list | query refused (a deleted Tag, a visitor's link) | Browse's refused-query notice in place of the list |
+| People list | query refused (a deleted Tag, or a visitor's link holding an owner-only filter) | Browse's refused-query notice in place of the list |
 | A–Z index | query active | Stays: it follows the filtered list, as it does with the Filters panel |
 
 ## Mockup
@@ -256,5 +258,5 @@ None new. Chips appear and disappear without transitions, as F73 chips do.
 14. `[agent]` Browse for `tag:comedy person:(age:>30 age:<40) -person:(age:<30)` draws the `one person:` box (30px, two Age chips joined by `+`, no `( )`) and the accent-outlined `no one:` box; removing `Age: <40` leaves `person:(age:>30)`, and the box `×` removes the bracket.
 15. `[agent]` `person:(tag:` suggests only Tags people have, each with `N people`; `person:(tag:"story time" age:<40)` draws the `one person:` box with `story time` and `Age: <40`.
 16. `[agent]` On People, `tag:"story time"` shows `Enter filters people`; adding `duration:<2m` changes it to `Enter searches videos`. Enter does what it says.
-17. `[agent]` People filtered by a Tag query plus `Linked`: both chips carry the key, `Clear` removes both, Back restores both.
-18. `[agent]` As a visitor on People, `tag:"story time"` shows `Enter searches videos`; opening an owner's filtered People link shows the refused-query notice, not the full list.
+17. `[agent]` People filtered by a Tag query plus `Linked`: only `Linked` carries the key, `Clear` removes both, Back restores both.
+18. `[agent]` As a visitor on People, `tag:"story time"` shows `Enter filters people` and filters the list; opening an owner's link that also holds `Linked` shows the refused notice, not a list without it.
