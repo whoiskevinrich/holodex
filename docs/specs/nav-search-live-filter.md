@@ -217,7 +217,7 @@ the route; verified live against `backend-amv`.
       `navSearch.svelte.ts`'s `setQuery`/`setInPlace`).
 - [x] Given I type on `/tags`, then behavior matches today's Tags filter exactly, just
       driven by the top box.
-- [x] Given I type on `/people`, `/studios` or `/tags`, then the address carries `?q=`, and
+- [ ] Given I type on `/people`, `/studios` or `/tags`, then the address carries `?q=`, and
       opening that address shows the same filtered list with the text in the box.
 
 #### NS4 — Remove standalone duplicate inputs

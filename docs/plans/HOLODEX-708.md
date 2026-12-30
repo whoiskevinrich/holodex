@@ -20,7 +20,7 @@ Q11, Q12 and Q13 in the plan.
 
 ## Gates — definition of done
 
-- [ ] spec `write-spec` → `docs/specs/**`
+- [x] spec `write-spec` → `docs/specs/**`
 - [~] design — nothing new to look at: the search box empties and lists restore, with no new control or layout
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
@@ -28,11 +28,10 @@ Q11, Q12 and Q13 in the plan.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [spec] Reproduce the leak, then update the nav search and list specs
-2. [ ] [frontend] Build it, with tests for every page in Q13
+1. [ ] [frontend] Build it, with tests for every page in Q13
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate
-- handoff: The plan is approved and committed. A child session reproduces the leak, updates the specs and builds slice 1.
+- skills: coordinate, implement, write-spec
+- handoff: The leak reproduced on People, Studios and Tags, and the spec is settled as NS7 in nav-search-live-filter.md. The design gate is skipped, so no sign-off was needed. Crossed into build with a draft PR; the child session starts at item 1 of Up next.
