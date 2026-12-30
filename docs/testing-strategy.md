@@ -8259,7 +8259,7 @@ Spec [similar-people.md](specs/similar-people.md); storage in
 | # | File | Case | Covers |
 |---|---|---|---|
 | W1 | `PeopleGrid.svelte.test.ts` | No chevron when everyone fits; the rest opens and closes with focus kept on the chevron; the add tile stays in the first row; the row is worked out again when the width changes; no controls for a visitor, and nothing at all with nobody | P0-4, P0-5 |
-| W2 | `SimilarPeoplePicker.svelte.test.ts` | The search box focused under the chips; no search under two letters; this person and people with nothing to watch left out; a linked person marked and inert; two added in a row by keyboard; no matches; a failed add and a failed remove; a chip's ×; one write at a time; Escape | P0-1, P0-3 |
+| W2 | `SimilarPeoplePicker.svelte.test.ts` | The search box focused under the chips; no search under two letters; this person and people with nothing to watch left out; a linked person marked and inert; two added in a row by keyboard; results appearing under a resting pointer leave the highlight on the first match until it moves (HOLODEX-712); no matches; a failed add and a failed remove; a chip's ×; one write at a time; Escape | P0-1, P0-3 |
 | W3 | `people/[id]/page.svelte.test.ts` | Above the videos; visitor and owner, with people and with nobody; the first add keeps the dialog and its search; focus after each removal and after closing; … while removing, and a failure; another person's page closes both and drops a late answer; a late answer or failure for a person already left never lands on this one; a link changed during the refresh on open (§60) stays changed | P0-1, P0-3 to P0-5, risk 3 |
 
 ### 61.3 QA

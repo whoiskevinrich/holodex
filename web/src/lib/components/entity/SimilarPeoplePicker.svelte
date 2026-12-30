@@ -161,6 +161,8 @@
 	</p>
 
 	<ul id="similar-options" role="listbox" aria-label="People" class="mt-2 flex-1 overflow-y-auto">
+		<!-- The rows take the highlight on mousemove, not mouseenter: mouseenter also fires when a row
+		     appears under a resting pointer, and Enter would then link that person. -->
 		{#each results as p, i (p.id)}
 			{@const isLinked = linked.has(p.id)}
 			<li
@@ -172,7 +174,7 @@
 				onclick={() => pick(p)}
 				onkeydown={(e) => onOptionKey(e, i)}
 				onfocus={() => (active = i)}
-				onmouseenter={() => (active = i)}
+				onmousemove={() => (active = i)}
 				class="flex items-center justify-between gap-2 rounded-theme border-l-2 px-3 py-2 {isLinked
 					? 'cursor-default'
 					: 'cursor-pointer'} {i === active ? 'border-accent bg-surface-2' : 'border-transparent'}"
