@@ -8429,7 +8429,7 @@ one that replaced it. Both only exist across a navigation, so the nav harness ca
 | `search-text-stays-with-its-list-visitor` | The same with Owner view off |
 | `search-text-back-under-owner-only-sort` | People, Studios, Media under Least enriched: text, sort and scroll |
 | `entity-page-keeps-its-own-text` | A person's video text survives Back and a reload with the total count shown, and doesn't follow to the next person; Back from that person shows the first one's count |
-| `run-advance-keeps-the-text` | A run moving on at `ended` keeps the text, tab and open panel; Next empties the box |
+| `run-advance-keeps-the-text` | A run moving on at `ended` keeps the text, tab, open panel and focus, so typing goes on; Next empties the box |
 | `search-results-keep-their-term` | Enter, open a result (box empty), Back: the term is in the box again |
 | `search-text-does-not-cross-lists` | A list's text doesn't reach another list; a list's own link clears it; "View all" for the list already open |
 

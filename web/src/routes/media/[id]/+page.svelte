@@ -1415,7 +1415,9 @@
 			return;
 		}
 		navSearch.keepAt = `/media/${target}`;
-		void goto(runHref(target, r)).finally(() => (navSearch.keepAt = ''));
+		// A goto takes the focus, and the next letter typed would be a page hotkey (n is Next).
+		const typing = !!document.activeElement?.closest('[data-search-box]');
+		void goto(runHref(target, r), { reset: !typing }).finally(() => (navSearch.keepAt = ''));
 	}
 
 	// The one place the run navigates on its own: `ended`. With a next item it goes

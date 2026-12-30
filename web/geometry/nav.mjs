@@ -811,6 +811,7 @@ const SCENARIOS = [
 			await next.waitFor({ timeout: 5000 });
 			await page.locator('#global-search-input').fill('stress');
 			await page.locator('[data-search-box]').getByRole('tab', { name: 'People', exact: true }).click();
+			await page.locator('#global-search-input').focus();
 			const first = new URL(page.url()).pathname;
 			await page.locator('main video').first().dispatchEvent('ended');
 			await page.waitForURL((u) => u.pathname !== first, { timeout: 5000 });
@@ -819,6 +820,9 @@ const SCENARIOS = [
 			const tab = page.locator('[data-search-box]').getByRole('tab', { name: 'People', exact: true });
 			expect((await tab.count()) > 0, 'the run moving on closed the search panel');
 			expect((await tab.getAttribute('aria-selected')) === 'true', 'the run moving on changed the search tab');
+			await page.keyboard.type('n'); // also the Next hotkey, once the box has lost focus
+			await page.waitForTimeout(500);
+			expect((await boxText(page)) === 'stressn', `typing on after the run moved left "${await boxText(page)}" at ${here(page)}`);
 			await page.keyboard.press('Escape');
 
 			const second = new URL(page.url()).pathname;
