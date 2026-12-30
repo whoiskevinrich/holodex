@@ -208,7 +208,7 @@ tag skipped because it is denied would look the same as one the owner chose to d
 ### From one tag per mapping to several
 
 Migration 0086 shipped with `tag_mappings.tag_id` and one ledger row per person and mapping, whose `tag_id` was `NULL`
-or the old tag while it waited. The next migration (0087, or the next free number at build) moves both without
+or the old tag while it waited. Migration 0087 moves both without
 settling anyone. `person_tags` and `person_tag_removals` are not touched.
 
 | 0086 ledger row | becomes |

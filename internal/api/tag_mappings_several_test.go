@@ -425,3 +425,29 @@ func TestSeveralTags_TagLifecycle(t *testing.T) {
 		t.Error("a mapping with other tags went")
 	}
 }
+
+// P0-5, P0-8: merging one of a mapping's tags into another keeps the owner's removal of it, even
+// from someone the mapping had already given the surviving one, and leaves its third tag alone.
+// P0-1: the merged name is then an alias, and picking both counts once.
+func TestSeveralTags_MergeAndAliases(t *testing.T) {
+	e := newTMEnv(t)
+	ana := e.from(t, "Ana", "British")
+	ben := e.from(t, "Ben", "British")
+	e.put(t, "whole", "British", "now", list("british", "uk", "european"), nil)
+	british := e.tagID(t, "british")
+	e.untag(t, ana, british)
+	e.wantTags(t, "one removed", ana, "european", "uk")
+
+	e.ok(t, http.MethodPost, "/tags/"+itoa(e.tagID(t, "uk"))+"/merge", map[string]any{"from_id": british})
+	e.wantTags(t, "merged, was removed", ana, "european")
+	e.wantTags(t, "merged", ben, "european", "uk")
+	e.reload(t)
+	e.wantTags(t, "merged, drained", ana, "european")
+
+	dee := e.from(t, "Dee", "Danish")
+	e.put(t, "whole", "Danish", "now", list("uk", "british"), nil)
+	e.wantTags(t, "picked by name and alias", dee, "uk")
+	if n := e.count(t, `SELECT COUNT(*) FROM tag_mapping_tags mt JOIN tag_mappings m ON m.id = mt.mapping_id WHERE m.value = 'Danish'`); n != 1 {
+		t.Errorf("the mapping gives %d tags, want 1", n)
+	}
+}
