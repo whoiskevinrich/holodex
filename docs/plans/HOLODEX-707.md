@@ -4,6 +4,10 @@ status: in-progress
 profile: full
 depends-on: []
 release_note: You can now map a provider's value to a tag, and every person or video with that value gets it.
+approved:
+  design:
+    on: 2026-12-29
+    at: ed274936
 ---
 
 # HOLODEX-707 · Map a provider's value to a tag
@@ -36,7 +40,7 @@ For the architecture gate:
 
 - [x] spec `write-spec` → `docs/specs/**`
 - [ ] architecture `architecture` → `docs/architecture/**`
-- [x] design `design-handoff` → `docs/design/**` — written; the owner has not signed it off yet
+- [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -44,12 +48,11 @@ For the architecture gate:
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner's sign-off on the design handoff and its mockup
-2. [ ] [—] Architecture: reasons for a tag, and remembered removals — `docs/architecture/entity-relationships.md`
-3. [ ] [—] Edit the F97 and F50 specs as "Changes to Other Specs" lists, with the build
+1. [ ] [—] Architecture: reasons for a tag, and remembered removals — `docs/architecture/entity-relationships.md`
+2. [ ] [—] Edit the F97 and F50 specs as "Changes to Other Specs" lists, with the build
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-29 · session
 - skills: handoff, code-review, design-handoff
-- handoff: The spec and the design handoff are written, and the design waits for the owner's sign-off. Next is architecture.
+- handoff: The spec is written and the owner signed off the design. Next is architecture, the last gate before /implement.
