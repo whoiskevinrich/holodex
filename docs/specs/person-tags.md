@@ -8,6 +8,7 @@ which reserved this as P2-1.
 **Jira**: [HOLODEX-39](https://whoiskevinrich.atlassian.net/browse/HOLODEX-39)
 **Feature block**: **F97**. A person carries tags of their own, from the same tag vocabulary as videos.
 The owner adds and removes them on the person's page, and a tag's page shows the people who have it.
+[F100](provider-value-tags.md) also adds them from values the owner mapped.
 
 **Design**: [person-tags-handoff.md](../design/person-tags-handoff.md)
 **Architecture**: [entity-relationships.md](../architecture/entity-relationships.md), "Person tags are
@@ -33,7 +34,6 @@ every one. There is also no way to see everyone who shares a trait.
   expects this to change, and HOLODEX-685 tracks it. It is today's scope, not a lasting rule.
 - **Finding people or videos by a person's tag.** The query language owns it:
   [F87 P0-15 and P0-16](query-language.md).
-- **Tags from files or providers.** Every person tag is added by the owner.
 - **Tagging many people at once.** The owner tags one person at a time.
 - **Tags on studios or films.**
 
@@ -93,10 +93,12 @@ number counts people who have that exact tag, as the video count beside it does.
 
 - [ ] A tag on any person counts as used, so the 30-day cleanup of unused tags never deletes it. When its
       last video and last person are gone, the 30 days start.
-- [ ] A person with a tag is never deleted by the cleanup of people with no videos.
-- [ ] Merging two people keeps the tags of both, once each.
+- [ ] A person the owner tagged is never deleted by the cleanup of people with no videos. A tag that only
+      a mapping gave them doesn't spare them ([F100 P0-9](provider-value-tags.md)).
+- [ ] Merging two people keeps the tags the owner added to either, once each. Mapped tags follow
+      [F100 P0-8](provider-value-tags.md).
 - [ ] Merging two tags moves the people too, once each.
-- [ ] A rescan or a provider refresh never changes a person's tags.
+- [ ] A rescan or a provider refresh never changes the tags the owner added.
 
 **P0-8 Deleting a tag names its people.** The confirmation says how many people it comes off, along with
 the videos. That number includes people the People list hides.
@@ -109,7 +111,7 @@ the videos. That number includes people the People list hides.
 ## Success Metrics
 
 - Every P0-6 check gives identical results before and after tagging a person.
-- No person tag is ever lost to a rescan, a merge or a cleanup.
+- No tag the owner added to a person is ever lost to a rescan, a merge or a cleanup.
 
 ## Open Questions
 

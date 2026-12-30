@@ -18,6 +18,9 @@ every P0 line of the spec has a test, and making a mapping then deleting it leav
 **Design package:** [provider-value-tags.md](../specs/provider-value-tags.md) ·
 [provider-value-tags-handoff.md](../design/provider-value-tags-handoff.md)
 
+**Build plan:** [provider-value-tags-build.md](provider-value-tags-build.md). This branch is the integration
+branch, and its coordinator session owns this worklog.
+
 ## Decisions (owner, 2026-12-29)
 
 The product rules are in the spec, RD1 to RD6. For the design handoff:
@@ -38,16 +41,19 @@ The product rules are in the spec, RD1 to RD6. For the design handoff:
 - [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [/] testing `testing-strategy`
 - [ ] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Run `/implement`: every design gate is settled and signed off
-2. [ ] [—] Edit the F97 spec as "Changes to Other Specs" lists, with the build
+1. [ ] [backend] Slice 1 in its own session, at the same time as 2 — `docs/plans/provider-value-tags-build.md`
+2. [ ] [frontend] Slice 2 in its own session — `docs/plans/provider-value-tags-build.md`
+3. [ ] [testing] Merge both on the owner's yes, then run every check  ⛔ blocked on #1 and #2
+4. [ ] [security] Run `/security-review` on the combined branch  ⛔ blocked on #3
+5. [ ] [frontend] Browser check against the real backend, beside the mockup  ⛔ blocked on #3
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-29 · session
-- skills: handoff, code-review, design-handoff, architecture
-- handoff: The spec, design and architecture are done, for people only, and the owner approved the people-only design. Next is /implement, on the owner's word.
+- skills: handoff, code-review, design-handoff, architecture, implement
+- handoff: Crossed into build: design signed off at 3dda068d, the owner approved the build plan, and a draft PR is open. Slices 1 and 2 run in parallel sessions; next is merging them, on the owner's yes.
