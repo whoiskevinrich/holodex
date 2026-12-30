@@ -31,18 +31,19 @@ Q1 to Q4 in the plan, and its "Later" section for what this slice must leave roo
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] backend → `{cmd,internal,providers}/**`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [testing] Add the new cases to section 66 of `docs/testing-strategy.md`
-2. [ ] [backend] Build it, then the frontend
+1. [ ] [—] Merge the PR, as the owner asked, once CI passes
+2. [ ] [—] Say in the handoff's status line that several tags per mapping is built (left alone here, because the owner's sign-off is pinned to that file)
+3. [ ] [—] Start slice 3 (HOLODEX-710) from the merged `main`, on the owner's go-ahead
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: coordinate, write-spec, architecture, design-handoff, implement
-- handoff: Crossed into build. The owner approved the design with option A for both choices, at b2b5837d; the draft PR is open. The test-plan edit (item 1) needs the owner's OK, because auto mode blocked it. The build starts at item 2.
+- skills: coordinate, write-spec, architecture, design-handoff, implement, code-review, security-review, testing-strategy, handoff
+- handoff: Built, reviewed and tested, with migration 0087. The owner approved the design with option A for both choices, and the test-plan edit that auto mode had blocked. The slice's session did the security review itself, without separate reviewers, and found nothing; the coordinator read the whole change. Next is merging the PR once CI passes.
