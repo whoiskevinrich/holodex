@@ -398,7 +398,9 @@ the bracket's inner expression compiles against the person row with the same typ
 person. It is a cache like the video index; the person page still resolves live.
 
 - **Which fields.** The person's merged fields, Person promotions included, under the same
-  exclusions as the video index (`_` keys, computed fields, images, reserved names), plus the inputs a computed Person field depends on (`birthdate`, `deathdate`)
+  exclusions as the video index (`_` keys, computed fields, images, reserved names), plus every field a
+  [tag mapping](entity-relationships.md#mapped-tags-settle-where-a-value-can-move-with-the-completeness-drain-as-the-backstop)
+  can use, auto-registered keys included (only the catalogue makes a field queryable), and the inputs a computed Person field depends on (`birthdate`, `deathdate`)
   even when they aren't otherwise queryable.
 - **Invalidation and drain.** The person branch of the completeness drain already resolves each
   dirty person; it writes these rows from that same pass, on the same triggers and mark-all events.

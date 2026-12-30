@@ -142,6 +142,7 @@ func (h *Handlers) mergePerson(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.settleMergedImages(r.Context(), model.EnrichEntityPerson, id, body.FromID)
+	h.settlePerson(r.Context(), id, nil)
 	p, err := h.repo.GetPerson(r.Context(), id)
 	if err != nil {
 		h.fail(w, "get merged person", err)

@@ -206,6 +206,7 @@ func (h *Handlers) mergeEntity(w http.ResponseWriter, r *http.Request, cfg ident
 	}
 	if cfg.entityType == model.EntityTag {
 		h.settleMergedTagImage(r.Context(), id, body.FromID, lostTagImage.ID)
+		h.settleTag(r.Context(), id) // the loser's mappings may have been blocked
 	} else {
 		h.settleMergedImages(r.Context(), cfg.entityType, id, body.FromID)
 	}
@@ -274,6 +275,9 @@ func (h *Handlers) renameEntity(w http.ResponseWriter, r *http.Request, cfg iden
 	case err != nil:
 		h.fail(w, "rename "+cfg.noun, err)
 		return
+	}
+	if cfg.entityType == model.EntityTag {
+		h.settleTag(r.Context(), id) // the old name may have been denied
 	}
 	if cfg.writebackField != "" && (before == nil || before.Name != name) {
 		h.propagateStudioRename(r.Context(), cfg.writebackField, id)

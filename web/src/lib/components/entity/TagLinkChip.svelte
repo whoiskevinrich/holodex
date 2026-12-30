@@ -12,6 +12,7 @@
 	// On the media page its hover card, and its hidden text on every device, say where the tag
 	// came from and that status (F98, person-tag-writeback-handoff.md). `marked` is the owner
 	// chip without a remove button, for a tag that is only on the file because of an actor.
+	// On a person, only a tag that a mapping gave has a card (F100).
 	import type { Tag } from '#lib/types.ts';
 	import { PERSON_SOURCE, tagFileStatus, tagSourceLines } from '#lib/tagSource.ts';
 	import EntityHoverChip from './EntityHoverChip.svelte';

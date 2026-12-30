@@ -249,18 +249,8 @@ func (h *Handlers) completenessForPeople(ctx context.Context, f repo.NamedListFi
 	aliasLabel := registry.Lookup("alternate_names").Label
 	out := make([]PersonCompleteness, len(people))
 	for i, p := range people {
-		rows := batch.enrichment[p.ID]
-		cur := curationFromRows(batch.curation[p.ID])
-		dec := decisionsFromRows(batch.decisions[p.ID])
-
-		fields := personFields(h.personProviders(rows))
-		fields, promoted := h.mergePromotions(ctx, model.EnrichEntityPerson, fields, rows)
-		fields = h.mergeClaims(ctx, model.EnrichEntityPerson, fields)
-		resolved := resolver.ResolveFields(resolver.NewPersonBaseline(&p), enrichmentFromRows(rows), cur, fields, h.resolveOptions(dec))
-		h.markPromoted(resolved, promoted)
-		resolved = h.appendAutoRegistered(ctx, rows, fields, personizeResolved(resolved))
-		resolved = resolver.Derive(resolved, h.clock())
-		states := append(fieldStates(fields, resolved, rows, declared), repo.FieldState{Key: photoStateKey, Shown: p.HeadshotVersion != 0})
+		fields, resolved := h.resolvePersonBatch(ctx, &p, batch)
+		states := append(fieldStates(fields, resolved, batch.enrichment[p.ID], declared), repo.FieldState{Key: photoStateKey, Shown: p.HeadshotVersion != 0})
 		// Indexed before the synthetic facets below, which are scoring-only rows.
 		values := personResolvedValueRows(fields, resolved)
 		// photo is delivered as an asset (person_images), never a field value

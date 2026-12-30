@@ -49,6 +49,9 @@
 	import UrlValueList from '#lib/components/curation/UrlValueList.svelte';
 	import AutoFieldRows from '#lib/components/curation/AutoFieldRows.svelte';
 	import PromotedFieldEdit from '#lib/components/curation/PromotedFieldEdit.svelte';
+	import TagMappingEditor from '#lib/components/curation/TagMappingEditor.svelte';
+	import TagMappingPill from '#lib/components/curation/TagMappingPill.svelte';
+	import { TagMappingRows } from '#lib/tagMappingRows.svelte.ts';
 	import CompletenessPanel from '#lib/components/completeness/CompletenessPanel.svelte';
 	import TagEditor from '#lib/components/entity/TagEditor.svelte';
 	import NameEditControl from '#lib/components/entity/NameEditControl.svelte';
@@ -219,6 +222,13 @@
 	const extraFields = $derived(resolved.filter((f) => f.auto_registered && f.values.length > 0));
 	let attachConfirming = $state(false); // AutoFieldRows shows a confirmation with Undo
 
+	// Mapping a row's value to a tag (F100). One editor is open at a time, and never beside a
+	// row's open source choices.
+	const tagRows = new TagMappingRows(() => reloadDetail(false));
+	$effect(() => {
+		if (expandedField.key || !isOwner) tagRows.close();
+	});
+
 	// Details fold (HOLODEX-539): the field list is closed at rest for owner AND visitor —
 	// unlike the media Metadata fold, which stays open for visitors; the owner chose this
 	// deliberately. The header (label, field count, Enrich chips) stays visible; the count
@@ -260,6 +270,7 @@
 		completeness = res.completeness ?? null;
 		externalLinks = res.external_links ?? [];
 		similar = res.similar_people ?? [];
+		tagRows.fields = res.tag_mapping_fields ?? [];
 	}
 
 	function load(current: number) {
@@ -286,6 +297,7 @@
 		similarBusy = null;
 		similarRemoveError = '';
 		staleChecked = false;
+		tagRows.reset();
 		load(id);
 	});
 
@@ -880,15 +892,48 @@
 					{#if detailsFieldCount || attachConfirming}
 						<!-- Clipped, not unmounted, while closed: `#field-*` ids must exist for the
 						     deep-link landing to find them; `inert` keeps the clipped rows out of tab order. -->
+						<!-- Unclipped while the tag editor is open: its suggestions can hang below the last row. -->
 						<div
 							id="person-details-fields"
-							class="overflow-hidden transition-[max-height] duration-200 ease-out motion-reduce:transition-none"
+							class="{detailsExpanded && tagRows.openKey
+								? 'overflow-visible'
+								: 'overflow-hidden'} transition-[max-height] duration-200 ease-out motion-reduce:transition-none"
 							style="max-height: {detailsExpanded ? '6000px' : '0px'}"
 							inert={!detailsExpanded}
 						>
 						<dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
 							{#snippet promotedEdit(f: ResolvedField)}
 								<PromotedFieldEdit {isOwner} field={f} entityType="person" entityNoun="people" onchanged={reloadDetail} />
+							{/snippet}
+
+							{#snippet tagPill(f: ResolvedField)}
+								{@const mappable = isOwner ? tagRows.field(f.canonical) : undefined}
+								{#if mappable}
+									<TagMappingPill
+										label={f.label}
+										values={mappable.values}
+										open={tagRows.openKey === f.canonical}
+										onclick={() => tagRows.toggle(f.canonical)}
+									/>
+								{/if}
+							{/snippet}
+							{#snippet tagLine(f: ResolvedField)}
+								{#if isOwner && tagRows.field(f.canonical)}
+									<div aria-live="polite" class="text-xs text-muted">{tagRows.lines[f.canonical] ?? ''}</div>
+								{/if}
+							{/snippet}
+							{#snippet tagEditor(f: ResolvedField)}
+								{@const mappable = isOwner ? tagRows.field(f.canonical) : undefined}
+								{#if mappable && tagRows.openKey === f.canonical}
+									<TagMappingEditor
+										fieldKey={f.canonical}
+										label={f.label}
+										values={mappable.values}
+										bind:busy={tagRows.busy}
+										ondone={tagRows.done(f.canonical)}
+										onclose={() => tagRows.close()}
+									/>
+								{/if}
 							{/snippet}
 
 							{#each compactFields as f (f.canonical)}
@@ -920,9 +965,13 @@
 												field={f}
 												baselineKey="record"
 												decide={(s, mv) => decideField(f.canonical, s, mv)}
-											/>
+											>
+												{#snippet trailing()}{@render tagPill(f)}{/snippet}
+											</SourceBadge>
 										</dd>
+										{@render tagLine(f)}
 									</div>
+									{@render tagEditor(f)}
 								{:else}
 									<!-- Visitor: read-only resolved value, exactly like the old rows. -->
 									<div id={`field-${f.canonical}`}>
@@ -950,7 +999,7 @@
 								     nowrite toggle: persons have no writeback. -->
 								<div class="sm:col-span-2" id={`field-${f.canonical}`}>
 									<dt class="mb-1 text-muted">{f.label}:</dt>
-									<dd>
+									<dd class={isOwner && tagRows.field(f.canonical) ? 'flex flex-wrap items-center gap-2' : undefined}>
 										<CurationFieldRow
 											field={f}
 											{isOwner}
@@ -959,8 +1008,11 @@
 											clearCuration={(req) => api.clearPersonCuration(id, req)}
 											onchanged={reloadDetail}
 										/>
+										{@render tagPill(f)}
 									</dd>
+									{@render tagLine(f)}
 								</div>
+								{@render tagEditor(f)}
 								{@render promotedEdit(f)}
 							{/each}
 
@@ -999,6 +1051,7 @@
 								entityNoun="people"
 								{resolved}
 								bind:confirming={attachConfirming}
+								tags={tagRows}
 								onchanged={reloadDetail}
 							/>
 						</dl>

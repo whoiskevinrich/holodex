@@ -19,11 +19,23 @@ import (
 // cascades and the tags_ad_* triggers take the rest: video, person and category links, the
 // image row, aliases, alias suppressions, external ids and the FTS entry. Children
 // move to the top level (parent_tag_id ON DELETE SET NULL). The image file on disk is
-// the caller's to remove. Returns ErrNotFound for an unknown id.
+// the caller's to remove. The tag's mappings go too, and the people they tagged are settled
+// in the same transaction, so a less specific mapping takes over at once (F100). Returns
+// ErrNotFound for an unknown id.
 func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
 
+	fields, err := r.mappedFieldsOfTag(ctx, id)
+	if err != nil {
+		return err
+	}
+	var values map[int64][]ResolvedValue
+	if len(fields) > 0 {
+		if values, err = r.shownValuesLocked(ctx, fields); err != nil {
+			return err
+		}
+	}
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -36,6 +48,12 @@ func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 		return ErrNotFound
 	case err != nil:
 		return fmt.Errorf("delete tag: %w", err)
+	}
+
+	mapped, err := queryIDs(ctx, tx, `SELECT DISTINCT person_id FROM person_mapped_tags
+		WHERE mapping_id IN (SELECT id FROM tag_mappings WHERE tag_id = ?)`, id)
+	if err != nil {
+		return err
 	}
 
 	steps := []identityStep{
@@ -54,6 +72,15 @@ func (r *Repo) DeleteTag(ctx context.Context, id int64, deny bool) error {
 	for _, step := range steps {
 		if _, err := tx.ExecContext(ctx, step.sql, step.args...); err != nil {
 			return fmt.Errorf("delete tag (%s): %w", step.desc, err)
+		}
+	}
+	if len(mapped) > 0 {
+		matcher, err := loadTagMatcher(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if err := settleMappedTags(ctx, tx, matcher, mapped, values, settleScope{fields: fields}); err != nil {
+			return err
 		}
 	}
 	if err := tx.Commit(); err != nil {

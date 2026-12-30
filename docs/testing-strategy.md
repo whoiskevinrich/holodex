@@ -8346,3 +8346,56 @@ Spec [claimed-provider-keys.md](specs/claimed-provider-keys.md) P1.2. Risks, hig
 | F3 | `internal/repo` `TestVideoPairs_*`, `TestDisplayNames_AttachedKey` | SQL that reads a decision's provider ignores the attribute part | risk 1 |
 | F4 | `web/src/lib/f36.test.ts` | Labels, selection, and a restorable attribute when its text folds into another source | risks 1, 4 |
 | F5 | `web/src/lib/components/curation/SourceEditModal.svelte.test.ts` | Restore, focus and Undo; a failed restore; no button without `attachable` | risk 4 |
+
+## 66. Tags from provider values (F100, HOLODEX-707)
+
+Spec [provider-value-tags.md](specs/provider-value-tags.md); storage and settling in
+[entity-relationships.md](architecture/entity-relationships.md#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links).
+*Settling* a person means comparing the values their page shows with the mappings and putting their mapped tags
+right. Risks, highest first:
+
+1. A tag the owner added is removed, or one they removed comes back.
+2. Deleting a mapping leaves stray tags, or takes a tag another reason still wants.
+3. A path that changes a value doesn't settle, so the tag and the page disagree.
+4. "As each one is refreshed" is applied early, by a restart, a mapping-file reload or an unrelated edit.
+5. The number shown before saving or deleting isn't what happens.
+6. An ending matches part of a name, or a less specific mapping also applies.
+7. A visitor sees or changes a mapping.
+
+### 66.1 Server (`go test ./...`)
+
+| # | Where | Case | Covers |
+|---|---|---|---|
+| M1 | `internal/db` | Migration 0086: existing person tags become the owner's; uniqueness and cascades; a deleted tag empties its ledger rows; down then up | P0-4 |
+| M2 | `internal/repo` matcher, table test | Case and outer spaces; whole value; "Guinea" against "Conakry, Guinea" and "Port Moresby, Papua New Guinea"; a value that is exactly the ending; whole before longest ending before shorter; each value of a multi-value field | P0-1, P0-10, risk 6 |
+| M3 | `internal/api` | Map, then delete: every person's tags are as they were. Also with a hand-added tag, two mappings to one tag, and a less specific mapping that takes over | P0-3, P0-4, risks 1, 2 |
+| M4 | `internal/api` | Remove a mapped tag, then settle, repoint and re-save: it stays off. Adding by hand undoes that and survives the mapping's deletion. Removals through a tag merge and a person merge, with a hand-added tag on either side | P0-5, risk 1 |
+| M5 | `internal/api`, one case per path | Enrich apply, refresh, refresh-all, the refresh when a page opens, the background sweep, provider clear, decision, curation, person merge: the tag comes on and goes off with the write, not at the next drain. An unreachable provider changes nothing | P0-3, risk 3 |
+| M6 | `internal/api` | The drain settles after a mapping-file reload, a promotion and a claimed key | risk 3 |
+| M7 | `internal/api` | Waiting matches: a new and a repointed mapping; kept through a drain, a boot and an edit to another field; ended by each kind of refresh (a click, a page opening, the sweep) and by an edit to that field. A person enriched later is tagged at once | P0-2, risk 4 |
+| M8 | `internal/api` | Preview and delete-preview equal what the save and delete then do, with removals, more specific mappings, and people with no watchable video. A preview writes nothing | P0-2, P0-3, risk 5 |
+| M9 | `internal/api` | Tag rename, merge, delete and deny, and lifting the denial, with applied and waiting matches | P0-8 |
+| M10 | `internal/api` | Person merge: hand-added tags of both kept, mapped tags follow the survivor's values | P0-8, risk 1 |
+| M11 | `internal/api` | Cleanup: a person with only a mapped tag goes, with a hand-added one stays; a tag on nobody is kept while a mapping points at it | P0-3, P0-9 |
+| M12 | `internal/api` | Every route in the build plan's contract: shapes, 404, refused names, fields that can't be mapped, a visitor refused, and no mapping data in a visitor's person or tag | P0-1, P0-7, risk 7 |
+| M13 | `internal/api` | A mapped tag in `tag:` search, counts and file writeback behaves as a hand-added one; once off the person, the next writeback takes it out of the file | P0-4, P0-6 |
+
+### 66.2 Frontend (`cd web && npm run test`)
+
+| # | Where | Case | Covers |
+|---|---|---|---|
+| N1 | `TagMappingPill` | Each state in the handoff's row table, its accessible name, and none for a visitor | P0-1, risk 7 |
+| N2 | `TagMappingEditor` | Each state in the editor table; what is sent for each choice; a late count for an earlier match is dropped; a failed save keeps the picks; Escape and focus | P0-1, P0-2, P0-10, risk 5 |
+| N3 | `TagMappingEditor`, delete | The question with and without people who keep the tag, and why they do; Keep it; a failure | P0-3 |
+| N4 | `AutoFieldRows`, `people/[id]` page | One editor open at a time; the page is read again after a save or delete; an answer for a person already left never lands on this one | P0-3 |
+| N5 | Tag chips | A hover card only on a mapped tag, with its attribute and value | P0-6 |
+| N6 | `owner/mappings` page | Grouping, a count of 0, blocked, Change, Delete, loading, error and empty | P0-7, P0-8 |
+| N7 | `TagDeleteDialog` | The mappings line, for one, several and none | P0-8 |
+
+### 66.3 QA
+
+1. `[agent]` On the stress fixture with the real backend, beside the mockup at 1280px and phone width: map a
+   value, change it, delete it, and check a second person's page after each. Repeat as a visitor.
+2. `[agent]` Save with "as each one is refreshed", restart the backend, and check that nobody was tagged.
+3. `[human]` On the real library, map a value many people share. The count looks right before saving, and a few
+   of those people have the tag after.

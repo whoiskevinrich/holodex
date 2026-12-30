@@ -7,12 +7,14 @@ import (
 	"holodex/internal/model"
 )
 
-// Person tags (F97, HOLODEX-39): a person's own tags, from the one tag vocabulary. Every
-// row is the owner's, so there is no provenance to keep. A person's tag says nothing about
-// their videos: no video read or count looks at person_tags. Only a genres write does, for a tag
-// whose actor switch is on (F98, person_file_tags.go).
+// Person tags (F97, HOLODEX-39): a person's own tags, from the one tag vocabulary. A row's
+// source says whether the owner added it or only a mapping wants it (F100, tag_mappings.go).
+// A person's tag says nothing about their videos: no video read or count looks at
+// person_tags. Only a genres write does, for a tag whose actor switch is on (F98,
+// person_file_tags.go).
 
-// AttachTagToPerson resolves-or-creates a tag by name and links it to personID.
+// AttachTagToPerson resolves-or-creates a tag by name and links it to personID as the
+// owner's, which takes over a mapped link and undoes an earlier removal.
 // Idempotent. ErrNotFound if the person doesn't exist; ErrTagDenied / ErrTagNameTooLong /
 // ErrTagNameCollidesWithCategory propagate, as in AttachTagToVideo.
 func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name string) (*model.Tag, error) {
@@ -33,8 +35,12 @@ func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name strin
 		return nil, err
 	}
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO person_tags (person_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING`, personID, tid); err != nil {
+		`INSERT INTO person_tags (person_id, tag_id, source) VALUES (?, ?, ?)
+		 ON CONFLICT DO UPDATE SET source = excluded.source`, personID, tid, personTagManual); err != nil {
 		return nil, fmt.Errorf("attach person tag: %w", err)
+	}
+	if err := restoreMappedLinks(ctx, tx, []int64{personID}); err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
@@ -42,13 +48,20 @@ func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name strin
 	return &model.Tag{ID: tid, Name: tagName}, nil
 }
 
-// DetachTagFromPerson removes tagID's link to personID, leaving the tag itself.
+// DetachTagFromPerson removes tagID's link to personID, leaving the tag itself. When a
+// mapping gives the person this tag, or will at their next refresh, the removal is recorded
+// so that none puts it back.
 // ErrNotFound if the person doesn't have it.
 func (r *Repo) DetachTagFromPerson(ctx context.Context, personID, tagID int64) error {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
 
-	res, err := r.db.ExecContext(ctx,
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck // no-op after Commit
+	res, err := tx.ExecContext(ctx,
 		`DELETE FROM person_tags WHERE person_id = ? AND tag_id = ?`, personID, tagID)
 	if err != nil {
 		return fmt.Errorf("detach person tag: %w", err)
@@ -60,7 +73,15 @@ func (r *Repo) DetachTagFromPerson(ctx context.Context, personID, tagID int64) e
 	if n == 0 {
 		return ErrNotFound
 	}
-	return nil
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO person_tag_removals (person_id, tag_id)
+		SELECT ?1, ?2 WHERE EXISTS (
+			SELECT 1 FROM person_mapped_tags pm JOIN tag_mappings m ON m.id = pm.mapping_id
+			 WHERE pm.person_id = ?1 AND (pm.tag_id = ?2 OR m.tag_id = ?2))
+		ON CONFLICT DO NOTHING`, personID, tagID); err != nil {
+		return fmt.Errorf("detach person tag: record removal: %w", err)
+	}
+	return tx.Commit()
 }
 
 // tagsForPerson returns a person's tags in name order (nil for none).

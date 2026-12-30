@@ -289,6 +289,10 @@ export interface Tag {
 	on_file?: boolean;
 	// Owner only, media detail's video.tags only (F98): the actors who also save this tag here.
 	from_people?: EntityRef[];
+	// Owner only, a person's tags only (F100): the values whose mappings gave this tag.
+	mapped_from?: { label: string; value: string }[];
+	// Owner only, detail read only (F100): how many tag mappings point at this tag.
+	tag_mapping_count?: number;
 	// Owner only (HOLODEX-657): this tag's videos that video_count leaves out — missing from
 	// disk, and in Trash. On the /tags list and the detail read; absent when zero.
 	missing_count?: number;
@@ -638,6 +642,57 @@ export interface FieldTarget {
 	canonical: string;
 	label: string;
 	merge: boolean;
+}
+
+// TagMatch says which people a tag mapping applies to (F100): those whose field shows exactly
+// `value`, or a value that ends with it.
+export interface TagMatch {
+	field_key: string;
+	match_kind: 'whole' | 'ending';
+	value: string;
+}
+
+// TagMapping gives everyone matching it a tag (F100). `blocked`: the tag's name is on the
+// deny-list. `tagged`: how many people have the tag because of this mapping.
+export interface TagMapping extends TagMatch {
+	id: number;
+	label: string;
+	tag: { id: number; name: string };
+	blocked: boolean;
+	tagged: number;
+}
+
+// TagMappingValue is one value of a person's field, with what can be mapped from it: the whole
+// value, then its endings from longest to shortest. `in_force` is the id of the mapping that
+// applies to the value, or 0.
+export interface TagMappingValue {
+	value: string;
+	in_force: number;
+	options: { match_kind: TagMatch['match_kind']; value: string; mapping: TagMapping | null }[];
+}
+
+export interface TagMappingField {
+	field_key: string;
+	values: TagMappingValue[];
+}
+
+// TagMappingCounts is what saving a mapping would do. `to_tag` leaves out those who have the
+// tag (`already`) and those the owner took it off (`removed`).
+export interface TagMappingCounts {
+	matches: number;
+	already: number;
+	more_specific: number;
+	removed: number;
+	to_tag: number;
+	saved_to_files: boolean;
+	near_miss: EntityRef | null;
+}
+
+// TagMappingLosses is what deleting a mapping would do.
+export interface TagMappingLosses {
+	lose: number;
+	keep: number;
+	keep_reason: 'manual' | 'other' | '';
 }
 
 // CurationAction is a value-level owner decision (F30, ADR-048).
@@ -1274,6 +1329,8 @@ export interface PersonDetailResponse {
 	// skipped_aliases feeds the Aliases panel's collision review line (F58, ADR-088 D5).
 	// Owner-gated: the key is absent entirely for a visitor, not null.
 	skipped_aliases?: SkippedAlias[];
+	// The rows that can be mapped to a tag and have a value (F100). Owner-gated: absent for a visitor.
+	tag_mapping_fields?: TagMappingField[];
 }
 
 // StudioDetailResponse is GET /studios/{id} (F38, ADR-053): the studio and resolved[] in

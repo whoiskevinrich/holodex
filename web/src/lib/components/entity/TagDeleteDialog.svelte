@@ -30,6 +30,7 @@
 	const on = $derived([links && videoCount(links), people && peopleCount(people)].filter(Boolean).join(' and '));
 	const children = $derived(tag?.children?.length ?? 0);
 	const fileTagged = $derived(tag?.file_tagged_count ?? 0);
+	const mappings = $derived(tag?.tag_mapping_count ?? 0);
 
 	onMount(async () => {
 		try {
@@ -70,6 +71,7 @@
 				aliases, image and settings.
 				{#if children}Its {children} child tag{children === 1 ? '' : 's'} move{children === 1 ? 's' : ''} to the
 					top level.{/if}
+				{#if mappings}{mappings} tag mapping{mappings === 1 ? ' is' : 's are'} deleted too.{/if}
 				This can't be undone.
 			</p>
 			<label class="flex items-start gap-2">

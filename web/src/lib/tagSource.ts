@@ -27,9 +27,10 @@ export function actorNames(people: readonly EntityRef[]): string {
 	return people.map((p) => p.name).join(', ');
 }
 
-// One line per source. Empty off the media page, where a tag has no source.
+// One line per source. Empty where a tag has none: off the media page, except a person's tag that
+// a mapping gave (F100). Two mappings can read the same, so repeats are dropped.
 export function tagSourceLines(tag: Tag): string[] {
-	const lines: string[] = [];
+	const lines = [...new Set((tag.mapped_from ?? []).map((m) => `From ${m.label} “${m.value}”`))];
 	if (tag.source === 'file') lines.push('From the media file');
 	else if (tag.source === 'manual') lines.push('Set in Holodex');
 	else if (tag.source?.startsWith('provider:')) lines.push(`From ${tag.source.slice('provider:'.length)}`);

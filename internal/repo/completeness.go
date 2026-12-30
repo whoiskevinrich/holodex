@@ -192,6 +192,9 @@ func (r *Repo) writeCompleteness(ctx context.Context, entityType string, ids []i
 		if err := writePersonResolvedValues(ctx, tx, ids, rows); err != nil {
 			return err
 		}
+		if err := settleScored(ctx, tx, rows); err != nil {
+			return err
+		}
 	}
 	if clearDirty && cachesFieldState(entityType) {
 		if err := writeFieldState(ctx, tx, entityType, ids, rows); err != nil {

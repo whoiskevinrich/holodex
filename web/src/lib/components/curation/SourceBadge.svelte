@@ -19,7 +19,7 @@
 	// No `onadopt` — Tier-2 never intercepts into a rename/collision flow; every Confirm
 	// calls `decide` directly. Entity-agnostic like SourceSelect (`baselineKey`: 'file' for
 	// videos, 'record' for persons/studios). Tokens only; QA Cinémathèque.
-	import { tick, untrack } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import type { DecisionSource, ResolvedField } from '#lib/types.ts';
 	import {
 		chipToResolvedValue,
@@ -40,7 +40,8 @@
 		field,
 		decide,
 		baselineKey = 'file',
-		showValue = true
+		showValue = true,
+		trailing
 	}: {
 		field: ResolvedField;
 		decide: (source: DecisionSource, manualValue?: string) => Promise<void>;
@@ -50,6 +51,8 @@
 		// field's "In files as" line (F60 RD10, HOLODEX-378) — so the display spelling is
 		// not printed twice. Every field-list mount keeps the default.
 		showValue?: boolean;
+		// Drawn after the badge, on the same wrapping line (the Person page's tag mapping pill).
+		trailing?: Snippet;
 	} = $props();
 
 	// The badge renders for every field this component is mounted on, single-source included
@@ -250,6 +253,7 @@
 	>
 		<ProvenanceBadge provider={badgeProvider} label={badgeProvider} manual={selectedChip.manual} />
 	</button>
+	{@render trailing?.()}
 
 	{#if expanded}
 		<div

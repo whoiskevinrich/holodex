@@ -48,6 +48,8 @@ type Repo struct {
 	// entity_field_state "Linked"): `matched:` counts only these, so an internal
 	// namespace such as filename parsing never makes a video linked.
 	providers atomic.Pointer[[]string]
+	// personValues resolves people's shown values for mapped tags (tag_mappings.go).
+	personValues PersonValuesFunc
 }
 
 func New(db *sql.DB) *Repo { return &Repo{db: db} }

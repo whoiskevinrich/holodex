@@ -14,6 +14,7 @@
 		{ href: '/owner/status', label: 'Status' },
 		{ href: '/owner/keys', label: 'Metadata keys' },
 		{ href: '/owner/fields', label: 'Attached keys' },
+		{ href: '/owner/mappings', label: 'Tag mappings' },
 		{ href: '/owner/duplicates', label: 'Duplicates' },
 		{ href: '/owner/tags', label: 'Deny-list' },
 		{ href: '/owner/enrichment', label: 'Enrichment' },

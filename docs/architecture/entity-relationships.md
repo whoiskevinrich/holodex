@@ -1,7 +1,7 @@
 # Entity relationships
 
 This doc owns how entities link to videos and to each other: derived person and studio links, the
-tag join with its hierarchy, deny-list and categories, and films as owner-asserted groupings of
+tag join with its hierarchy, deny-list and categories, person tags that follow a mapped value, and films as owner-asserted groupings of
 videos with their field vocabulary. What makes two rows the same entity belongs to
 [entity-identity.md](entity-identity.md); how a resolved value is chosen, including the sole-linked-film
 default, to [field-resolution.md](field-resolution.md); how a value reaches the file to
@@ -64,13 +64,15 @@ tags each carry an `orphaned_at` column, and one sweep deletes them later under 
     a curation row
   - **person:** an owner-made person image (`upload` or `promoted`), a rejected headshot
     (`person_image_suppressions`), a film credit (`film_people_roles`, which would otherwise
-    cascade away), or a tag of their own (`person_tags`, likewise)
+    cascade away), a tag of their own (a `manual` `person_tags` row, likewise), or a mapped tag they lost
+    to the owner (`person_tag_removals`)
   - **studio:** an uploaded studio image, or a halo choice (`studio_image_halo`)
 
   A provider-downloaded image (`source = 'enrichment'`) is not authored data: the next enrich fetches
   it again, and every cast member a video enrich creates carries one. The owner settings on such an
   image that an enrich cannot restore (a rejection, a halo) are.
-  - **tag:** a category, a parent or child tag, writeback exclusion, or its actor switch turned on
+  - **tag:** a category, a parent or child tag, writeback exclusion, its actor switch turned on, or a
+    mapping that points at it (`tag_mappings`)
 - **Cleanup.** In the same transaction, the sweep deletes the row's `entity_enrichment` and
   `identity_review_queue` rows. Both tables are polymorphic and have no trigger, and people and
   studios can reuse an id, so a stale review pair would attach to a new entity. The FK cascades and
@@ -122,15 +124,16 @@ Decided in [`f4ec870e`](https://github.com/whoiskevinrich/holodex/commit/f4ec870
 
 ## Person tags are their own join, read through credits and never copied to videos
 
-`person_tags (person_id, tag_id)` links a person to a tag. Both columns are the primary key and cascade
-on delete. There is no `source` column: every row is the owner's, because no scan or provider writes one.
+`person_tags (person_id, tag_id, source)` links a person to a tag. The two ids are the primary key and
+cascade on delete. `source` is `manual` for the owner's own, or `mapping`: see
+[Mapped tags keep their reasons](#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links).
 Attaching goes through `resolveOrCreateByName`, so aliases, spelling and the deny-list hold with no second
 check. What the feature does belongs to [person-tags.md](../specs/person-tags.md).
 
 - **Orphan stamp.** Two link tables now keep a tag alive. Triggers on `person_tags` stamp and clear
   `tags.orphaned_at` as the `video_tags` ones do, and both delete triggers stamp only when neither table
-  still links the tag. The sweep re-checks both, so a stale stamp stays harmless. A person's tags count as
-  authored data for the person.
+  still links the tag. The sweep re-checks both, so a stale stamp stays harmless. A person's `manual` tags
+  count as authored data for the person.
 - **Merge.** `person_tags` is an extra moved reference on both the person and the tag side. A row the
   survivor already has is ignored, and the loser's copy cascades away. The move updates `tag_id` in place,
   which is no insert, so `person_tags` also has an update trigger that clears the stamp. Without it, an
@@ -146,6 +149,82 @@ tag, `video_people` joined to `person_tags` answers it at read time with no data
 under every reader, and lose the foreign-key cascade that purge and merge rely on.
 
 Decided in [`63a4d698`](https://github.com/whoiskevinrich/holodex/commit/63a4d698) (HOLODEX-39).
+
+## Mapped tags keep their reasons in a ledger beside the tag links
+
+A mapping puts a tag on every person who shows a value
+([provider-value-tags.md](../specs/provider-value-tags.md) owns the rules). A `person_tags` row can't say that
+the owner *and* a mapping want the tag, or that two mappings do. The mappings' reasons live in their own table,
+and the link stays the one answer to "is this tag on them".
+
+- **The mapping.** `tag_mappings(id, field_key, match_kind, norm_value, value, tag_id)`, unique on field, kind
+  and `norm_value`. `match_kind` is `whole` or `ending`. `tag_id` cascades.
+- **The ledger.** `person_mapped_tags(person_id, mapping_id, tag_id)`, keyed on the first two columns, both
+  cascading. A row means "this mapping matches here". Its `tag_id` is the tag the mapping gives here **now**,
+  and goes to `NULL` if that tag is deleted.
+- **The link.** `person_tags` gains a `source` column. `mapping` means only mappings want the tag. `manual`, the
+  default, is the owner's, and always takes the row over. One statement pair, run at the end of every
+  transaction that touches a link, a removal or the ledger, restores the invariant for the people involved: a
+  ledger tag with no link and no removal gets a `mapping` link, and a `mapping` link with no ledger row goes.
+- **Waiting matches.** When the owner saves with "as each one is refreshed", every current match gets a ledger
+  row that keeps what it had: `NULL` for a new mapping, the old tag for a repointed one. A row whose `tag_id`
+  differs from its mapping's is therefore waiting, with no extra flag. A mapping that a waiting one outranks
+  keeps its row, and so its tag, until that wait ends.
+- **Removals.** `person_tag_removals(person_id, tag_id)` is written when a tag with a ledger row is detached. A
+  `manual` link always clears it, after a merge too.
+- **Merge.** `person_tags` moves with `UPDATE OR IGNORE`, which would keep a survivor's `mapping` row over a
+  loser's `manual` one. So a step before the move turns the survivor's row `manual` where the loser's is.
+  Merging tags repoints `tag_mappings`, the ledger and the removals. Merging people moves the removals and drops
+  the loser's ledger rows, and the survivor is settled again (next section).
+- **Files.** Nothing new. A mapped tag is a `person_tags` row, so `videos.person_file_tags`
+  [already records it](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
+
+**Rejected:** a link row per reason (`source` in the primary key). Every tag count, search and writeback reads
+one row per tag, and each would need a `DISTINCT`. **Rejected:** working mapped tags out at read time. Every
+reader of `person_tags` would union a second source, and "as each one is refreshed" needs stored state anyway.
+**Rejected:** a `mapping:<id>` source with no ledger. Two mappings to one tag would overwrite each other's
+reason.
+
+Decided in: pending squash (HOLODEX-707).
+
+## Mapped tags settle where a value can move, with the completeness drain as the backstop
+
+*Settling* a person compares their shown values with the mappings, rewrites their ledger rows and restores the
+links. One function does it, given the person's resolved fields.
+
+- **At once.** Enrich apply and refresh, a provider clear, a decision, a curation and a merge settle the person
+  after their write commits. An enrich or refresh also ends the wait on all of the person's rows, and a decision
+  or curation on that field's rows only.
+- **Backstop.** Some changes reach many people with no write to each: a mapping-file reload, a promotion, a
+  claimed key, a new provider order. They already flag
+  [`completeness_dirty`](field-resolution.md#completeness-is-a-materialized-cache-invalidated-by-sql-triggers-into-a-dirty-set),
+  and the drain already resolves each flagged person under `writeMu`, so it settles from that same pass. A
+  drain **never ends a wait**: boot and a reload flag the whole library, which would apply every deferred
+  mapping at once. Settling flags nobody, because `person_tags` has no completeness trigger.
+- **No result, no change.** The drain scores nothing for a person with no watchable video. Their ledger stays
+  as it is, and a video coming back flags them.
+- **Matching is one Go function** over a value, never SQL. `whole` compares `query.NormValue`'s form. `ending`
+  compares the last comma-separated parts, each trimmed. The most specific mapping wins per value.
+- **Counting and saving** read the
+  [person value index](field-resolution.md#a-persons-winning-values-get-a-sibling-index-computed-fields-are-rewritten-to-sql-over-their-inputs):
+  the matcher runs over a field's distinct values, then the ids come from those values. The index is widened to
+  every field that can be mapped, auto-registered ones included. Both drain first, and **wait** for a boot
+  drain rather than skip it: a match missing from the index would later look new and be tagged at once, though
+  the owner chose to wait. For the same reason, both resolve the people the index leaves out, those with no
+  watchable video, directly. The save settles all its matches in one transaction.
+- **Deleting a mapping**, or a tag that has some, reads the affected ids from the ledger before the cascade
+  clears it, and settles them in the same transaction. A less specific mapping then takes over at once. No
+  trigger flags them, so the drain would not.
+- **Denied tags.** While a mapping's tag is denied, a new match gets no ledger row and a waiting one keeps
+  waiting. Rows already applied stay. Lifting the denial settles that tag's mappings.
+
+**Rejected:** settling only in the drain. It runs on some owner reads, so a person's page could show the
+old tag just after a correction. **Rejected:** settling only at the write paths. A reload or a
+promotion has none, and a path added later would be missed without a sign. **Rejected:** SQL triggers.
+They would have to repeat the resolver. **Rejected:** a separate dirty set. It needs the same triggers on the
+same tables.
+
+Decided in: pending squash (HOLODEX-707).
 
 ## A link between similar people is stored as two mirrored rows
 
