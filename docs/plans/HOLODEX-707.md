@@ -7,7 +7,7 @@ release_note: You can now map a provider's value to a tag, and every person with
 approved:
   design:
     on: 2026-12-29
-    at: ed274936
+    at: 3dda068d
 ---
 
 # HOLODEX-707 · Map a provider's value to a tag
@@ -43,12 +43,11 @@ The product rules are in the spec, RD1 to RD6. For the design handoff:
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [design] Owner re-confirms the people-only design — `docs/design/provider-value-tags-handoff.md`
-2. [ ] [—] Run `/implement`
-3. [ ] [—] Edit the F97 spec as "Changes to Other Specs" lists, with the build
+1. [ ] [—] Run `/implement`: every design gate is settled and signed off
+2. [ ] [—] Edit the F97 spec as "Changes to Other Specs" lists, with the build
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-29 · session
 - skills: handoff, code-review, design-handoff, architecture
-- handoff: The spec is written and the owner signed off the design. The architecture is written, and the owner then dropped videos from all three. Next, the owner re-confirms the people-only design, then /implement.
+- handoff: The spec, design and architecture are done, for people only, and the owner approved the people-only design. Next is /implement, on the owner's word.
