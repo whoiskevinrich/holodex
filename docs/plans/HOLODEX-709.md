@@ -46,4 +46,4 @@ Q1 to Q4 in the plan, and its "Later" section for what this slice must leave roo
 
 ### 2026-12-30 · session
 - skills: coordinate, write-spec, architecture, design-handoff, implement, code-review, security-review, testing-strategy, handoff
-- handoff: Built, reviewed and tested, with migration 0087. The owner approved the design with option A for both choices, and the test-plan edit that auto mode had blocked. The slice's session did the security review itself, without separate reviewers, and found nothing; the coordinator read the whole change. Next is merging the PR once CI passes.
+- handoff: Built, reviewed and tested, with migration 0087. The owner approved the design with option A for both choices, and the test-plan edit that auto mode had blocked. The slice's session did the security review itself, without separate reviewers, and found nothing; the coordinator read the whole change. Before merging, `main` came in with the resting-pointer fixes (HOLODEX-712 and HOLODEX-713); both changed `TagAddInput.svelte`, and the changes combine without conflict. Next is merging the PR once CI passes.
