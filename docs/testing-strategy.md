@@ -8399,3 +8399,49 @@ right. Risks, highest first:
 2. `[agent]` Save with "as each one is refreshed", restart the backend, and check that nobody was tagged.
 3. `[human]` On the real library, map a value many people share. The count looks right before saving, and a few
    of those people have the tag after.
+
+## 67. Each page keeps its own search text (NS7, HOLODEX-708)
+
+Spec: [nav-search-live-filter](specs/nav-search-live-filter.md) NS7. The nav box is one input shared by every
+page, so the quiet failures are text from one page filtering another, and a page writing its address over the
+one that replaced it. Both only exist across a navigation, so the nav harness carries the weight.
+
+### 67.1 Unit (`cd web && npm run test`)
+
+| # | Where | Covers |
+|---|---|---|
+| U1 | `navSearch.test.ts` | Arriving takes the page's own `q` and tab, empties where there is no list, and keeps a query only when Enter ran it; which routes own their text |
+| U2 | `listState.test.ts` | `q` round-trips on People, Studios, Tags and the entity grids beside their other params, trimmed; blank is left out |
+
+### 67.2 Component
+
+| # | Where | Covers |
+|---|---|---|
+| W1 | `layout.svelte.test.ts` | The box is empty on all five details pages and holds each list's and the results page's `?q=`, before the page under it draws; other pages leave it alone; a video a run opened by itself keeps the box, any other empties it |
+| W2 | `searchText.svelte.test.ts` | People, Studios, Tags and an entity grid: typing writes the URL and the read; the first read is already filtered; a same-page arrival follows the URL both ways; previewing another tab leaves the URL; a page that has been replaced never writes its URL |
+| W3 | `searchText.svelte.test.ts` | One read per search, not per keystroke; Clear filters and the Tags tabs keep the text; an entity page opened filtered shows its own count, not the last entity's or a late answer |
+
+### 67.3 Nav harness (`--only <key>`)
+
+| Key | Covers |
+|---|---|
+| `search-text-stays-with-its-list` | People, Studios, Tags, Media: open an entry (box empty, videos unfiltered), type something else, Back (URL, box, scroll), reload, cold open |
+| `search-text-stays-with-its-list-visitor` | The same with Owner view off |
+| `search-text-back-under-owner-only-sort` | People, Studios, Media under Least enriched: text, sort and scroll |
+| `entity-page-keeps-its-own-text` | A person's video text survives Back and a reload with the total count shown, and doesn't follow to the next person; Back from that person shows the first one's count |
+| `run-advance-keeps-the-text` | A run moving on at `ended` keeps the text, tab, open panel and focus, so typing goes on; Next empties the box |
+| `search-results-keep-their-term` | Enter, open a result (box empty), Back: the term is in the box again |
+| `search-text-does-not-cross-lists` | A list's text doesn't reach another list; a list's own link clears it; "View all" for the list already open |
+
+### 67.4 Mutation checks
+
+Run 2026-12-30. Each caught: the layout never setting the box, or setting it after the page mounts; the entity
+grid's address guard; the other-tab guard; the same-page arrival; restarting on every keystroke; the kept query.
+Two survive because the box puts its text straight back in the URL while it is in place: Clear filters or a Tags
+tab dropping `q`. They keep it anyway, for when the box is on another tab.
+
+### 67.5 Standing gaps
+
+- `table-back-restores-view-rows-scroll` can't run: it clicks a Load more button Media's Table no longer has.
+  It failed the same way before this change.
+- The harness uses Owner view off as the visitor, against a backend that treats every client as the owner.

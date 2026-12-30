@@ -82,9 +82,9 @@ list is browsed rather than worked through.
   the browser can find it is exactly the cost this spec removes.)*
 - **Alias matching in search.** Search matches what it matches today: name and display name. *(Why:
   a parity port. Alias matching is its own change.)*
-- **A search, letter or scroll position in the URL.** As today, only the sort goes in the URL; a shared
-  link opens at the start. *(Why: unchanged from [`list-toolbar.md`](list-toolbar.md); seeds and
-  queries stay out of links.)*
+- **A letter or scroll position in the URL.** A shared link carries the sort, filters and search text
+  ([`list-toolbar.md`](list-toolbar.md) R7) and opens at the start. *(Why: a position means little in
+  someone else's window or a changed library. The shuffle seed stays out of links too.)*
 - **Pickers and datalists.** *(Why: HOLODEX-586 covers them.)*
 - **Tag hierarchy display.** The Tags page stays one flat pill cloud. *(Why: separate concern.)*
 

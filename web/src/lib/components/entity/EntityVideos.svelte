@@ -7,7 +7,7 @@
 	import ScrollPositionChip from '../shared/ScrollPositionChip.svelte';
 	import { api } from '#lib/api.ts';
 	import { videoCount } from '#lib/format.ts';
-	import { settledQuery } from '#lib/pagedList.svelte.ts';
+	import { inPlaceSearch } from '#lib/inPlaceSearch.svelte.ts';
 	import { SparseList } from '#lib/sparseList.svelte.ts';
 	import { RovingList, WindowVirtualizer, wholeListPage } from '#lib/windowVirtualizer.svelte.ts';
 	import { DEFAULT_SORT, filtersToParams } from '#lib/filters.ts';
@@ -18,7 +18,6 @@
 	import ListToolbar from '../sort/ListToolbar.svelte';
 	import SortDropdown from '../sort/SortDropdown.svelte';
 	import { activity } from '#lib/activity.svelte.ts';
-	import { navSearch } from '#lib/navSearch.svelte.ts';
 	import { listController } from '#lib/listController.svelte.ts';
 	import { entityVideosSchema } from '#lib/listState.ts';
 	import { shuffleSeed } from '#lib/sortPreference.svelte.ts';
@@ -97,7 +96,8 @@
 	// place once `pageScopeFor` (navSearch.svelte.ts) has scoped the current detail
 	// route to Videos. Since HOLODEX-501 it is the query's `q` (title prefix match, as
 	// on browse), so the server filters and the count line counts the filtered set (F75 RD7).
-	const search = settledQuery(() => (navSearch.inPlace ? navSearch.query : ''), 200);
+	// The text is this page's own ?q= (NS7), never the list's the reader came from.
+	const search = inPlaceSearch(list, 'videos', { delayMs: 200 });
 	const videoQuery = $derived(search.value);
 	// The seed rides the request, never the URL (SP2), so every page tiles under one
 	// shuffle; a reroll changes it, and that alone restarts the list.
@@ -119,6 +119,21 @@
 	$effect(() => {
 		if (!videos.loading && !videos.error && !videoQuery) total = videos.total;
 	});
+	// Opened already filtered (Back, a reload, a link), the list never reads that total, and
+	// the caller may still hold the entity it showed before.
+	const openedFiltered = untrack(() => videoQuery !== '');
+	$effect(() => {
+		if (!openedFiltered) return;
+		let gone = false;
+		total = null;
+		api.listMedia({ ...untrack(() => facet), limit: 1 }).then(
+			(r) => {
+				if (!gone) total ??= r.total;
+			},
+			() => {} // the hero shows no count, as before the first read
+		);
+		return () => (gone = true);
+	});
 	let listEl = $state<HTMLElement>();
 	const virt = new WindowVirtualizer(240);
 	const roving = new RovingList(virt, () => videos.total);
@@ -128,9 +143,8 @@
 		list: videos,
 		virt,
 		roving,
-		// Keyed by the sort, so Back restores only under the order it was saved in. NS6's
-		// in-place filter doesn't join the key: the query resets on navigation.
-		key: () => list.key,
+		// Keyed by the sort and the title filter, so Back restores only the view it was saved in.
+		key: () => `${list.key}:${videoQuery}`,
 		// A string, so an equal facet object from a caller's reload doesn't restart the list.
 		restartOn: () => void filtersKey,
 		root: () => listEl

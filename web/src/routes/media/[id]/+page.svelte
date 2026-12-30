@@ -33,6 +33,7 @@
 	import type { TrimChoice } from '#lib/components/video/trimPicker.ts';
 	import { thumbnailButtonLabel } from './thumbnailButton.ts';
 	import PlaylistPicker from '#lib/components/video/PlaylistPicker.svelte';
+	import { navSearch } from '#lib/navSearch.svelte.ts';
 	import { setPlayIntent, takePlayIntent } from '#lib/playlistContext.ts';
 	import { neighbours, newSeed, nextPass, parseRunParam, runHref, sameSource, setMode, type Run } from '#lib/run.ts';
 	import { fetchSourceIds, resolveRun, storeRun } from '#lib/runContext.ts';
@@ -1413,7 +1414,10 @@
 			takePlayIntent(target);
 			return;
 		}
-		void goto(runHref(target, r));
+		navSearch.keepAt = `/media/${target}`;
+		// A goto takes the focus, and the next letter typed would be a page hotkey (n is Next).
+		const typing = !!document.activeElement?.closest('[data-search-box]');
+		void goto(runHref(target, r), { reset: !typing }).finally(() => (navSearch.keepAt = ''));
 	}
 
 	// The one place the run navigates on its own: `ended`. With a next item it goes

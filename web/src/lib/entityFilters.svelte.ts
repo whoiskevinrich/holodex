@@ -3,6 +3,7 @@
 // nothing sent (the server 401s these params for anyone but the owner). Call during init.
 import {
 	entityConds,
+	entityFiltersToParams,
 	entityFilterCount,
 	fieldChipLabel,
 	loadFilterFields,
@@ -13,6 +14,10 @@ import {
 	type FilterList,
 	type LinkState
 } from './fieldConditions';
+import type { SearchText } from './listState';
+
+/** The list's query as far as the panel sees it: its own filters, beside the search text. */
+type ListQuery = EntityFilterQuery & SearchText;
 
 export interface EntityFilterChip {
 	id: string;
@@ -26,8 +31,8 @@ export class EntityFilters {
 
 	constructor(
 		readonly list: FilterList,
-		private get: () => EntityFilterQuery,
-		private set: (q: EntityFilterQuery) => void,
+		private get: () => ListQuery,
+		private set: (q: ListQuery) => void,
 		private owner: () => boolean
 	) {
 		$effect(() => {
@@ -35,10 +40,14 @@ export class EntityFilters {
 		});
 	}
 
-	/** The query the page acts on: empty for a visitor, whatever the URL says. */
+	/** The filters the page acts on: empty for a visitor, whatever the URL says. */
 	get query(): EntityFilterQuery {
-		return this.owner() ? this.get() : {};
+		if (!this.owner()) return {};
+		const { link, has, missing } = this.get();
+		return { ...(link ? { link } : {}), ...(has ? { has } : {}), ...(missing ? { missing } : {}) };
 	}
+	/** `query` as a string, equal while the filters are: what a list restarts on. */
+	readonly key = $derived.by(() => entityFiltersToParams(this.query).toString());
 	get link(): LinkState {
 		return this.query.link ?? 'any';
 	}
@@ -54,7 +63,11 @@ export class EntityFilters {
 		this.set(v === 'any' ? rest : { ...rest, link: v });
 	};
 	setConds = (c: readonly FieldCond[]) => this.set(withEntityConds(this.get(), c));
-	clear = () => this.set({});
+	/** Drops everything but the search text, which the nav box's own × clears. */
+	clear = () => {
+		const { q } = this.get();
+		this.set(q ? { q } : {});
+	};
 
 	/** The chips row: Linked / Not linked, then each field as "Label: has|missing". */
 	get chips(): EntityFilterChip[] {

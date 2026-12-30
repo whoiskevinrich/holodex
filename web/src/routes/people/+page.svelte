@@ -4,7 +4,7 @@
 	import { activity } from '#lib/activity.svelte.ts';
 	import { navSearch } from '#lib/navSearch.svelte.ts';
 	import type { Person } from '#lib/types.ts';
-	import { settledQuery } from '#lib/pagedList.svelte.ts';
+	import { inPlaceSearch } from '#lib/inPlaceSearch.svelte.ts';
 	import { SparseList, letterAt } from '#lib/sparseList.svelte.ts';
 	import { RovingList, WindowVirtualizer, holdAnchorOnViewChange, wholeListPage } from '#lib/windowVirtualizer.svelte.ts';
 	import { posterColumns } from '#lib/density.svelte.ts';
@@ -56,7 +56,7 @@
 	// tab matches this page's own scope (People) — otherwise it's previewing another
 	// type via the overlay panel and this grid stays unfiltered.
 	// An F87 field condition in the box is not a name search: it runs on Enter.
-	const search = settledQuery(() => (navSearch.inPlace && !hasFieldCondition(navSearch.query) ? navSearch.query : ''));
+	const search = inPlaceSearch(list, 'people', { isText: (t) => !hasFieldCondition(t) });
 	const query = $derived(search.value);
 
 	// The owner's tag query (F87 P0-16), ?expr=: its chips come from the server's parse. It is
@@ -138,7 +138,7 @@
 		restartOn: () => {
 			void sortBy;
 			void query;
-			void ownerFilters.query;
+			void ownerFilters.key;
 			void expr;
 			if (sortBy === 'random') void shuffleSeed.value;
 		},

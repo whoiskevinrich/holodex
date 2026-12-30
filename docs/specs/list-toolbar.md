@@ -207,12 +207,11 @@ that workflow.
 |---|---|---|
 | Sort (including Random) | localStorage `holodex:sort:<page>` **and** the URL `sort` param (omitted when it's the default) | Every visit. A URL value wins over a saved one. |
 | View (List/Poster) and density | localStorage | Every visit |
-| Filters, scope chips, Tags tab, search text `q`¹ | **URL only** | From the URL itself: Back navigation, a redirect back to the originating list (R8), or a shared link |
+| Filters, scope chips, Tags tab, search text `q` | **URL only** | From the URL itself: Back navigation, a redirect back to the originating list (R8), or a shared link |
 | Random seed | Session (unchanged from sort-persistence SP2) | Never from the URL |
 
-¹ Making the entity pages *read* `?q=` is [nav-search-live-filter](nav-search-live-filter.md)
-NS3's job, not this epic's. F73 only fixes where `q` lives: in the URL, never in storage, the same
-as every other filter.
+The search text is typed in the nav search box. What the box shows on each page, and when it empties,
+is [nav-search-live-filter](nav-search-live-filter.md) NS7.
 
 - **Only an explicit user choice writes to storage.** Arriving by URL (a shared link, Back, or a
   redirect) never writes to localStorage.

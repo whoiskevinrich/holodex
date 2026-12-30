@@ -4,9 +4,9 @@
 	import { api, ApiError } from '#lib/api.ts';
 	import { listScroll } from '#lib/listScroll.svelte.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import { navSearch } from '#lib/navSearch.svelte.ts';
 	import { toMessage, videoCount, tagCount, peopleOnly, usageCount } from '#lib/format.ts';
-	import { PagedList, settledQuery } from '#lib/pagedList.svelte.ts';
+	import { inPlaceSearch } from '#lib/inPlaceSearch.svelte.ts';
+	import { PagedList } from '#lib/pagedList.svelte.ts';
 	import { ServerSearch } from '#lib/serverSearch.svelte.ts';
 	import LoadMoreButton from '#lib/components/shared/LoadMoreButton.svelte';
 	import { findTagByName, cycleMessage } from '#lib/tagHierarchy.ts';
@@ -57,7 +57,7 @@
 	// NS2: `navSearch.inPlace` is only true while this route is mounted AND the box's
 	// tab matches this page's own scope (Tags) — otherwise it's previewing another
 	// type via the overlay panel.
-	const search = settledQuery(() => (navSearch.inPlace ? navSearch.query : ''));
+	const search = inPlaceSearch(list, 'tags');
 	const query = $derived(search.value);
 
 	// One stream of pills, 200 a page (F80 EL8): tags in the chosen sort, then the
@@ -676,7 +676,7 @@
 				aria-selected={typeFilter === t.value}
 				aria-controls="tags-panel"
 				tabindex={typeFilter === t.value ? 0 : -1}
-				onclick={() => list.setQuery({ type: t.value })}
+				onclick={() => list.setQuery({ ...list.state.query, type: t.value })}
 				onkeydown={(e) => {
 					const i = TYPE_TABS.findIndex((x) => x.value === typeFilter);
 					const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -9;
@@ -685,7 +685,7 @@
 					const next = TYPE_TABS[(to + TYPE_TABS.length) % TYPE_TABS.length];
 					// currentTarget is null once dispatch ends, so take the tablist now.
 					const tablist = (e.currentTarget as HTMLElement).parentElement;
-					list.setQuery({ type: next.value });
+					list.setQuery({ ...list.state.query, type: next.value });
 					tick().then(() => tablist?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
 				}}
 				class="-mb-px border-b-2 pb-2 {typeFilter === t.value
