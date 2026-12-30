@@ -39,6 +39,7 @@
 	import ProvenanceBadge from '../enrichment/ProvenanceBadge.svelte';
 	import UrlValueList from './UrlValueList.svelte';
 	import ChipValueList from './ChipValueList.svelte';
+	import ValueLinks from './ValueLinks.svelte';
 	import PromoteFieldEditor from './PromoteFieldEditor.svelte';
 	import ClaimFieldEditor from './ClaimFieldEditor.svelte';
 	import TagMappingEditor from './TagMappingEditor.svelte';
@@ -52,6 +53,7 @@
 		resolved = [],
 		confirming = $bindable(false),
 		tags,
+		valueHref,
 		onchanged
 	}: {
 		fields: ResolvedField[];
@@ -63,6 +65,8 @@
 		// the only row leaves no field, and hiding the section would take the Undo with it.
 		confirming?: boolean;
 		tags?: TagMappingRows;
+		// The address of a text or chip value (F101, the Person page).
+		valueHref?: (field: ResolvedField, value: string) => string | undefined;
 		onchanged?: () => Promise<void> | void;
 	} = $props();
 
@@ -255,8 +259,9 @@
 			</div>
 		{:else}
 			{@const f = e.field!}
+			{@const href = valueHref && ((v: string) => valueHref(f, v))}
 			{@const wide = f.display === 'long_text' || f.display === 'chips'}
-			<div class={wide ? 'sm:col-span-2' : ''}>
+			<div class={wide ? 'sm:col-span-2' : ''} data-field={f.canonical}>
 				<dt class="inline text-muted">{f.label}:</dt>
 				{#if f.display === 'long_text'}
 					<dd class="mt-1 block whitespace-pre-line leading-relaxed text-ink">{f.values[0]}</dd>
@@ -269,12 +274,12 @@
 						/>
 					</dd>
 				{:else if f.display === 'chips'}
-					<dd class="mt-1 block"><ChipValueList values={f.values} /></dd>
+					<dd class="mt-1 block"><ChipValueList values={f.values} label={f.label} {href} /></dd>
 				{:else if f.display === 'url'}
 					<!-- HOLODEX-137: provider icon + host in the link folds in provenance. -->
 					<dd class="inline"><UrlValueList values={f.values} provider={provider(f)} /></dd>
 				{:else}
-					<dd class="inline text-ink">{f.values.join(', ')}</dd>
+					<dd class="inline text-ink"><ValueLinks values={f.values} label={f.label} {href} /></dd>
 				{/if}
 				<!-- DD7: on a both-column row the badge and pills get their own trailing line,
 				     right-aligned so they read as chrome rather than as more prose; wrapping is

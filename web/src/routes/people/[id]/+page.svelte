@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { beforeNavigate, snapshot } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
 	import { toMessage, aliasHint, personKey } from '#lib/format.ts';
@@ -32,6 +33,8 @@
 	import PeopleGrid from '#lib/components/entity/PeopleGrid.svelte';
 	import AddPersonButton from '#lib/components/entity/AddPersonButton.svelte';
 	import SimilarPeoplePicker from '#lib/components/entity/SimilarPeoplePicker.svelte';
+	import { valueHref } from '#lib/valueLinks.ts';
+	import { reloadedValue, saveForReload } from '#lib/detailsReturn.ts';
 	import { filmsRow } from '#lib/filmsRow.svelte.ts';
 	import ProvenanceBadge from '#lib/components/enrichment/ProvenanceBadge.svelte';
 	import EntityVideoMeta from '#lib/components/entity/EntityVideoMeta.svelte';
@@ -47,6 +50,7 @@
 	import SourceBadge from '#lib/components/curation/SourceBadge.svelte';
 	import SourceEditModal from '#lib/components/curation/SourceEditModal.svelte';
 	import UrlValueList from '#lib/components/curation/UrlValueList.svelte';
+	import ValueLinks from '#lib/components/curation/ValueLinks.svelte';
 	import AutoFieldRows from '#lib/components/curation/AutoFieldRows.svelte';
 	import PromotedFieldEdit from '#lib/components/curation/PromotedFieldEdit.svelte';
 	import TagMappingEditor from '#lib/components/curation/TagMappingEditor.svelte';
@@ -243,7 +247,7 @@
 	// on the hash itself because SvelteKit runs no afterNavigate for a same-page hash change.
 	$effect(() => {
 		const hash = page.url.hash;
-		if (!hash || loading) return;
+		if (!hash || loading || returnTo) return;
 		untrack(() => void openDeepLinkedDetail(hash));
 	});
 
@@ -255,6 +259,39 @@
 		detailsExpanded = true;
 		await tick();
 		row.scrollIntoView({ block: 'center' });
+	}
+
+	// Back and reload return to the value that was clicked (F101 P0-4). `clicked` is the query
+	// of the link left by; SvelteKit's snapshot keeps it for that history entry alone, so
+	// opening the page any other way still finds Details folded. A reload has its own store.
+	let clicked: string | null = null;
+	let returnTo = $state<string | null>(null);
+	let foldMotion = $state(true); // off while Details opens for a return
+	let detailsButton = $state<HTMLButtonElement | null>(null);
+	beforeNavigate(({ to, type }) => {
+		if (type === 'leave') return saveForReload(id, detailsExpanded ? clicked : null);
+		if (to?.url.pathname === '/people' && to.url.searchParams.has('attr')) clicked = to.url.search;
+	});
+	$effect(() => {
+		if (returnTo && !loading && person) untrack(() => void openAtValue(returnTo!));
+	});
+
+	async function openAtValue(search: string) {
+		returnTo = null;
+		clicked = search;
+		foldMotion = false;
+		detailsExpanded = true;
+		await tick();
+		const fold = document.getElementById('person-details-fields');
+		const link = [...(fold?.querySelectorAll('a') ?? [])].find((a) => a.search === search);
+		const key = CSS.escape(new URLSearchParams(search).get('attr') ?? '');
+		const row = fold?.querySelector(`#field-${key}, [data-field="${key}"]`);
+		(link ?? detailsButton)?.focus({ preventScroll: true });
+		const target = link ?? row ?? detailsButton;
+		const box = target?.getBoundingClientRect();
+		if (box && (box.top < 0 || box.bottom > window.innerHeight)) target!.scrollIntoView({ block: 'center' });
+		// The next frame, so the opened height is already painted when the motion is back.
+		requestAnimationFrame(() => (foldMotion = true));
 	}
 
 	// The provider name behind a visitor row's ProvenanceBadge — the winning namespace
@@ -292,6 +329,8 @@
 
 	$effect(() => {
 		expandedField.reset(); // no per-entity scope of its own (F56.9) — clear on nav between people
+		clicked = null;
+		returnTo = reloadedValue(id);
 		detailsExpanded = false; // the route component is reused across /people/A → /people/B
 		similarOpen = false;
 		similarBusy = null;
@@ -299,6 +338,12 @@
 		staleChecked = false;
 		tagRows.reset();
 		load(id);
+	});
+	// After the effect above, which forgets the value of the person before.
+	snapshot<string | null>({
+		id: 'person-details',
+		capture: () => (detailsExpanded ? clicked : null),
+		restore: (v) => (returnTo = v)
 	});
 
 	// Refresh on open (F22.6c): once the saved data is showing, ask the server to refresh
@@ -846,6 +891,7 @@
 								<!-- HOLODEX-539: the label is the disclosure button (heading-wraps-button);
 								     only the field list folds, so the Enrich chips stay reachable. -->
 								<button
+									bind:this={detailsButton}
 									type="button"
 									onclick={() => (detailsExpanded = !detailsExpanded)}
 									aria-expanded={detailsExpanded}
@@ -897,7 +943,9 @@
 							id="person-details-fields"
 							class="{detailsExpanded && tagRows.openKey
 								? 'overflow-visible'
-								: 'overflow-hidden'} transition-[max-height] duration-200 ease-out motion-reduce:transition-none"
+								: 'overflow-hidden'} {foldMotion
+								? 'transition-[max-height] duration-200 ease-out motion-reduce:transition-none'
+								: ''}"
 							style="max-height: {detailsExpanded ? '6000px' : '0px'}"
 							inert={!detailsExpanded}
 						>
@@ -966,6 +1014,7 @@
 												baselineKey="record"
 												decide={(s, mv) => decideField(f.canonical, s, mv)}
 											>
+												{#snippet value()}<ValueLinks values={f.values} label={f.label} href={(v) => valueHref(f, v)} />{/snippet}
 												{#snippet trailing()}{@render tagPill(f)}{/snippet}
 											</SourceBadge>
 										</dd>
@@ -981,7 +1030,7 @@
 											     folding provenance in — so no separate badge on url rows. -->
 											<dd class="inline"><UrlValueList values={f.values} provider={winnerProvider(f)} /></dd>
 										{:else}
-											<dd class="inline text-ink">{f.values.join(', ')}</dd>
+											<dd class="inline text-ink"><ValueLinks values={f.values} label={f.label} href={(v) => valueHref(f, v)} /></dd>
 											{#if winnerProvider(f)}
 												<ProvenanceBadge provider={winnerProvider(f)} label={winnerProvider(f)} />
 											{/if}
@@ -1006,6 +1055,7 @@
 											showWriteToggle={false}
 											curate={(req) => api.curatePerson(id, req)}
 											clearCuration={(req) => api.clearPersonCuration(id, req)}
+											href={(v) => valueHref(f, v)}
 											onchanged={reloadDetail}
 										/>
 										{@render tagPill(f)}
@@ -1052,6 +1102,7 @@
 								{resolved}
 								bind:confirming={attachConfirming}
 								tags={tagRows}
+								{valueHref}
 								onchanged={reloadDetail}
 							/>
 						</dl>

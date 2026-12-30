@@ -66,73 +66,73 @@ owner's.
 
 **P0-1 Which values are clickable.**
 
-- [ ] Every value of an attribute shown as short text or chips is clickable, for the owner and visitors alike,
+- [x] Every value of an attribute shown as short text or chips is clickable, for the owner and visitors alike,
       whether a provider sent it or the owner typed it.
-- [ ] Each value of an attribute with several is clickable by itself. A value with commas in it, such as
+- [x] Each value of an attribute with several is clickable by itself. A value with commas in it, such as
       "London, England, United Kingdom", is one value.
-- [ ] Not clickable: the name, long text, images, links, dates and calculated values. A web address or a full date
+- [x] Not clickable: the name, long text, images, links, dates and calculated values. A web address or a full date
       inside a short text attribute isn't either. A year alone is.
-- [ ] A value longer than 1,000 bytes isn't clickable.
-- [ ] Otherwise, the values that can be clicked are the ones that can be [mapped to a tag](provider-value-tags.md)
+- [x] A value longer than 1,000 bytes isn't clickable.
+- [x] Otherwise, the values that can be clicked are the ones that can be [mapped to a tag](provider-value-tags.md)
       (F100 P0-1), so there is one rule to learn. An attribute hidden from visitors is never clickable, for anyone.
 
 **P0-2 What a click does.** It opens the People list with only that filter.
 
-- [ ] The list holds everyone whose page shows that value for that attribute, and nobody else. Upper and lower case, and
+- [x] The list holds everyone whose page shows that value for that attribute, and nobody else. Upper and lower case, and
       extra spaces, don't matter. Otherwise the whole value must match.
-- [ ] It doesn't matter which source the value came from.
+- [x] It doesn't matter which source the value came from.
 - [ ] One exception: if two providers send the same attribute, one as short text and one as long text, people whose page
       shows it as long text may be left out.
-- [ ] As always, people with no video in the library aren't listed. Clicking a value on the page of such a person
+- [x] As always, people with no video in the library aren't listed. Clicking a value on the page of such a person
       can lead to an empty list.
-- [ ] The person clicked from is in the list, in their usual place.
-- [ ] The search box is empty and no other filter is on. The saved sort applies.
-- [ ] A change to a person's values shows in the next list opened, for visitors too. When Holodex can't be sure the
+- [x] The person clicked from is in the list, in their usual place.
+- [x] The search box is empty and no other filter is on. The saved sort applies.
+- [x] A change to a person's values shows in the next list opened, for visitors too. When Holodex can't be sure the
       list is up to date, such as just after an update, it says so and asks to try again. It never shows an old list.
-- [ ] It is an ordinary link: it can be opened in a new tab, copied and shared.
+- [x] It is an ordinary link: it can be opened in a new tab, copied and shared.
 
 **P0-3 The filter on the People list.**
 
-- [ ] It shows as a chip with the attribute's name and the value, such as "Nationality: British". Removing it shows
+- [x] It shows as a chip with the attribute's name and the value, such as "Nationality: British". Removing it shows
       everyone again, with the search text and any other filter kept.
-- [ ] It works together with the search text, the A–Z index, the sorts and the views, and for the owner with Filters
+- [x] It works together with the search text, the A–Z index, the sorts and the views, and for the owner with Filters
       and a tag query. Everything must match.
-- [ ] **Clear** removes it with the other filters, and keeps the search text.
-- [ ] Reload, Back and a shared link restore it.
-- [ ] When nobody matches, the list says so and offers to clear the filters.
-- [ ] An address with a filter that is incomplete or can't be used says so. It never shows everyone instead.
+- [x] **Clear** removes it with the other filters, and keeps the search text.
+- [x] Reload, Back and a shared link restore it.
+- [x] When nobody matches, the list says so and offers to clear the filters.
+- [x] An address with a filter that is incomplete or can't be used says so. It never shows everyone instead.
 
 **P0-4 Back returns to the value.**
 
-- [ ] Back from the list opens the person's page with Details open and the value in view, not folded as on a fresh
+- [x] Back from the list opens the person's page with Details open and the value in view, not folded as on a fresh
       visit. Reload does the same.
-- [ ] If the value has gone from the page since, Details is open all the same.
-- [ ] Opening the page any other way leaves Details folded, as today.
+- [x] If the value has gone from the page since, Details is open all the same.
+- [x] Opening the page any other way leaves Details folded, as today.
 
 **P0-5 What visitors may do.** These are the security review's conditions.
 
-- [ ] A visitor can filter only by attributes that people's pages show to visitors.
-- [ ] A visitor never finds a person by a value that person's page doesn't show: not one the owner replaced or
+- [x] A visitor can filter only by attributes that people's pages show to visitors.
+- [x] A visitor never finds a person by a value that person's page doesn't show: not one the owner replaced or
       removed, and not one from a source that isn't in use.
-- [ ] People who have only trashed or missing videos don't appear, and don't change the count.
-- [ ] An attribute that can't be used is refused the same way whether or not the library has it. One that can be
+- [x] People who have only trashed or missing videos don't appear, and don't change the count.
+- [x] An attribute that can't be used is refused the same way whether or not the library has it. One that can be
       used but that nobody has gives an empty list, whatever the reason nobody has it.
-- [ ] An owner-only filter refuses the whole People list for a visitor, alone or together with an allowed one. The
+- [x] An owner-only filter refuses the whole People list for a visitor, alone or together with an allowed one. The
       page says that part of the list is the owner's. It never shows the list with that part left out, as it does
       today for a link with an owner-only filter.
-- [ ] A link with an owner-only sort still opens for a visitor, in their own sort, as today. A sort leaves nobody out.
-- [ ] The list never tells a visitor how many people it leaves out, or why.
+- [x] A link with an owner-only sort still opens for a visitor, in their own sort, as today. A sort leaves nobody out.
+- [x] The list never tells a visitor how many people it leaves out, or why.
 
 **P0-6 Tag queries on the People page for visitors.** Changes F87 P0-16.
 
-- [ ] A visitor who opens a People link holding a tag query sees the list, with its chips.
-- [ ] A visitor can type a tag query on the People page and filter the list, as the owner can.
+- [x] A visitor who opens a People link holding a tag query sees the list, with its chips.
+- [x] A visitor can type a tag query on the People page and filter the list, as the owner can.
 
 **P0-7 It stays out of the owner's way.**
 
-- [ ] Clicking a value never opens the row's source choices, edits a chip or opens **Map to tag**, and none of those
+- [x] Clicking a value never opens the row's source choices, edits a chip or opens **Map to tag**, and none of those
       open the list.
-- [ ] A value the owner is choosing between, and a removed value, isn't clickable.
+- [x] A value the owner is choosing between, and a removed value, isn't clickable.
 
 ### Nice-to-Have (P1)
 

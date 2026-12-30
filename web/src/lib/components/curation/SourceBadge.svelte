@@ -41,6 +41,7 @@
 		decide,
 		baselineKey = 'file',
 		showValue = true,
+		value,
 		trailing
 	}: {
 		field: ResolvedField;
@@ -51,6 +52,9 @@
 		// field's "In files as" line (F60 RD10, HOLODEX-378) — so the display spelling is
 		// not printed twice. Every field-list mount keeps the default.
 		showValue?: boolean;
+		// Draws the value at rest in place of plain text, when there is one (the Person page's
+		// links, F101).
+		value?: Snippet;
 		// Drawn after the badge, on the same wrapping line (the Person page's tag mapping pill).
 		trailing?: Snippet;
 	} = $props();
@@ -238,7 +242,7 @@
 	     at 375px with both `max-w-full` and `break-words` applied. `anywhere` does reduce it. Kept
 	     on the span rather than the wrapper so it does not inherit into the provider chip row. -->
 	{#if showValue}
-		<span class="wrap-anywhere {field.values.join(', ') ? 'text-ink' : 'text-muted'}">{field.values.join(', ') || '—'}</span>
+		<span class="wrap-anywhere {field.values.join(', ') ? 'text-ink' : 'text-muted'}">{#if value && field.values.join(', ')}{@render value()}{:else}{field.values.join(', ') || '—'}{/if}</span>
 	{/if}
 	<button
 		type="button"

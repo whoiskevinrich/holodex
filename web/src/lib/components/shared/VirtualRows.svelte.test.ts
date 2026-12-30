@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 
-vi.mock('$app/navigation', () => ({ beforeNavigate: () => {} }));
+const leave = vi.hoisted(() => [] as (() => void)[]);
+vi.mock('$app/navigation', () => ({ beforeNavigate: (f: () => void) => leave.push(f) }));
+const { listScroll } = await import('#lib/listScroll.svelte.ts');
 const { default: VirtualPeople } = await import('./__fixtures__/VirtualPeople.svelte');
 
 // The whole-list scroll's grid body (HOLODEX-601, testing-strategy §32.1): bounded drawing
@@ -140,5 +142,19 @@ describe('VirtualRows', () => {
 		retry()!.click();
 		await expect.poll(() => retry()).toBeUndefined();
 		await expect.poll(() => cell(50)?.textContent ?? '').toContain('person 50');
+	});
+
+	it('saves where it is now when something above it has opened since (F101, Back to a person)', async () => {
+		const saved = vi.spyOn(listScroll, 'save');
+		render(VirtualPeople, { fetch: server().fetch, saveAs: 'above' });
+		await expect.poll(() => cells().length).toBeGreaterThan(0);
+		await frames();
+		const above = document.createElement('div');
+		above.style.height = '300px';
+		document.body.prepend(above);
+		const top = Math.round(document.querySelector('[role="list"]')!.getBoundingClientRect().top + window.scrollY);
+		for (const f of leave) f();
+		above.remove();
+		expect(saved).toHaveBeenLastCalledWith('above', expect.objectContaining({ anchor: 0, within: window.scrollY - top }));
 	});
 });

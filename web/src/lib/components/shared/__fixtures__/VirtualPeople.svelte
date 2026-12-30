@@ -5,17 +5,20 @@
 	import '../../../../app.css';
 	import { SparseList } from '#lib/sparseList.svelte.ts';
 	import type { PageFetcher } from '#lib/pagedList.svelte.ts';
-	import { RovingList, WindowVirtualizer } from '#lib/windowVirtualizer.svelte.ts';
+	import { RovingList, WindowVirtualizer, wholeListPage } from '#lib/windowVirtualizer.svelte.ts';
 	import VirtualRows from '../VirtualRows.svelte';
 
 	type Row = { id: number; name: string };
-	let { fetch, lanes = 1 }: { fetch: PageFetcher<Row>; lanes?: number } = $props();
+	// `saveAs`: wired as a page, which saves its scroll under this id when it is left.
+	let { fetch, lanes = 1, saveAs }: { fetch: PageFetcher<Row>; lanes?: number; saveAs?: string } = $props();
 
 	// svelte-ignore state_referenced_locally
 	const list = new SparseList<Row>(fetch);
 	const virt = new WindowVirtualizer(78);
 	const roving = new RovingList(virt, () => list.total);
 	list.load();
+	// svelte-ignore state_referenced_locally
+	if (saveAs) wholeListPage({ id: saveAs, list, virt, roving, key: () => '', restartOn: () => {}, root: () => undefined });
 </script>
 
 {#if list.total > 0}

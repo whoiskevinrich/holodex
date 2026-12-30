@@ -115,7 +115,6 @@ describe('Enter in the nav box', () => {
 	it.each([
 		['a query with another field', `${TAG} duration:<2m`, {}],
 		['a query with a bare word', `${TAG} funny`, {}],
-		['a visitor', TAG, { owner: false }],
 		['another page', TAG, { at: '/studios' }],
 		['browse', TAG, { at: '/' }],
 		["a person's page", TAG, { at: '/people/[id]' }]
@@ -125,6 +124,14 @@ describe('Enter in the nav box', () => {
 		await userEvent.keyboard('{Enter}');
 		await expect.poll(() => goto.mock.calls).toEqual([['/?expr=tag%3A12']]);
 		expect(parseQuery).toHaveBeenLastCalledWith(text, false, false);
+	});
+
+	it("filters the People list with a visitor's tag query too, keeping a clicked value (F101 P0-6)", async () => {
+		const screen = await type(TAG, { owner: false, search: '?attr=nationality&value=British' });
+		await expect.element(screen.getByText(PEOPLE)).toBeInTheDocument();
+		await userEvent.keyboard('{Enter}');
+		await expect.poll(() => goto.mock.calls).toEqual([['/people?attr=nationality&value=British&expr=tag%3A12']]);
+		expect(parseQuery).toHaveBeenLastCalledWith(TAG, false, true);
 	});
 
 	it('searches videos when the box is set to another tab', async () => {

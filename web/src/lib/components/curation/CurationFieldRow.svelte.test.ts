@@ -15,6 +15,50 @@ async function row(items: ResolvedValue[], isOwner = false) {
 	return screen.container;
 }
 
+// F101 (testing-strategy §69): a chip whose value has an address.
+describe('CurationFieldRow links', () => {
+	const href = (v: string) => (v === 'https://example.com' ? undefined : `/people?attr=skills&value=${v}`);
+	const items = [
+		{ value: 'Piano', sources: ['provider-1'] },
+		{ value: 'Archery', sources: ['record'] },
+		{ value: 'https://example.com', sources: ['record'] }
+	];
+	const open = (isOwner: boolean, extra: Partial<ResolvedField> = {}) =>
+		render(CurationFieldRow, { field: { ...field(items), label: 'Skills', ...extra }, isOwner, showWriteToggle: false, href, onchanged: () => {} });
+
+	it('links the whole chip for a visitor, its provider icon inside and not underlined', async () => {
+		const screen = await open(false);
+		const link = screen.getByRole('link', { name: 'Piano, see everyone with this Skills, from provider-1' });
+		await expect.element(link).toHaveAttribute('href', '/people?attr=skills&value=Piano');
+		await expect.element(link).toHaveAttribute('title', 'See everyone with Skills “Piano”');
+		const el = link.element();
+		expect(el.classList).toContain('curation-chip');
+		expect(el.querySelector('[title="from provider-1"]')!.closest('.underline')).toBeNull();
+		await expect.element(screen.getByRole('link', { name: 'Archery, see everyone with this Skills', exact: true })).toBeInTheDocument();
+		expect(screen.container.querySelectorAll('a')).toHaveLength(2);
+	});
+
+	it("links only the text beside the owner's controls, and nothing while editing or removed", async () => {
+		const screen = await open(true, { removed: [{ value: 'Fencing' }] });
+		const link = screen.getByRole('link', { name: 'Piano, see everyone with this Skills' });
+		await expect.element(link).toBeInTheDocument();
+		const remove = screen.getByRole('button', { name: 'Remove Piano' }).element();
+		expect(link.element().contains(remove)).toBe(false);
+		expect(link.element().closest('.curation-chip')!.contains(remove)).toBe(true);
+		await screen.getByRole('button', { name: /^Removed values/ }).click();
+		await expect.element(screen.getByRole('button', { name: 'Restore Fencing' })).toBeInTheDocument();
+		await expect.element(screen.getByRole('link', { name: /Fencing/ })).not.toBeInTheDocument();
+		await screen.getByRole('button', { name: 'Edit Piano' }).click();
+		await expect.element(screen.getByRole('textbox', { name: 'Edit value' })).toHaveFocus();
+		await expect.element(link).not.toBeInTheDocument();
+	});
+
+	it('draws no link when the page gives no address', async () => {
+		const el = await row(items);
+		expect(el.querySelector('a')).toBeNull();
+	});
+});
+
 describe('CurationFieldRow provenance', () => {
 	it('ends a single-provider row with one badge and leaves the chips plain', async () => {
 		const el = await row([

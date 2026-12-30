@@ -29,6 +29,8 @@ export class SparseList<T> {
 	loading = $state(true);
 	/** The first read of a generation failed: there is no list to show. */
 	error = $state('');
+	/** That failure's HTTP status; 0 when it had none, or nothing failed. */
+	errorStatus = $state(0);
 	pages = $state.raw(new Map<number, PageState<T>>());
 
 	#gen = 0;
@@ -144,6 +146,7 @@ export class SparseList<T> {
 		if (from) this.total = from.total;
 		this.loading = true;
 		this.error = '';
+		this.errorStatus = 0;
 		this.#want = [anchor, anchor];
 		const page = this.pageOf(anchor);
 		try {
@@ -152,6 +155,7 @@ export class SparseList<T> {
 			if (gen !== this.#gen) return;
 			this.total = 0;
 			this.error = toMessage(e);
+			this.errorStatus = (e as { status?: number } | null)?.status ?? 0;
 		} finally {
 			if (gen === this.#gen) this.loading = false;
 		}

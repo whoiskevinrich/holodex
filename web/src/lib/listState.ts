@@ -172,21 +172,33 @@ const noQuery = {
 };
 
 // People and Studios carry the owner's F90 filters (?link=&has=&missing=); a visitor's
-// page sends none of them (the server 401s them).
+// page sends none of them (the server 401s them), and People says so (F101).
 export type StudiosQuery = EntityFilterQuery & SearchText;
-/** People's query: the filters, the text and the owner's tag query (F87 P0-16), ?expr=. */
-export type PeopleQuery = StudiosQuery & { expr?: string };
+/** People's query: the filters, the text, the tag query (F87 P0-16), ?expr=, and the clicked
+ * value (F101), ?attr=&value=. The pair is kept as the URL holds it, so half of one or a
+ * repeated one is refused by the server instead of being dropped here. */
+export type PeopleQuery = StudiosQuery & { expr?: string; attr?: string[]; value?: string[] };
 export const peopleSchema: ListSchema<EntitySort, PeopleQuery> = {
 	page: 'people',
 	sorts: ENTITY_SORTS,
 	defaultSort: 'name',
 	parseQuery: (p) => {
 		const expr = p.get('expr');
-		return { ...parseEntityFilters(p), ...parseText(p), ...(expr ? { expr } : {}) };
+		const attr = p.getAll('attr');
+		const value = p.getAll('value');
+		return {
+			...parseEntityFilters(p),
+			...parseText(p),
+			...(expr ? { expr } : {}),
+			...(attr.length ? { attr } : {}),
+			...(value.length ? { value } : {})
+		};
 	},
 	toParams: (q) => {
 		const p = withText(entityFiltersToParams(q), q);
 		if (q.expr) p.set('expr', q.expr);
+		for (const a of q.attr ?? []) p.append('attr', a);
+		for (const v of q.value ?? []) p.append('value', v);
 		return p;
 	}
 };

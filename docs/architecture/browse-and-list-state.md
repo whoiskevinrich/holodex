@@ -137,6 +137,10 @@ A–Z offsets can't disagree.
   and the row must also pass `mappablePersonField`. The client builds the link and holds no rule of its own. Other entities' payloads don't carry the list.
 - **The server names the chip.** The list response carries the attribute's label, because a reload or a shared link has
   only the key. Whose label it is, is a [security rule](security-perimeter.md#people-filters-a-visitor-may-use-an-attribute-value-and-a-tag-query) (SEC-19).
+- **Back and reload reopen Details in two ways.** The person's page keeps the clicked link in SvelteKit's per-entry
+  `snapshot`, so only Back to that very entry reopens it. A reload deletes that entry's snapshot on a page that isn't
+  rendered on the server (`@sveltejs/kit` 3.1), so the page also saves it to sessionStorage as it unloads
+  (`detailsReturn.ts`), and uses that only on a load that isn't a fresh navigation.
 - `q` stays the only key that Clear keeps. The pair joins the list's restart and snapshot keys like any other filter.
 
 **Rejected:** an exact operator in the `expr` grammar. The catalogue would have to accept unpromoted fields, for clicked

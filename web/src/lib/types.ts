@@ -482,6 +482,8 @@ export interface ResolvedField {
 	// decision/candidates/in_sync and is never adoptable/curatable. winning_source is
 	// "computed:<canonical>".
 	computed?: boolean;
+	// F101 — on a person's detail read only: the values the People list can be filtered by.
+	filterable?: string[];
 	// F45 — the human LABELS of the inputs this value was derived from (e.g. ["Born"]),
 	// for the "calculated from …" provenance copy. Backend-supplied so the SPA needs no registry.
 	derived_from?: string[];

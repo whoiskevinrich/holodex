@@ -8078,9 +8078,10 @@ with the mockup.
 ## 57. People by a tag query on the People page (F87 P0-16, HOLODEX-689)
 
 Spec [query-language.md](specs/query-language.md) P0-16. `GET /people?expr=` takes the inside of a
-`person:( … )` bracket, `tag` alone, from the owner. Risks, highest first:
+`person:( … )` bracket, `tag` alone, from anyone since F101 P0-6 (§69; it was the owner's alone).
+Risks, highest first:
 
-1. A visitor's link shows an unfiltered list, or an answer that depends on what the query says.
+1. A visitor's link shows an unfiltered list, or a person the list hides.
 2. The list and `person:( … )` disagree about who matches, or the list shows a person it hides.
 3. The box says one thing and Enter does the other, or a video query stops working on this page.
 4. The query text is sent as a name search while it is typed, emptying the list.
@@ -8090,14 +8091,14 @@ Spec [query-language.md](specs/query-language.md) P0-16. `GET /people?expr=` tak
 
 | # | Test | Covers |
 |---|---|---|
-| P1 | `internal/query` `TestParsePeople`: the same tree as inside a bracket; `tag` alone; the owner's. `FuzzParse` also holds a People query to `tag` and to its round trip | risks 1, 2 |
+| P1 | `internal/query` `TestParsePeople`: the same tree as inside a bracket; `tag` alone; the same for a visitor. `FuzzParse` also holds a People query to `tag` and to its round trip | risks 1, 2 |
 | P2 | `internal/api` `TestPeopleListTagQuery`: child Tag, id, alias, AND, OR, NOT, parentheses, patterns | P0-16 |
 | P3 | `internal/api` `TestPeopleListAgreesWithPersonBracket`: ten queries, each against the people whose own video `person:( … )` matches | risk 2 |
 | P4 | `internal/api` `TestPeopleListTagQueryKeepsHiddenPeopleHidden`: with the Tag, and under a NOT | risk 2 |
 | P5 | `internal/api` `TestPeopleListTagQueryWithFiltersAndSort`: Filters, name search, sort, paging and A–Z letters around an OR | risk 5 |
 | P6 | `internal/api` `TestPeopleListTakesOnlyTagConditions`: other fields, bare words, a bracket, the caps, a deleted Tag; the offsets | risk 3 |
-| P7 | `internal/api` `TestPeopleListTagQueryIsOwnerOnly`: valid, broken and over-long queries get one bare `401`; the plain list still opens | risk 1 |
-| P8 | `internal/api` `TestPeopleListParse`: the chip's name and key, fixes from Tags people have, a visitor refused, the default parse unchanged | risks 1, 3 |
+| P7 | `internal/api` `TestPeopleListTagQueryIsOpenToVisitors`: a visitor gets the owner's answer, valid, broken and over-long queries alike | risk 1, SEC-18 |
+| P8 | `internal/api` `TestPeopleListParse`: the chip's name and key, fixes from Tags people have, the same for a visitor, the default parse unchanged | risks 1, 3 |
 
 Slice 2's §56 tests and the F90 filter tests hold video search, `person:( … )` and the plain list as they were.
 
@@ -8108,7 +8109,7 @@ Slice 2's §56 tests and the F90 filter tests hold video search, `person:( … )
 | W1 | `query.test.ts` | `isTagQuery`: Tags only, however combined, against a bare word, another field or a bracket. `hasFieldCondition`: a query, against a name with parentheses or a dash |
 | W2 | `listState.test.ts` | `?expr=` round-trips with filters and sort, survives a filter change and is part of the saved-scroll key; Studios ignores it (risk 5) |
 | W3 | `queryAssist.svelte.test.ts` | People counts without a bracket and the People parse; a video query unchanged |
-| W4 | `routes/people/page.svelte.test.ts` | Chip order and key, `Clear`, one chip removed, Edit as text, nobody matches, a refused query, a visitor's link, the visitor view; query text never sent as `q`, a name with parentheses still is (risks 1, 4, 5) |
+| W4 | `routes/people/page.svelte.test.ts` | Chip order and key, `Clear`, one chip removed, Edit as text, nobody matches, a refused query, a visitor's link, which shows the list; query text never sent as `q`, a name with parentheses still is (risks 1, 4, 5) |
 | W5 | `routes/layout.svelte.test.ts` | The footer and Enter agree for the owner, a visitor, other pages, another tab, and other queries (risk 3); a filter changed during the parse is kept (risk 5) |
 
 ### 57.3 QA
@@ -8118,7 +8119,7 @@ Back to a scrolled list. `[human]`: compare the built page with the mockup.
 
 ### 57.4 Mutation checks
 
-- Drop the owner check in `listPeople` → P7 fails.
+- Refuse a visitor's `expr` in `listPeople` → P7 fails.
 - Compile the list's query without its parentheses → P5 fails.
 - Take any Person field in `ParsePeople` → P1 and P6 fail.
 - Send query text as `q`, or leave `expr` out for a visitor → W4 fails.
@@ -8487,3 +8488,50 @@ is §61.2 W2.
 | W2 | `routes/layout.svelte.test.ts` | The nav box: Tab inserts the first query suggestion; the first search result stays the Tab stop; no recent search is highlighted until the pointer moves |
 
 Every case failed on `mouseenter` before the change, 2026-12-30.
+
+## 69. People who share a clicked value (F101, HOLODEX-710)
+
+Spec [clickable-attribute-values.md](specs/clickable-attribute-values.md); rules SEC-16 to SEC-20 in
+[security-perimeter.md](architecture/security-perimeter.md). Risks, highest first:
+
+1. A visitor finds a person by a value their page doesn't show, or learns from a refusal, a label or a count
+   that something is hidden.
+2. A filter that can't be used shows everyone.
+3. The list and the pages disagree: a value that opens an empty list, or a list from before the last change.
+4. A link swallows a click meant for the owner's controls.
+5. Back or reload loses the value, or a fresh visit opens Details.
+6. The media, studio and film pages, which share the rows and chips, change.
+
+### 69.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| A1 | `internal/api` `TestPeopleAttr_MatchesTheWholeValue`: any source, case and spacing, promoted or not, commas, wildcards as text | P0-2 |
+| A2 | `internal/api` `TestPeopleAttr_PageMarksWhatTheListTakes`: which values a page marks, the same for both readers; each marked value finds its person | P0-1, risk 3 |
+| A3 | `internal/api` `TestPeopleAttr_RefusalsSayNothing`: one `400` for every unusable key, value and half pair, with and without the field in the library; a usable key nobody has is an empty list | SEC-16, risks 1, 2 |
+| A4 | `internal/api` `TestPeopleAttr_OnlyValuesShownNow`: replaced, put back, losing, chosen and removed values; the visitor reads first | SEC-17, risks 1, 3 |
+| A5 | `internal/api` `TestPeopleAttr_HiddenPeopleStayHidden`: trashed and missing videos in rows, total, letters and label | SEC-17, risk 1 |
+| A6 | `internal/api` `TestPeopleAttr_WithTheOtherFilters`: search, tag query, sort, paging, the owner's filter | P0-3 |
+| A7 | `internal/api` `TestPeopleAttr_OwnerOnlyInputsRefuseTheRequest`: `401` as if alone, beside allowed, unusable and half filters | SEC-20, risk 1 |
+| A8 | `internal/api` `TestPeopleAttr_UnavailableWhileOutOfDate`: one `503` for all while a person is waiting; a stuck video doesn't cause it | SEC-17, risk 3 |
+| A9 | `internal/api` `TestPeopleAttr_LabelIsOneAPageShows`; `internal/repo` `TestFirstPersonWithValueIsAListedOne` | SEC-19, risk 1 |
+| A10 | `internal/repo` `TestPeopleAttrUsesTheValueIndex`: the query plan | speed |
+| A11 | `internal/api` `TestReloadConfig_ADrainInsideItDoesNotKeepTheOldProviderOrder` | risk 3 |
+
+### 69.2 Frontend (`cd web && npm run test`)
+
+| # | File | Case |
+|---|---|---|
+| W1 | `listState.test.ts` | The pair round-trips and is part of the key Back restores by; half or doubled pairs are kept for the server to refuse (risk 2) |
+| W2 | `routes/people/page.svelte.test.ts` | The chip, its name and order; loading and failed; removing it and Clear; nobody matches; the four notices, each with no list and no count; a visitor's owner-only link asks for no list (SEC-20) |
+| W3 | `routes/people/[id]/page.svelte.test.ts` | Which values are links, for both readers; look and size; open source choices aren't links; Back, reload, a value that has gone, and a fresh visit (risks 4, 5) |
+| W4 | `CurationFieldRow.svelte.test.ts` | A visitor's whole chip and the owner's text alone; none while editing or removed; no link without an address (risks 4, 6) |
+| W5 | `routes/layout.svelte.test.ts` | A visitor's Enter filters People and keeps the clicked value (P0-6) |
+| W6 | `VirtualRows.svelte.test.ts` | A page left after something above its list opened saves the list's place as it is now (risk 5) |
+
+### 69.3 QA
+
+`[agent]` the handoff's items 1 to 9 on the stress fixture with attributes added, plus: every value on every page,
+as a visitor, against the list it opens. Run 2026-12-30: 16 values, 2,064 people, no difference. `[human]` items 10 and 11.
+
+A reload can't be tested in a component test beyond the page's own store: SvelteKit's part was checked in the browser.

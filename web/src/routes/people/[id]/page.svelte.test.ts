@@ -58,7 +58,17 @@ vi.mock('$app/state', async () => {
 		}
 	};
 });
-vi.mock('$app/navigation', () => ({ goto: vi.fn(), afterNavigate: vi.fn(), beforeNavigate: vi.fn(), replaceState: vi.fn(), pushState: vi.fn() }));
+// The page's own hooks, so a test can leave it by a link and come back (F101).
+type Snapshot = { capture: () => unknown; restore: (v: unknown) => void };
+const nav = vi.hoisted(() => ({ before: [] as ((n: unknown) => void)[], snapshot: null as Snapshot | null }));
+vi.mock('$app/navigation', () => ({
+	goto: vi.fn(),
+	afterNavigate: vi.fn(),
+	beforeNavigate: (f: (n: unknown) => void) => nav.before.push(f),
+	snapshot: (s: Snapshot) => (nav.snapshot = s),
+	replaceState: vi.fn(),
+	pushState: vi.fn()
+}));
 const params = (state as unknown as { params: Map<string, string> }).params;
 
 const bio = { canonical: 'bio', label: 'Bio', display: 'long_text', values: ['A short bio.'], winning_source: 'record' } as ResolvedField;
@@ -592,5 +602,133 @@ describe('/people/[id] tag mappings (F100)', () => {
 		await screen.getByRole('button', { name: /Details/ }).click();
 		await screen.getByRole('button', editor('Home town')).click();
 		await expect.element(screen.getByRole('form')).toBeInTheDocument();
+	});
+});
+
+// F101 (testing-strategy §69): which values are links, for whom, and coming back to one.
+describe('/people/[id] clickable values (F101)', () => {
+	const row = (canonical: string, label: string, values: string[], extra: Partial<ResolvedField> = {}) =>
+		({ canonical, label, values, filterable: values, winning_source: 'provider-1', ...extra }) as ResolvedField;
+	const auto = (values: string[]) => ({ auto_registered: true, items: values.map((value) => ({ value, sources: ['provider-1'] })) });
+	const rows = () => [
+		row('nationality', 'Nationality', ['British'], { candidates: [{ source: 'provider-1', value: 'British' }, { source: 'provider-2', value: 'French' }] as unknown as ResolvedField['candidates'] }),
+		row('birthdate', 'Born', ['1970-01-02'], { filterable: undefined }),
+		row('age', 'Age', ['56'], { filterable: undefined, computed: true }),
+		row('skills', 'Skills', ['Piano', 'Archery'], { multi: true, ...auto(['Piano', 'Archery']), auto_registered: undefined }),
+		row('extra_text', 'Extra text', ['London, England', 'York'], auto(['London, England', 'York'])),
+		row('extra_chips', 'Extra chips', ['One', 'https://example.com'], { display: 'chips', ...auto(['One']), filterable: ['One'] })
+	];
+	const name = (value: string, label: string) => ({ name: `${value}, see everyone with this ${label}`, exact: true });
+	const links = (c: HTMLElement) => [...c.querySelectorAll<HTMLAnchorElement>('#person-details-fields a')].map((a) => a.textContent!.trim());
+	const details = (screen: { getByRole: (r: 'button', o: object) => ReturnType<typeof browserPage.getByRole> }) => screen.getByRole('button', { name: /Details/ });
+
+	async function open(owner: boolean, resolved = rows()) {
+		activity.effectiveOwner = owner;
+		nav.before.length = 0;
+		api.getPerson.mockResolvedValue(detail(1, undefined, resolved));
+		return render(Page);
+	}
+	/** Leaves by a value's link as the router does, and returns what it saved for Back. */
+	function leaveBy(href: string) {
+		for (const f of nav.before) f({ to: { url: new URL(href, location.origin) } });
+		return nav.snapshot!.capture();
+	}
+
+	it.each([true, false])('links every value the server lists, one by one, and no other (owner: %s)', async (owner) => {
+		const screen = await open(owner);
+		await details(screen).click();
+		expect(links(screen.container)).toEqual(['British', 'Piano', 'Archery', 'London, England', 'York', 'One']);
+		const british = screen.getByRole('link', name('British', 'Nationality'));
+		await expect.element(british).toHaveAttribute('href', '/people?attr=nationality&value=British');
+		await expect.element(british).toHaveAttribute('title', 'See everyone with Nationality “British”');
+		await expect
+			.element(screen.getByRole('link', name('London, England', 'Extra text')))
+			.toHaveAttribute('href', '/people?attr=extra_text&value=London%2C+England');
+		expect(screen.container.querySelector('[data-field="extra_text"] dd')!.textContent).toBe('London, England, York');
+	});
+
+	it('is underlined at rest, and a finger has 24px to hit', async () => {
+		const screen = await open(false);
+		await details(screen).click();
+		for (const a of screen.container.querySelectorAll<HTMLElement>('#person-details-fields a')) {
+			const underlined = a.classList.contains('underline') ? a : a.querySelector<HTMLElement>('.underline')!;
+			expect(getComputedStyle(underlined).textDecorationLine).toBe('underline');
+			expect(getComputedStyle(underlined).textDecorationStyle).toBe('solid');
+			expect(a.getBoundingClientRect().height, a.textContent!).toBeGreaterThanOrEqual(24);
+		}
+	});
+
+	it("keeps the owner's value a link beside open source choices, which are not links", async () => {
+		const screen = await open(true);
+		await details(screen).click();
+		await screen.getByRole('button', { name: /^Nationality — from/ }).click();
+		await expect.element(screen.getByRole('radiogroup')).toBeInTheDocument();
+		await expect.element(screen.getByRole('link', name('British', 'Nationality'))).toBeInTheDocument();
+		expect(screen.container.querySelector('[role="radiogroup"] a')).toBeNull();
+	});
+
+	it('shows a dash, not a link, for a value the owner has none of', async () => {
+		const screen = await open(true, [row('nationality', 'Nationality', [], { candidates: [{ source: 'provider-1', value: 'French' }] as unknown as ResolvedField['candidates'], filterable: undefined })]);
+		await details(screen).click();
+		await expect.element(screen.getByText('—', { exact: true })).toBeInTheDocument();
+		expect(links(screen.container)).toEqual([]);
+	});
+
+	it('comes back to the value, open and focused, without animating', async () => {
+		const first = await open(false);
+		await details(first).click();
+		const saved = leaveBy('/people?attr=extra_text&value=York');
+		expect(saved).toBe('?attr=extra_text&value=York');
+		first.unmount();
+
+		const back = await open(false);
+		nav.snapshot!.restore(saved);
+		await expect.element(back.getByRole('link', name('York', 'Extra text'))).toHaveFocus();
+		await expect.element(details(back)).toHaveAttribute('aria-expanded', 'true');
+		expect(nav.snapshot!.capture()).toBe(saved);
+	});
+
+	it('comes back to the value after a reload, but not when the address is opened afresh', async () => {
+		const loadedBy = (type: string) => vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type }] as never);
+		const unload = async (fold: boolean) => {
+			const screen = await open(false);
+			nav.snapshot!.restore('?attr=extra_text&value=York');
+			await expect.element(screen.getByRole('link', name('York', 'Extra text'))).toHaveFocus();
+			if (fold) await details(screen).click();
+			for (const f of nav.before) f({ type: 'leave', to: null });
+			screen.unmount();
+		};
+		for (const [type, fold, expanded] of [['reload', false, 'true'], ['navigate', false, 'false'], ['reload', true, 'false']] as const) {
+			await unload(fold);
+			const spy = loadedBy(type);
+			const screen = await open(false);
+			await expect.element(details(screen)).toHaveAttribute('aria-expanded', expanded);
+			if (expanded === 'true') await expect.element(screen.getByRole('link', name('York', 'Extra text'))).toHaveFocus();
+			spy.mockRestore();
+			screen.unmount();
+		}
+	});
+
+	it.each([
+		['its row', [row('nationality', 'Nationality', ['French'])]],
+		['the heading', [row('extra_text', 'Extra text', ['York'], auto(['York']))]]
+	])('opens Details at %s when the value has gone, with the focus on its button', async (_, resolved) => {
+		const screen = await open(false, resolved);
+		nav.snapshot!.restore('?attr=nationality&value=British');
+		await expect.element(details(screen)).toHaveFocus();
+		await expect.element(details(screen)).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('starts folded otherwise, and saves nothing for another link or a fold closed again', async () => {
+		const screen = await open(false);
+		await expect.element(details(screen)).toHaveAttribute('aria-expanded', 'false');
+		await details(screen).click();
+		expect(leaveBy('/people?attr=nationality&value=British')).not.toBeNull();
+		await details(screen).click();
+		expect(nav.snapshot!.capture()).toBeNull();
+		params.set('id', '2');
+		await expect.poll(() => api.getPerson.mock.lastCall![0]).toBe(2);
+		await details(screen).click();
+		expect(leaveBy('/people?link=linked')).toBeNull(); // nor for the person before
 	});
 });
