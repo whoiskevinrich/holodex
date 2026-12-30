@@ -1,6 +1,6 @@
 # Design handoff: Tags from provider values
 
-**Status:** One tag per mapping is built. Several tags per mapping waits for the owner's sign-off
+**Status:** One tag per mapping is built. Several tags per mapping is approved by the owner (2026-12-30), not built yet
 **Jira:** [HOLODEX-707](https://whoiskevinrich.atlassian.net/browse/HOLODEX-707),
 [HOLODEX-709](https://whoiskevinrich.atlassian.net/browse/HOLODEX-709) (several tags per mapping)
 **Spec:** [provider-value-tags.md](../specs/provider-value-tags.md) (F100). It owns every rule; this doc owns
@@ -10,17 +10,6 @@ Attached keys list), [person-tags-handoff.md](person-tags-handoff.md),
 [media-tag-input-handoff.md](media-tag-input-handoff.md)
 
 ![Mockup: the attribute row at rest, mapped to two tags, to many tags and with a blocked tag; the editor for a new mapping, a value with commas, picking another tag, a saved mapping, adding and removing in one save, the last tag taken off, deleting, nobody to change and a refused name; the hover card; phone width; deleting a tag; and the owner list](provider-value-tags-mockup.svg)
-
-### Open choices
-
-Two choices wait for the owner. The mockup above draws the recommended one of each.
-
-1. **Adding another tag in the editor.** **A (recommended):** the input stays after the tags. **B:** a button
-   brings it back.
-2. **Several tags in the Tag mappings list.** **A (recommended):** all tags together with one count. **B:** a line
-   and a count per tag.
-
-![Options: the editor's input always there or behind a button; the list with one count per mapping or one per tag](provider-value-tags-options.svg)
 
 ## Overview
 
@@ -39,6 +28,8 @@ owner area lists every mapping.
 | D5 | Deleting asks first, inside the editor | A dialog on top of the editor. An Undo afterwards: the spec wants the number shown first |
 | D6 | One question for the whole save, below a line of numbers for each changed tag (owner, 2026-12-30) | A question for each tag |
 | D7 | A tag taken off leaves the editor at once, and its line says who loses it | A struck-through chip: a second state for each chip to learn, for something Cancel already undoes |
+| D8 | The tag input stays after the picked tags (owner, 2026-12-30; [options](provider-value-tags-options.svg), choice 1) | A button that brings it back: one more click for each tag after the first |
+| D9 | The Tag mappings list shows a mapping's tags together, with one count (owner, 2026-12-30; [options](provider-value-tags-options.svg), choice 2) | A line and a count per tag: a mapping with five tags would be five lines tall |
 
 ## Components
 
