@@ -142,7 +142,7 @@ func TestClaim_SuppressesRowAndFeedsTarget(t *testing.T) {
 	cands, _ := bio["candidates"].([]any)
 	foundB := false
 	for _, c := range cands {
-		if m, _ := c.(map[string]any); m["source"] == "provider:provb" {
+		if m, _ := c.(map[string]any); m["source"] == "provider:provb#life_story" && m["attached_key"] == "life_story" {
 			foundB = true
 		}
 	}
@@ -396,4 +396,53 @@ func TestClaim_OwnerGated(t *testing.T) {
 	if code := sendDecision(t, http.MethodPut, claimURL(srv, "person", "tmdb", "biography"), "s3cret", body); code != 204 {
 		t.Errorf("PUT claim with token: want 204, got %d", code)
 	}
+}
+
+// TestClaim_SameProviderStaysReachable: a provider that supplies both the target field and
+// the attached key offers two choices. The attached one can be picked, and restoring its row
+// falls back to the next source; attaching it again brings the pick back (HOLODEX-706).
+func TestClaim_SameProviderStaysReachable(t *testing.T) {
+	srv, r, pid := claimServer(t, "")
+	if err := r.UpsertEnrichment(context.Background(), model.EnrichEntityPerson, pid, "tmdb", "ext-9", map[string][]string{
+		"bio":       {"Alice is an actor."},
+		"biography": {"Alice grew up in Ohio."},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	decision := srv.URL + "/api/v1/people/" + itoa(pid) + "/fields/bio/decision"
+	pick := map[string]any{"source": "provider:tmdb#biography"}
+	claim := claimURL(srv, "person", "tmdb", "biography")
+	bioIs := func(want string) {
+		t.Helper()
+		bio, _ := personResolvedField(t, srv, pid, "bio")
+		if vals, _ := bio["values"].([]any); len(vals) != 1 || vals[0] != want {
+			t.Fatalf("bio = %v, want %q", bio["values"], want)
+		}
+	}
+
+	if code := sendDecision(t, http.MethodPut, decision, "", pick); code != 400 {
+		t.Fatalf("picking a key that isn't attached: want 400, got %d", code)
+	}
+	attach := func() {
+		t.Helper()
+		if code := sendDecision(t, http.MethodPut, claim, "", map[string]any{"canonical": "bio"}); code != 204 {
+			t.Fatalf("attach: got %d", code)
+		}
+	}
+	attach()
+	bioIs("Alice is an actor.")
+	if code := sendDecision(t, http.MethodPut, decision, "", pick); code != 204 {
+		t.Fatalf("pick the attached key: got %d", code)
+	}
+	bioIs("Alice grew up in Ohio.")
+
+	if code := sendDecision(t, http.MethodDelete, claim, "", nil); code != 204 {
+		t.Fatalf("restore: got %d", code)
+	}
+	bioIs("Alice is an actor.")
+	if _, ok := personResolvedField(t, srv, pid, "biography"); !ok {
+		t.Error("the restored key must have its own row again")
+	}
+	attach()
+	bioIs("Alice grew up in Ohio.")
 }

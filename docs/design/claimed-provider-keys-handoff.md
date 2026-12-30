@@ -37,11 +37,13 @@ would add a click to a shipped flow and would misrepresent the choice as sequent
 
 ## 2. Design decisions
 
-### DD1 — The verb is "Attach to…", not "Claim"
+### DD1 — The pill says "Use as source for…", not "Claim" or "Attach to…"
 
-*Claim* is the word in the spec, the ADR, the table name, and the API path. It is the wrong word in the UI:
-it describes what the **canonical field** does to the key, and the owner is looking at the key. "Attach to…"
-describes the owner's own gesture, and the ellipsis promises the picker that follows.
+*Claim* is the word in the spec, the table name, and the API path. It is the wrong word in the UI: it describes
+what the **canonical field** does to the key, and the owner is looking at the key. "Attach to…" shipped first
+and hid the consequence: the owner attached an attribute to Bio and lost sight of it (HOLODEX-706). "Use as
+source for…" says what the attribute becomes, in the word the pencil dialog already uses for its choices. The
+owner area's list keeps the name *Attached keys* (§3).
 
 **"Merge" is forbidden here.** Holodex already uses merge for entity identity (people, studios, tags), where
 it means *two records become one record, permanently*. A claim is reversible config about field identity.
@@ -94,14 +96,19 @@ shared meaning. Unchecking one leaves it auto-registering on its own, which is e
 ### DD4 — The editor states the outcome before the owner commits
 
 Claims append at **lowest** precedence (ADR-074 §D3), so on a replace field the attached value usually
-**disappears from view**. An owner who just clicked *Attach* and watched their text vanish has been misled by
-their own gesture. The editor must say which of two things will happen:
+**disappears from view**. An owner who watched their text vanish has been misled by their own gesture. The editor
+says, in `text-warn`, *"The Story row will disappear for all people."* (with some providers unchecked: *"The Story
+row will stop showing provider-1 for all people."*). Under it, in `text-muted`, it says what the target will show
+and where to undo it:
 
-- **Replace field** — "*Overview* keeps showing tmdb's value. This text moves behind the source chip — pick it
-  there to make it win." Names the existing F36 control, so the sentence is also the instruction.
-- **Merge field** (`multi`/`merge`) — "*Genres* merges its sources, so these values join the list right away."
+- **Replace field with a value** — "*Bio* keeps what it shows now."
+- **Replace field without one** — "This text becomes the *Bio* here."
+- Both continue, for Bio and Overview, "To switch between them, or to bring the row back, use the pencil next to
+  *Bio*." Other fields name their source badge for switching and Attached keys for bringing the row back.
+- **Merge field** (`multi`/`merge`) — "These values join *Actors* right away. To bring the row back, use Attached
+  keys in the owner area."
 
-The `merge` flag from DD2's endpoint decides which sentence renders. This is the difference
+The `merge` flag from DD2's endpoint decides between replace and merge. This is the difference
 [spec §6.5 S4](../specs/claimed-provider-keys.md#65-scenario-cookbook) calls out as *worth knowing before you
 claim*; the editor is where knowing it matters.
 
@@ -110,8 +117,8 @@ claim*; the editor is where knowing it matters.
 A successful claim **deletes the row the owner was looking at** and moves its value somewhere else on the page,
 possibly below the fold. A vanishing row with no acknowledgement reads as a bug.
 
-So the row is replaced in-flow by a dashed-border confirmation strip: *"synopsis" and "comments" attached to
-Overview.* with an **Undo** button, held for the rest of the page session (cleared on reload). Undo issues the
+So the row is replaced in-flow by a dashed-border confirmation strip: *"synopsis" is now a
+source for Overview.* with an **Undo** button, held for the rest of the page session (cleared on reload). Undo issues the
 `DELETE` for every claim the action wrote.
 
 This covers *"I just did that and it was wrong"*, which is nearly all undo demand. It does **not** cover
@@ -121,9 +128,9 @@ This covers *"I just did that and it was wrong"*, which is nearly all undo deman
 
 Attaching a key that currently holds an F44 promotion destroys that promotion (spec RD3, ADR-074 §D5). The
 editor states it as a consequence of the button the owner is about to press — *"synopsis" is promoted as
-**Synopsis**. Attaching removes that promotion.* — in `text-warn`, above the action row.
+**Synopsis**. Using it as a source removes that promotion.* — in `text-warn`, above the action row.
 
-The **Attach** button is **not** disabled and the copy is not a confirm dialog. The owner is told what will be
+The **Use as source** button is **not** disabled and the copy is not a confirm dialog. The owner is told what will be
 destroyed while they can still decline, which is the standard this repo already applies to destructive-adjacent
 owner actions.
 
@@ -188,6 +195,23 @@ page already loads, so this costs **no backend change** and no extra request.
 Do not hide, sort down, or auto-remove them. An inert claim is not an error — it is a claim waiting for a
 mapping that may come back — and the owner is the only one who can tell which.
 
+### DD10 — Restore row, in the pencil dialog (HOLODEX-706)
+
+![Before, the source with Restore row, and after it with Undo](attached-source-undo-mockup.svg)
+
+The owner looks for lost text where it went, so the undo sits there. In the Bio and Overview pencil dialogs
+(`SourceEditModal`), each attached attribute is its own source row, labelled `provider-1 · story`.
+
+- **Restore row** is a `btn-ghost` at the source's top right, outside its `<label>`, so pressing it doesn't also pick
+  the source. It applies at once for every entity; Save is not involved. If one source stands for several
+  attributes with the same text, each gets a button naming it, on a line of their own.
+- **After it**, a dashed `border-rule` line on `bg-surface-2` takes the source's place: *"story" has its own row
+  again, for all people.* with an outlined **Undo**. Focus moves to Undo, and back to the picked source after it.
+  The line lasts until the dialog closes.
+- **The pick** moves to whatever the field uses now if the restored source was the picked one.
+- **Failure** keeps the source and shows the dialog's error line.
+- **Not offered** in the writeback dialog, on a film, or to a visitor.
+
 ---
 
 ## 3. The *Attached keys* list — `/owner/fields` (DD8)
@@ -197,8 +221,7 @@ next to for a reason: that tab lists the raw container tags an operator maps in 
 provider keys they attached in-app. Same subject, two halves.
 
 **Label: "Attached keys"**, not "Field claims". *Claim* is the word in the spec, the ADR, the table and the API
-path, and DD1 already ruled it out of owner-facing copy. The verb on the pill and the noun in the nav must be
-the same word or the owner has to learn two.
+path, and DD1 already ruled it out of owner-facing copy.
 
 ### Layout
 
@@ -208,8 +231,8 @@ carries its own redundant `<h1>`).
 
 Intro copy:
 
-> Provider keys you've attached to a Holodex field. An attached key stops showing as its own row — its value
-> becomes a candidate of the field instead. Removing an attachment brings the row back.
+> Provider keys you've used as a source for a Holodex field. An attached key stops showing as its own row; its
+> value becomes a choice in the field instead. Removing an attachment brings the row back.
 
 One `<section class="rounded-theme border border-rule bg-surface">` per entity type in the order **Video ·
 People · Studios**, each with the `/owner/duplicates` group heading idiom
@@ -288,7 +311,7 @@ No new tokens. The editor is the F44 editor's palette.
 | `text-ink` | Values, and the field name inside the outcome sentence |
 | `text-warn` | RD3 promotion warning, the multi-provider caution, API errors, the §3 *Inactive* marker (DD9) |
 | `.btn-ghost` | §3's per-row **Remove** — bordered neutral, the repo's "immediate resolve" treatment. Not `.btn-accent`: removing is not the affirmative action here |
-| `bg-accent` / `text-accent-ink` | The **Attach** button — the editor's one primary action |
+| `bg-accent` / `text-accent-ink` | The **Use as source** button — the editor's one primary action |
 | `rounded-theme` | Editor, inputs, buttons. `rounded-full` on pills only (the intentional shape exception) |
 
 ## 6. States
@@ -301,7 +324,7 @@ No new tokens. The editor is the F44 editor's palette.
 | Editor | opening | Focus moves to the first control — the provider checklist if present, else the target `<select>` |
 | Editor | busy | `opacity-60` + `aria-busy="true"`; buttons disabled; stays open |
 | Editor | error | Message in `text-warn` with `aria-live="polite"`; editor stays open; nothing has moved |
-| Editor | no target selected | **Attach stays enabled.** The select defaults to the first target, so there is no empty state to guard |
+| Editor | no target selected | **Use as source stays enabled.** The select defaults to the first target, so there is no empty state to guard |
 | Editor | zero targets | Cannot occur — every entity type has canonical fields. If the endpoint fails, show the error and keep the editor open |
 | Confirmation strip | after success | Dashed `border-rule` on `bg-surface-2`, `text-muted` copy, accent check icon, outlined Undo |
 | Confirmation strip | undo in flight | `opacity-60`; on success the strip is removed and the page refetches |
@@ -310,11 +333,11 @@ No new tokens. The editor is the F44 editor's palette.
 
 ## 7. Accessibility
 
-- The pill is a real `<button>` with `aria-label="Attach {label} to another field"` — the visible text is
+- The pill is a real `<button>` with `aria-label="Use {label} as source for another field"` — the visible text is
   truncated by design, so the accessible name must carry the field.
 - The editor is `role="form"` with the same `Escape`-to-close handler as `PromoteFieldEditor`. It is an
   **inline expander, not a dialog** (F44 DD1) — no focus trap. Focus returns to the pill that opened it.
-- Focus order: pill → \[provider checkboxes] → target select → RD3 warning (not focusable) → Cancel → Attach.
+- Focus order: pill → \[provider checkboxes] → target select → RD3 warning (not focusable) → Cancel → Use as source.
 - The outcome sentence (DD4) is plain text inside the form, so it is read on entry rather than announced as a
   live region — it is a precondition, not a status.
 - The provider checklist is a plain `<label>`-wrapped checkbox group, matching the repo's existing form idiom.
@@ -343,13 +366,13 @@ On the §3 list:
   confirmation strip renders in their place so the section does not collapse to nothing mid-gesture.
 - **Two rows claimed in sequence** — one strip per claimed row, in place. Do not coalesce.
 - **Target field is empty for this entity** — normal and expected (DD2). The outcome sentence still applies:
-  the attached value becomes a candidate; on a replace field it does not automatically win.
+  with no other source, the attached value becomes what the field shows.
 - **Claim fails after a partial multi-provider write** — the write is one request per provider; on any failure,
   report the error and refetch rather than assuming. Do not present a partial success as a success.
 - **Slow connection** — the busy state holds the editor open. There is no optimistic removal of the row; the
   row disappears only after the refetch confirms it.
 - **A claim made in YAML** — never appears in §3. The list is the DB claims store only; a `sources:` entry is
-  the operator's own file and is edited there. The intro copy says *"attached to a Holodex field"* rather than
+  the operator's own file and is edited there. The intro copy says *"used as a source for a Holodex field"* rather than
   *"all attachments"* for exactly this reason — do not tighten it into a claim of completeness.
 - **A claim whose target was promoted, then unpromoted** — the DD9 inactive case, reached by a different route.
   Same treatment, no special copy.
@@ -384,5 +407,4 @@ Both open items were **accepted on 2026-07-28**:
    layout. No longer separable.
 
 Nothing in this handoff is open. What remains deferred is deferred **by the spec**, not by this document:
-P1.2 (unclaim from the target's source chip — the inverse gesture, where the value now lives) and P1.3
-(proactive duplicate detection, slice C).
+P1.3 (proactive duplicate detection, slice C). P1.2 shipped as DD10.

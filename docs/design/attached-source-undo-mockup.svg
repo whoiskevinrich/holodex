@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 1000" width="100%" role="img" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12">
+<title>Attaching an attribute to Bio, and undoing it from the Bio dialog</title>
+<desc>Top: today's Attach to editor beside a proposed Use as source for editor that warns the row will disappear for all people. Middle: two options for the Edit Bio dialog, A with a Restore row button on the attached source and B with a separate list below the sources. Bottom: the dialog row after Restore row, with Undo.</desc>
+<style>
+.p{fill:#15110e;stroke:#2a2622}.e{fill:#181310;stroke:#e8a33d}.r{fill:none;stroke:#2a2622}.s{fill:#e8a33d1a;stroke:#e8a33d}.f{fill:#0c0a09;stroke:#2a2622}
+.i{fill:#f3ece1}.m{fill:#9b9082}.a{fill:#e8a33d}.w{fill:#e2603f}.k{fill:#1a1206}.b{font-size:14px}.h{font-size:18px;font-weight:600;font-family:'Fraunces Variable',Fraunces,Georgia,serif}.c{letter-spacing:.3px}.q{fill:none;stroke:#e8a33d}
+</style>
+<rect width="680" height="1000" fill="#0c0a09"/>
+<text x="10" y="22" class="m">1. The button and editor, today</text>
+<text x="350" y="22" class="a">1. Proposed</text>
+<g transform="translate(10 32)">
+<rect class="p" width="320" height="330" rx="2"/>
+<text x="12" y="24" class="m b">Story:</text>
+<text x="12" y="46" class="i b">June grew up above her family’s</text>
+<text x="12" y="66" class="i b">cinema and never quite left it.</text>
+<text x="88" y="95" class="m">provider-1</text>
+<rect class="r" x="152" y="79" width="80" height="24" rx="12"/><text x="192" y="95" class="m" text-anchor="middle">Attach to…</text>
+<rect class="r" x="240" y="79" width="68" height="24" rx="12"/><text x="274" y="95" class="m" text-anchor="middle">Promote</text>
+<rect class="e" x="12" y="114" width="296" height="204" rx="2"/>
+<text x="24" y="136" class="m">Attach “story” to a field — shared across</text>
+<text x="24" y="152" class="m">all people</text>
+<text x="24" y="174" class="m">Attach to</text>
+<rect class="f" x="24" y="180" width="272" height="24" rx="2"/><text x="32" y="196" class="i">Bio</text><text x="282" y="196" class="m">▾</text>
+<text x="24" y="224" class="m"><tspan class="i">Bio</tspan> shows one source at a time. This value</text>
+<text x="24" y="240" class="m">joins as a candidate at the lowest</text>
+<text x="24" y="256" class="m">precedence — if another source is already</text>
+<text x="24" y="272" class="m">winning, pick this one from the source chip.</text>
+<text x="196" y="303" class="m">Cancel</text>
+<rect x="244" y="287" width="52" height="24" rx="2" class="a"/><text x="270" y="303" class="k" text-anchor="middle">Attach</text>
+</g>
+<g transform="translate(350 32)">
+<rect class="p" width="320" height="330" rx="2"/>
+<text x="12" y="24" class="m b">Story:</text>
+<text x="12" y="46" class="i b">June grew up above her family’s</text>
+<text x="12" y="66" class="i b">cinema and never quite left it.</text>
+<text x="38" y="95" class="m">provider-1</text>
+<rect class="r" x="102" y="79" width="130" height="24" rx="12"/><text x="167" y="95" class="m" text-anchor="middle">Use as source for…</text>
+<rect class="r" x="240" y="79" width="68" height="24" rx="12"/><text x="274" y="95" class="m" text-anchor="middle">Promote</text>
+<rect class="e" x="12" y="114" width="296" height="204" rx="2"/>
+<text x="24" y="136" class="m">Use “story” as a source for another field</text>
+<text x="24" y="158" class="m">Field</text>
+<rect class="f" x="24" y="164" width="272" height="24" rx="2"/><text x="32" y="180" class="i">Bio</text><text x="282" y="180" class="m">▾</text>
+<text x="24" y="210" class="w">The Story row will disappear for all people.</text>
+<text x="24" y="232" class="m">Bio keeps the text it shows now. To switch</text>
+<text x="24" y="248" class="m">to this text, or to bring the row back, use</text>
+<text x="24" y="264" class="m">the pencil next to Bio.</text>
+<text x="156" y="303" class="m">Cancel</text>
+<rect x="204" y="287" width="92" height="24" rx="2" class="a"/><text x="250" y="303" class="k" text-anchor="middle">Use as source</text>
+</g>
+<text x="10" y="392" class="a">2A. Restore the row from its source</text>
+<text x="350" y="392" class="a">2B. Separate list under the sources</text>
+<g transform="translate(10 402)">
+<rect class="p" width="320" height="394" rx="2"/>
+<text x="16" y="32" class="i h">Edit Bio</text>
+<rect class="r" x="16" y="46" width="288" height="50" rx="2"/><circle cx="30" cy="62" r="5.5" class="r"/><text x="44" y="66" class="m c">RECORD</text><text x="44" y="86" class="m b">No value</text>
+<rect class="s" x="16" y="104" width="288" height="70" rx="2"/><circle cx="30" cy="120" r="5.5" class="q"/><circle cx="30" cy="120" r="3" class="a"/><text x="44" y="124" class="a c">PROVIDER-1</text><text x="44" y="144" class="i b">June is an actor and director</text><text x="44" y="164" class="i b">from Dundee.</text>
+<rect class="r" x="16" y="182" width="288" height="76" rx="2"/><circle cx="30" cy="201" r="5.5" class="r"/><text x="44" y="205" class="m c">PROVIDER-1 · STORY</text><rect class="r" x="214" y="189" width="82" height="24" rx="2"/><text x="255" y="205" class="m" text-anchor="middle">Restore row</text><text x="44" y="229" class="i b">June grew up above her family’s</text><text x="44" y="249" class="i b">cinema and never quite left it.</text>
+<rect class="r" x="16" y="266" width="288" height="66" rx="2"/><circle cx="30" cy="282" r="5.5" class="r"/><text x="44" y="286" class="m c">CUSTOM</text><rect class="f" x="44" y="294" width="252" height="30" rx="2"/><text x="52" y="314" class="m b">Write a custom bio…</text>
+<rect class="r" x="170" y="346" width="68" height="32" rx="2"/><text x="204" y="367" class="i b" text-anchor="middle">Cancel</text><rect class="a" x="246" y="346" width="58" height="32" rx="2"/><text x="275" y="367" class="k b" font-weight="600" text-anchor="middle">Save</text>
+</g>
+<g transform="translate(350 402)">
+<rect class="p" width="320" height="482" rx="2"/>
+<text x="16" y="32" class="i h">Edit Bio</text>
+<rect class="r" x="16" y="46" width="288" height="50" rx="2"/><circle cx="30" cy="62" r="5.5" class="r"/><text x="44" y="66" class="m c">RECORD</text><text x="44" y="86" class="m b">No value</text>
+<rect class="s" x="16" y="104" width="288" height="70" rx="2"/><circle cx="30" cy="120" r="5.5" class="q"/><circle cx="30" cy="120" r="3" class="a"/><text x="44" y="124" class="a c">PROVIDER-1</text><text x="44" y="144" class="i b">June is an actor and director</text><text x="44" y="164" class="i b">from Dundee.</text>
+<rect class="r" x="16" y="182" width="288" height="70" rx="2"/><circle cx="30" cy="198" r="5.5" class="r"/><text x="44" y="202" class="m c">PROVIDER-1 · STORY</text><text x="44" y="222" class="i b">June grew up above her family’s</text><text x="44" y="242" class="i b">cinema and never quite left it.</text>
+<rect class="r" x="16" y="260" width="288" height="66" rx="2"/><circle cx="30" cy="276" r="5.5" class="r"/><text x="44" y="280" class="m c">CUSTOM</text><rect class="f" x="44" y="288" width="252" height="30" rx="2"/><text x="52" y="308" class="m b">Write a custom bio…</text>
+<path d="M16 338H304" class="r"/><text x="16" y="356" class="m">Attributes added as sources, for all people</text>
+<text x="16" y="382" class="i">provider-1 · story</text><rect class="r" x="222" y="366" width="82" height="24" rx="2"/><text x="263" y="382" class="m" text-anchor="middle">Restore row</text>
+<text x="16" y="410" class="i">provider-2 · about <tspan class="m">(no text here)</tspan></text><rect class="r" x="222" y="394" width="82" height="24" rx="2"/><text x="263" y="410" class="m" text-anchor="middle">Restore row</text>
+<rect class="r" x="170" y="434" width="68" height="32" rx="2"/><text x="204" y="455" class="i b" text-anchor="middle">Cancel</text><rect class="a" x="246" y="434" width="58" height="32" rx="2"/><text x="275" y="455" class="k b" font-weight="600" text-anchor="middle">Save</text>
+</g>
+<text x="10" y="914" class="a">3. After Restore row, in the source’s place</text>
+<rect x="10" y="924" width="660" height="44" rx="2" fill="#181310" stroke="#2a2622" stroke-dasharray="4 3"/>
+<text x="24" y="950" class="m"><tspan class="a">✓</tspan> Story has its own row again, for all people.</text>
+<rect class="q" x="608" y="934" width="50" height="24" rx="2"/><text x="633" y="950" class="a" text-anchor="middle">Undo</text>
+</svg>

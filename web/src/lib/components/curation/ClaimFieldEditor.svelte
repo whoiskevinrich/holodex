@@ -1,5 +1,5 @@
 <script lang="ts">
-	// F49 (ADR-074): the inline editor behind an auto-registered row's "Attach to…" pill.
+	// F49 (ADR-074): the inline editor behind an auto-registered row's "Use as source for…" pill.
 	// It attaches the row's provider key to a canonical field, so the key becomes a
 	// candidate source of that field instead of rendering as its own display-only row —
 	// the GH #178 duplicate-paragraph fix, done in-app rather than in YAML.
@@ -17,14 +17,15 @@
 	//         paragraph and wrong when `provA:rating` is an age certificate and
 	//         `provB:rating` is a score; unchecking one leaves it auto-registering alone.
 	//   DD4 — claims append at LOWEST precedence, so on a replace field the attached value
-	//         usually disappears from view. The outcome sentence says which will happen
-	//         before the owner commits.
+	//         usually disappears from view. The warning says the row goes, for every entity,
+	//         and the sentence under it says what the target shows and how to undo it
+	//         (HOLODEX-706), before the owner commits.
 	//
 	// Tokens only; QA Cinémathèque.
 	import { untrack } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import { toMessage } from '#lib/format.ts';
-	import type { FieldTarget, PromotionEntityType } from '#lib/types.ts';
+	import type { FieldTarget, PromotionEntityType, ResolvedField } from '#lib/types.ts';
 
 	let {
 		entityType,
@@ -33,6 +34,7 @@
 		providers,
 		providerValues,
 		entityNoun,
+		resolved,
 		onclaimed,
 		onchanged,
 		onclose
@@ -47,6 +49,8 @@
 		providerValues: Record<string, string>;
 		// Pluralized entity noun for the global-scope caption (people / studios / videos).
 		entityNoun: string;
+		// This entity's resolved fields, to tell whether the target already shows something.
+		resolved: ResolvedField[];
 		onclaimed: (info: { targetLabel: string; providers: string[] }) => void;
 		onchanged: () => Promise<void> | void;
 		onclose: () => void;
@@ -106,6 +110,14 @@
 
 	const chosen = $derived(targets.find((t) => t.canonical === target));
 
+	const targetField = $derived(resolved.find((f) => f.canonical === target));
+	const targetEmpty = $derived(!targetField?.values.length && !targetField?.decision?.standing);
+	// The two fields whose sources open from a pencil, which is where Restore row lives. Every
+	// other field is restored from the owner area.
+	const hasPencil = $derived(
+		(entityType === 'person' && target === 'bio') || (entityType === 'video' && target === 'overview')
+	);
+
 	function toggle(provider: string) {
 		picked = picked.includes(provider)
 			? picked.filter((p) => p !== provider)
@@ -157,14 +169,14 @@
 	bind:this={formEl}
 >
 	<p class="mb-2 text-xs text-muted">
-		Attach “{fieldKey}” to a field — shared across all {entityNoun}
+		Use “{fieldKey}” as a source for another field
 	</p>
 
 	{#if providers.length > 1}
 		<!-- min-w-0 defeats the UA's `min-inline-size: min-content` on <fieldset>, which would
 		     otherwise refuse to shrink and let a long value caption widen the whole column. -->
 		<fieldset class="mb-2 min-w-0">
-			<legend class="text-xs text-muted">Providers to attach</legend>
+			<legend class="text-xs text-muted">Providers to use</legend>
 			<p class="text-xs text-warn">
 				These providers share a key name, which is not proof they mean the same thing. Uncheck any
 				that don't belong — it keeps its own row.
@@ -189,7 +201,7 @@
 	{/if}
 
 	<label class="flex flex-col gap-0.5 text-xs text-muted">
-		Attach to
+		Field
 		<select
 			bind:value={target}
 			class={inputClass}
@@ -202,22 +214,37 @@
 	</label>
 
 	{#if chosen}
+		<p class="mt-2 text-xs text-warn">
+			{#if picked.length < providers.length}
+				The {label} row will stop showing {picked.join(', ') || 'the providers you pick'} for all {entityNoun}.
+			{:else}
+				The {label} row will disappear for all {entityNoun}.
+			{/if}
+		</p>
 		<p class="mt-2 text-xs text-muted">
 			{#if chosen.merge}
-				<span class="text-ink">{chosen.label}</span> merges its sources, so these values join the
-				list right away.
+				These values join <span class="text-ink">{chosen.label}</span> right away. To bring the row back,
+				use Attached keys in the owner area.
 			{:else}
-				<span class="text-ink">{chosen.label}</span> shows one source at a time. This value joins
-				as a candidate at the lowest precedence — if another source is already winning, pick this
-				one from the field's source chip.
+				{#if targetEmpty}
+					This text becomes the <span class="text-ink">{chosen.label}</span> here.
+				{:else}
+					<span class="text-ink">{chosen.label}</span> keeps what it shows now.
+				{/if}
+				{#if hasPencil}
+					To switch between them, or to bring the row back, use the pencil next to {chosen.label}.
+				{:else}
+					To switch between them, use {chosen.label}'s source badge. To bring the row back, use Attached
+					keys in the owner area.
+				{/if}
 			{/if}
 		</p>
 	{/if}
 
 	{#if promoted}
 		<p class="mt-2 text-xs text-warn">
-			“{fieldKey}” is promoted as <span class="font-medium">{label}</span>. Attaching removes that
-			promotion.
+			“{fieldKey}” is promoted as <span class="font-medium">{label}</span>. Using it as a source
+			removes that promotion.
 		</p>
 	{/if}
 
@@ -234,7 +261,7 @@
 			disabled={busy || !target || picked.length === 0}
 			class="rounded-theme bg-accent px-3 py-1 text-xs text-accent-ink"
 		>
-			Attach
+			Use as source
 		</button>
 	</div>
 </div>

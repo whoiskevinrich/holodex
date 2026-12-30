@@ -69,6 +69,9 @@ type FacetScore struct {
 	// design handoff DD7) can render a ProvenanceBadge naming the resolved
 	// source instead of a bare "Provider" label.
 	Provider string `json:"provider,omitempty"`
+	// Source is the decision that applies an Actionable facet's candidate, which Provider
+	// alone can't name when it comes from an attached key (HOLODEX-706).
+	Source string `json:"source,omitempty"`
 	// Curatable marks a plain-text replace field — single-value, default display —
 	// the owner can set from nothing. The media page's `#field-<canonical>` deep
 	// link renders a missing curatable facet as an empty SourceBadge row (F60
@@ -129,9 +132,10 @@ func Complete(fields []mapping.Field, resolved []ResolvedField, notApplicable ma
 
 		switch t {
 		case missingTier:
-			if provider, ok := actionableCandidate(rf); ok {
+			if c, ok := actionableCandidate(rf); ok {
 				fs.Actionable = true
-				fs.Provider = provider
+				fs.Provider = c.Provider
+				fs.Source = c.Source
 			}
 		case providerTier:
 			fs.Provider = winningNamespace(rf.WinningSource)
@@ -165,19 +169,18 @@ func winningNamespace(winningSource string) string {
 	return ns
 }
 
-// actionableCandidate reports the provider namespace of a missing replace
-// field's cached, non-empty candidate sitting unapplied (F55 actionability),
-// if any — reading the same Candidates list F36's SourceSelect renders
+// actionableCandidate returns a missing replace field's cached, non-empty
+// provider candidate sitting unapplied (F55 actionability), if any — reading the same Candidates list F36's SourceSelect renders
 // (ADR-051) rather than re-deriving availability from raw enrichment data, so
 // the two can't diverge on what counts as "available." Merge fields carry no
 // Candidates (F36 is replace-only, RD1): every value any matched provider
 // supplies is already merged into the field, so a missing merge field already
 // means no candidate exists anywhere, and correctly reports not actionable.
-func actionableCandidate(rf ResolvedField) (string, bool) {
+func actionableCandidate(rf ResolvedField) (FieldCandidate, bool) {
 	for _, c := range rf.Candidates {
 		if c.Source != fieldsource.File && c.Value != "" {
-			return c.Provider, true
+			return c, true
 		}
 	}
-	return "", false
+	return FieldCandidate{}, false
 }

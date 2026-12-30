@@ -54,7 +54,7 @@ Slice B only. Slice A (the resolver mechanism) is covered by
 
 ## §3 Agent (live, one skin)
 
-- **3.1** `[agent]` The wide row shows **Attach to…** and **Promote** as peers on one line; opening either
+- **3.1** `[agent]` The wide row shows **Use as source for…** and **Promote** as peers on one line; opening either
   editor hides both pills, and opening the second closes the first.
 - **3.2** `[agent]` The editor's target `<select>` lists the entity type's **whole** field set (DD2) —
   specifically a field that is **empty on this entity** and therefore absent from the page.
@@ -82,7 +82,7 @@ Do each item in Cinémathèque, the only look.
 - **4.2** `[human]` On the same page, a short one-line row (e.g. *Known for*) should look **unchanged** — badge
   and pills still sitting right after the value on the same line. If those two rows look the same as each
   other, something is wrong.
-- **4.3** `[human]` Click **Attach to…**. The panel that opens should read clearly as a box: a coloured border
+- **4.3** `[human]` Click **Use as source for…**. The panel that opens should read clearly as a box: a coloured border
   against a slightly lighter background than the page (`--accent` on `--surface-2`). Check it does not blend
   into the page in any skin.
 - **4.4** `[human]` In that panel, the orange/red caution line about providers sharing a key name

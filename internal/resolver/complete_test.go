@@ -41,7 +41,7 @@ func TestComplete_Facets(t *testing.T) {
 	if len(byCanonical) != 8 {
 		t.Fatalf("Facets = %d entries, want 8", len(byCanonical))
 	}
-	if fs := byCanonical["poster_url"]; fs.Tier != TierMissing || !fs.Actionable || fs.Provider != "tmdb" {
+	if fs := byCanonical["poster_url"]; fs.Tier != TierMissing || !fs.Actionable || fs.Provider != "tmdb" || fs.Source != "provider:tmdb" {
 		t.Errorf("poster_url = %+v, want missing+actionable, provider tmdb", fs)
 	}
 	if fs := byCanonical["genres"]; fs.Tier != TierMissing || fs.Actionable {

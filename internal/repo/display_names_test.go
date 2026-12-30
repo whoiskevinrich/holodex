@@ -244,3 +244,33 @@ func TestCastDisplayNames(t *testing.T) {
 	}
 	check("FilmCast", cast)
 }
+
+// A name decided as an attached key shows that key's spelling in lists and search, for as long
+// as the key stays attached to Name (HOLODEX-706).
+func TestDisplayNames_AttachedKey(t *testing.T) {
+	r := newRepo(t)
+	ctx := context.Background()
+	id := seedPerson(t, r, "June")
+	if err := r.UpsertEnrichment(ctx, model.EnrichEntityPerson, id, "tmdb", "x",
+		map[string][]string{"name": {"June Own"}, "stage_name": {"June Stage"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetDecision(ctx, model.EnrichEntityPerson, id, "name", "provider:tmdb#stage_name", ""); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want string) {
+		t.Helper()
+		got, err := r.DisplayNames(ctx, model.EnrichEntityPerson, "name")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got[id] != want {
+			t.Errorf("DisplayNames = %q, want %q", got[id], want)
+		}
+	}
+	check("")
+	if err := r.SetClaim(ctx, model.EnrichEntityPerson, "tmdb", "stage_name", "name"); err != nil {
+		t.Fatal(err)
+	}
+	check("June Stage")
+}

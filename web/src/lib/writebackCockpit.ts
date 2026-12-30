@@ -15,6 +15,7 @@ import {
 	isWritable,
 	providerOf,
 	resolveSelection,
+	sourceNamespace,
 	sourceChips,
 	type SourceChip
 } from './f36';
@@ -103,7 +104,7 @@ export function pickedForOwner(
 	const [chip] = offers;
 	const source = chip.sources.find((s) => s !== 'filename' && !s.startsWith('film:'));
 	if (!source) return null;
-	if (field.candidates.some((c) => c.no_pick && chip.sources.includes(providerOf(c.source)))) return null;
+	if (field.candidates.some((c) => c.no_pick && chip.sources.includes(sourceNamespace(c.source)))) return null;
 	const key = `provider:${source}` as const;
 	const value = field.candidates.find((c) => c.source === key)?.value ?? chip.value;
 	return { key, source, chips: chips.map((c) => (c === chip ? { ...c, key, value, decisionSource: key } : c)) };
@@ -315,7 +316,8 @@ function writtenSource(field: ResolvedField, key: string | null): string {
 	const winner = field.winning_source ?? '';
 	if (!key || !isCockpitRow(field)) return winner;
 	if (field.decision?.standing && cockpitSelection(field, cockpitChips(field)).key === key) return winner;
-	const ns = key === 'custom' ? 'manual' : providerOf(key) || key;
+	const [ns, attached] = key === 'custom' ? ['manual'] : (sourceNamespace(key) || key).split('#');
+	if (attached) return `${ns}:${attached}`;
 	return winner.startsWith(`${ns}:`) ? winner : `${ns}:${field.canonical}`;
 }
 

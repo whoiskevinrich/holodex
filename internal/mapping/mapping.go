@@ -38,6 +38,9 @@ type Source struct {
 	//   file namespace:     "title" (special alias for videos.title) or a raw tag key
 	//   provider namespace: the enrichment field_key (e.g. "title", "genres")
 	Key string
+	// Attached marks a source the owner added in the app (a field claim, F49). It is
+	// offered as a choice of its own, never folded under its provider's name.
+	Attached bool
 }
 
 // IsFileTitle reports whether this source refers to videos.title directly.

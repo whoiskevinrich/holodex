@@ -370,17 +370,20 @@ const (
 		OR (d.source LIKE 'provider:film:%' AND EXISTS (SELECT 1 FROM film_videos cf
 			WHERE cf.film_id = CAST(substr(d.source, 15) AS INTEGER) AND cf.video_id IN (?1, ?2)))
 		OR (d.source NOT LIKE 'provider:film:%' AND EXISTS (SELECT 1 FROM entity_enrichment ce
-			WHERE ce.entity_type = 'video' AND ce.entity_id = ?1 AND ce.provider = substr(d.source, 10))
+			WHERE ce.entity_type = 'video' AND ce.entity_id = ?1 AND ce.provider = ` + decidedProviderSQL + `)
 			AND coalesce(` + trashedMatchSQL + `, '') IN ('', coalesce(` + keptMatchSQL + `, ''))))`
+	// decidedProviderSQL is the provider name in d.source, without the attached key a
+	// "provider:<name>#<key>" source ends in (fieldsource.Provider's SQL mirror).
+	decidedProviderSQL = `substr(d.source, 10, CASE instr(d.source, '#') WHEN 0 THEN length(d.source) ELSE instr(d.source, '#') - 10 END)`
 	// keptMatchSQL / trashedMatchSQL are scalar subqueries for each copy's current external
 	// id from the provider the decision row d is pinned to: the newest non-empty memo.
 	keptMatchSQL = `(SELECT m.external_id FROM entity_enrichment m
 		WHERE m.entity_type = 'video' AND m.entity_id = ?1
-		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
+		  AND m.provider = ` + decidedProviderSQL + ` AND m.external_id <> ''
 		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
 	trashedMatchSQL = `(SELECT m.external_id FROM entity_enrichment m
 		WHERE m.entity_type = 'video' AND m.entity_id = ?2
-		  AND m.provider = substr(d.source, 10) AND m.external_id <> ''
+		  AND m.provider = ` + decidedProviderSQL + ` AND m.external_id <> ''
 		ORDER BY m.fetched_at DESC, m.external_id LIMIT 1)`
 	// A poster or overview decided as the file's own names the trashed file's, so keeping one
 	// of two copies leaves it behind. A moved file is the same file, so the fold carries it.

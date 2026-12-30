@@ -52,6 +52,14 @@ describe('imageTileGroups', () => {
 		]);
 	});
 
+	it('gives no empty group to a provider whose attached image folded into another tile (HOLODEX-706)', () => {
+		const p2 = { ...P1, source: 'provider:provider-2#still' as const, provider: 'provider-2', attached_key: 'still' };
+		expect(shape(poster([FILE, P1, p2]), ['provider-1', 'provider-2'])).toEqual([
+			['In the file', ['file']],
+			['provider-1', ['provider:provider-1']]
+		]);
+	});
+
 	it('makes every group a list, even of one tile', () => {
 		for (const g of imageTileGroups(tiles(poster([FILE, FRAME, AUTO, P1])), ['provider-3'])) {
 			expect(Array.isArray(g.chips)).toBe(true);

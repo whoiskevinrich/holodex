@@ -184,7 +184,13 @@ are needed. Only namespaced provider sources claim. Because suppression reads ma
 key is never hidden without its value landing somewhere. A key is promoted or claimed, never both,
 enforced at write time in one transaction.
 
+A claimed key is its own decision source, `provider:<name>#<key>`, because one provider can supply both the
+field's own key and a claimed one. Only `field_claims` keys get the qualified form; several keys of one provider
+in a YAML `sources:` list still share `provider:<name>`. A decision whose key is no longer claimed is kept but
+resolves as undecided, so claiming the key again brings the pick back.
+
 **Rejected:** suppressing from `field_claims` rows directly — a dangling claim could hide a value.
+**Rejected:** deleting decisions on unclaim — undo would have to rebuild every entity's pick.
 
 Decided in [`4086013a`](https://github.com/whoiskevinrich/holodex/commit/4086013a).
 

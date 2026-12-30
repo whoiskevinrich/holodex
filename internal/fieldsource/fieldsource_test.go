@@ -73,3 +73,15 @@ func TestLocalSources(t *testing.T) {
 		t.Error("a local namespace must map to itself")
 	}
 }
+
+func TestProviderKey(t *testing.T) {
+	src := fieldsource.ForProviderKey("provider-1", "story")
+	if src != "provider:provider-1#story" || !fieldsource.Valid(src) || fieldsource.Provider(src) != "provider-1" || fieldsource.ProviderKey(src) != "story" {
+		t.Errorf("ForProviderKey round trip: %q → %q, %q", src, fieldsource.Provider(src), fieldsource.ProviderKey(src))
+	}
+	for _, s := range []string{"provider:provider-1", "file", "manual", "local:frame#abc", "provider:#story"} {
+		if k := fieldsource.ProviderKey(s); k != "" {
+			t.Errorf("ProviderKey(%q) = %q, want none", s, k)
+		}
+	}
+}

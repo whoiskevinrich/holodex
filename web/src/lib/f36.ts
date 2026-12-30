@@ -13,10 +13,17 @@ import type { DecisionSource, FieldCandidate, FieldDecision, ResolvedField, Reso
 const PROVIDER_PREFIX = 'provider:';
 const LOCAL_PREFIX = 'local:';
 
-// providerOf extracts the provider name from a `provider:<name>` source key; '' for the
-// baseline (file/record) and manual.
-export function providerOf(source: DecisionSource | string): string {
+// sourceNamespace is a provider source without its prefix: `<name>`, or `<name>#<key>` for an
+// attribute the owner added as a source of the field (F49). '' for the baseline and manual. It is
+// what tells two sources of one provider apart, so chips match a decision on it.
+export function sourceNamespace(source: DecisionSource | string): string {
 	return source.startsWith(PROVIDER_PREFIX) ? source.slice(PROVIDER_PREFIX.length) : '';
+}
+
+// providerOf extracts the provider name from a provider source key; '' for the baseline
+// (file/record) and manual.
+export function providerOf(source: DecisionSource | string): string {
+	return sourceNamespace(source).split('#')[0];
 }
 
 // isProviderSource is the source-kind guard used to split baseline/manual from a provider pick.
@@ -83,6 +90,12 @@ export function providerCandidates(field: ResolvedField): FieldCandidate[] {
 	);
 }
 
+// AttachedSource is an attribute the owner added as a source of a field (a claim, F49).
+export interface AttachedSource {
+	provider: string;
+	key: string;
+}
+
 // SourceChip is one selectable value chip in the unified source-of-truth control (HOLODEX-112).
 // It collapses the old resolved-chip + segmented-control + candidates-line into a single row of
 // source-tagged value chips: one chip per *distinct* candidate value, tagged with every source
@@ -98,6 +111,7 @@ export interface SourceChip {
 	labels: string[]; // display names parallel to `sources` — equal to `sources` except for a film source, whose namespace ("film:42") differs from its display name ("Dune")
 	decisionSource: DecisionSource; // the decision selecting this chip pins
 	manual?: boolean; // the trailing Custom chip
+	attached?: AttachedSource[]; // the owner-added attributes among `sources` (F49), if any
 }
 
 // CurationChip's provenance suffix wants display labels ("Dune"), not the raw namespaces
@@ -151,12 +165,15 @@ export function sourceChips(field: ResolvedField, baselineKey = 'file'): SourceC
 	const chips: SourceChip[] = [base];
 
 	for (const c of providerCandidates(field)) {
-		const ns = providerOf(c.source);
-		const label = c.provider || ns;
+		const ns = sourceNamespace(c.source);
+		const name = c.provider || providerOf(c.source);
+		const label = c.attached_key ? `${name} · ${c.attached_key}` : name;
+		const attached = c.attached_key ? [{ provider: name, key: c.attached_key }] : undefined;
 		if (sameChoice(baseVal, c.value)) {
 			if (!base.sources.includes(ns)) {
 				base.sources.push(ns);
 				base.labels.push(label);
+				if (attached) base.attached = [...(base.attached ?? []), ...attached];
 			}
 			continue;
 		}
@@ -165,6 +182,7 @@ export function sourceChips(field: ResolvedField, baselineKey = 'file'): SourceC
 			if (!twin.sources.includes(ns)) {
 				twin.sources.push(ns);
 				twin.labels.push(label);
+				if (attached) twin.attached = [...(twin.attached ?? []), ...attached];
 			}
 		} else {
 			chips.push({
@@ -172,7 +190,8 @@ export function sourceChips(field: ResolvedField, baselineKey = 'file'): SourceC
 				value: c.value,
 				sources: [ns],
 				labels: [label],
-				decisionSource: c.source as DecisionSource
+				decisionSource: c.source as DecisionSource,
+				...(attached && { attached })
 			});
 		}
 	}
@@ -268,8 +287,8 @@ export function resolveSelection(
 		}
 		return { key: baselineKey, pending: false };
 	}
-	const name = providerOf(src);
-	const key = chips.find((c) => c.sources.includes(name))?.key ?? baselineKey;
+	const ns = sourceNamespace(src);
+	const key = chips.find((c) => c.sources.includes(ns))?.key ?? baselineKey;
 	// The resolved key is a non-baseline (provider/folded) chip with no standing decision behind
 	// it — the resolver's own precedence order picked it, most commonly RD6's empty-baseline case.
 	return { key, pending: key !== baselineKey && !standing(field) };

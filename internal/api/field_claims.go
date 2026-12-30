@@ -64,7 +64,7 @@ func (h *Handlers) mergeClaims(ctx context.Context, entityType string, base []ma
 				"entity_type", entityType, "provider", provider, "field_key", key, "canonical", c.Canonical)
 			continue
 		}
-		src := mapping.Source{Namespace: provider, Key: key}
+		src := mapping.Source{Namespace: provider, Key: key, Attached: true}
 		if slices.ContainsFunc(merged[i].ParsedSources, func(s mapping.Source) bool {
 			return strings.EqualFold(s.Namespace, src.Namespace) && strings.EqualFold(s.Key, src.Key)
 		}) {

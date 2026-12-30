@@ -51,7 +51,7 @@ func (h *Handlers) setStudioFieldDecision(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
-	if p := fieldsource.Provider(source); p != "" && !h.providerMatched(r.Context(), model.EnrichEntityStudio, id, p) {
+	if !h.providerSourceAllowed(r.Context(), model.EnrichEntityStudio, id, field.Canonical, source) {
 		writeError(w, http.StatusBadRequest, "provider is not matched to this studio")
 		return
 	}

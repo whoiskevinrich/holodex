@@ -428,6 +428,7 @@
 	// Confirm state, this just tracks open/closed.
 	let overviewEditOpen = $state(false);
 	const extraFields = $derived(resolved.filter((f) => f.auto_registered && f.values.length > 0));
+	let attachConfirming = $state(false); // AutoFieldRows shows a confirmation with Undo
 	// Metadata fold (media-detail-entity-ux): the field list collapses the same way the
 	// Completeness panel does. Collapsed is the resting state, and — as there the score
 	// stays visible — the field count is the summary that keeps the fold honest.
@@ -2518,7 +2519,7 @@
 							style="max-height: {metadataListOpen ? '6000px' : '0px'}"
 							inert={!metadataListOpen}
 						>
-						{#if visibleResolved.length || extraFields.length || deepLinkedMissing}
+						{#if visibleResolved.length || extraFields.length || deepLinkedMissing || attachConfirming}
 						<dl class="field-grid gap-3 rounded-theme border border-rule bg-surface p-4 text-sm">
 							<!-- One row's markup, shared by the listed rows and the folded file-matching ones. -->
 							{#snippet fieldRow(f: ResolvedField)}
@@ -2623,6 +2624,8 @@
 								{isOwner}
 								entityType="video"
 								entityNoun="videos"
+								{resolved}
+								bind:confirming={attachConfirming}
 								onchanged={reloadDetail}
 							/>
 						</dl>
@@ -3133,6 +3136,7 @@
 	<SourceEditModal
 		field={overviewField}
 		decide={(s, mv) => decideField('overview', s, mv)}
+		attachable={{ entityType: 'video', noun: 'videos', onchanged: reloadDetail }}
 		onclose={() => (overviewEditOpen = false)}
 	/>
 {/if}

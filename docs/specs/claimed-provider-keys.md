@@ -333,8 +333,8 @@ an existing field (claim) or a new one (promote).
 **S6 — Undoing a claim**
 
 - **YAML** — remove the source line and `reload-config`. The key auto-registers again on the next render.
-- **In-app** — `DELETE /admin/field-claims/{entity_type}/{provider}/{field_key}`, or the unclaim
-  affordance (P1.2) once it exists.
+- **In-app** — **Restore row** in the Bio or Overview pencil dialog (P1.2), or **Remove** in the Attached keys
+  list (FR8).
 
 Nothing in the shadow store is rewritten either way, so an unclaim is always a clean reversal (§4).
 
@@ -435,7 +435,17 @@ after the gesture.
 
 - ~~**P1.1** Claims listed in owner tooling, so the owner can see and undo every claim in one place.~~
   **Promoted to P0 as FR8** (2026-07-28). Numbering below is unchanged so existing references still resolve.
-- **P1.2** An "unclaim" path from the target field's source chip (the inverse gesture, where the value now lives).
+- [x] **P1.2** An undo where the value now lives (HOLODEX-706). In the pencil dialog of a person's Bio and a
+  video's Overview:
+  - Each attached attribute is a source of its own, named by provider and attribute (`provider-1 · story`),
+    including when the same provider also supplies the field itself. It can be picked like any other source.
+  - **Restore row** on that source gives the attribute its own row back, for every entity of the type. It
+    applies at once, without Save, and **Undo** in the same place attaches it again.
+  - A field that used the restored attribute falls back to its next source. If the attribute is attached
+    again, the earlier pick returns.
+  - Every other field is restored from **Attached keys** (FR8). A film's fields take no attributes.
+- [x] **P1.2a** Before attaching, the owner is told that the row will disappear for every entity of the type, what
+  the target field will show, and where to undo it.
 - **P1.3** Proactive duplicate detection + prompt — the deferred half of RD2, with library-wide counts.
 
 ### Future considerations (P2)
@@ -509,9 +519,9 @@ Non-blocking:
 - [ ] Bare file-tag sources claim nothing
 - [ ] The reported case collapses to one Overview row with combined provenance
 - [ ] The owner can claim a key in-app on all three entity types, and undo it — immediately from the row
-      (handoff DD5) **and later** from the Attached keys list (FR8)
+      (handoff DD5) **and later** from the Bio or Overview pencil (P1.2) or the Attached keys list (FR8)
 - [ ] Claiming a promoted key clears the promotion, after saying so
-- [ ] A claimed value stays reachable via the F36 source chip
+- [ ] A claimed value stays reachable as a source of its field, also when the provider supplies that field too
 - [ ] No auto-folding on value equality anywhere in v1
 - [ ] An operator can find, in the reference docs, a worked example for each scenario in §6.5 and tell
       from it whether their case wants a claim, a promotion, or nothing
