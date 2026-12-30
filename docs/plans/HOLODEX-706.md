@@ -25,12 +25,10 @@ own row back with Undo, and the attach step says beforehand that the row will di
 - [x] spec `write-spec` → `docs/specs/**` — F49 P1.2, P1.2a
 - [x] design `design-handoff` → `docs/design/**` — option 2A, chosen by the owner on 2026-12-29
 - [x] backend → `{cmd,internal,providers}/**` — `provider:<name>#<key>` for attached keys only
-- [/] frontend → `web/src/**` — built and checked in the running app; waits for the owner to compare it with the mockup
+- [x] frontend → `web/src/**` — checked in the running app; the owner confirmed on 2026-12-29 that it matches the mockup
 - [x] testing `testing-strategy` — §65
 
 ## Up next — ordered (position = priority)
-
-1. [ ] [frontend] Owner compares the build with the approved mockup — `docs/design/attached-source-undo-mockup.svg`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
@@ -38,6 +36,6 @@ own row back with Undo, and the attach step says beforehand that the row will di
 - skills: holodex-jira, holodex-ship, code-review, handoff
 - Found in the app check: attaching a person's only extra row also hid the confirmation with its Undo. Fixed here.
 - Known limit: a choice saved before this change as the provider alone, whose only value was the attached one, goes blank when the row is restored; picking a source again fixes it.
-- handoff: Everything is built, tested and pushed as a draft PR. Next: the owner compares the build with mockup 2A, then the frontend gate is ticked and the PR marked ready.
+- handoff: Every gate is settled and the owner confirmed the build matches mockup 2A; PR #676 is ready for review. Next: the owner merges it.
 
 ## Dropped — newest first (the reason is the point)
