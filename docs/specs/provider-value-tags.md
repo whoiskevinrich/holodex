@@ -10,7 +10,8 @@
 video with that value gets the tag.
 
 **Design**: [provider-value-tags-handoff.md](../design/provider-value-tags-handoff.md)
-**Architecture**: needed. A tag on a person or video can now have more than one reason to be there (P0-4).
+**Architecture**: [entity-relationships.md](../architecture/entity-relationships.md#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links),
+and the file record in [writeback.md](../architecture/writeback.md#tags-written-because-of-a-mapping-are-recorded-per-video-too)
 
 ## Problem Statement
 

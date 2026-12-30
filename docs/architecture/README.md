@@ -17,10 +17,10 @@ Index of ADRs for Holodex. Each records one decision, its rationale, and consequ
 | [field-resolution.md](field-resolution.md) | Field mapping, the pure resolver, source decisions, promotion and claims, computed fields, completeness store, the `resolved_values` query index and its person sibling, computed fields in queries, the `entity_field_state` presence cache |
 | [metadata-providers.md](metadata-providers.md) | Sidecar HTTP contract, the enrichment shadow store, hints, assets, links, auto-apply, traffic pacing |
 | [entity-identity.md](entity-identity.md) | Name keys, the alias spine, namespaced external ids, `kind:id` refs, merge, duplicate detection |
-| [entity-relationships.md](entity-relationships.md) | Derived person/studio links, tag provenance and hierarchy, person tags, categories, film membership and cascades |
+| [entity-relationships.md](entity-relationships.md) | Derived person/studio links, tag provenance and hierarchy, person tags, tags mapped from values, categories, film membership and cascades |
 | [images.md](images.md) | Image stores and serve routes, normalization, dedup, provenance lock, studio roles, gallery bound, provider icons |
 | [media-ingest.md](media-ingest.md) | Scanner and change detection, move recognition (content fingerprint + fold), symlinks, extraction tools, thumbnails, hover montages, Range serving, soft-delete and purge, refresh |
-| [writeback.md](writeback.md) | Atomic file writes, the durable queue, snapshots and revert, read-back, the tag file contract, the record of tags written because of an actor, MKV and MP4 paths, sync state |
+| [writeback.md](writeback.md) | Atomic file writes, the durable queue, snapshots and revert, read-back, the tag file contract, the records of tags written because of an actor or a mapping, MKV and MP4 paths, sync state |
 | [file-maintenance.md](file-maintenance.md) | Picture re-encodes (flip) and trims: the per-container pipeline, encoder table, verification gate, frame checks, two-rename swap, held originals and expiry, edition landing and clone, queue lanes |
 | [file-rename.md](file-rename.md) | Template renames in place: the rename journal and name state, the `rename` queue kind, crash ordering and scanner coordination, the no-overwrite primitive and case-only renames, template and mode storage |
 | [observability-and-jobs.md](observability-and-jobs.md) | Logging, metrics, health and readiness, `job_runs` history and attribution, dismissals, boot jobs, the refresh sweep |

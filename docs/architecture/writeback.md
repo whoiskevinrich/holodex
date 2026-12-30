@@ -325,6 +325,25 @@ survives other tools, and it leaves a Holodex-only tag in the owner's files.
 
 Decided in: pending squash (HOLODEX-690).
 
+## Tags written because of a mapping are recorded per video too
+
+A [mapped tag](entity-relationships.md#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links) is in
+the video's own set, so a genres write puts it on the file. If the mapping is then deleted, a rescan before the
+next write would read the name back and make the tag the file's own. `videos.mapping_file_tags` prevents that, on
+the same terms as `person_file_tags` above: names rather than ids, checked in `replaceAssociations`, marked before
+the write and settled after it, stored in the snapshot for revert, joined in a fold and copied to a trim.
+
+- **What it holds.** The names in the video's own written set that wouldn't be there without its `mapping`
+  links. That includes parent tags the write added above a mapped one.
+- **A name with its own reason stays out**, so a tag that the file or the owner also gave is never recorded.
+- **An actor's mapped tag needs nothing new.** It is a `person_tags` row like any other, so
+  `person_file_tags` records it.
+
+**Rejected:** one record for both. The person set is left out of a visitor's read, and a video's own mapped
+tag isn't.
+
+Decided in: pending squash (HOLODEX-707).
+
 ## The file's cast is recorded from its write tag; actors gets a set-valued `in_sync`
 
 `videos.file_cast` (nullable JSON array) holds the names the extractor read from the container's
