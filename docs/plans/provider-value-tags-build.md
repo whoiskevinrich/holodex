@@ -15,7 +15,7 @@ Where this file and those disagree, they win: stop and ask.
 | 1 | Backend | Child session | 0 | done: `770db526` on `claude/holodex-707-backend-e43155` |
 | 2 | Frontend | Child session, at the same time as 1 | 0 | done: `b76b509d` on `claude/holodex-707-frontend-c692b4` |
 | 3 | Merge 1 and 2, full checks, security review | Coordinator | 1, 2, owner's yes to merge | done: `2d30a46a` |
-| 4 | Browser check against the real backend, fixes | Slice 2's session | 3 | started |
+| 4 | Browser check against the real backend, fixes | Slice 2's session | 3 | done, nothing to fix |
 
 `HOLODEX-707-provider-value-tags` is the integration branch, and one PR carries everything.
 

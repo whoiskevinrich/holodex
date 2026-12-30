@@ -40,17 +40,17 @@ The product rules are in the spec, RD1 to RD6. For the design handoff:
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [x] backend → `{cmd,internal,providers}/**`
-- [/] frontend → `web/src/**`
-- [/] testing `testing-strategy`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
 - [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Browser check against the real backend, beside the mockup — `docs/plans/provider-value-tags-build.md`
-2. [ ] [—] Mark the PR ready and merge it, as the owner asked  ⛔ blocked on #1
+1. [ ] [—] Merge the PR, as the owner asked, once CI passes
+2. [ ] [testing] Owner: map a value many people share on the real library — `docs/testing-strategy.md` 66.3
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-29 · session
 - skills: handoff, code-review, design-handoff, architecture, implement, security-review
-- handoff: Crossed into build: design signed off at 3dda068d, the owner approved the build plan, and a draft PR is open. Both slices are merged here, every Go, web and script check passes, and the security review found nothing. The browser check is running in the frontend session; next is closing the gates and merging the PR.
+- handoff: The feature is complete: every check passes and the browser check on the real backend found nothing to fix. The owner asked for the merge without a pause, so the coordinator, not the owner, compared the build with the mockup. Next is merging the PR once CI passes.
