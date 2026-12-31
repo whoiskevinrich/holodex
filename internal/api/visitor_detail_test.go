@@ -30,6 +30,7 @@ const visitorDetailToken = "owner-token"
 // visitorDetailServer seeds one person, studio, film and video. On each, the owner has
 // replaced a provider's text ("Provider text") with their own ("Owner text"); the video's
 // file holds a third ("File text"), and a tag ("noir") that the owner took off the video.
+// The owner also keeps the video's text out of its file ("don't write").
 // The provider also bills someone who is in none of the film's scenes ("Billed One").
 func visitorDetailServer(t *testing.T) (base string, paths map[string]string) {
 	t.Helper()
@@ -133,6 +134,10 @@ func visitorDetailServer(t *testing.T) (base string, paths map[string]string) {
 	if code := sendDecision(t, http.MethodDelete, paths[model.EnrichEntityVideo]+"/tags/"+itoa(noir), visitorDetailToken, nil); code >= 300 {
 		t.Fatalf("detach noir = %d", code)
 	}
+	if code, _ := postTok(t, paths[model.EnrichEntityVideo]+"/curation", visitorDetailToken,
+		map[string]string{"field": "overview", "value": "Owner text", "action": "nowrite"}); code != http.StatusNoContent {
+		t.Fatalf("don't write = %d", code)
+	}
 	return base, paths
 }
 
@@ -149,7 +154,7 @@ func TestVisitorDetail_OnlyWhatThePageDraws(t *testing.T) {
 		{model.EnrichEntityStudio, []string{"Provider text"}, []string{"candidates", "decision"}},
 		{model.EnrichEntityFilm, []string{"Provider text", "Billed One"}, []string{"candidates", "decision", "billed_absent", "billed_total"}},
 		{model.EnrichEntityVideo, []string{"Provider text", "File text", "noir"}, []string{
-			"candidates", "decision", "in_sync", "write_target", "file_only", "on_file", "written",
+			"candidates", "decision", "in_sync", "write_target", "file_only", "on_file", "written", "no_write",
 			"metadata", "enriched", "fields",
 		}},
 	}
@@ -212,7 +217,7 @@ func TestVisitorDetail_KeepsWhatThePageDraws(t *testing.T) {
 			list, _ := f["items"].([]any)
 			for _, it := range list {
 				m := it.(map[string]any)
-				items = append(items, []any{m["value"], m["sources"], m["manual"], m["no_write"]})
+				items = append(items, []any{m["value"], m["sources"], m["manual"]})
 			}
 			row["items"] = items
 			b, _ := json.Marshal(row)

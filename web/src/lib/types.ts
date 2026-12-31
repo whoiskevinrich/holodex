@@ -450,7 +450,7 @@ export interface ResolvedValue {
 	value: string;
 	sources: string[]; // contributing namespaces, e.g. ["tmdb","file"], ["manual"]
 	manual?: boolean; // owner-added value
-	no_write?: boolean; // shown but excluded from the file write
+	no_write?: boolean; // shown but excluded from the file write; owner reads only (SEC-21)
 	// The genres (tag set) row only (HOLODEX-401, ADR-111 D3): is this value in the file's
 	// recorded tags? Absent while those are unknown.
 	on_file?: boolean;

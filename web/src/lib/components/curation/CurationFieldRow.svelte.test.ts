@@ -114,6 +114,19 @@ describe('CurationFieldRow provenance', () => {
 	});
 });
 
+// F30.3d (testing-strategy §70): only the owner sees which values stay out of the file. The
+// owner's own read still says so with Owner view off, so the chip checks too.
+it('marks a value kept out of the file for the owner only', async () => {
+	const items = [{ value: 'Rui Dias', sources: ['file'], no_write: true }];
+	const chip = async (isOwner: boolean) => (await row(items, isOwner)).querySelector('.curation-chip')!;
+	const owner = await chip(true);
+	expect(owner.classList).toContain('line-through');
+	expect(owner.getAttribute('aria-label')).toBe('Rui Dias, from file, not written to file');
+	const visitor = await chip(false);
+	expect(visitor.classList).not.toContain('line-through');
+	expect(visitor.getAttribute('aria-label')).toBe('Rui Dias, from file');
+});
+
 // F30.3g (testing-strategy §34.4, source-choices-restore-handoff.md): the owner's Removed (N).
 describe('CurationFieldRow Removed (N)', () => {
 	type Req = { field: string; value: string; action: string };

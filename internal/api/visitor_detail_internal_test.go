@@ -45,7 +45,7 @@ func TestRedactResolvedForVisitor_KeepsOnlyListedKeys(t *testing.T) {
 	if want := []string{"auto_registered", "canonical", "computed", "derived_from", "display", "entity_kind", "filterable", "items", "label", "multi", "values", "winning_source"}; !slices.Equal(field, want) {
 		t.Errorf("a visitor's field has %v, want %v", field, want)
 	}
-	if want := []string{"manual", "no_write", "sources", "value"}; !slices.Equal(item, want) {
+	if want := []string{"manual", "sources", "value"}; !slices.Equal(item, want) {
 		t.Errorf("a visitor's value has %v, want %v", item, want)
 	}
 

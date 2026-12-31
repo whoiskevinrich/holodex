@@ -18,9 +18,7 @@ func redactResolvedForVisitor(fields []resolver.ResolvedField, isOwner bool) {
 	}
 	for i, f := range fields {
 		for j, it := range f.Items {
-			f.Items[j] = resolver.ResolvedValue{
-				Value: it.Value, Sources: it.Sources, Manual: it.Manual, NoWrite: it.NoWrite,
-			}
+			f.Items[j] = resolver.ResolvedValue{Value: it.Value, Sources: it.Sources, Manual: it.Manual}
 		}
 		fields[i] = resolver.ResolvedField{
 			Canonical:      f.Canonical,

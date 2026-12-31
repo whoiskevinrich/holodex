@@ -492,7 +492,7 @@ hiding those in the page alone is not enough.
   - It copies the keys a visitor's page draws instead of blanking the others, so a key added to
     `resolver.ResolvedField` later is withheld until it is listed.
   - It runs last because completeness and the tag comparison read some of what it removes.
-  - It keeps every row, even one with no value, and each value's sources and `no_write`: the visitor's page uses them.
+  - It keeps every row, even one with no value, and each value's sources: the visitor's page uses them.
   - On a video it also covers the raw file tags and raw provider values, which only the owner's source panel shows, and
     each tag's source and file status. The mapped file values (`fields`) are sent only when `resolved[]` is empty,
     because the page falls back to them then.
