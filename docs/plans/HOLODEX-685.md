@@ -73,20 +73,19 @@ The coordinator keeps the worklog, Jira, `/implement`, `/handoff`, and pushing a
 - [x] spec `write-spec` → `docs/specs/**`
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
-- [ ] backend → `{cmd,internal,providers}/**`
+- [x] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [/] testing `testing-strategy`
 - [ ] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [backend] Slice 2: migration, reads, file saving and API — `internal/`, `cmd/`
-2. [ ] [testing] Speed on the stress library against spec P0-12, recorded in `docs/testing-strategy.md`
-3. [ ] [frontend] Slice 3: person, video and tag pages — `web/src/`  ⛔ blocked on #1
-4. [ ] [security] Review what a visitor is sent (spec P0-10)  ⛔ blocked on #1
+1. [ ] [frontend] Slice 3: person, video and tag pages — `web/src/`
+2. [ ] [testing] Add the web tests to section 71 — `docs/testing-strategy.md`  ⛔ blocked on #1
+3. [ ] [security] Review what a visitor is sent (spec P0-10)  ⛔ blocked on #1
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: implement, handoff
-- handoff: Crossed into build: design signed off at e08c3515, draft PR #684 open. Start slice 2, the backend.
+- skills: implement, handoff, testing-strategy, code-review
+- handoff: Slice 2, the backend, is merged at 582a9f5d with every Go test passing and P0-12 met. Start slice 3, the web pages.
