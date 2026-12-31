@@ -1,6 +1,6 @@
 # Design handoff: Always and Suggested person tags
 
-**Status:** Awaiting the owner's sign-off
+**Status:** Signed off by the owner, 2026-12-30
 **Jira:** [HOLODEX-685](https://whoiskevinrich.atlassian.net/browse/HOLODEX-685)
 **Spec:** [always-suggested-tags.md](../specs/always-suggested-tags.md) (F102). It owns every rule; this doc owns what
 the owner sees
