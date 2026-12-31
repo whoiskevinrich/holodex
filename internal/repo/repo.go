@@ -230,7 +230,10 @@ func replaceAssociations(ctx context.Context, tx *sql.Tx, videoID int64, tags []
 	// file on disk has no way to re-supply it if this delete ever widened back
 	// to unconditional.
 	tagDelete := fmt.Sprintf(`DELETE FROM video_tags WHERE video_id = ? AND source = '%s'`, fieldsource.File)
-	tagInsert := fmt.Sprintf(`INSERT OR IGNORE INTO video_tags (video_id, tag_id, source) VALUES (?, ?, '%s')`, fieldsource.File)
+	// A tag the owner took off this video stays off, whatever it is called now (F102 P0-5).
+	tagInsert := fmt.Sprintf(`INSERT OR IGNORE INTO video_tags (video_id, tag_id, source)
+		SELECT ?1, ?2, '%s' WHERE NOT EXISTS (
+			SELECT 1 FROM video_tag_removals WHERE video_id = ?1 AND tag_id = ?2)`, fieldsource.File)
 
 	for _, stmt := range []string{
 		tagDelete,
@@ -718,7 +721,7 @@ func (f VideoFilter) build(providers []string) (string, []any) {
 	}
 	if len(f.TagIDsAny) > 0 {
 		// Descendant-inclusive like TagIDs, over the union of every tag's subtree.
-		clauses = append(clauses, "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN ("+tagSubtreesQuery(len(f.TagIDsAny))+"))")
+		clauses = append(clauses, taggedClause(tagSubtreesQuery(len(f.TagIDsAny))))
 		args = append(args, toAnySlice(f.TagIDsAny)...)
 	}
 	for _, cid := range f.CategoryIDs {
@@ -983,7 +986,8 @@ func (r *Repo) ThumbnailCandidateByID(ctx context.Context, id int64) (ThumbnailC
 }
 
 // attachAssociations fills People and Tags for a page of videos using two
-// batched IN queries (avoids an N+1 of two queries per video).
+// batched IN queries (avoids an N+1 of two queries per video). Tags are every tag the
+// video has; one that isn't its own has the source model.TagSourcePerson (F102).
 func (r *Repo) attachAssociations(ctx context.Context, videos []model.Video) error {
 	if len(videos) == 0 {
 		return nil
@@ -1018,9 +1022,11 @@ func (r *Repo) attachAssociations(ctx context.Context, videos []model.Video) err
 	}
 
 	trows, err := r.db.QueryContext(ctx,
-		`SELECT vt.video_id, t.id, t.name, vt.source FROM tags t
-		 JOIN video_tags vt ON vt.tag_id = t.id
-		 WHERE vt.video_id IN `+in+` ORDER BY vt.video_id, t.name COLLATE NOCASE`, args...)
+		`SELECT a.video_id, t.id, t.name, COALESCE(own.source, '`+model.TagSourcePerson+`')
+		 FROM video_all_tags a
+		 JOIN tags t ON t.id = a.tag_id
+		 LEFT JOIN video_tags own ON own.video_id = a.video_id AND own.tag_id = a.tag_id
+		 WHERE a.video_id IN `+in+` ORDER BY a.video_id, t.name COLLATE NOCASE`, args...)
 	if err != nil {
 		return fmt.Errorf("batch tags: %w", err)
 	}
@@ -1237,16 +1243,17 @@ func idByName(ctx context.Context, db *sql.DB, table, name string) (int64, bool,
 }
 
 // namedCountQuery returns every row of table with its active-video count.
-// Shared by ListTags and ListStudios. includeZero left-joins instead of
-// inner-joins so a row with no junction-table match still appears with
-// cnt=0 — set only by ListTags (HOLODEX-243: a tag can now be created bare
-// via "+ New" on /tags, no video attach); ListStudios keeps the inner-join
-// default, since studios have no such empty-creation path.
+// Shared by ListPeople and ListStudios; ListTags has its own row set (tagsBaseQuery).
 //
 // The query selects a fourth column, lbl: the spelling the row is shown and name-sorted
 // by (labelExpr). A set f.Limit pages it (F80); zero reads every row.
-func namedCountQuery(table, junction, fk, entityType string, f NamedListFilter, includeZero bool, declared []string) (string, []any) {
-	base, args := namedBaseQuery(table, junction, fk, entityType, f, includeZero, true, declared)
+func namedCountQuery(table, junction, fk, entityType string, f NamedListFilter, declared []string) (string, []any) {
+	base, args := namedBaseQuery(table, junction, fk, entityType, f, true, declared)
+	return namedPageQuery(base, args, entityType, f)
+}
+
+// namedPageQuery orders and pages a base row set of (id, name, cnt, lbl).
+func namedPageQuery(base string, args []any, entityType string, f NamedListFilter) (string, []any) {
 	order, orderArgs := f.orderBy(entityType, "b.id")
 	q := `SELECT b.id, b.name, b.cnt, b.lbl FROM (` + base + `) b ORDER BY ` + order
 	args = append(args, orderArgs...)
@@ -1260,11 +1267,7 @@ func namedCountQuery(table, junction, fk, entityType string, f NamedListFilter, 
 // namedBaseQuery is namedCountQuery's unordered, unpaged row set, which namedCount
 // also counts. withLabel=false selects a NULL lbl, sparing a count the person label's
 // per-row correlated subquery.
-func namedBaseQuery(table, junction, fk, entityType string, f NamedListFilter, includeZero, withLabel bool, declared []string) (string, []any) {
-	joinKind := "JOIN"
-	if includeZero {
-		joinKind = "LEFT JOIN"
-	}
+func namedBaseQuery(table, junction, fk, entityType string, f NamedListFilter, withLabel bool, declared []string) (string, []any) {
 	label := "NULL"
 	if withLabel {
 		label = labelExpr(entityType, "e.id")
@@ -1273,10 +1276,27 @@ func namedBaseQuery(table, junction, fk, entityType string, f NamedListFilter, i
 	return fmt.Sprintf(`
 		SELECT e.id AS id, e.name AS name, COUNT(v.id) AS cnt, %s AS lbl
 		FROM %s e
-		%s %s j     ON j.%s = e.id
-		%s videos v ON v.id = j.video_id AND v.active = 1 AND v.deleted_at IS NULL
+		JOIN %s j     ON j.%s = e.id
+		JOIN videos v ON v.id = j.video_id AND v.active = 1 AND v.deleted_at IS NULL
 		%s
-		GROUP BY e.id, e.name`, label, table, joinKind, junction, fk, joinKind, where), args
+		GROUP BY e.id, e.name`, label, table, junction, fk, where), args
+}
+
+// tagsBaseQuery is the Tags list's row set, in namedBaseQuery's columns. It has a row for
+// every tag, 0 videos included (HOLODEX-243: a tag can be created bare on /tags). The counts
+// are grouped before the join to tags: joining video_all_tags row by row sorts the whole
+// view for the outer grouping as well.
+func tagsBaseQuery(f NamedListFilter, declared []string) (string, []any) {
+	where, args := f.build(model.EntityTag, "e.id", declared)
+	return `
+		SELECT e.id AS id, e.name AS name, COALESCE(c.n, 0) AS cnt, e.name AS lbl
+		FROM tags e
+		LEFT JOIN (
+			SELECT a.tag_id, COUNT(*) AS n FROM video_all_tags a
+			JOIN videos v ON v.id = a.video_id AND v.active = 1 AND v.deleted_at IS NULL
+			GROUP BY a.tag_id
+		) c ON c.tag_id = e.id
+		` + where, args
 }
 
 // labelExpr is the SQL for the spelling an entity's list row shows: a person's
@@ -1290,8 +1310,8 @@ func labelExpr(entityType, idCol string) string {
 
 // namedCount is the number of rows namedCountQuery reads with f's paging removed:
 // the list's total (F80 EL2).
-func (r *Repo) namedCount(ctx context.Context, table, junction, fk, entityType string, f NamedListFilter, includeZero bool) (int, error) {
-	base, args := namedBaseQuery(table, junction, fk, entityType, f, includeZero, false, r.DeclaredProviders())
+func (r *Repo) namedCount(ctx context.Context, table, junction, fk, entityType string, f NamedListFilter) (int, error) {
+	base, args := namedBaseQuery(table, junction, fk, entityType, f, false, r.DeclaredProviders())
 	var n int
 	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM (`+base+`)`, args...).Scan(&n); err != nil {
 		return 0, fmt.Errorf("count %s: %w", table, err)
@@ -1302,10 +1322,10 @@ func (r *Repo) namedCount(ctx context.Context, table, junction, fk, entityType s
 // namedLetterOffsets maps each A–Z index letter to the offset of the first row under
 // it in f's name order, so a letter restarts the list there (F80 EL6). A letter with
 // no rows is absent. f's sort and paging are ignored: the offsets are name-order ones.
-func (r *Repo) namedLetterOffsets(ctx context.Context, table, junction, fk, entityType string, f NamedListFilter, includeZero bool) (map[string]int, error) {
+func (r *Repo) namedLetterOffsets(ctx context.Context, table, junction, fk, entityType string, f NamedListFilter) (map[string]int, error) {
 	f.Sort, f.Limit, f.Offset = "name", 0, 0
 	// Read the ordered query itself: a subquery's ORDER BY isn't guaranteed to survive.
-	q, args := namedCountQuery(table, junction, fk, entityType, f, includeZero, r.DeclaredProviders())
+	q, args := namedCountQuery(table, junction, fk, entityType, f, r.DeclaredProviders())
 	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("letter offsets %s: %w", table, err)
@@ -1491,7 +1511,7 @@ func countSortFilter(sortByCount bool) NamedListFilter {
 }
 
 func (r *Repo) ListPeopleFiltered(ctx context.Context, f NamedListFilter) ([]model.Person, error) {
-	q, args := namedCountQuery("people", "video_people", "person_id", model.EnrichEntityPerson, f, false, r.DeclaredProviders())
+	q, args := namedCountQuery("people", "video_people", "person_id", model.EnrichEntityPerson, f, r.DeclaredProviders())
 	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list people: %w", err)
@@ -1521,7 +1541,7 @@ func (r *Repo) ListPeopleFiltered(ctx context.Context, f NamedListFilter) ([]mod
 
 // CountPeople is the number of people ListPeopleFiltered reads with f's paging removed.
 func (r *Repo) CountPeople(ctx context.Context, f NamedListFilter) (int, error) {
-	return r.namedCount(ctx, "people", "video_people", "person_id", model.EnrichEntityPerson, f, false)
+	return r.namedCount(ctx, "people", "video_people", "person_id", model.EnrichEntityPerson, f)
 }
 
 // FirstPersonWithValue is the lowest id among the listed people (an active video) whose
@@ -1542,7 +1562,7 @@ func (r *Repo) FirstPersonWithValue(ctx context.Context, key, norm string) (int6
 
 // PeopleLetterOffsets is the People list's A–Z restart offsets (namedLetterOffsets).
 func (r *Repo) PeopleLetterOffsets(ctx context.Context, f NamedListFilter) (map[string]int, error) {
-	return r.namedLetterOffsets(ctx, "people", "video_people", "person_id", model.EnrichEntityPerson, f, false)
+	return r.namedLetterOffsets(ctx, "people", "video_people", "person_id", model.EnrichEntityPerson, f)
 }
 
 // personImageVersions returns personID -> {role: rowID} for every person in ids, in ONE
@@ -1629,13 +1649,19 @@ func (r *Repo) ListTags(ctx context.Context, sortByCount bool) ([]model.Tag, err
 
 // CountTags is the number of tags ListTagsFiltered reads with f's paging removed.
 func (r *Repo) CountTags(ctx context.Context, f NamedListFilter) (int, error) {
-	return r.namedCount(ctx, "tags", "video_tags", "tag_id", "tag", f, true)
+	where, args := f.build(model.EntityTag, "e.id", r.DeclaredProviders())
+	var n int
+	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM tags e `+where, args...).Scan(&n); err != nil {
+		return 0, fmt.Errorf("count tags: %w", err)
+	}
+	return n, nil
 }
 
 // ListTagsFiltered is ListTags with the full NamedListFilter (search, seeded random,
 // paging — F80).
 func (r *Repo) ListTagsFiltered(ctx context.Context, f NamedListFilter) ([]model.Tag, error) {
-	q, args := namedCountQuery("tags", "video_tags", "tag_id", "tag", f, true, r.DeclaredProviders())
+	base, args := tagsBaseQuery(f, r.DeclaredProviders())
+	q, args := namedPageQuery(base, args, model.EntityTag, f)
 	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list tags: %w", err)
@@ -1701,6 +1727,32 @@ func (r *Repo) ListTagsFiltered(ctx context.Context, f NamedListFilter) ([]model
 	return out, nil
 }
 
+// tagVideoCounts returns, per tag id, how many active videos have exactly that tag. A tag
+// with none is absent.
+func (r *Repo) tagVideoCounts(ctx context.Context, ids []int64) (map[int64]int, error) {
+	out := make(map[int64]int, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT a.tag_id, COUNT(*) FROM video_all_tags a
+		 JOIN videos v ON v.id = a.video_id AND v.active = 1 AND v.deleted_at IS NULL
+		 WHERE a.tag_id IN (`+placeholders(len(ids))+`) GROUP BY a.tag_id`, toAnySlice(ids)...)
+	if err != nil {
+		return nil, fmt.Errorf("tag video counts: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var n int
+		if err := rows.Scan(&id, &n); err != nil {
+			return nil, err
+		}
+		out[id] = n
+	}
+	return out, rows.Err()
+}
+
 type tagHidden struct{ missing, trashed int }
 
 // tagHiddenCounts returns, per tag id, its videos the video count leaves out
@@ -1714,7 +1766,7 @@ func (r *Repo) tagHiddenCounts(ctx context.Context, ids []int64) (map[int64]tagH
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT vt.tag_id,
 		        SUM(v.deleted_at IS NULL), SUM(v.deleted_at IS NOT NULL)
-		 FROM video_tags vt JOIN videos v ON v.id = vt.video_id
+		 FROM video_all_tags vt JOIN videos v ON v.id = vt.video_id
 		 WHERE vt.tag_id IN (`+placeholders(len(ids))+`)
 		   AND (v.active = 0 OR v.deleted_at IS NOT NULL)
 		 GROUP BY vt.tag_id`,
@@ -1862,10 +1914,8 @@ func (r *Repo) GetTag(ctx context.Context, id int64) (*model.Tag, error) {
 	var t model.Tag
 	var parentID sql.NullInt64
 	err := r.db.QueryRowContext(ctx, `
-		SELECT t.id, t.name, t.parent_tag_id, t.writeback_enabled, t.writeback_from_people,
-		       (SELECT COUNT(*) FROM video_tags vt JOIN videos v ON v.id = vt.video_id
-		        WHERE vt.tag_id = t.id AND v.active = 1 AND v.deleted_at IS NULL)
-		FROM tags t WHERE t.id = ?`, id).Scan(&t.ID, &t.Name, &parentID, &t.WritebackEnabled, &t.WritebackFromPeople, &t.VideoCount)
+		SELECT t.id, t.name, t.parent_tag_id, t.writeback_enabled, t.writeback_from_people
+		FROM tags t WHERE t.id = ?`, id).Scan(&t.ID, &t.Name, &parentID, &t.WritebackEnabled, &t.WritebackFromPeople)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -1875,6 +1925,11 @@ func (r *Repo) GetTag(ctx context.Context, id int64) (*model.Tag, error) {
 	if parentID.Valid {
 		t.ParentTagID = &parentID.Int64
 	}
+	videos, err := r.tagVideoCounts(ctx, []int64{id})
+	if err != nil {
+		return nil, err
+	}
+	t.VideoCount = videos[id]
 	if t.Aliases, err = r.AliasesForEntity(ctx, model.EntityTag, id); err != nil {
 		return nil, err
 	}
@@ -1986,14 +2041,14 @@ func (r *Repo) Related(ctx context.Context, videoID int64, limit int, hideFullFi
 	// Tag shelf — the item's most *distinctive* tag: maximize c·(1 − c/N), where c is
 	// the tag's global active-video count and N is the total active videos. Rewards
 	// shared tags but demotes near-universal ones (ADR-031); tie-break higher c, lowest id.
-	if out.Tag, err = r.relatedShelf(ctx, videoID, limit, hideFullFilmVideos, "tag", "video_tags", "tag_id", `
+	if out.Tag, err = r.relatedShelf(ctx, videoID, limit, hideFullFilmVideos, "tag", "video_all_tags", "tag_id", `
 		SELECT id, name FROM (
-			SELECT t.id AS id, t.name AS name,
-			       (SELECT COUNT(*) FROM video_tags vt2 JOIN videos v ON v.id = vt2.video_id
-			        WHERE vt2.tag_id = t.id AND v.active = 1 AND v.deleted_at IS NULL) AS cnt
-			FROM tags t
-			JOIN video_tags vt ON vt.tag_id = t.id
-			WHERE vt.video_id = ?
+			SELECT t.id AS id, t.name AS name, COUNT(*) AS cnt
+			FROM video_all_tags a
+			JOIN videos v ON v.id = a.video_id AND v.active = 1 AND v.deleted_at IS NULL
+			JOIN tags t ON t.id = a.tag_id
+			WHERE a.tag_id IN (SELECT tag_id FROM video_all_tags WHERE video_id = ?)
+			GROUP BY t.id, t.name
 		)
 		CROSS JOIN (SELECT COUNT(*) AS total FROM videos WHERE active = 1 AND deleted_at IS NULL) AS n
 		ORDER BY (cnt * (1.0 - cnt * 1.0 / n.total)) DESC, cnt DESC, id ASC
@@ -2025,7 +2080,7 @@ func (r *Repo) relatedShelf(ctx context.Context, videoID int64, limit int, hideF
 }
 
 // randomSiblings returns up to `limit` active videos that share entity keyID via the
-// junction table (video_people/person_id or video_tags/tag_id), excluding excludeID,
+// junction table (video_people/person_id or video_all_tags/tag_id), excluding excludeID,
 // in random order. junction and fk are caller-controlled constants, never user input.
 // This is the project's only ORDER BY RANDOM() (ADR-031) — kept here rather than in
 // VideoFilter so the general list path stays deterministically ordered.
@@ -2037,7 +2092,7 @@ func (r *Repo) randomSiblings(ctx context.Context, junction, fk string, keyID, e
 	             v.recorded_at, v.indexed_at, v.file_mtime, v.thumbnail_state
 	      FROM videos v
 	      WHERE v.active = 1 AND v.deleted_at IS NULL AND v.id != ?
-	        AND EXISTS (SELECT 1 FROM ` + junction + ` j WHERE j.video_id = v.id AND j.` + fk + ` = ?)`
+	        AND v.id IN (SELECT j.video_id FROM ` + junction + ` j WHERE j.` + fk + ` = ?)`
 	if hideFullFilmVideos {
 		q += ` AND ` + hideFullFilmVideosClause
 	}
@@ -2295,7 +2350,7 @@ func (r *Repo) Search(ctx context.Context, query string, limit int, filmsEnabled
 	if err := fillSearchVideoCounts(ctx, r, "video_people", "person_id", res.People, func(p *model.Person) (int64, *int) { return p.ID, &p.VideoCount }); err != nil {
 		return res, err
 	}
-	if err := fillSearchVideoCounts(ctx, r, "video_tags", "tag_id", res.Tags, func(t *model.Tag) (int64, *int) { return t.ID, &t.VideoCount }); err != nil {
+	if err := fillSearchVideoCounts(ctx, r, "video_all_tags", "tag_id", res.Tags, func(t *model.Tag) (int64, *int) { return t.ID, &t.VideoCount }); err != nil {
 		return res, err
 	}
 	tagPeople, err := r.tagPeopleCounts(ctx, tagHitIDs)

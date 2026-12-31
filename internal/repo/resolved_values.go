@@ -88,6 +88,7 @@ func videoChangeSigs(ctx context.Context, tx *sql.Tx, ids []int64) (map[int64]st
 	parts := []string{
 		`SELECT id, '', '', '' FROM videos WHERE id` + in,
 		`SELECT video_id, 'tag', tag_id, '' FROM video_tags WHERE video_id` + in,
+		`SELECT video_id, 'tag-off', tag_id, '' FROM video_tag_removals WHERE video_id` + in,
 		`SELECT video_id, 'person', person_id, role FROM video_people WHERE video_id` + in,
 		`SELECT video_id, 'studio', studio_id, '' FROM video_studios WHERE video_id` + in,
 		`SELECT fv.video_id, 'film', fv.film_id, f.name FROM film_videos fv JOIN films f ON f.id = fv.film_id WHERE fv.video_id` + in,

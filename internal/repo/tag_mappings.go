@@ -62,14 +62,13 @@ type TagMappingCounts struct {
 
 // TagGain is what adding one tag would do. Gain is the matches less Already less Removed.
 type TagGain struct {
-	Sent         string // the name as it was sent
-	ID           int64  // 0 for a new tag
-	Name         string
-	Gain         int
-	Already      int
-	Removed      int // the owner took it off them
-	SavedToFiles bool
-	NearMiss     *model.EntityRef
+	Sent     string // the name as it was sent
+	ID       int64  // 0 for a new tag
+	Name     string
+	Gain     int
+	Already  int
+	Removed  int // the owner took it off them
+	NearMiss *model.EntityRef
 }
 
 // TagLoss is what a tag leaving people would do. KeepManual means the owner added it to
@@ -339,9 +338,6 @@ func writeMappingTags(ctx context.Context, tx *sql.Tx, change TagMappingChange, 
 			return 0, delta, err
 		} else if denied {
 			return 0, delta, &TagNameError{Name: sent, Err: ErrTagDenied}
-		}
-		if err := tx.QueryRowContext(ctx, `SELECT writeback_from_people = 1 FROM tags WHERE id = ?`, a.ID).Scan(&a.SavedToFiles); err != nil {
-			return 0, delta, fmt.Errorf("save tag mapping: actor switch: %w", err)
 		}
 		counts.Add = append(counts.Add, a)
 		named[a.ID] = true
@@ -932,7 +928,7 @@ func restoreMappedLinks(ctx context.Context, tx *sql.Tx, ids []int64) error {
 				OR EXISTS (SELECT 1 FROM person_tag_removals x
 				            WHERE x.person_id = person_tags.person_id AND x.tag_id = person_tags.tag_id))`},
 		{desc: "add links", sql: `
-			INSERT INTO person_tags (person_id, tag_id, source)
+			INSERT INTO person_tags (person_id, tag_id, source) -- Suggested, always's default
 			SELECT DISTINCT pm.person_id, pm.tag_id, '` + personTagMapping + `' FROM person_mapped_tags pm
 			 WHERE pm.person_id` + in + ` AND pm.given = 1
 			   AND NOT EXISTS (SELECT 1 FROM person_tags pt WHERE pt.person_id = pm.person_id AND pt.tag_id = pm.tag_id)

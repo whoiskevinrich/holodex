@@ -14,7 +14,7 @@ func TestPeopleAttrUsesTheValueIndex(t *testing.T) {
 	f := newPatternFixture(t)
 	f.video("v", []string{"Ann", "Bo"}, nil)
 	filter := NamedListFilter{AttrKey: "nationality", AttrNorm: "british"}
-	list, args := namedCountQuery("people", "video_people", "person_id", model.EnrichEntityPerson, filter, false, nil)
+	list, args := namedCountQuery("people", "video_people", "person_id", model.EnrichEntityPerson, filter, nil)
 	rows, err := f.db.Query("EXPLAIN QUERY PLAN "+list, args...)
 	if err != nil {
 		t.Fatal(err)

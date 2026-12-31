@@ -18,11 +18,11 @@ import (
 // looseKeyExpr + the shared canonicalTable/nameKeyExpr, so detection stays identical.
 
 // reviewJunction maps each named entity type to its (junction table, fk column), for
-// the active-video counts shown on a review pair / near-miss look-alike.
+// the active-video counts shown on a review pair / near-miss look-alike. Tags aren't here:
+// attachRefTagCounts counts theirs.
 var reviewJunction = map[string][2]string{
 	model.EnrichEntityPerson: {"video_people", "person_id"},
 	model.EnrichEntityStudio: {"video_studios", "studio_id"},
-	model.EntityTag:          {"video_tags", "tag_id"},
 	model.EnrichEntityFilm:   {"film_videos", "film_id"},
 }
 
@@ -216,7 +216,6 @@ func (r *Repo) ListReviewPairsPage(ctx context.Context, requested string, limit,
 	if entityType == "" {
 		return nil, fmt.Errorf("list review pairs: unknown entity type %q", requested)
 	}
-	jn := reviewJunction[entityType]
 	fuzzyList := fuzzyVariationList()
 	q := fmt.Sprintf(`
 		SELECT p.id_lo, p.na, %[1]s, p.id_hi, p.nb, %[2]s, p.variation, p.match_kind, p.detail, p.ya, p.yb
@@ -235,7 +234,7 @@ func (r *Repo) ListReviewPairsPage(ctx context.Context, requested string, limit,
 			LIMIT ? OFFSET ?
 		) p
 		ORDER BY p.ord, p.na COLLATE NOCASE, p.nb COLLATE NOCASE, p.id_lo, p.id_hi`,
-		reviewCountExpr(jn, "p.id_lo"), reviewCountExpr(jn, "p.id_hi"), fuzzyList,
+		reviewCountExpr(entityType, "p.id_lo"), reviewCountExpr(entityType, "p.id_hi"), fuzzyList,
 		refYearExpr(entityType, "la"), refYearExpr(entityType, "lb"), reviewPairsFrom(entityType))
 	rows, err := r.db.QueryContext(ctx, q, entityType, entityType, limit, offset)
 	if err != nil {
@@ -259,7 +258,7 @@ func (r *Repo) ListReviewPairsPage(ctx context.Context, requested string, limit,
 	for i := range out {
 		refs = append(refs, &out[i].A, &out[i].B)
 	}
-	return out, r.attachRefPeopleCounts(ctx, entityType, refs...)
+	return out, r.attachRefTagCounts(ctx, entityType, refs...)
 }
 
 // ReviewPairCounts returns every named entity type's live pair count — exactly the rows
@@ -333,8 +332,13 @@ func liveFilmExpr(entityType, alias string) string {
 }
 
 // reviewCountExpr is the active-video count subquery for one side of a pair (matching
-// EntityRef). jn is the entity's (junction, fk); idCol is the queue column to count.
-func reviewCountExpr(jn [2]string, idCol string) string {
+// EntityRef); idCol is the queue column to count. It is 0 for a tag, which
+// attachRefTagCounts counts.
+func reviewCountExpr(entityType, idCol string) string {
+	jn, ok := reviewJunction[entityType]
+	if !ok {
+		return "0"
+	}
 	return fmt.Sprintf(`(SELECT COUNT(*) FROM %s j JOIN videos v ON v.id = j.video_id
 		WHERE j.%s = %s AND v.active = 1 AND v.deleted_at IS NULL)`, jn[0], jn[1], idCol)
 }
@@ -394,7 +398,6 @@ func (r *Repo) NearMiss(ctx context.Context, entityType string, selfID int64, na
 	if table == "" {
 		return nil, fmt.Errorf("near-miss: unknown entity type %q", entityType)
 	}
-	jn := reviewJunction[entityType]
 	var ref model.EntityRef
 	var year sql.NullInt64
 	err := r.db.QueryRowContext(ctx, fmt.Sprintf(`
@@ -404,7 +407,7 @@ func (r *Repo) NearMiss(ctx context.Context, entityType string, selfID int64, na
 		  AND NOT EXISTS (SELECT 1 FROM entity_keep_separate ks WHERE ks.entity_type = ?
 		                  AND ks.id_lo = min(e.id, ?) AND ks.id_hi = max(e.id, ?))%s
 		ORDER BY e.name COLLATE NOCASE LIMIT 1`,
-		reviewCountExpr(jn, "e.id"), refYearExpr(entityType, "e"), table,
+		reviewCountExpr(entityType, "e.id"), refYearExpr(entityType, "e"), table,
 		looseKeyExpr("e.name"), looseKeyExpr("?"),
 		nameKeyExpr(entityType, "e.name"), nameKeyExpr(entityType, "?"),
 		liveFilmExpr(entityType, "e")),
@@ -416,5 +419,5 @@ func (r *Repo) NearMiss(ctx context.Context, entityType string, selfID int64, na
 		return nil, fmt.Errorf("near-miss (%s): %w", entityType, err)
 	}
 	ref.Year = int(year.Int64)
-	return &ref, r.attachRefPeopleCounts(ctx, entityType, &ref)
+	return &ref, r.attachRefTagCounts(ctx, entityType, &ref)
 }

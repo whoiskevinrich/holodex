@@ -512,7 +512,7 @@ func (r *Repo) ListFilmsPage(ctx context.Context, f FilmListFilter) ([]model.Fil
 }
 
 // ListFilmsForEntity returns every film whose video union (film_videos joined
-// through video_people/video_studios/video_tags) includes the given
+// through video_people/video_studios/video_all_tags) includes the given
 // person/studio/tag, name-sorted -- the films row on person/studio/tag detail
 // pages (F56). Zero-valued ids are ignored; a call with every id zero behaves
 // like an unpaged ListFilmsPage. Multiple non-zero ids AND together (mirrors VideoFilter).
@@ -520,19 +520,18 @@ func (r *Repo) ListFilmsForEntity(ctx context.Context, personID, studioID, tagID
 	where := liveFilm
 	var args []any
 	for _, dim := range []struct {
-		id           int64
-		table, alias string
+		id        int64
+		table, fk string
 	}{
-		{personID, "video_people", "vp.person_id"},
-		{studioID, "video_studios", "vs.studio_id"},
-		{tagID, "video_tags", "vt.tag_id"},
+		{personID, "video_people", "person_id"},
+		{studioID, "video_studios", "studio_id"},
+		{tagID, "video_all_tags", "tag_id"},
 	} {
 		if dim.id <= 0 {
 			continue
 		}
-		joinAlias := strings.SplitN(dim.alias, ".", 2)[0]
-		where += ` AND EXISTS (SELECT 1 FROM film_videos fv JOIN ` + dim.table + ` ` + joinAlias + ` ON ` + joinAlias + `.video_id = fv.video_id
-			WHERE fv.film_id = f.id AND ` + dim.alias + ` = ?)`
+		where += ` AND f.id IN (SELECT fv.film_id FROM film_videos fv JOIN ` + dim.table + ` j ON j.video_id = fv.video_id
+			WHERE j.` + dim.fk + ` = ?)`
 		args = append(args, dim.id)
 	}
 	rows, err := r.db.QueryContext(ctx,
@@ -938,9 +937,8 @@ func (r *Repo) FilmCast(ctx context.Context, filmID int64) ([]model.Person, erro
 func (r *Repo) FilmTags(ctx context.Context, filmID int64) ([]model.Tag, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT DISTINCT t.id, t.name
-		FROM film_videos fv JOIN video_tags vt ON vt.video_id = fv.video_id
-		JOIN tags t ON t.id = vt.tag_id
-		WHERE fv.film_id = ?
+		FROM video_all_tags vt JOIN tags t ON t.id = vt.tag_id
+		WHERE vt.video_id IN (SELECT video_id FROM film_videos WHERE film_id = ?)
 		ORDER BY t.name COLLATE NOCASE`, filmID)
 	if err != nil {
 		return nil, fmt.Errorf("film tags: %w", err)

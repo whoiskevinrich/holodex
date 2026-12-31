@@ -10,12 +10,13 @@ import (
 	"holodex/internal/repo"
 )
 
-// Person↔tag attach/detach API (F97, HOLODEX-39): the add/remove chips on the person page.
+// Person↔tag attach/detach API (F97, HOLODEX-39): the tag chips on the person page.
 // Owner-gated (mounted in the requireOwner group). Mirrors video_tags.go.
 
 // mountPersonTags registers the attach/detach routes.
 func (h *Handlers) mountPersonTags(r chi.Router) {
 	r.Post("/people/{id}/tags", h.attachPersonTag)
+	r.Patch("/people/{id}/tags/{tagID}", h.setPersonTag)
 	r.Delete("/people/{id}/tags/{tagID}", h.detachPersonTag)
 }
 
@@ -44,6 +45,39 @@ func (h *Handlers) attachPersonTag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if h.writeTagResolveError(w, "attach person tag", err) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"tag": tag})
+}
+
+// setPersonTag makes a person's tag Always or Suggested (F102 P0-1). 404 if the person
+// doesn't have it.
+func (h *Handlers) setPersonTag(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	tagID, ok := urlParamID(w, r, "tagID")
+	if !ok {
+		return
+	}
+	var body struct {
+		Always *bool `json:"always"`
+	}
+	if !decodeJSON(w, r, &body) {
+		return
+	}
+	if body.Always == nil {
+		writeError(w, http.StatusBadRequest, "always is required")
+		return
+	}
+	tag, err := h.repo.SetPersonTagAlways(r.Context(), id, tagID, *body.Always)
+	switch {
+	case errors.Is(err, repo.ErrNotFound):
+		writeError(w, http.StatusNotFound, "tag not attached to person")
+		return
+	case err != nil:
+		h.fail(w, "set person tag", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"tag": tag})

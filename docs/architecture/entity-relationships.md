@@ -213,7 +213,7 @@ listed, as `TestCloneClassifiesEveryTable` does for tables.
 | `repo.go`: `replaceAssociations`; every writer in `video_tags.go` | own | They write own links |
 | `tag_hierarchy.go`: `videoTagAncestorsQuery` | own | The own write set, which completeness scores |
 | `person_file_tags.go`: `MarkPersonFileTags`, reason 0 of `tagSyncScopes` | own | Own links only. `SavedPersonTags` and reason 1 read Always tags themselves ([writeback.md](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file)) |
-| `resolved_values.go`: `videoChangeSigs` | own | A change to a person isn't a change to the video. A removal still counts, through its suppress |
+| `resolved_values.go`: `videoChangeSigs` | own | A change to a person isn't a change to the video. A removal is one: it is in the signature, and two triggers on `video_tag_removals` mark the video, because taking off or putting back a tag whose spellings were already suppressed changes nothing else |
 | `video_pairs.go`: work counts and the manual-tag carry; `missing.go` | own | The owner's hand-made links |
 | `video_clone.go`; the tag's `moveAssocSQL` and affected videos in `identity_ops.go` | own | They move or copy rows |
 | `video_tags` orphan and completeness triggers | own | A person's link keeps the tag alive by itself, and no score reads one |
@@ -233,7 +233,9 @@ own tag that is also Always, a removal, a non-actor credit, and missing and tras
 ### Merges, copies and moves
 
 - **Merging people.** The `person_tags` move keeps the survivor's row, so a step before it sets `always = 1` there where
-  the loser's is, beside the one that keeps `manual`. Removals name no person and don't move.
+  the loser's is, beside the one that keeps `manual`. Removals name no person and don't move. The ledger rows behind the
+  loser's Always tags are copied too, or the settle after the merge would drop a mapped link and its setting with it,
+  then give the tag back as Suggested. That settle drops the rows whose value the survivor doesn't show.
 - **Merging tags.** The same step on the tag side. `video_tag_removals` joins `idMoves`. A removal that lands on a video
   with the survivor as an own tag is ignored by the view.
 - **Trims.** `video_tag_removals` is a `Copied` table in `CloneTables`.
@@ -241,7 +243,8 @@ own tag that is also Always, a removal, a non-actor credit, and missing and tras
   counts them from the same `WHERE`.
 - **A recognised move** folds two rows into one, and joins their removals, as it joins their `person_file_tags`. The
   newer row's edits win, so the fold first deletes the older row's own link to each tag the newer row has a removal for.
-  An older removal of a tag that is the newer row's own is dropped.
+  An older removal of a tag the owner added by hand to the newer row is dropped. A link the newer row has only from the
+  file doesn't drop one: the scan that made that row didn't know of the removal.
 
 ### Upgrade
 
@@ -294,17 +297,18 @@ Decided in: pending squash (HOLODEX-685).
 
 | Call | Who | Does |
 |---|---|---|
-| `PATCH /people/{id}/tags/{tagID}` `{"always": bool}` | owner | Moves a tag between the groups. 404 if the person doesn't have it |
+| `PATCH /people/{id}/tags/{tagID}` `{"always": bool}` | owner | Moves a tag between the groups. Returns `{"tag": {"id", "name", "always", "saved_from_people"}}`, as adding a person's tag does. 400 without `always`, 404 if the person doesn't have it |
 | `POST /media/{id}/tags` `{"name"}` | owner | As today. Adds a suggestion too |
 | `DELETE /media/{id}/tags/{tagID}` | owner | Takes a tag off, whichever kind, and dismisses a suggestion |
-| `POST /media/{id}/tags/{tagID}/restore` | owner | Puts a tag back. 404 if there is no removal |
+| `POST /media/{id}/tags/{tagID}/restore` | owner | Puts a tag back. 204, and 404 if there is no removal |
 
 - `GET /people/{id}`: for the owner, each tag gains `always` and `saved_from_people` (its actor switch).
 - `GET /media/{id}`: `video.tags` is all tags. For the owner, `source` is `person` on one that isn't an own tag, and
   `from_people` names the actors who have it as Always, on own tags too.
 - For the owner it also gains `tag_suggestions` and `tags_off`, each `[{"id", "name", "people", "on_file"}]`, in name
   order with `people` in the order the page lists them. `person_file_tags` keeps only names that aren't in any of the
-  other three lists.
+  other three lists. The two new lists are always there for the owner, `[]` when empty. `on_file` is absent while the
+  file's tags are unknown.
   - `tag_suggestions` is each tag an actor has as Suggested, less those in `video_all_tags` for the video, those with a
     `video_tag_removals` row and those on the deny-list.
   - `tags_off` is each tag with a `video_tag_removals` row that an actor has as Always, less the video's own tags. A
@@ -313,6 +317,7 @@ Decided in: pending squash (HOLODEX-685).
   ([SEC-21](security-perimeter.md)). It has to run on every response that carries videos, not only the detail read:
   `/media`, playlists and related videos send each tag's `source` too, and `person` there would tell a visitor.
 - A mapping preview drops `saved_to_files`: a tag it adds is never Always.
+- The preview for keeping one of two duplicates gains `tags_off`, the number of removals it copies.
 
 ## Mapped tags keep their reasons in a ledger beside the tag links
 

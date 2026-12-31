@@ -192,6 +192,31 @@ func recordBulkDerived(ctx context.Context, r *repo.Repo, count int, pool *bread
 	return nil
 }
 
+// bulkPersonTags is how many tags seedActorTags gives each bulk person.
+const bulkPersonTags = 8
+
+// seedActorTags gives every bulk person bulkPersonTags of the bulk tags, the first `always` of
+// them as Always (F102), so those are on the person's video as well. It is what the reads that
+// count an actor's tags are timed against (testing-strategy §71).
+//
+// Few tags are shared by many people, up to 20 for each place in a person's list, because a
+// tag on one video costs nothing to count. The rows go in as one statement rather than through
+// the repo: they need no tag or person made, and 16,000 owner clicks would take minutes.
+func seedActorTags(ctx context.Context, database *sql.DB, count, always int) error {
+	shared := min(count/bulkPersonTags, 20)
+	_, err := database.ExecContext(ctx, `
+		WITH RECURSIVE place(k) AS (SELECT 0 UNION ALL SELECT k + 1 FROM place WHERE k + 1 < ?1),
+		p AS (SELECT id, row_number() OVER (ORDER BY id) - 1 AS n FROM people WHERE name LIKE ?2),
+		t AS (SELECT id, row_number() OVER (ORDER BY id) - 1 AS n FROM tags WHERE name LIKE ?3)
+		INSERT INTO person_tags (person_id, tag_id, always)
+		SELECT p.id, t.id, k < ?4 FROM p CROSS JOIN place JOIN t ON t.n = k * ?5 + p.n % ?5`,
+		bulkPersonTags, bulkPrefix+" person %", bulkPrefix+" tag %", always, shared)
+	if err != nil {
+		return fmt.Errorf("tag bulk people: %w", err)
+	}
+	return nil
+}
+
 // seedBreadthFilms populates count films, each attaching one bulk video as its
 // only scene.
 //

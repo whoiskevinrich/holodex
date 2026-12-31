@@ -144,6 +144,7 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		fv.Video.Watched = watched[fv.Video.ID]
 		fv.Video.Decisions = decisions[fv.Video.ID]
 		redactFileMetadataForVisitor(&fv.Video, authorized)
+		redactTagsForVisitor(fv.Video.Tags, authorized)
 		if fv.IsFullFilm {
 			fv.Edition = h.videoEdition(r.Context(), fv.Video.ID)
 			fullFilms = append(fullFilms, fv)

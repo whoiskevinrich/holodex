@@ -9,14 +9,14 @@ import (
 
 // Person tags (F97, HOLODEX-39): a person's own tags, from the one tag vocabulary. A row's
 // source says whether the owner added it or only a mapping wants it (F100, tag_mappings.go).
-// A person's tag says nothing about their videos: no video read or count looks at
-// person_tags. Only a genres write does, for a tag whose actor switch is on (F98,
-// person_file_tags.go).
+// Each is Suggested or Always (F102): an Always tag is also on the videos that credit the
+// person as an actor, which every read of a video's tags gets from the video_all_tags view.
 
 // AttachTagToPerson resolves-or-creates a tag by name and links it to personID as the
 // owner's, which takes over a mapped link and undoes an earlier removal.
 // Idempotent. ErrNotFound if the person doesn't exist; ErrTagDenied / ErrTagNameTooLong /
-// ErrTagNameCollidesWithCategory propagate, as in AttachTagToVideo.
+// ErrTagNameCollidesWithCategory propagate, as in AttachTagToVideo. A tag the person already
+// has keeps its setting (F102 P0-1); a new one is Suggested.
 func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name string) (*model.Tag, error) {
 	r.writeMu.Lock()
 	defer r.writeMu.Unlock()
@@ -30,7 +30,7 @@ func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name strin
 	}
 	defer tx.Rollback() //nolint:errcheck // no-op after Commit
 
-	tid, tagName, err := resolveOrCreateTagName(ctx, tx, name)
+	tid, _, err := resolveOrCreateTagName(ctx, tx, name)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,40 @@ func (r *Repo) AttachTagToPerson(ctx context.Context, personID int64, name strin
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return &model.Tag{ID: tid, Name: tagName}, nil
+	return r.personTag(ctx, personID, tid)
+}
+
+// SetPersonTagAlways makes a person's tag Always or Suggested (F102 P0-1). Their videos'
+// tags follow at once; no file is written. ErrNotFound if the person doesn't have it.
+func (r *Repo) SetPersonTagAlways(ctx context.Context, personID, tagID int64, always bool) (*model.Tag, error) {
+	r.writeMu.Lock()
+	defer r.writeMu.Unlock()
+
+	res, err := r.db.ExecContext(ctx,
+		`UPDATE person_tags SET always = ? WHERE person_id = ? AND tag_id = ?`, always, personID, tagID)
+	if err != nil {
+		return nil, fmt.Errorf("set person tag: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return nil, err
+	} else if n == 0 {
+		return nil, ErrNotFound
+	}
+	return r.personTag(ctx, personID, tagID)
+}
+
+// personTag is one of tagsForPerson.
+func (r *Repo) personTag(ctx context.Context, personID, tagID int64) (*model.Tag, error) {
+	tags, err := r.tagsForPerson(ctx, personID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range tags {
+		if tags[i].ID == tagID {
+			return &tags[i], nil
+		}
+	}
+	return nil, ErrNotFound
 }
 
 // DetachTagFromPerson removes tagID's link to personID, leaving the tag itself. When a
@@ -84,10 +117,10 @@ func (r *Repo) DetachTagFromPerson(ctx context.Context, personID, tagID int64) e
 	return tx.Commit()
 }
 
-// tagsForPerson returns a person's tags in name order (nil for none).
+// tagsForPerson returns a person's tags in name order (nil for none), each with its setting.
 func (r *Repo) tagsForPerson(ctx context.Context, personID int64) ([]model.Tag, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT t.id, t.name FROM person_tags pt JOIN tags t ON t.id = pt.tag_id
+		`SELECT t.id, t.name, pt.always, t.writeback_from_people FROM person_tags pt JOIN tags t ON t.id = pt.tag_id
 		 WHERE pt.person_id = ? ORDER BY t.name COLLATE NOCASE`, personID)
 	if err != nil {
 		return nil, fmt.Errorf("tags for person: %w", err)
@@ -96,7 +129,7 @@ func (r *Repo) tagsForPerson(ctx context.Context, personID int64) ([]model.Tag, 
 	var out []model.Tag
 	for rows.Next() {
 		var t model.Tag
-		if err := rows.Scan(&t.ID, &t.Name); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.Always, &t.SavedFromPeople); err != nil {
 			return nil, err
 		}
 		out = append(out, t)
@@ -132,9 +165,9 @@ func (r *Repo) tagPeopleCounts(ctx context.Context, ids []int64) (map[int64]int,
 	return out, rows.Err()
 }
 
-// attachRefPeopleCounts fills PeopleCount on tag refs (the merge and near-miss prompts);
-// a no-op for every other entity type.
-func (r *Repo) attachRefPeopleCounts(ctx context.Context, entityType string, refs ...*model.EntityRef) error {
+// attachRefTagCounts fills VideoCount and PeopleCount on tag refs (the merge and near-miss
+// prompts); a no-op for every other entity type.
+func (r *Repo) attachRefTagCounts(ctx context.Context, entityType string, refs ...*model.EntityRef) error {
 	if entityType != model.EntityTag {
 		return nil
 	}
@@ -142,12 +175,16 @@ func (r *Repo) attachRefPeopleCounts(ctx context.Context, entityType string, ref
 	for i, ref := range refs {
 		ids[i] = ref.ID
 	}
-	counts, err := r.tagPeopleCounts(ctx, ids)
+	videos, err := r.tagVideoCounts(ctx, ids)
+	if err != nil {
+		return err
+	}
+	people, err := r.tagPeopleCounts(ctx, ids)
 	if err != nil {
 		return err
 	}
 	for _, ref := range refs {
-		ref.PeopleCount = counts[ref.ID]
+		ref.VideoCount, ref.PeopleCount = videos[ref.ID], people[ref.ID]
 	}
 	return nil
 }

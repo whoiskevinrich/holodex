@@ -121,7 +121,7 @@ func (l *personTagLib) exec(q string, args ...any) {
 	}
 }
 
-// actor adds a person with tags to a video's cast.
+// actor adds a person to a video's cast, with tags as Always.
 func (l *personTagLib) actor(name string, videoID int64, tags ...string) int64 {
 	l.t.Helper()
 	l.exec(`INSERT OR IGNORE INTO people (name) VALUES (?)`, name)
@@ -134,8 +134,16 @@ func (l *personTagLib) actor(name string, videoID int64, tags ...string) int64 {
 		if _, err := l.r.AttachTagToPerson(context.Background(), id, tag); err != nil {
 			l.t.Fatal(err)
 		}
+		l.setAlways(id, tag, true)
 	}
 	return id
+}
+
+func (l *personTagLib) setAlways(personID int64, tag string, on bool) {
+	l.t.Helper()
+	if _, err := l.r.SetPersonTagAlways(context.Background(), personID, l.tagID(tag), on); err != nil {
+		l.t.Fatal(err)
+	}
 }
 
 func (l *personTagLib) tagID(name string) int64 {
@@ -226,7 +234,9 @@ func (l *personTagLib) wantOwn(videoID int64, want ...string) {
 	}
 	got := []string{}
 	for _, t := range v.Tags {
-		got = append(got, t.Name)
+		if t.Source != model.TagSourcePerson {
+			got = append(got, t.Name)
+		}
 	}
 	slices.Sort(got)
 	slices.Sort(want)
@@ -362,7 +372,7 @@ func TestPersonFileTags_WrittenOnceAndByItsOwnSwitch(t *testing.T) {
 	l.exec(`INSERT INTO video_people (video_id, person_id, role) SELECT ?, id, 'director' FROM people WHERE name = 'Director'`, vid)
 	l.exec(`INSERT INTO tags (name) VALUES ('european'), ('meticulous')`)
 	l.exec(`UPDATE tags SET parent_tag_id = (SELECT id FROM tags WHERE name = 'european') WHERE name = 'british'`)
-	l.exec(`INSERT INTO person_tags (person_id, tag_id) SELECT p.id, t.id FROM people p, tags t WHERE p.name = 'Director' AND t.name = 'meticulous'`)
+	l.exec(`INSERT INTO person_tags (person_id, tag_id, always) SELECT p.id, t.id, 1 FROM people p, tags t WHERE p.name = 'Director' AND t.name = 'meticulous'`)
 	for _, n := range []string{"british", "comedy", "meticulous"} {
 		l.saveFromActors(n, true)
 	}
@@ -449,13 +459,27 @@ func TestPersonFileTags_NothingElseChanges(t *testing.T) {
 	}
 }
 
-// P0-6: what the owner's video page and dialog get, through each state.
+// tagNamed is the video's tag called name in a detail read, or nil.
+func tagNamed(detail map[string]any, name string) map[string]any {
+	tags, _ := detail["video"].(map[string]any)["tags"].([]any)
+	for _, t := range tags {
+		if tag := t.(map[string]any); tag["name"] == name {
+			return tag
+		}
+	}
+	return nil
+}
+
+// P0-6: what the owner's video page and dialog get, through each state. british is on the
+// video as its actors' tag (F102); european is only on the file, as british's parent.
 func TestPersonFileTags_OwnerDetail(t *testing.T) {
 	l := newPersonTagLib(t)
 	vid := l.video("/m/a.mkv", "comedy")
 	l.actor("Mara Ellison", vid, "british", "comedy")
 	l.actor("Jon Reyes", vid, "british")
-	l.saveFromActors("british", true)
+	l.exec(`INSERT INTO tags (name) VALUES ('european')`)
+	l.exec(`UPDATE tags SET parent_tag_id = (SELECT id FROM tags WHERE name = 'european') WHERE name = 'british'`)
+	l.saveFromActors("european", true)
 	l.saveFromActors("comedy", true)
 
 	list := func() []any { got, _ := l.detail(vid, ptToken)["person_file_tags"].([]any); return got }
@@ -463,10 +487,10 @@ func TestPersonFileTags_OwnerDetail(t *testing.T) {
 		t.Helper()
 		got := list()
 		if len(got) != 1 {
-			t.Fatalf("%s: person_file_tags = %v, want british alone (comedy is the video's own)", when, got)
+			t.Fatalf("%s: person_file_tags = %v, want european alone (the others are the video's tags)", when, got)
 		}
 		tag := got[0].(map[string]any)
-		if tag["name"] != "british" || tag["saved"] != saved || tag["on_file"] != onFile || len(tag["people"].([]any)) != people {
+		if tag["name"] != "european" || tag["saved"] != saved || tag["on_file"] != onFile || len(tag["people"].([]any)) != people {
 			t.Errorf("%s: %v, want saved=%v on_file=%v people=%d", when, tag, saved, onFile, people)
 		}
 		if row := genresRow(l.detail(vid, ptToken)); row["in_sync"] != inSync || row["write_target"] == nil {
@@ -476,21 +500,28 @@ func TestPersonFileTags_OwnerDetail(t *testing.T) {
 	check("before the write", true, false, false, 2)
 	d := l.detail(vid, ptToken)
 	items := genresRow(d)["items"].([]any)
-	if last := items[len(items)-1].(map[string]any); last["value"] != "british" || last["sources"].([]any)[0] != "person" {
-		t.Errorf("the dialog's items = %v, want british marked as a person's", items)
+	if last := items[len(items)-1].(map[string]any); last["value"] != "european" || last["sources"].([]any)[0] != "person" {
+		t.Errorf("the dialog's items = %v, want european marked as a person's", items)
 	}
-	own := d["video"].(map[string]any)["tags"].([]any)[0].(map[string]any)
-	if from, _ := own["from_people"].([]any); len(from) != 1 {
-		t.Errorf("comedy = %v, want it to name the actor who also saves it", own)
+	if own := tagNamed(d, "comedy"); own["source"] != "file" || len(own["from_people"].([]any)) != 1 {
+		t.Errorf("comedy = %v, want the file's, naming the actor who also has it", own)
+	}
+	if tag := tagNamed(d, "british"); tag["source"] != "person" || tag["written"] != false || tag["on_file"] != false || len(tag["from_people"].([]any)) != 2 {
+		t.Errorf("british = %v, want two actors', not written with its switch off", tag)
 	}
 
 	l.write(vid)
 	check("after the write", true, true, true, 2)
-	l.saveFromActors("british", false)
+	l.saveFromActors("european", false)
 	check("after the switch is off", false, true, false, 0)
 	l.write(vid)
 	if got := list(); len(got) != 0 {
 		t.Errorf("after it came off: %v", got)
+	}
+	l.saveFromActors("british", true)
+	l.write(vid)
+	if tag := tagNamed(l.detail(vid, ptToken), "british"); tag["written"] != true || tag["on_file"] != true || len(list()) != 0 {
+		t.Errorf("a saved tag of the video = %v, want written and on the file, and not listed again: %v", tag, list())
 	}
 
 	bare := l.video("/m/bare.mkv")
@@ -501,12 +532,16 @@ func TestPersonFileTags_OwnerDetail(t *testing.T) {
 	}
 }
 
-// P0-6: a visitor gets no trace of an actor's tag through a video.
+// P0-6: a visitor gets no trace of what is written for an actor, nor of whose a tag is. An
+// Always tag's name is theirs to see (F102 P0-10): british is the video's, european is not.
 func TestPersonFileTags_VisitorSeesNothing(t *testing.T) {
 	l := newPersonTagLib(t)
 	vid := l.video("/m/a.mkv", "comedy")
 	l.actor("Actor One", vid, "british", "comedy")
+	l.exec(`INSERT INTO tags (name) VALUES ('european')`)
+	l.exec(`UPDATE tags SET parent_tag_id = (SELECT id FROM tags WHERE name = 'european') WHERE name = 'british'`)
 	l.saveFromActors("comedy", true)
+	l.saveFromActors("european", true)
 	before, _ := json.Marshal(l.detail(vid, "")["resolved"])
 	l.saveFromActors("british", true)
 	for _, step := range []string{"pending", "on the file", "no longer saved"} {
@@ -515,12 +550,16 @@ func TestPersonFileTags_VisitorSeesNothing(t *testing.T) {
 			l.write(vid)
 		case "no longer saved":
 			l.saveFromActors("british", false)
+			l.saveFromActors("european", false)
 		}
 		d := l.detail(vid, "")
 		delete(d["video"].(map[string]any), "people")
 		all, _ := json.Marshal(d)
-		if strings.Contains(string(all), "british") || strings.Contains(string(all), "from_people") {
-			t.Errorf("%s: a visitor's read names the person's tag: %s", step, all)
+		if strings.Contains(string(all), "european") || strings.Contains(string(all), "from_people") || strings.Contains(string(all), "person") {
+			t.Errorf("%s: a visitor's read tells what comes from an actor: %s", step, all)
+		}
+		if tagNamed(d, "british") == nil {
+			t.Errorf("%s: a visitor doesn't get the video's british", step)
 		}
 		if now, _ := json.Marshal(d["resolved"]); string(now) != string(before) {
 			t.Errorf("%s: a visitor's fields changed from %s to %s", step, before, now)

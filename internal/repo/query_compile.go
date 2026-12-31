@@ -24,10 +24,18 @@ func personClause(id int64) (string, []any) {
 	return "EXISTS (SELECT 1 FROM video_people vp WHERE vp.video_id = v.id AND vp.person_id = ?)", []any{id}
 }
 
+// taggedClause is "the video has one of the tags that ids selects", its actors' Always tags
+// included (F102, entity-relationships.md "A video's full tag set is a view"). The subquery
+// stands alone, so it runs once and starts from the tag indexes; a correlated EXISTS over the
+// view would build the whole view for every video. ids is SQL built here, never input.
+func taggedClause(ids string) string {
+	return "v.id IN (SELECT video_id FROM video_all_tags WHERE tag_id IN (" + ids + "))"
+}
+
 // tagClause is descendant-inclusive (F50, ADR-075 D1/P0-6): a video tagged only with a
 // descendant of id still matches.
 func tagClause(id int64) (string, []any) {
-	return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (" + tagSubtreeQuery + "))", []any{id}
+	return taggedClause(tagSubtreeQuery), []any{id}
 }
 
 func studioClause(id int64) (string, []any) {
@@ -36,7 +44,7 @@ func studioClause(id int64) (string, []any) {
 
 // categoryClause expands a category to its member tags (ADR-078 D2).
 func categoryClause(id int64) (string, []any) {
-	return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (SELECT tag_id FROM category_tags WHERE category_id = ?))", []any{id}
+	return taggedClause("SELECT tag_id FROM category_tags WHERE category_id = ?"), []any{id}
 }
 
 // durationClause compares v.duration_sec; op is one of the query package's operators.
@@ -99,7 +107,7 @@ func wordClause(text string) (string, []any) {
 // seededTagClause is tagClause for every Tag the seed query selects. The seed is SQL built
 // here, never input.
 func seededTagClause(seed string) string {
-	return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (" + seededSubtree(seed) + "))"
+	return taggedClause(seededSubtree(seed))
 }
 
 // seededSubtree is tagSubtreeQuery for every Tag the seed query selects.
@@ -175,7 +183,7 @@ func namePatternClause(c *query.Cond) (string, []any) {
 	case query.FieldStudio:
 		return "EXISTS (SELECT 1 FROM video_studios vs WHERE vs.video_id = v.id AND vs.studio_id IN (" + ids + "))", args
 	case query.FieldCategory:
-		return "EXISTS (SELECT 1 FROM video_tags vt WHERE vt.video_id = v.id AND vt.tag_id IN (SELECT tag_id FROM category_tags WHERE category_id IN (" + ids + ")))", args
+		return taggedClause("SELECT tag_id FROM category_tags WHERE category_id IN (" + ids + ")"), args
 	}
 	return "0", nil
 }

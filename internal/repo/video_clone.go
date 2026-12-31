@@ -20,7 +20,7 @@ import (
 // montage). History stays with the source. NoVideos tables key on entity_id for other kinds only.
 var CloneTables = struct{ Copied, Derived, History, NoVideos []string }{
 	Copied: []string{
-		"video_people", "video_tags", "video_studios", "film_videos", "playlist_videos",
+		"video_people", "video_tags", "video_tag_removals", "video_studios", "film_videos", "playlist_videos",
 		"metadata_curation", "field_source_decisions", "entity_enrichment", "facet_not_applicable",
 		"enrichment_dismissals", "video_poster_sources",
 	},
@@ -92,6 +92,8 @@ func (r *Repo) CloneVideoAsEdition(ctx context.Context, srcID int64, targetPath,
 		{"tags", `INSERT INTO video_tags (video_id, tag_id, source)
 			SELECT ?1, tag_id, source FROM video_tags WHERE video_id = ?2 AND true
 			ON CONFLICT (video_id, tag_id) DO UPDATE SET source = excluded.source`},
+		{"tag removals", `INSERT OR IGNORE INTO video_tag_removals (video_id, tag_id)
+			SELECT ?1, tag_id FROM video_tag_removals WHERE video_id = ?2`},
 		{"studios", `INSERT OR IGNORE INTO video_studios (video_id, studio_id)
 			SELECT ?1, studio_id FROM video_studios WHERE video_id = ?2`},
 		{"films", `INSERT OR IGNORE INTO film_videos (film_id, video_id, scene_number, is_full_film, created_at)

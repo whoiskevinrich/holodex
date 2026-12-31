@@ -56,6 +56,7 @@ func main() {
 	dataPath := flag.String("data", defaultDataPath, "isolated data directory for the fixture")
 	count := flag.Int("count", defaultCount, "how many of every kind the breadth pool carries")
 	big := flag.Bool("big", false, fmt.Sprintf("shorthand for -count %d (pagination, scroll perf)", bigCount))
+	always := flag.Int("always", 0, fmt.Sprintf("give each bulk person %d tags, this many of them Always (0: no tags on people)", bulkPersonTags))
 	seed := flag.Uint64("seed", 1, "RNG seed — the same seed reproduces the same fixture")
 	mappings := flag.String("mappings", defaultMappingsPath(),
 		"metadata-mappings.yaml the fixture builds its file layer against")
@@ -67,7 +68,7 @@ func main() {
 		*count = bigCount
 	}
 
-	if err := run(*dataPath, *count, *seed, *mappings, personasPath); err != nil {
+	if err := run(*dataPath, *count, *always, *seed, *mappings, personasPath); err != nil {
 		log.Fatalf("stressseed: %v", err)
 	}
 }
@@ -106,9 +107,12 @@ func defaultMappingsPath() string {
 	return stressMappingsPath
 }
 
-func run(dataPath string, count int, seed uint64, mappingsPath, personasFile string) error {
+func run(dataPath string, count, always int, seed uint64, mappingsPath, personasFile string) error {
 	if count < 0 {
 		return fmt.Errorf("-count %d: must not be negative", count)
+	}
+	if always < 0 || always > bulkPersonTags || (always > 0 && count < bulkPersonTags) {
+		return fmt.Errorf("-always %d with -count %d: must be 0 to %d, and needs that many bulk tags", always, count, bulkPersonTags)
 	}
 	// Before anything is opened or cleared. seedBreadthVideos refuses an oversized
 	// -count too, but by then reset() has emptied the previous fixture and the
@@ -200,6 +204,11 @@ func run(dataPath string, count int, seed uint64, mappingsPath, personasFile str
 	entries, pool, err := generate(ctx, database, repo.New(database), ff, targets, count)
 	if err != nil {
 		return err
+	}
+	if always > 0 {
+		if err := seedActorTags(ctx, database, count, always); err != nil {
+			return err
+		}
 	}
 	manifestPath, err := writeManifest(cfg.DataPath, buildManifest(entries, seed, count, pool))
 	if err != nil {

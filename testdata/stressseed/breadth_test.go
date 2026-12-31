@@ -304,3 +304,39 @@ func TestZeroCountSeedsNoPool(t *testing.T) {
 		}
 	}
 }
+
+// TestActorTags covers -always: eight tags on each bulk person, the first N of them Always and
+// on the person's video, and none on the ladder's people.
+func TestActorTags(t *testing.T) {
+	const count, always = 16, 3
+	_, _, database := seedCountInto(t, t.TempDir(), count)
+	if err := seedActorTags(context.Background(), database, count, always); err != nil {
+		t.Fatal(err)
+	}
+	for what, c := range map[string]struct {
+		query string
+		want  int
+	}{
+		"tags on bulk people":  {`SELECT COUNT(*) FROM person_tags pt JOIN people p ON p.id = pt.person_id WHERE p.name LIKE 'stress bulk %'`, count * bulkPersonTags},
+		"tags on people":       {`SELECT COUNT(*) FROM person_tags`, count * bulkPersonTags},
+		"Always tags":          {`SELECT COUNT(*) FROM person_tags WHERE always = 1`, count * always},
+		"people without three": {`SELECT COUNT(*) FROM (SELECT person_id FROM person_tags GROUP BY person_id HAVING SUM(always) <> 3)`, 0},
+	} {
+		var n int
+		if err := database.QueryRow(c.query).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != c.want {
+			t.Errorf("%s = %d, want %d", what, n, c.want)
+		}
+	}
+	var onVideos int
+	if err := database.QueryRow(`SELECT COUNT(DISTINCT v.id) FROM videos v JOIN video_all_tags a ON a.video_id = v.id
+		LEFT JOIN video_tags o ON o.video_id = a.video_id AND o.tag_id = a.tag_id
+		WHERE v.title LIKE 'stress bulk %' AND o.tag_id IS NULL`).Scan(&onVideos); err != nil {
+		t.Fatal(err)
+	}
+	if onVideos != count {
+		t.Errorf("%d bulk videos have an actor's tag, want all %d", onVideos, count)
+	}
+}

@@ -37,13 +37,24 @@ func redactResolvedForVisitor(fields []resolver.ResolvedField, isOwner bool) {
 	}
 }
 
-// redactTagsForVisitor drops where each of a video's tags came from and whether the file
-// has it (SEC-21): a visitor's chip is the tag's name.
+// redactTagsForVisitor drops where each of a video's tags came from, whose it is and whether
+// the file has it (SEC-21): a visitor's chip is the tag's name. Every response that carries
+// videos runs it, the lists through redactFileMetadataForVisitors.
 func redactTagsForVisitor(tags []model.Tag, isOwner bool) {
 	if isOwner {
 		return
 	}
 	for i := range tags {
-		tags[i].Source, tags[i].Written, tags[i].OnFile = "", nil, nil
+		tags[i].Source, tags[i].Written, tags[i].OnFile, tags[i].FromPeople = "", nil, nil, nil
+	}
+}
+
+// redactPersonTagsForVisitor drops each of a person's tags' setting (F102 P0-10).
+func redactPersonTagsForVisitor(tags []model.Tag, isOwner bool) {
+	if isOwner {
+		return
+	}
+	for i := range tags {
+		tags[i].Always, tags[i].SavedFromPeople = nil, nil
 	}
 }

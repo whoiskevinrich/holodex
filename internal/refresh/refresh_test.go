@@ -34,6 +34,7 @@ type fakeStore struct {
 	targetErr error
 	old       *model.Video
 	oldExtra  []model.ExtraMetadata
+	fromActor []string
 	upserts   int
 	gotVideo  *model.Video
 	recorded  []model.JobRun
@@ -51,6 +52,10 @@ func (f *fakeStore) GetVideo(_ context.Context, _ int64) (*model.Video, []model.
 		return nil, nil, repo.ErrNotFound
 	}
 	return f.old, f.oldExtra, nil
+}
+
+func (f *fakeStore) PersonFileTags(_ context.Context, _ int64) ([]string, error) {
+	return f.fromActor, nil
 }
 
 func (f *fakeStore) UpsertVideo(_ context.Context, v *model.Video, _ []model.ExtraMetadata) (int64, error) {
@@ -136,6 +141,44 @@ func TestRefreshUnchangedFileReportsNoChange(t *testing.T) {
 	}
 	if rep.Changed {
 		t.Fatalf("unchanged file should report no change: %+v", rep)
+	}
+}
+
+// An actor's tag is never a change to the file (F102): not one the video has only from them,
+// nor a name Holodex wrote on the file for them. The video's own tags still are.
+func TestRefreshIgnoresActorTags(t *testing.T) {
+	own := func(names ...string) (out []model.Tag) {
+		for _, n := range names {
+			out = append(out, model.Tag{Name: n, Source: "file"})
+		}
+		return out
+	}
+	british := model.Tag{Name: "british", Source: model.TagSourcePerson}
+	for name, tc := range map[string]struct {
+		stored, read []model.Tag
+		written      []string
+		changed      bool
+	}{
+		"an actor's tag, not on the file":       {append(own("heist"), british), own("heist"), nil, false},
+		"an actor's tag, written to the file":   {append(own("heist"), british), own("heist", "British"), []string{"british"}, false},
+		"written for an actor who has left":     {own("heist"), own("heist", "british"), []string{"british"}, false},
+		"an actor's tag that another app wrote": {append(own("heist"), british), own("heist", "british"), nil, true},
+		"written for an actor and the video's":  {own("british"), own("british"), []string{"british"}, false},
+		"the video's own, gone from the file":   {append(own("heist"), british), own("british"), []string{"british"}, true},
+		"a new tag beside an actor's":           {append(own("heist"), british), own("heist", "noir"), nil, true},
+		"the video's own, both sides":           {own("heist"), own("heist"), nil, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ext := &fakeExt{v: &model.Video{FilePath: "/m/a.mp4", Title: "T", Tags: tc.read}}
+			store := &fakeStore{path: "/m/a.mp4", old: &model.Video{FilePath: "/m/a.mp4", Title: "T", Tags: tc.stored}, fromActor: tc.written}
+			rep, err := refresh.NewService(ext, store, nil, nil).Refresh(context.Background(), 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rep.Changed != tc.changed {
+				t.Errorf("changed = %v, want %v", rep.Changed, tc.changed)
+			}
+		})
 	}
 }
 

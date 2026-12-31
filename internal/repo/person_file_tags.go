@@ -14,12 +14,12 @@ import (
 )
 
 // Saving an actor's tags to a video's file (F98, HOLODEX-690; writeback.md "Tags written
-// because of an actor"). A genres write can carry a tag the video doesn't have itself.
+// because of an actor"). A genres write can carry an actor's Always tag that isn't the video's own.
 // videos.person_file_tags holds the names Holodex put on the file only for that reason, so
 // reading the file back never makes one the video's own.
 
-// SavedPersonTag is a tag that at least one of a video's actors has, itself or through one of
-// its child tags, and whose actor switch is on, with those actors in name order.
+// SavedPersonTag is a tag that at least one of a video's actors has as Always, itself or
+// through one of its child tags, and whose actor switch is on, with those actors in name order.
 type SavedPersonTag struct {
 	ID     int64
 	Name   string
@@ -28,13 +28,15 @@ type SavedPersonTag struct {
 
 // SavedPersonTags returns the tags a video's actors save to its file, in name order. Like the
 // video's own (videoTagAncestorsQuery) they include every parent, and each name follows its own
-// switch, not that of the tag that led to it.
+// switch, not that of the tag that led to it. A tag taken off the video leads to none (F102 P0-7).
 func (r *Repo) SavedPersonTags(ctx context.Context, videoID int64) ([]SavedPersonTag, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		WITH RECURSIVE held(person_id, tag_id) AS (
 			SELECT vp.person_id, pt.tag_id FROM video_people vp
 			  JOIN person_tags pt ON pt.person_id = vp.person_id
-			 WHERE vp.video_id = ? AND vp.role = 'actor'
+			 WHERE vp.video_id = ? AND vp.role = 'actor' AND pt.always = 1
+			   AND NOT EXISTS (SELECT 1 FROM video_tag_removals x
+			                    WHERE x.video_id = vp.video_id AND x.tag_id = pt.tag_id)
 			UNION
 			SELECT h.person_id, t.parent_tag_id FROM held h
 			  JOIN tags t ON t.id = h.tag_id
@@ -190,7 +192,8 @@ func PersonFileTagKeys(recorded []string) map[string]bool {
 // (video_id, reason) over n selected tags; a video can appear under more than one reason.
 //
 //	0 the video has the tag
-//	1 an actor on it has the tag or one of its child tags, and the tag's actor switch is on
+//	1 an actor on it has the tag or one of its child tags as Always, that one wasn't taken off
+//	  the video, and the tag's actor switch is on
 //	2 its file still has the tag because of an actor
 func tagSyncScopes(n int) string {
 	in := numberedPlaceholders(1, n)
@@ -201,7 +204,10 @@ func tagSyncScopes(n int) string {
 			UNION
 			SELECT vp.video_id, 1 FROM video_people vp
 			  JOIN person_tags pt ON pt.person_id = vp.person_id
-			 WHERE vp.role = 'actor' AND pt.tag_id IN (
+			 WHERE vp.role = 'actor' AND pt.always = 1
+			   AND NOT EXISTS (SELECT 1 FROM video_tag_removals x
+			                    WHERE x.video_id = vp.video_id AND x.tag_id = pt.tag_id)
+			   AND pt.tag_id IN (
 			       WITH RECURSIVE sub(id) AS (
 			           SELECT id FROM tags WHERE writeback_from_people = 1 AND id IN (` + in + `)
 			           UNION

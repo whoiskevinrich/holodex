@@ -240,6 +240,10 @@ type PersonImageSlot struct {
 	Locked  bool  `json:"locked"`
 }
 
+// TagSourcePerson is Tag.Source on a tag that a video has only from its actors, as one of
+// their Always tags (F102). Every other source is a video_tags row's.
+const TagSourcePerson = "person"
+
 type Tag struct {
 	ID         int64  `json:"id"`
 	Name       string `json:"name"`
@@ -272,11 +276,16 @@ type Tag struct {
 	// on the /tags list.
 	Categories []EntityRef `json:"categories,omitempty"`
 	// Source is this tag's provenance on the one video it was read alongside —
-	// "file" / "manual" / "provider:<name>" (F50, ADR-075 D3). Populated only on
-	// Video.Tags (attachAssociations); empty on the /tags list and tag-detail reads,
+	// "file" / "manual" / "provider:<name>" (F50, ADR-075 D3), or TagSourcePerson.
+	// Owner only. Populated only on Video.Tags (attachAssociations); empty on the /tags list and tag-detail reads,
 	// which have no single video context for a per-link column to describe. On a person's
 	// tag it is only ever "manual": the owner added a tag that MappedFrom also gives.
 	Source string `json:"source,omitempty"`
+	// Always and SavedFromPeople are a person's tag's setting (F102): whether it is on every
+	// video that credits them as an actor, and whether the tag's actor switch then saves it to
+	// those files. Owner only, on a person's tags.
+	Always          *bool `json:"always,omitempty"`
+	SavedFromPeople *bool `json:"saved_from_people,omitempty"`
 	// MappedFrom is the values whose mappings give this tag to the one person it was read
 	// alongside (F100). Owner only, on GET /people/{id}.
 	MappedFrom []TagMappedFrom `json:"mapped_from,omitempty"`
@@ -301,8 +310,8 @@ type Tag struct {
 	// media detail's video.tags; OnFile stays nil while the file's tags are unknown.
 	Written *bool `json:"written,omitempty"`
 	OnFile  *bool `json:"on_file,omitempty"`
-	// FromPeople is the actors who also save this tag to the video's file (F98). Owner only;
-	// set only on the media detail's video.tags.
+	// FromPeople is the video's actors who have this tag as Always (F102). Owner only; set
+	// only on the media detail's video.tags.
 	FromPeople []EntityRef `json:"from_people,omitempty"`
 	// MissingCount and TrashedCount are this tag's videos that VideoCount leaves out:
 	// missing from disk (inactive, not in Trash) and in Trash (HOLODEX-657). Owner only;
