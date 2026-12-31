@@ -89,4 +89,4 @@ The coordinator keeps the worklog, Jira, `/implement`, `/handoff`, and pushing a
 
 ### 2026-12-30 · session
 - skills: implement, handoff
-- handoff: The design is signed off at e08c3515 and nothing is built. Start slice 2, the backend.
+- handoff: Crossed into build: design signed off at e08c3515, draft PR #684 open. Start slice 2, the backend.
