@@ -95,7 +95,7 @@ Use a compact form of `ProvenanceBadge` — a `·tmdb` / `·tmdb+file` / `·manu
 | Chip | Hover/focus | Edit + remove icons go `text-muted` → `text-accent`. Chip border may go `border-accent`. |
 | ✎ Edit | Click/Enter | Chip swaps to an inline text input pre-filled with the value; Enter commits (= suppress original + add edited, per spec), Esc cancels. Optimistic update; persists via curation API. |
 | ✕ Remove | Click/Enter | **Suppress (tombstone).** Chip animates out; value is hidden everywhere and won't be written, and **stays gone across re-scan/re-enrich**. Reversible via the field's "Show removed (N)" toggle (below). No modal — removal is reversible and low-stakes; the persistence is the safety, not a confirm. |
-| Don't-write toggle | Click | Marks the value `nowrite`: chip stays visible but gets a **struck-through / dimmed "won't write"** treatment (`opacity-60` + a small slashed-pencil indicator) and is excluded from the next file write. Toggling again restores. Distinct from remove (still shown vs. hidden). |
+| Don't-write toggle | Click | Marks the value `nowrite`: chip stays visible but gets a **struck-through / dimmed "won't write"** treatment (`opacity-60` + a small slashed-pencil indicator) and is excluded from the next file write. Toggling again restores. Distinct from remove (still shown vs. hidden). Owner only: a visitor, or the owner with Owner view off, sees a plain chip. |
 | Chip | `manual` | Carries a `·manual` provenance; visually identical otherwise. |
 | Chip | `written` (after a successful write) | A subtle ✓ in `text-accent` may appear; not load-bearing (the file now carries it). |
 

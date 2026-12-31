@@ -177,10 +177,6 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Billed-but-absent cast (F59/ADR-089 D2) — computed from the enrichment shadow
-	// fetched above against the scene union, storing nothing. See film_cast.go.
-	billedAbsent, billedTotal := h.filmBilledCast(r.Context(), enrichRows, cast)
-
 	// HOLODEX-393 (F63 P0-6): the provider-link badge projection, the same
 	// best-effort path person and studio take — a lookup failure logs and serves
 	// the page with no badges rather than failing it.
@@ -189,6 +185,7 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("external links for film detail", "id", id, "err", linksErr)
 	}
 
+	redactResolvedForVisitor(resolved, authorized)
 	body := map[string]any{
 		"film":           f,
 		"resolved":       resolved,
@@ -198,9 +195,13 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		"tags":           tags,
 		"studios":        studios,
 		"credited_roles": credited,
-		"billed_absent":  billedAbsent,
-		"billed_total":   billedTotal,
 		"external_links": links,
+	}
+	if authorized {
+		// Billed-but-absent cast (F59/ADR-089 D2) — computed from the enrichment shadow
+		// fetched above against the scene union, storing nothing. See film_cast.go.
+		// Scene coverage is drawn for the owner only (SEC-21).
+		body["billed_absent"], body["billed_total"] = h.filmBilledCast(r.Context(), enrichRows, cast)
 	}
 	if skipped := h.skippedAliases(r, model.EnrichEntityFilm, id, authorized); len(skipped) > 0 {
 		body["skipped_aliases"] = skipped

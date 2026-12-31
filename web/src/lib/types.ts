@@ -450,7 +450,7 @@ export interface ResolvedValue {
 	value: string;
 	sources: string[]; // contributing namespaces, e.g. ["tmdb","file"], ["manual"]
 	manual?: boolean; // owner-added value
-	no_write?: boolean; // shown but excluded from the file write
+	no_write?: boolean; // shown but excluded from the file write; owner reads only (SEC-21)
 	// The genres (tag set) row only (HOLODEX-401, ADR-111 D3): is this value in the file's
 	// recorded tags? Absent while those are unknown.
 	on_file?: boolean;
@@ -749,8 +749,11 @@ export interface CurationRequest {
 
 export interface MediaDetailResponse {
 	video: Video;
-	metadata: ExtraMetadata[] | null;
-	fields: MappedField[] | null;
+	// metadata and enriched are owner reads only (SEC-21). A visitor gets fields only when
+	// resolved is empty, and a resolved field without the owner's keys (decision, candidates,
+	// in_sync and the like).
+	metadata?: ExtraMetadata[] | null;
+	fields?: MappedField[] | null;
 	resolved?: ResolvedField[] | null; // unified merged view (F27); supersedes fields when present
 	enriched?: EnrichedField[] | null;
 	// Studio entities linked to this video (F38, ADR-053): the resolved studio value
@@ -1491,6 +1494,7 @@ export interface FilmDetailResponse {
 	// billed_absent is `cast`'s complement against the provider's billed list, and
 	// billed_total the number of distinct names billed (F59/ADR-089 D2). Both are
 	// empty/0 with no provider cast, so an unenriched film renders as it always did.
+	// Owner reads only (SEC-21).
 	billed_absent?: FilmBilledCredit[] | null;
 	billed_total?: number;
 	// external_links is the provider-link badge projection (HOLODEX-393, F63 P0-6) —

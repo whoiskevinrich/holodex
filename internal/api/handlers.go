@@ -1126,19 +1126,27 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 		playlists = []model.Playlist{}
 	}
 
+	// SEC-21, after everything above that reads the fields. The page falls back to the
+	// mapped file values only when nothing resolved, so a visitor gets them only then.
+	redactResolvedForVisitor(resolved, authorized)
+	redactTagsForVisitor(v.Tags, authorized)
 	resp := map[string]any{
 		"video":            v,
 		"playlists":        playlists,
-		"metadata":         extra,
-		"fields":           fields,
 		"resolved":         resolved,
-		"enriched":         enriched,
 		"studios":          studios,
 		"films":            films,
 		"enrich_queries":   enrichQueries,
 		"completeness":     completeness,
 		"writeback_status": wbStatus,
 		"external_links":   links,
+	}
+	if authorized || len(resolved) == 0 {
+		resp["fields"] = fields
+	}
+	if authorized {
+		resp["metadata"] = extra
+		resp["enriched"] = enriched
 	}
 	if authorized && len(personTags) > 0 {
 		resp["person_file_tags"] = personTags
@@ -1622,6 +1630,7 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "get similar people", err)
 		return
 	}
+	redactResolvedForVisitor(resolved, authorized)
 	body := map[string]any{
 		"person":         p,
 		"similar_people": similar,

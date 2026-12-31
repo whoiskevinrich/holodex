@@ -8535,3 +8535,29 @@ Spec [clickable-attribute-values.md](specs/clickable-attribute-values.md); rules
 as a visitor, against the list it opens. Run 2026-12-30: 16 values, 2,064 people, no difference. `[human]` items 10 and 11.
 
 A reload can't be tested in a component test beyond the page's own store: SvelteKit's part was checked in the browser.
+
+## 70. A visitor's detail read carries only what the page draws (HOLODEX-715)
+
+Rule SEC-21 in [security-perimeter.md](architecture/security-perimeter.md). Risks, highest first:
+
+1. A visitor's response holds a value the page doesn't show, on any of the four detail pages.
+2. A key added later goes to visitors without anyone deciding that it should.
+3. A visitor's page loses something it draws.
+4. The owner's response changes.
+
+### 70.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| D1 | `internal/api` `TestVisitorDetail_OnlyWhatThePageDraws`: person, studio, film and video, each read as owner and as visitor after the owner replaced a value; on the video also the file's own value, a tag taken off, a value kept out of the file, and the raw source blocks, and on the film the billed cast | risks 1, 4 |
+| D2 | `internal/api` `TestVisitorDetail_KeepsWhatThePageDraws`: both readers get the same rows, values, sources and flags | risk 3 |
+| D3 | `internal/api` `TestRedactResolvedForVisitor_KeepsOnlyListedKeys`: with every key set, a visitor keeps exactly the listed ones and the owner keeps all; a new key fails the test until it is classified | risks 2, 4 |
+| D4 | `internal/api` `TestVisitorDetail_FileValuesOnlyAsTheFallback`: `fields` only when nothing resolved | risks 1, 3 |
+| D5 | `internal/api` `TestVisitorLists_CarryNoResolvedWorkingData`: the lists and search | risk 1 |
+| D6 | `web` `CurationFieldRow.svelte.test.ts`: a value kept out of the file is marked for the owner only | risk 1 |
+
+### 70.2 QA
+
+`[agent]` the stress fixture served by `main` and by the change, side by side: a visitor's pages draw the same, and the
+owner's responses are identical. Run 2026-12-30: 240 owner reads, no difference; 24 visitor pages, no difference in
+what they draw. That run came before the owner's choice to stop marking values kept out of the file; D1 and D6 cover it.

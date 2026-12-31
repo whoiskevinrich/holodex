@@ -190,10 +190,10 @@
 	</a>
 {:else}
 	<span
-		class="curation-chip inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs {item.no_write
+		class="curation-chip inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs {isOwner && item.no_write
 			? 'border-rule text-muted line-through opacity-70'
 			: 'border-rule bg-surface-2 text-ink'}"
-		aria-label={`${item.value}, from ${provenance}${item.no_write ? ', not written to file' : ''}`}
+		aria-label={`${item.value}, from ${provenance}${isOwner && item.no_write ? ', not written to file' : ''}`}
 	>
 		{#if person}
 			<a href={`/people/${person.id}`} class="hover:text-accent focus-visible:text-accent">{item.value}</a>

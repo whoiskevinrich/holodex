@@ -233,6 +233,8 @@ Reads of mixed public/private content are not router-gated; the handler computes
 
 - **Field redaction:** file-metadata fields are stripped for visitors by `redactFileMetadataForVisitors`
   before a video list or detail is serialized. Never wrap whole content in an owner check.
+- **Detail pages:** a visitor's read of a person, studio, film or video carries only what that page draws
+  ([SEC-21](#detail-pages-a-visitor-is-sent-only-what-the-page-draws)).
 - **Private rows (playlists):** `playlists.visibility ∈ {private, public}`, default `private`, validated
   at the API, not by a `CHECK`. `ListPlaylists` / `GetPlaylist` take a `publicOnly` flag set from
   `!isOwner`. A visitor's request for a private id returns a `404` identical to an unknown id; a `403`
@@ -476,3 +478,30 @@ every page would. The spec cites these rules by number.
 the owner had just removed, for as long as the drain kept failing.
 
 Decided in: pending squash (HOLODEX-710).
+
+## Detail pages: a visitor is sent only what the page draws
+
+The owner's controls on a person, studio, film or video page need more than the page shows: every source's value
+for a field, the owner's choice, and how each value compares with the file. The four detail reads are public, so
+hiding those in the page alone is not enough.
+
+- **SEC-21 — One filter removes the owner's working data from a visitor's detail read.** `redactResolvedForVisitor`
+  is the last step on `resolved[]` in `getPerson`, `getStudio`, `getFilm` and `getMedia`.
+  - It removes the offered values, the decision, the sync and write markers, the promotion flag, removed values, and
+    the names that are only on the file.
+  - It copies the keys a visitor's page draws instead of blanking the others, so a key added to
+    `resolver.ResolvedField` later is withheld until it is listed.
+  - It runs last because completeness and the tag comparison read some of what it removes.
+  - It keeps every row, even one with no value, and each value's sources: the visitor's page uses them.
+  - On a video it also covers the raw file tags and raw provider values, which only the owner's source panel shows, and
+    each tag's source and file status. The mapped file values (`fields`) are sent only when `resolved[]` is empty,
+    because the page falls back to them then.
+  - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.
+  - The keys are absent, not empty, as in SEC-15. The owner's read is untouched.
+
+**Rejected:** leaving the values out inside the resolver. It would need to know who is asking, and completeness and the
+stored indexes read the same result.
+**Rejected:** a separate visitor response type. Four reads and the page's shared rows would each need a second shape for
+the same values.
+
+Decided in: pending squash (HOLODEX-715).

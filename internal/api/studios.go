@@ -219,6 +219,7 @@ func (h *Handlers) getStudio(w http.ResponseWriter, r *http.Request) {
 	if linksErr != nil {
 		h.log.Warn("external links for studio detail", "id", id, "err", linksErr)
 	}
+	redactResolvedForVisitor(resolved, authorized)
 	body := map[string]any{
 		"studio":         s,
 		"resolved":       resolved,
