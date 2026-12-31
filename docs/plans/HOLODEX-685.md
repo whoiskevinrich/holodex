@@ -3,6 +3,10 @@ key: HOLODEX-685
 status: in-progress
 profile: full
 depends-on: []
+approved:
+  design:
+    on: 2026-12-30
+    at: e08c3515
 release_note: You can now choose whether a person's tag always applies to their videos or is only suggested for them, and remove it from a single video.
 ---
 
@@ -24,23 +28,10 @@ changes no file and no pending write.
 - The person page shows two labelled groups, "Always on their videos" and "Suggested for their videos". A menu on
   the chip moves a tag between them. Rejected: one row with dashed chips, because the dash has to be learned.
 
-## Shown in the mockup, to confirm at the design sign-off
-
-- Video page: an Always tag sits with the video's own chips, with a person mark. Its × takes it off this video only.
-- "Suggested from <actor>": + adds the tag to the video, × dismisses it for this video.
-- "Not on this video": each Always tag taken off, the actor it comes from, and **Put back**.
-
-## Proposed defaults, for the spec to confirm
-
-- Actors only, as F98.
-- If one actor has the tag as Always and another as Suggested, Always wins.
-- A removal belongs to the video and the tag. It survives rescans, refreshes and a new actor with the same tag.
-- Adding a suggested tag makes it the video's own, so it stays if the person later loses the tag.
-- A suggestion isn't shown when the video already has the tag.
-- Visitors see Always tags, because search finds them. They never see suggestions or removals.
-- Only Always tags are saved to files, and only when the tag's actor switch is on. A removed one comes off the file
-  on the next writeback.
-- Completeness still scores only the video's own tags.
+**Design package:** [always-suggested-tags.md](../specs/always-suggested-tags.md) (F102) ·
+[always-suggested-tags-handoff.md](../design/always-suggested-tags-handoff.md) ·
+[entity-relationships.md](../architecture/entity-relationships.md#a-videos-full-tag-set-is-a-view-over-its-own-tags-and-its-actors-always-tags) ·
+[writeback.md](../architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file)
 
 ## Known risks
 
@@ -79,9 +70,9 @@ The coordinator keeps the worklog, Jira, `/implement`, `/handoff`, and pushing a
 
 ## Gates — definition of done
 
-- [ ] spec `write-spec` → `docs/specs/**`
-- [ ] architecture `architecture` → `docs/architecture/**`
-- [ ] design `design-handoff` → `docs/design/**`
+- [x] spec `write-spec` → `docs/specs/**`
+- [x] architecture `architecture` → `docs/architecture/**`
+- [x] design `design-handoff` → `docs/design/**`
 - [ ] backend → `{cmd,internal,providers}/**`
 - [ ] frontend → `web/src/**`
 - [ ] testing `testing-strategy`
@@ -89,6 +80,13 @@ The coordinator keeps the worklog, Jira, `/implement`, `/handoff`, and pushing a
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Slice 1: design package
+1. [ ] [backend] Slice 2: migration, reads, file saving and API — `internal/`, `cmd/`
+2. [ ] [testing] Speed on the stress library against spec P0-12, recorded in `docs/testing-strategy.md`
+3. [ ] [frontend] Slice 3: person, video and tag pages — `web/src/`  ⛔ blocked on #1
+4. [ ] [security] Review what a visitor is sent (spec P0-10)  ⛔ blocked on #1
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
+
+### 2026-12-30 · session
+- skills: implement, handoff
+- handoff: The design is signed off at e08c3515 and nothing is built. Start slice 2, the backend.
