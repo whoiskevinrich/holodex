@@ -7,7 +7,7 @@
 	import { suggestTitleCase } from '#lib/titleCase.ts';
 	import { api, ApiError, collisionMessage } from '#lib/api.ts';
 	import { activity } from '#lib/activity.svelte.ts';
-	import type { Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, PersonFileTag, ResolvedField, Studio, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
+	import type { ActorTag, Completeness, DecisionSource, EnrichedField, EnrichSource, ExternalLink, ExtraMetadata, FilmAttachment, MappedField, MediaDetailResponse, Person, RefreshReport, RelatedResponse, PersonFileTag, ResolvedField, Studio, Video, VideoCollisionRef, VideoWritebackStatus } from '#lib/types.ts';
 	import {
 		formatBitrate,
 		formatBytes,
@@ -67,6 +67,8 @@
 	import { partBadgeLabel } from '#lib/components/video/partBadge.ts';
 	import ActorTagList from '#lib/components/entity/ActorTagList.svelte';
 	import TagEditor from '#lib/components/entity/TagEditor.svelte';
+	import TagsTakenOff from '#lib/components/entity/TagsTakenOff.svelte';
+	import TagSuggestions from '#lib/components/entity/TagSuggestions.svelte';
 	import { sortTagsByStatus } from '#lib/tagInput.ts';
 	import FilmAttachDialog from '#lib/components/film/FilmAttachDialog.svelte';
 	import EditSceneNumberDialog from '#lib/components/film/EditSceneNumberDialog.svelte';
@@ -107,6 +109,12 @@
 	let fields = $state<MappedField[]>([]);
 	let resolved = $state<ResolvedField[]>([]);
 	let personFileTags = $state<PersonFileTag[]>([]);
+	let tagSuggestions = $state<ActorTag[]>([]);
+	let tagsOff = $state<ActorTag[]>([]);
+	// The suggestions and the tags taken off change this video's tags through the editor, which
+	// holds the one busy state and error line for them all (F102).
+	let tagEditor = $state<ReturnType<typeof TagEditor>>();
+	let tagsBusy = $state(false);
 	let enriched = $state<EnrichedField[]>([]);
 	// Studio entities linked to this video (F38): the resolved studio value links to its
 	// /studios/{id} page; the link always matches the displayed value (RD1).
@@ -727,6 +735,8 @@
 		fields = res.fields ?? [];
 		resolved = res.resolved ?? [];
 		personFileTags = res.person_file_tags ?? [];
+		tagSuggestions = res.tag_suggestions ?? [];
+		tagsOff = res.tags_off ?? [];
 		enriched = res.enriched ?? [];
 		studios = res.studios ?? [];
 		films = res.films ?? [];
@@ -1566,6 +1576,13 @@
 		requestAnimationFrame(() => row?.querySelector<HTMLInputElement>('input')?.focus());
 	}
 
+	async function changeTags(change: () => Promise<unknown>) {
+		await tagEditor?.run(async () => {
+			await change();
+			await reloadDetail();
+		});
+	}
+
 	// reloadDetail re-fetches the detail so resolved[] reflects new enrichment or
 	// curation (the resolver re-runs server-side on each GET). Non-fatal on error.
 	async function reloadDetail() {
@@ -2031,15 +2048,34 @@
 						<h2 class="text-xs uppercase tracking-wide text-muted">Tags</h2>
 						{#key id}
 							<TagEditor
+								bind:this={tagEditor}
+								bind:busy={tagsBusy}
 								entityId={id}
 								tags={tagChips}
 								{isOwner}
 								attach={api.addVideoTag}
 								detach={api.removeVideoTag}
 								onchanged={reloadDetail}
+								removedText={(name) => `${name} is off this video`}
 							/>
-							{#if isOwner}
-								<ActorTagList tags={personFileTags} />
+							{#if isOwner && (tagSuggestions.length || tagsOff.length || personFileTags.length)}
+								<div class="mt-3 space-y-2.5 border-t border-rule pt-2">
+									<TagSuggestions
+										tags={tagSuggestions}
+										people={video.people ?? []}
+										busy={tagsBusy}
+										onadd={(t) => changeTags(() => api.addVideoTag(id, t.name))}
+										ondismiss={(t) => changeTags(() => api.removeVideoTag(id, t.id))}
+										onlast={() => tagEditor?.focusAdd()}
+									/>
+									<TagsTakenOff
+										tags={tagsOff}
+										busy={tagsBusy}
+										onputback={(t) => changeTags(() => api.restoreVideoTag(id, t.id))}
+										onlast={() => tagEditor?.focusAdd()}
+									/>
+									<ActorTagList tags={personFileTags} />
+								</div>
 							{/if}
 						{/key}
 					</section>

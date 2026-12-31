@@ -33,6 +33,7 @@
 		wrapClass = 'relative inline-block',
 		trigger = 'a',
 		describe = true,
+		keyboardOnly = false,
 		children,
 		card: cardSnippet
 	}: {
@@ -46,6 +47,8 @@
 		trigger?: string;
 		/** False when the trigger's own text already says what the card does (TagLinkChip). */
 		describe?: boolean;
+		/** True when a mouse click can move the focus here: only keyboard focus opens the card then. */
+		keyboardOnly?: boolean;
 		/** The consumer's own `<a>` — the trigger. */
 		children: Snippet;
 		/** The entity's card, given the payload (null while loading) and the card's DOM id. */
@@ -172,7 +175,8 @@
 		closeTimer = undefined;
 		// The link itself takes focus → open at once, no intent delay (R2). Focus
 		// arriving inside the card (Tab into its links) just keeps it open.
-		if (e.target === linkEl()) void openNow();
+		const link = linkEl();
+		if (link && e.target === link && (!keyboardOnly || link.matches(':focus-visible'))) void openNow();
 	}
 
 	function onFocusOut(e: FocusEvent) {

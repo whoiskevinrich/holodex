@@ -396,14 +396,14 @@
 	</span>
 {/snippet}
 
-{#snippet writebackSwitch(which: 'enabled' | 'from_people', when: string, on: boolean)}
+{#snippet writebackSwitch(which: 'enabled' | 'from_people', when: (name: string) => string, on: boolean)}
 	<div class="flex items-center justify-between gap-3 pl-3 text-sm text-ink">
-		<span class="min-w-0 wrap-anywhere">{when} “{tag?.name}”</span>
+		<span class="min-w-0 wrap-anywhere">{when(`“${tag?.name}”`)}</span>
 		<span class="shrink-0">
 			<Switch
 				checked={on}
 				label={on ? 'On' : 'Off'}
-				ariaLabel={`Save ${tag?.name} to a video's file ${when} ${tag?.name}`}
+				ariaLabel={`Save ${tag?.name} to a video's file ${when(tag?.name ?? '')}`}
 				disabled={toggleBusy}
 				onclick={() => setWriteback(which, !on)}
 			/>
@@ -687,10 +687,10 @@
 							<dt class="text-ink">File writeback</dt>
 							<dd class="space-y-1.5 text-xs text-muted">
 								<p class="wrap-anywhere">Save “{tag.name}” to a video's file:</p>
-								{@render writebackSwitch('enabled', 'when the video is tagged', tag.writeback_enabled ?? true)}
+								{@render writebackSwitch('enabled', (n) => `when the video is tagged ${n}`, tag.writeback_enabled ?? true)}
 								{@render writebackSwitch(
 									'from_people',
-									'when an actor in it is tagged',
+									(n) => `when ${n} comes from one of its actors`,
 									tag.writeback_from_people ?? false
 								)}
 								{#if toggleError}

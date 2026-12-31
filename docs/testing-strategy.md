@@ -8632,8 +8632,22 @@ SEARCH r USING PRIMARY KEY (video_id=? AND tag_id=?)
 To repeat it: seed two folders with `-big -always 1` and `-big -always 3`, take the down migration of 0088 on a copy
 for `main`, and time the same reads on each.
 
-### 71.3 Standing gaps
+### 71.3 Frontend (`cd web && npm run test`)
 
-- The pages are the web slice's: how the tags are grouped, the buttons, and the notes beside them.
+| # | File | Case | Covers |
+|---|---|---|---|
+| W1 | `TagEditor.svelte.test.ts` | The owner's two groups and their limits; a move by keyboard, what is announced, focus after it, and a failed one; one plain list without `onmove` | P0-1 |
+| W2 | `people/[id]/page.svelte.test.ts` | A move re-reads the person and not their videos; a visitor gets one list with no labels or controls | P0-1, risk 3 |
+| W3 | `TagSuggestions.svelte.test.ts` | A row per actor, a shared tag once, eight then the rest; add, dismiss and Put back with the focus after each, a failure, the busy state; no card after a mouse click | P0-4, P0-6 |
+| W4 | `media/[id]/page.svelte.test.ts` | Add, take off, put back and dismiss from the page; every tag control off during a change, and the reason when one fails; a visitor gets plain chips and no other block | P0-4, P0-6, risk 3 |
+| W5 | `tagSource.test.ts`, `ActorTagList.svelte.test.ts`, `tags/[id]/page.svelte.test.ts` | The words on the cards, the list and the tag page's switches | P0-6, P0-7 |
+
+QA `[agent]`, on a seeded test library: the person, video and tag pages beside the mockups as owner and visitor, at
+1280, 1024 and 375 px, by mouse and keyboard; every control at least 24 px; no sideways scroll on a phone, also with a
+chip's menu open. `[human]`: compare the built pages with the mockups.
+
+### 71.4 Standing gaps
+
+- No unit test covers where a chip's ⋯ menu opens on a narrow screen; the QA above does.
 - The fixture's videos have one actor each apart from the cast ladder, so the timings don't show a library where most
   videos have a large cast.

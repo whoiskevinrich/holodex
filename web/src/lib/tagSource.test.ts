@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PersonFileTag, ResolvedField, Tag } from '#lib/types.ts';
-import { personFileTagChip, syncScopeText, syncTotal, tagFileStatus, tagSourceLines } from '#lib/tagSource.ts';
+import { personFileTagChip, suggestionLines, suggestionRows, syncScopeText, syncTotal, tagFileStatus, tagSourceLines } from '#lib/tagSource.ts';
 import { setWrites, tagSetDiff } from '#lib/writebackCockpit.ts';
 
 // F98 (HOLODEX-690, testing-strategy §58): the words the owner reads.
@@ -36,8 +36,33 @@ describe('tagFileStatus', () => {
 		[tag({ written: false, on_file: true }), 'On the file — writeback is off, so the next writeback removes it'],
 		[tag({ written: false, on_file: false }), 'Kept in Holodex only — writeback is off for this tag'],
 		[person({ people: [], saved: false }), 'No longer saved — the next writeback removes it'],
+		[tag({ source: 'person', written: true, on_file: false }), 'Pending file write'],
+		[tag({ source: 'person', written: false, on_file: false }), 'Not saved from actors'],
 		[person({ on_file: undefined }), undefined]
 	])('%#', (t, want) => expect(tagFileStatus(t)).toBe(want));
+});
+
+// F102 (HOLODEX-685, testing-strategy §71).
+describe('suggestions', () => {
+	const from = (id: number, people: { id: number; name: string }[], on_file?: boolean) => ({ id, name: `tag ${id}`, people, on_file });
+	it('names every actor, and what + does or that the file still has it', () => {
+		expect(suggestionLines(from(1, [jon, mara], false))).toEqual({
+			source: 'Suggested from Jon Reyes and Mara Ellison',
+			status: 'Adds it to this video'
+		});
+		expect(suggestionLines(from(1, [jon], true)).status).toBe('No longer saved — the next writeback removes it');
+	});
+	it("groups by actor in the page's order, a shared tag under its first only", () => {
+		const rows = suggestionRows([from(1, [mara]), from(2, [jon, mara]), from(3, [jon])], [jon, { id: 9 }, mara]);
+		expect(rows.map((r) => [r.person.name, r.tags.map((t) => t.id)])).toEqual([
+			['Jon Reyes', [2, 3]],
+			['Mara Ellison', [1]]
+		]);
+	});
+	it('keeps two actors with one name apart', () => {
+		const twin = { id: 7, name: 'Jon Reyes' };
+		expect(suggestionRows([from(1, [jon]), from(2, [twin])], [jon, twin])).toHaveLength(2);
+	});
 });
 
 describe('syncScopeText', () => {
@@ -52,7 +77,7 @@ describe('syncScopeText', () => {
 		expect(text(0, 0, 1)).toBe('1 file will lose it.');
 	});
 	it('claims nothing about actors while their switch is off', () => {
-		expect(text(0, 0, 0)).toBe('No video has this tag or an actor who does.');
+		expect(text(0, 0, 0)).toBe('No video has this tag, itself or from an actor.');
 		expect(text(0, 0, 0, false)).toBe('No video has this tag.');
 		expect(syncTotal({ tagged: 1, from_actors: 2, leaving: 3 })).toBe(6);
 	});

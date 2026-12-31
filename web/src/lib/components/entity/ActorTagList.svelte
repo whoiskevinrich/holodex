@@ -1,8 +1,9 @@
 <script lang="ts">
 	// "Saved to the file from actors" on the media page, owner only (F98, HOLODEX-690,
 	// docs/design/person-tag-writeback-handoff.md): the tags on, going onto or coming off this
-	// video's file only because of an actor. Read-only, one line per tag so each names its
-	// actors; five at rest, then "+N more" as TagEditor does. Nothing to list: nothing drawn.
+	// video's file only because of an actor, and shown nowhere else on the page (F102 D5). Read-only,
+	// one line per tag so each names its actors; five at rest, then "+N more" as TagEditor does.
+	// Nothing to list: nothing drawn. The page draws the divider above.
 	import type { PersonFileTag } from '#lib/types.ts';
 	import { tagStatusRank } from '#lib/tagInput.ts';
 	import { actorNames, personFileTagChip } from '#lib/tagSource.ts';
@@ -31,7 +32,7 @@
 </script>
 
 {#if rows.length}
-	<div class="mt-3 space-y-1.5 border-t border-rule pt-2">
+	<div class="space-y-1.5">
 		<h3 id={headingId} class="text-xs text-muted">Saved to the file from actors</h3>
 		<ul role="list" aria-labelledby={headingId} class="space-y-1.5">
 			{#each shown as { t, chip } (t.name)}
