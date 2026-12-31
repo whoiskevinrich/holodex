@@ -262,6 +262,7 @@ that `/people` has no pagination at all.
 go run ./testdata/stressseed            # 100 of every kind (default)
 go run ./testdata/stressseed -big       # 2000 of every kind — ~150s, ~160MB
 go run ./testdata/stressseed -count 0   # the ladder alone, for a fast reseed
+go run ./testdata/stressseed -big -always 3   # and 8 tags on every bulk person, 3 of them Always
 ```
 
 Every kind the app has a list page for is populated, not just media: videos, people,
@@ -278,6 +279,10 @@ against a `-count 0` run.
 They are also deliberately *boring*: one person, one studio and one tag per video, a
 well-formed mid-tone image, a short plain name. That is D3 applied to the breadth axis —
 if `/people` is slow at 2000 rows, the only variable that could have caused it is 2000.
+
+`-always N` is the exception, off by default: it gives every bulk person eight of the bulk tags, the first N as
+Always, so those are on the person's video too (F102). Up to 160 tags are used, each shared by many people. It is
+there to time the reads that count an actor's tags; testing-strategy §71 has the figures.
 
 `-count` is capped at `breadthCeiling()` (10950 today: the pool gap less the ladder's own
 draw) and refused in `run()` before the database is opened, so a typo cannot cost you the

@@ -98,9 +98,11 @@ var entityIdentityByType = map[string]entityIdentity{
 		// (F82 P0-10): tag_images.tag_id is UNIQUE, so OR IGNORE keeps the survivor's own
 		// and the loser's row goes with the loser (ON DELETE CASCADE). The api layer moves
 		// or removes the file to match.
-		// The people move too, once each (F97), and so does all that mappings hold (F100).
+		// The people move too, once each (F97), and so do all that mappings hold (F100) and the
+		// videos either tag was taken off (F102).
 		idMoves: []idMove{{"tags", "parent_tag_id", true}, {"tag_images", "tag_id", false}, {"person_tags", "tag_id", false},
-			{"tag_mapping_tags", "tag_id", false}, {"person_mapped_tags", "tag_id", false}, {"person_tag_removals", "tag_id", false}},
+			{"tag_mapping_tags", "tag_id", false}, {"person_mapped_tags", "tag_id", false}, {"person_tag_removals", "tag_id", false},
+			{"video_tag_removals", "tag_id", false}},
 	},
 	model.EnrichEntityFilm: {
 		table: "films", assoc: "film_videos", assocFK: "film_id",
@@ -460,14 +462,27 @@ func (r *Repo) mergeEntities(ctx context.Context, entityType string, canonicalID
 		{"clear merged associations", `DELETE FROM ` + cfg.assoc + ` WHERE ` + cfg.assocFK + ` = ?`, []any{mergedID}},
 	}
 	// 1a. The person_tags move keeps the survivor's row, so a tag the owner added to the
-	//     loser must first make that row the owner's (F100).
+	//     loser must first make that row the owner's (F100), and one that is Always on the
+	//     loser must make it Always (F102 P0-8).
 	switch entityType {
 	case model.EnrichEntityPerson:
 		steps = append(steps, identityStep{"keep manual tags", `UPDATE person_tags SET source = 'manual' WHERE person_id = ?
-			AND tag_id IN (SELECT tag_id FROM person_tags WHERE person_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}})
+			AND tag_id IN (SELECT tag_id FROM person_tags WHERE person_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}},
+			identityStep{"keep always tags", `UPDATE person_tags SET always = 1 WHERE person_id = ?
+			AND tag_id IN (SELECT tag_id FROM person_tags WHERE person_id = ? AND always = 1)`, []any{canonicalID, mergedID}},
+			// A mapped link with no ledger row is dropped, and its setting with it. So the rows
+			// behind the loser's Always tags come along, and the caller's settle then drops the
+			// ones whose value the survivor doesn't show.
+			identityStep{"keep given always tags", `INSERT INTO person_mapped_tags (person_id, mapping_id, tag_id, given)
+				SELECT ?1, pm.mapping_id, pm.tag_id, 1 FROM person_mapped_tags pm
+				  JOIN person_tags pt ON pt.person_id = pm.person_id AND pt.tag_id = pm.tag_id AND pt.always = 1
+				 WHERE pm.person_id = ?2 AND pm.given = 1
+				ON CONFLICT DO UPDATE SET given = 1`, []any{canonicalID, mergedID}})
 	case model.EntityTag:
 		steps = append(steps, identityStep{"keep manual tags", `UPDATE person_tags SET source = 'manual' WHERE tag_id = ?
 			AND person_id IN (SELECT person_id FROM person_tags WHERE tag_id = ? AND source = 'manual')`, []any{canonicalID, mergedID}},
+			identityStep{"keep always tags", `UPDATE person_tags SET always = 1 WHERE tag_id = ?
+			AND person_id IN (SELECT person_id FROM person_tags WHERE tag_id = ? AND always = 1)`, []any{canonicalID, mergedID}},
 			// One mapping can give both tags. Its rows for the loser are then skipped by the
 			// move, so whoever it gives the loser must first be given the survivor.
 			identityStep{"keep given tags", `UPDATE person_mapped_tags SET given = 1 WHERE tag_id = ?1 AND EXISTS (
@@ -498,6 +513,10 @@ func (r *Repo) mergeEntities(ctx context.Context, entityType string, canonicalID
 			args = append(args, toAnySlice(excludeIDs)...)
 		}
 		steps = append(steps, identityStep{"move " + mv.table, stmt, args})
+	}
+	if entityType == model.EntityTag {
+		// Either tag taken off a video keeps the survivor off it, unless it is the video's own.
+		steps = append(steps, identityStep{"own tags stay on", dropOwnTagRemovals + ` AND tag_id = ?`, []any{canonicalID}})
 	}
 	steps = append(steps, []identityStep{
 		// 1c. Provider identity follows the survivor (ADR-054/055, one table for every

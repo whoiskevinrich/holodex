@@ -622,7 +622,7 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 		}
 		return raw
 	}
-	want := fmt.Sprintf(`{"add":[{"sent":"British","id":%d,"name":"british","gain":2,"already":1,"removed":1,"saved_to_files":true,"near_miss":null}],`+
+	want := fmt.Sprintf(`{"add":[{"sent":"British","id":%d,"name":"british","gain":2,"already":1,"removed":1,"near_miss":null}],`+
 		`"matches":4,"more_specific":1,"outranked":[],"people":2,"remove":[]}`, british)
 	if got := preview("ending", uk, []string{"British"}, nil); got != want {
 		t.Errorf("preview = %s\nwant %s", got, want)
@@ -636,7 +636,7 @@ func TestTagMapping_PreviewsMatchTheOutcome(t *testing.T) {
 
 	// Swapped, everyone gains the new tag, the removal's owner too, and the hand-added one
 	// keeps the old.
-	want = fmt.Sprintf(`{"add":[{"sent":"From the  Islands","id":null,"name":"from the islands","gain":4,"already":0,"removed":0,"saved_to_files":false,"near_miss":null}],`+
+	want = fmt.Sprintf(`{"add":[{"sent":"From the  Islands","id":null,"name":"from the islands","gain":4,"already":0,"removed":0,"near_miss":null}],`+
 		`"matches":4,"more_specific":1,"outranked":[],"people":4,"remove":[{"id":%d,"name":"british","lose":2,"keep":1,"keep_reason":"manual"}]}`, british)
 	if got := preview("ending", uk, []string{"From the  Islands"}, []string{"british"}); got != want {
 		t.Errorf("repoint preview = %s\nwant %s", got, want)
@@ -877,7 +877,7 @@ func TestTagMapping_Routes(t *testing.T) {
 	e.tag(t, ana, "british")
 	e.tag(t, ana, "by hand")
 	_, raw = e.call(t, "s3cret", http.MethodGet, "/people/"+itoa(ana), nil)
-	if n := strings.Count(raw, `"source":"manual","mapped_from":[`); n != 1 || strings.Count(raw, `"mapped_from"`) != 1 {
+	if n := strings.Count(raw, `"source":"manual","always":false,"saved_from_people":false,"mapped_from":[`); n != 1 || strings.Count(raw, `"mapped_from"`) != 1 {
 		t.Errorf("%d tags with both reasons, want british alone: %s", n, raw)
 	}
 	var tagList struct {
@@ -1022,7 +1022,11 @@ func TestTagMapping_ActsAsAnyTag(t *testing.T) {
 			t.Errorf("%s: %d tags to save to the file (%v), want %d", when, len(tags), err, saved)
 		}
 	}
-	check("mapped", 2, 1)
+	check("mapped, suggested", 2, 0)
+	if _, err := e.repo.SetPersonTagAlways(ctx, ana, british, true); err != nil {
+		t.Fatal(err)
+	}
+	check("mapped, always", 2, 1)
 	e.delete(t, id)
 	check("mapping deleted", 1, 0)
 }
@@ -1041,6 +1045,9 @@ func TestTagMapping_LeavesTheFileWithTheMapping(t *testing.T) {
 	body["existing"] = "now"
 	id := l.req(http.MethodPut, "/admin/tag-mappings", ptToken, body, http.StatusOK)["mapping"].(map[string]any)["id"].(float64)
 	l.saveFromActors("british", true)
+	l.write(vid)
+	l.wantFile(path, "drama") // a mapped tag starts as Suggested (F102 P0-1)
+	l.setAlways(ana, "british", true)
 	l.write(vid)
 	l.wantFile(path, "drama", "british")
 	l.wantOwn(vid, "drama")

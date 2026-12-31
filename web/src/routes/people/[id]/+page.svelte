@@ -803,6 +803,7 @@
 											{isOwner}
 											attach={api.addPersonTag}
 											detach={api.removePersonTag}
+											onmove={isOwner ? api.setPersonTagAlways : undefined}
 											onchanged={() => reloadDetail(false)}
 											limit={8}
 										/>

@@ -80,6 +80,22 @@ describe('TagLinkChip source card', () => {
 		await expect.poll(card).toBeNull();
 	});
 
+	it("marks an actor's tag, and its × names this video only (F102)", async () => {
+		const { container } = await render(TagLinkChip, {
+			tag: own({ name: 'british', source: 'person', on_file: false }),
+			onremove: () => {}
+		});
+		expect(container.querySelector('[data-from-actor]')).not.toBeNull();
+		expect(container.querySelector('a')!.textContent!.trim()).toBe('british, From Mara Ellison, an actor, Pending file write');
+		expect(container.querySelector('button')!.getAttribute('aria-label')).toBe('Take british off this video only');
+	});
+
+	it("draws an own tag as before when an actor has it too (F102)", async () => {
+		const { container } = await render(TagLinkChip, { tag: own(), onremove: () => {} });
+		expect(container.querySelector('[data-from-actor]')).toBeNull();
+		expect(container.querySelector('button')!.getAttribute('aria-label')).toBe('Remove tag comedy');
+	});
+
 	it('gives a visitor a plain link with no source', async () => {
 		const { container } = await render(TagLinkChip, { tag: own() });
 		expect(container.textContent!.trim()).toBe('comedy');

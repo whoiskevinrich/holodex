@@ -94,7 +94,7 @@ describe('/owner/mappings', () => {
 			matches: 5,
 			more_specific: 0,
 			people: 5,
-			add: add.map((n) => ({ sent: n, id: null, name: n, gain: 5, already: 0, removed: 0, saved_to_files: false, near_miss: null })),
+			add: add.map((n) => ({ sent: n, id: null, name: n, gain: 5, already: 0, removed: 0, near_miss: null })),
 			remove: [],
 			outranked: []
 		}));

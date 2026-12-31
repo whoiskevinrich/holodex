@@ -151,14 +151,13 @@ func (h *Handlers) drainForMapping(w http.ResponseWriter, r *http.Request) bool 
 
 // tagGainView is a repo.TagGain. ID is null for a tag the save would create.
 type tagGainView struct {
-	Sent         string           `json:"sent"`
-	ID           *int64           `json:"id"`
-	Name         string           `json:"name"`
-	Gain         int              `json:"gain"`
-	Already      int              `json:"already"`
-	Removed      int              `json:"removed"`
-	SavedToFiles bool             `json:"saved_to_files"`
-	NearMiss     *model.EntityRef `json:"near_miss"`
+	Sent     string           `json:"sent"`
+	ID       *int64           `json:"id"`
+	Name     string           `json:"name"`
+	Gain     int              `json:"gain"`
+	Already  int              `json:"already"`
+	Removed  int              `json:"removed"`
+	NearMiss *model.EntityRef `json:"near_miss"`
 }
 
 type tagLossView struct {
@@ -202,7 +201,7 @@ func (h *Handlers) previewTagMapping(w http.ResponseWriter, r *http.Request) {
 	for i, a := range c.Add {
 		add[i] = tagGainView{
 			Sent: a.Sent, Name: a.Name, Gain: a.Gain, Already: a.Already, Removed: a.Removed,
-			SavedToFiles: a.SavedToFiles, NearMiss: a.NearMiss,
+			NearMiss: a.NearMiss,
 		}
 		if a.ID != 0 {
 			add[i].ID = &a.ID

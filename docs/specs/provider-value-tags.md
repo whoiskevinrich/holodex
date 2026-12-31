@@ -38,8 +38,9 @@ the owner's. People have no equivalent.
   mappings.
 - **Videos.** An alias or a merge already leads a genre's value to the owner's tag (F50 P0-9).
 - **Studios and films.** They don't carry tags.
-- **A person's value tagging their videos.** The tag goes on the person. HOLODEX-685 tracks
-  person tags counting toward videos.
+- **A person's value tagging their videos.** The tag goes on the person as Suggested, so a mapping never tags a
+  video or changes a file by itself. The owner can set it to Always on each person
+  ([F102](always-suggested-tags.md)).
 - **Changing how genres become tags** (F50 P0-9).
 - **Writing files automatically.** As today, a file changes only when the owner writes it.
 
@@ -113,8 +114,8 @@ already match, and what the save does to them for each tag it adds or removes. T
 - [x] For an added tag, the count includes only those who would gain it, and says how many already have it. For a
       removed tag, it includes only those who would lose it, and says how many keep it and why.
 - [x] When the mapping takes people over from a less specific one, the owner also sees how many lose that one's tags.
-- [x] When an added tag is one that gets saved to files, the owner is told, by name, that the next writeback will
-      add it to the videos these people act in.
+- [ ] Saving a mapping never says that files will change, because the tags it adds are Suggested. When it removes a
+      tag that is Always on some people, that tag leaves their videos and files as any other does.
 
 **P0-3 The tags follow the value.** A mapped tag comes off when:
 

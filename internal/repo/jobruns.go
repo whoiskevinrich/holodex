@@ -319,7 +319,7 @@ func (r *Repo) LibraryCounts(ctx context.Context) (LibraryCounts, error) {
 		     JOIN videos v ON v.id = vp.video_id AND v.active = 1 AND v.deleted_at IS NULL),
 		  (SELECT COUNT(DISTINCT vs.studio_id) FROM video_studios vs
 		     JOIN videos v ON v.id = vs.video_id AND v.active = 1 AND v.deleted_at IS NULL),
-		  (SELECT COUNT(DISTINCT vt.tag_id) FROM video_tags vt
+		  (SELECT COUNT(DISTINCT vt.tag_id) FROM video_all_tags vt
 		     JOIN videos v ON v.id = vt.video_id AND v.active = 1 AND v.deleted_at IS NULL)`).
 		Scan(&c.VideosActive, &c.VideosInactive, &c.People, &c.Studios, &c.Tags)
 	if err != nil {

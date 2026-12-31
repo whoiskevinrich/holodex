@@ -253,7 +253,8 @@ export interface Tag {
 	// Owner-curated alternate names (F43, ADR-061), each searchable. Present on the
 	// tag-detail read only; omitted (undefined) elsewhere, the /tags list included.
 	aliases?: PersonAlias[];
-	// Per-video provenance — "file" | "manual" | "provider:<name>" (F50, ADR-075 D3).
+	// Per-video provenance — "file" | "manual" | "provider:<name>" (F50, ADR-075 D3), or "person"
+	// on a tag that a video has only from its actors (F102).
 	// Present only on Video.tags; absent elsewhere (no single video context for it).
 	source?: string;
 	// The broader tag this tag sits under, or absent at the root (F50, ADR-075 D1).
@@ -287,8 +288,12 @@ export interface Tag {
 	// while those are unknown. Drives the owner chip's on-file glyph.
 	written?: boolean;
 	on_file?: boolean;
-	// Owner only, media detail's video.tags only (F98): the actors who also save this tag here.
+	// Owner only, media detail's video.tags only (F102): the actors who have this tag as Always.
 	from_people?: EntityRef[];
+	// Owner only, on a person's tags (F102): whether the tag is on every video they act in, and
+	// whether its actor switch then saves it to those files.
+	always?: boolean;
+	saved_from_people?: boolean;
 	// Owner only, a person's tags only (F100): the values whose mappings gave this tag.
 	mapped_from?: { label: string; value: string }[];
 	// Owner only, detail read only (F100): how many tag mappings give this tag, and how many of
@@ -323,6 +328,16 @@ export interface PersonFileTag {
 	name: string;
 	people: EntityRef[];
 	saved: boolean;
+	on_file?: boolean;
+}
+
+// ActorTag is a tag on some of a video's actors that the video doesn't have (F102): a suggestion,
+// or one taken off it. `people` is in the order the page lists them. No `on_file`: the file's tags
+// were never read.
+export interface ActorTag {
+	id: number;
+	name: string;
+	people: EntityRef[];
 	on_file?: boolean;
 }
 
@@ -715,7 +730,6 @@ export interface TagGain {
 	gain: number;
 	already: number;
 	removed: number;
-	saved_to_files: boolean;
 	near_miss: EntityRef | null;
 }
 
@@ -760,8 +774,12 @@ export interface MediaDetailResponse {
 	// links to its /studios/{id} page; the link target always matches the displayed
 	// value because video_studios is derived from that same resolution (RD1).
 	studios?: Studio[] | null;
-	// The tags this video's actors save to its file (F98); owner only, absent with none.
+	// The tags this video's actors save to its file that no other list here has (F98); owner
+	// only, absent with none.
 	person_file_tags?: PersonFileTag[];
+	// The actors' Suggested tags, and their Always tags taken off this video (F102); owner only.
+	tag_suggestions?: ActorTag[];
+	tags_off?: ActorTag[];
 	// Films this video is attached to (F56, design handoff §3a) — non-nil (empty array,
 	// never null) when films_enabled is on; empty/omitted when off (server-side gate,
 	// same read-suppression as the resolver-source injection at getMedia).

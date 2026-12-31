@@ -17,7 +17,7 @@ const tag = (id: number, name = `tag ${id}`): Tag => ({ id, ref: `tag:${id}`, na
 const some = (n: number) => Array.from({ length: n }, (_, i) => tag(i + 1));
 
 // Renders the editor over a list that attach and detach really change, as a page would.
-async function mount(start: Tag[], extra: { isOwner?: boolean; limit?: number } = {}) {
+async function mount(start: Tag[], extra: { isOwner?: boolean; limit?: number; removedText?: (name: string) => string } = {}) {
 	let tags = start;
 	const attach = vi.fn(async (_: number, name: string) => {
 		const added = tags.find((t) => t.name === name) ?? tag(100 + tags.length, name);
@@ -130,6 +130,30 @@ describe('TagEditor', () => {
 		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toHaveFocus();
 	});
 
+	it('announces a removal when given the words, and only then', async () => {
+		const quiet = await mount(some(2));
+		await quiet.screen.getByRole('button', { name: 'Remove tag tag 1' }).click();
+		await vi.waitFor(() => expect(quiet.chips()).toEqual(['tag 2']));
+		expect(quiet.screen.container.querySelector('[aria-live]')).toBeNull();
+		quiet.screen.unmount();
+
+		const { screen } = await mount(some(2), { removedText: (n) => `${n} is off this video` });
+		await screen.getByRole('button', { name: 'Remove tag tag 1' }).click();
+		await vi.waitFor(() => expect(screen.container.querySelector('[aria-live]')!.textContent).toBe('tag 1 is off this video'));
+	});
+
+	it("runs another control's change with its busy state and error line", async () => {
+		const { screen } = await mount(some(1));
+		let fail!: (e: Error) => void;
+		const run = screen.component.run(() => new Promise<void>((_, reject) => (fail = reject)));
+		await expect.element(screen.getByRole('button', { name: 'Remove tag tag 1' })).toBeDisabled();
+		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toBeDisabled();
+		fail(new Error('no connection'));
+		await run;
+		await expect.element(screen.getByText('no connection')).toBeInTheDocument();
+		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toBeEnabled();
+	});
+
 	it('says "3 people" in place of a suggestion\'s 0', async () => {
 		api.search.mockResolvedValue({ tags: [{ ...tag(9, 'comedian'), people_count: 3 }, { ...tag(8, 'comedy'), video_count: 2, people_count: 5 }] });
 		const { screen } = await mount([]);
@@ -181,5 +205,126 @@ describe('TagEditor', () => {
 		const over = await mount(some(9), { limit: 8, isOwner: false });
 		await over.screen.getByRole('button', { name: 'Show 1 more tags' }).click();
 		expect(over.chips()).toHaveLength(9);
+	});
+});
+
+// F102 (HOLODEX-685, testing-strategy §71): the two groups on a person's page.
+describe('TagEditor with Always and Suggested groups', () => {
+	const set = (id: number, always: boolean, over: Partial<Tag> = {}) => ({ ...tag(id), always, saved_from_people: false, ...over });
+
+	async function groups(start: Tag[], limit?: number) {
+		let tags = start;
+		const onmove = vi.fn(async (_: number, id: number, always: boolean) => {
+			tags = tags.map((t) => (t.id === id ? { ...t, always } : t));
+			return { tag: tags.find((t) => t.id === id)! };
+		});
+		const attach = vi.fn(async (_: number, name: string) => {
+			const added = set(100, false, { name });
+			tags = [...tags, added];
+			return { tag: added };
+		});
+		const detach = vi.fn(async (_: number, id: number) => {
+			tags = tags.filter((t) => t.id !== id);
+		});
+		const onchanged = vi.fn(async () => screen.rerender({ tags }));
+		const screen = await render(TagEditor, { entityId: 7, tags, isOwner: true, attach, detach, onmove, limit, onchanged });
+		// Each labelled list, as a screen reader would name it.
+		const lists = () =>
+			Object.fromEntries(
+				[...screen.container.querySelectorAll('h4')].map((h) => [
+					h.textContent!.split(' ')[0],
+					[...(screen.container.querySelector(`ul[aria-labelledby="${h.id}"]`)?.querySelectorAll('a') ?? [])].map((a) =>
+						a.textContent!.trim()
+					)
+				])
+			);
+		const menu = (id: number) => screen.getByRole('button', { name: `Move tag tag ${id}`, exact: true });
+		return { screen, onmove, detach, lists, menu };
+	}
+
+	it('labels only the groups it needs', async () => {
+		const none = await groups([]);
+		expect(none.lists()).toEqual({});
+		await expect.element(none.screen.getByRole('button', { name: '+ Add tag' })).toBeInTheDocument();
+		none.screen.unmount();
+		const suggested = await groups([set(1, false)]);
+		expect(suggested.lists()).toEqual({ Suggested: ['tag 1'] });
+		suggested.screen.unmount();
+		const always = await groups([set(1, true)]);
+		expect(always.lists()).toEqual({ Always: ['tag 1'], Suggested: [] });
+	});
+
+	it('moves a tag by keyboard, says so, and keeps focus on its menu button', async () => {
+		const { screen, onmove, lists, menu } = await groups([set(1, true), set(2, false), set(3, false, { saved_from_people: true })]);
+		(menu(2).element() as HTMLElement).focus();
+		await userEvent.keyboard('{Enter}');
+		const item = screen.getByRole('menuitem');
+		await expect.element(item).toHaveFocus();
+		await expect.element(item).toHaveTextContent('Move to Always Counts on every video they act in');
+		await userEvent.keyboard('{Escape}');
+		await expect.element(menu(2)).toHaveFocus();
+		expect(onmove).not.toHaveBeenCalled();
+
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		await expect.element(screen.getByText('“tag 2” is now on all their videos.', { exact: true })).toHaveAttribute('aria-live', 'polite');
+		expect(onmove).toHaveBeenCalledWith(7, 2, true);
+		expect(lists()).toEqual({ Always: ['tag 1', 'tag 2'], Suggested: ['tag 3'] });
+		await expect.element(menu(2)).toHaveFocus();
+
+		// Its actor switch is on, so files change too. The line is about the last move only.
+		await menu(3).click();
+		await screen.getByRole('menuitem').click();
+		await expect
+			.element(screen.getByText('“tag 3” is now on all their videos. The next writeback adds it to their files.'))
+			.toBeInTheDocument();
+		await menu(1).click();
+		await expect.element(screen.getByRole('menuitem')).toHaveTextContent('Move to Suggested Offered on each video. You choose where it goes');
+		await screen.getByRole('menuitem').click();
+		await expect.element(screen.getByText('“tag 1” is now only suggested for their videos.')).toBeInTheDocument();
+		await screen.getByRole('button', { name: 'Remove tag tag 1' }).click();
+		await expect.element(screen.getByText(/is now/)).not.toBeInTheDocument();
+	});
+
+	it('disables the controls until a move lands, and keeps the chip with the reason when it fails', async () => {
+		const { screen, onmove, lists, menu } = await groups([set(1, false)]);
+		let fail!: (e: Error) => void;
+		onmove.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
+		await menu(1).click();
+		await screen.getByRole('menuitem').click();
+		await expect.element(menu(1)).toBeDisabled();
+		await expect.element(screen.getByRole('button', { name: 'Remove tag tag 1' })).toBeDisabled();
+		fail(new Error('no connection'));
+		await expect.element(screen.getByText('no connection')).toBeInTheDocument();
+		expect(lists()).toEqual({ Suggested: ['tag 1'] });
+		await expect.element(menu(1)).toHaveFocus();
+	});
+
+	it('limits each group on its own, and opens the one a moved tag would be hidden in', async () => {
+		const start = [...Array.from({ length: 3 }, (_, i) => set(i + 1, true)), ...Array.from({ length: 4 }, (_, i) => set(i + 4, false))];
+		const { screen, lists, menu } = await groups(start, 2);
+		expect(lists()).toEqual({ Always: ['tag 1', 'tag 2'], Suggested: ['tag 4', 'tag 5'] });
+		await screen.getByRole('button', { name: 'Show 2 more Suggested tags' }).click();
+		expect(lists().Suggested).toHaveLength(4);
+		expect(lists().Always).toHaveLength(2);
+
+		await menu(4).click();
+		await screen.getByRole('menuitem').click();
+		await expect.element(menu(4)).toHaveFocus();
+		expect(lists().Always).toEqual(['tag 1', 'tag 2', 'tag 3', 'tag 4']);
+	});
+
+	it('keeps the add form open, with its focus, through the first tag', async () => {
+		const { screen, lists } = await groups([]);
+		await screen.getByRole('button', { name: '+ Add tag' }).click();
+		const input = screen.getByRole('combobox', { name: 'Add a tag' });
+		await userEvent.type(input, 'singer{Enter}');
+		await vi.waitFor(() => expect(lists()).toEqual({ Suggested: ['singer'] }));
+		await expect.element(input).toHaveFocus();
+	});
+
+	it('moves focus across the groups after a removal', async () => {
+		const { screen } = await groups([set(1, true), set(2, false)]);
+		await screen.getByRole('button', { name: 'Remove tag tag 1' }).click();
+		await expect.element(screen.getByRole('button', { name: 'Remove tag tag 2' })).toHaveFocus();
 	});
 });

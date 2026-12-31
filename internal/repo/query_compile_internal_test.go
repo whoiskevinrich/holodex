@@ -41,7 +41,7 @@ func TestCompileExpr(t *testing.T) {
 	if !strings.HasPrefix(sql, "((") || !strings.Contains(sql, ") OR (") || !strings.Contains(sql, "(NOT (") {
 		t.Errorf("composites not parenthesised:\n%s", sql)
 	}
-	if !strings.Contains(sql, "videos_fts MATCH ?) OR EXISTS (SELECT 1 FROM video_tags") {
+	if !strings.Contains(sql, "videos_fts MATCH ?) OR v.id IN (SELECT video_id FROM video_all_tags") {
 		t.Errorf("bare word is not title OR exact Tag:\n%s", sql)
 	}
 }

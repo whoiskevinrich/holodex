@@ -66,7 +66,7 @@ describe('/tags/[id] file writeback (F98)', () => {
 		...over
 	});
 	const video = { name: "Save british to a video's file when the video is tagged british" };
-	const actor = { name: "Save british to a video's file when an actor in it is tagged british" };
+	const actor = { name: "Save british to a video's file when british comes from one of its actors" };
 
 	it('changes one switch at a time and updates the sync text', async () => {
 		activity.effectiveOwner = true;
@@ -84,6 +84,13 @@ describe('/tags/[id] file writeback (F98)', () => {
 		await expect
 			.element(screen.getByText('Writes 41 videos: 12 with this tag, 29 through their actors.'))
 			.toBeInTheDocument();
+	});
+
+	it('names the tag in both switch lines', async () => {
+		activity.effectiveOwner = true;
+		const screen = await open(british(), 0, 0);
+		await expect.element(screen.getByText('when the video is tagged “british”')).toBeInTheDocument();
+		await expect.element(screen.getByText('when “british” comes from one of its actors')).toBeInTheDocument();
 	});
 
 	it('puts a switch back and says why when the save fails', async () => {

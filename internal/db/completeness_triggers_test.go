@@ -36,6 +36,7 @@ var completenessInputs = []struct {
 	{"video_people", `INSERT INTO video_people (video_id, person_id, role) VALUES (1, 1, 'actor')`, "video", 1},
 	{"video_studios", `INSERT INTO video_studios (video_id, studio_id) VALUES (1, 1)`, "video", 1},
 	{"video_tags", `INSERT INTO video_tags (video_id, tag_id) VALUES (1, 1)`, "video", 1},
+	{"video_tag_removals", `INSERT INTO video_tag_removals (video_id, tag_id) VALUES (1, 1)`, "video", 1},
 	{"film_videos", `INSERT INTO film_videos (film_id, video_id, created_at) VALUES (1, 1, '2026-09-18T00:00:00Z')`, "video", 1},
 	{"films", `UPDATE films SET name = 'Renamed' WHERE id = 2`, "video", 1},
 	{"person_images", `INSERT INTO person_images (person_id, role, source, width, height, byte_size, created_at) VALUES (1, 'headshot', 'upload', 1, 1, 1, '2026-09-18T00:00:00Z')`, "person", 1},

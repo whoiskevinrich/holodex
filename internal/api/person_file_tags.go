@@ -16,7 +16,57 @@ import (
 // "Tags written because of an actor".
 
 // sourcePerson marks a genres value that is written only because of an actor.
-const sourcePerson = "person"
+const sourcePerson = model.TagSourcePerson
+
+// actorTagView is a tag on some of a video's actors that the video doesn't have, for the
+// owner's video page: a suggestion, or a tag taken off it (F102). OnFile is absent while the
+// file's tags are unknown.
+type actorTagView struct {
+	ID     int64             `json:"id"`
+	Name   string            `json:"name"`
+	People []model.EntityRef `json:"people"`
+	OnFile *bool             `json:"on_file,omitempty"`
+}
+
+// actorTagLists returns the owner's two lists of actors' tags that v doesn't have, and names
+// on each tag it does have the actors who have it as Always. The lists are never nil.
+func (h *Handlers) actorTagLists(ctx context.Context, v *model.Video) (suggested, off []actorTagView, err error) {
+	suggested, off = []actorTagView{}, []actorTagView{}
+	tags, err := h.repo.VideoActorTags(ctx, v.ID)
+	if err != nil {
+		return suggested, off, err
+	}
+	for i := range v.Tags {
+		v.Tags[i].FromPeople = tags.Always[v.Tags[i].ID]
+	}
+	if len(tags.Suggested) == 0 && len(tags.Off) == 0 {
+		return suggested, off, nil
+	}
+	fileTags, known, err := h.repo.FileTags(ctx, v.ID)
+	if err != nil {
+		return suggested, off, err
+	}
+	ident, err := h.repo.TagIdentityKeys(ctx, fileTags)
+	if err != nil {
+		return suggested, off, err
+	}
+	onFile := identitySet(fileTags, ident, repo.TagNameKey)
+	view := func(t repo.ActorTag) actorTagView {
+		out := actorTagView{ID: t.ID, Name: t.Name, People: t.People}
+		if known {
+			on := onFile[tagIdentity(t.ID)]
+			out.OnFile = &on
+		}
+		return out
+	}
+	for _, t := range tags.Suggested {
+		suggested = append(suggested, view(t))
+	}
+	for _, t := range tags.Off {
+		off = append(off, view(t))
+	}
+	return suggested, off, nil
+}
 
 // personFileTag is one tag on (or going onto, or coming off) a video's file only because of
 // an actor, for the owner's video page. ID is absent when the tag no longer exists. Saved is
@@ -52,14 +102,16 @@ func (h *Handlers) personOnlyTags(ctx context.Context, saved []repo.SavedPersonT
 }
 
 // withoutPersonOnly drops the recorded names from fileTags, keeping one that is also a tag of
-// the video's own or in its own write set.
-func withoutPersonOnly(fileTags, recorded []string, own []model.Tag, items []resolver.ResolvedValue, ident map[string]string) []string {
+// the video's own (among tags, all it has) or in its own write set.
+func withoutPersonOnly(fileTags, recorded []string, tags []model.Tag, items []resolver.ResolvedValue, ident map[string]string) []string {
 	if len(recorded) == 0 {
 		return fileTags
 	}
-	keep := make(map[string]bool, len(own)+len(items))
-	for _, t := range own {
-		keep[tagIdentity(t.ID)] = true
+	keep := make(map[string]bool, len(tags)+len(items))
+	for _, t := range tags {
+		if t.Source != sourcePerson {
+			keep[tagIdentity(t.ID)] = true
+		}
 	}
 	for _, it := range items {
 		keep[ident[repo.TagNameKey(it.Value)]] = true
@@ -72,10 +124,10 @@ func withoutPersonOnly(fileTags, recorded []string, own []model.Tag, items []res
 }
 
 // addPersonFileTags turns the video's own genres row into the one a write produces, for the
-// owner: it adds the tags written because of an actor, compares the whole set with the file
-// again, and names the actors on each of the video's own tags that an actor also saves. The
-// returned list is the tags that aren't the video's own. On an error resolved is unchanged.
-func (h *Handlers) addPersonFileTags(ctx context.Context, resolved []resolver.ResolvedField, field mapping.Field, v *model.Video) ([]resolver.ResolvedField, []personFileTag, error) {
+// owner: it adds the tags written because of an actor and compares the whole set with the
+// file again. The returned list is the names the page shows nowhere else: not among the
+// video's tags, nor in shown. On an error resolved is unchanged.
+func (h *Handlers) addPersonFileTags(ctx context.Context, resolved []resolver.ResolvedField, field mapping.Field, v *model.Video, shown []actorTagView) ([]resolver.ResolvedField, []personFileTag, error) {
 	saved, err := h.repo.SavedPersonTags(ctx, v.ID)
 	if err != nil {
 		return resolved, nil, err
@@ -120,17 +172,15 @@ func (h *Handlers) addPersonFileTags(ctx context.Context, resolved []resolver.Re
 	h.markWriteTargets(resolved, v.Container)
 	stampTagMembership(v.Tags, items, fileTags, known, ident)
 
-	attached := make(map[string]bool, len(v.Tags))
-	for i := range v.Tags {
-		attached[tagIdentity(v.Tags[i].ID)] = true
-		if j := slices.IndexFunc(saved, func(t repo.SavedPersonTag) bool { return t.ID == v.Tags[i].ID }); j >= 0 {
-			v.Tags[i].FromPeople = saved[j].People
-		}
-	}
-
 	onFile := identitySet(fileTags, ident, repo.TagNameKey)
 	var out []personFileTag
-	listed := attached
+	listed := make(map[string]bool, len(v.Tags)+len(shown))
+	for _, t := range v.Tags {
+		listed[tagIdentity(t.ID)] = true
+	}
+	for _, t := range shown {
+		listed[tagIdentity(t.ID)] = true
+	}
 	for _, it := range items[:len(row.Items)] {
 		listed[ident[repo.TagNameKey(it.Value)]] = true
 	}

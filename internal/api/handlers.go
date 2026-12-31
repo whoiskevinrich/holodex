@@ -780,8 +780,8 @@ func redactFileMetadataForVisitor(v *model.Video, isOwner bool) {
 	v.FilePath = ""
 }
 
-// redactFileMetadataForVisitors applies redactFileMetadataForVisitor to every video
-// in a slice — every handler that serializes a []model.Video (not just
+// redactFileMetadataForVisitors applies redactFileMetadataForVisitor and
+// redactTagsForVisitor to every video in a slice — every handler that serializes a []model.Video (not just
 // listMedia/getMedia) must call this so a non-owner can't reach file metadata
 // through /related, /people/{id}, /tags/{id}, /studios/{id}, or /search instead.
 func redactFileMetadataForVisitors(items []model.Video, isOwner bool) {
@@ -790,6 +790,7 @@ func redactFileMetadataForVisitors(items []model.Video, isOwner bool) {
 	}
 	for i := range items {
 		redactFileMetadataForVisitor(&items[i], false)
+		redactTagsForVisitor(items[i].Tags, false)
 	}
 }
 
@@ -1095,13 +1096,19 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			h.selfHealCompleteness(r.Context(), model.EnrichEntityVideo, id, c)
 		}
 	}
-	// F98: the tags the video's actors save to its file. Owner only, and after the
-	// completeness score, which must not count them.
+	// F102: the actors' tags the video doesn't have. F98: the ones they save to its file.
+	// Owner only, and after the completeness score, which must not count them.
+	var suggestedTags, tagsOff []actorTagView
 	var personTags []personFileTag
-	if authorized && h.mappings != nil {
-		if field, ok := h.mappings.Current().ByCanonical("genres"); ok {
-			if resolved, personTags, err = h.addPersonFileTags(r.Context(), resolved, field, v); err != nil {
-				h.log.Warn("person file tags for detail", "id", id, "err", err)
+	if authorized {
+		if suggestedTags, tagsOff, err = h.actorTagLists(r.Context(), v); err != nil {
+			h.log.Warn("actor tags for detail", "id", id, "err", err)
+		}
+		if h.mappings != nil {
+			if field, ok := h.mappings.Current().ByCanonical("genres"); ok {
+				if resolved, personTags, err = h.addPersonFileTags(r.Context(), resolved, field, v, slices.Concat(suggestedTags, tagsOff)); err != nil {
+					h.log.Warn("person file tags for detail", "id", id, "err", err)
+				}
 			}
 		}
 	}
@@ -1147,6 +1154,8 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 	if authorized {
 		resp["metadata"] = extra
 		resp["enriched"] = enriched
+		resp["tag_suggestions"] = suggestedTags
+		resp["tags_off"] = tagsOff
 	}
 	if authorized && len(personTags) > 0 {
 		resp["person_file_tags"] = personTags
@@ -1631,6 +1640,7 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	redactResolvedForVisitor(resolved, authorized)
+	redactPersonTagsForVisitor(p.Tags, authorized)
 	body := map[string]any{
 		"person":         p,
 		"similar_people": similar,

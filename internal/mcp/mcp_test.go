@@ -413,3 +413,36 @@ func TestGetVideoAcceptsRef(t *testing.T) {
 		t.Errorf("search_videos = %+v, want ref video:1", search.Results)
 	}
 }
+
+// F102: an actor's Always tag finds and counts a video here as in the app, and get_video says
+// nothing of whose it is.
+func TestAlwaysTagsReachVideos(t *testing.T) {
+	s, r := newTestServer(t)
+	ctx := context.Background()
+	seed(t, r, "/m/a.mkv", "A", 60, 1920, []string{"Alice"}, []string{"nature"})
+	alice, ok, err := r.PersonIDByName(ctx, "Alice")
+	if err != nil || !ok {
+		t.Fatalf("find Alice: ok=%v err=%v", ok, err)
+	}
+	for _, name := range []string{"comedian", "singer"} {
+		tag, err := r.AttachTagToPerson(ctx, alice, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := r.SetPersonTagAlways(ctx, alice, tag.ID, name == "comedian"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := resultText(t, call(t, s.listTags, nil)); !strings.Contains(got, `"name":"comedian","video_count":1`) || !strings.Contains(got, `"name":"singer","video_count":0`) {
+		t.Errorf("list_tags = %s, want comedian on 1 video and singer on none", got)
+	}
+	for args, want := range map[string]string{"comedian": `"total":1`, "singer": `"total":0`} {
+		if got := resultText(t, call(t, s.searchVideos, map[string]any{"tags": []any{args}})); !strings.Contains(got, want) {
+			t.Errorf("search for %s = %s, want %s", args, got, want)
+		}
+	}
+	got := resultText(t, call(t, s.getVideo, map[string]any{"id": "1"}))
+	if !strings.Contains(got, `"name":"comedian"`) || strings.Contains(got, "singer") || strings.Contains(got, `"source"`) {
+		t.Errorf("get_video = %s, want comedian with no source, and no singer", got)
+	}
+}

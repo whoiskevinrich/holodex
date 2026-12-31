@@ -131,6 +131,12 @@ func (h *Handlers) genreWritebackItemsFrom(ctx context.Context, videoID int64, r
 	if err != nil {
 		return nil, err
 	}
+	// A tag taken off this video stays out under any spelling (F102 P0-5): the suppress in
+	// genres only knows the ones it had then.
+	removed, err := h.repo.RemovedVideoTags(ctx, videoID)
+	if err != nil {
+		return nil, err
+	}
 	for _, item := range rf.Items {
 		if denied[item.Value] || ignored[item.Value] {
 			continue
@@ -146,6 +152,9 @@ func (h *Handlers) genreWritebackItemsFrom(ctx context.Context, videoID int64, r
 			id, err := strconv.ParseInt(idStr, 10, 64)
 			if err != nil {
 				return nil, err
+			}
+			if removed[id] {
+				continue
 			}
 			// ErrNotFound: the tag was deleted since the identity lookup — keep the raw value.
 			tag, err := h.repo.GetTag(ctx, id)

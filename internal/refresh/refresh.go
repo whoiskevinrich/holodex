@@ -28,6 +28,7 @@ import (
 
 	"holodex/internal/enrich"
 	"holodex/internal/model"
+	"holodex/internal/repo"
 )
 
 // FileExtractor builds a candidate Video from a file without persisting it — the
@@ -45,6 +46,8 @@ type FileExtractor interface {
 type Store interface {
 	RefreshTarget(ctx context.Context, id int64) (path string, err error)
 	GetVideo(ctx context.Context, id int64) (*model.Video, []model.ExtraMetadata, error)
+	// PersonFileTags is the names on the file that Holodex wrote only because of an actor.
+	PersonFileTags(ctx context.Context, id int64) ([]string, error)
 	UpsertVideo(ctx context.Context, v *model.Video, extra []model.ExtraMetadata) (int64, error)
 	// RecordJobRun appends one combined refresh row to the activity history
 	// (F31.6). Best-effort — a recording failure never fails the refresh.
@@ -162,6 +165,7 @@ func (s *Service) run(ctx context.Context, id int64, path string) (Report, error
 	// Old snapshot for change detection — best effort; a read failure just means
 	// we report the file as changed (we can't prove it wasn't).
 	oldV, oldExtra, _ := s.store.GetVideo(ctx, id)
+	fromActors, _ := s.store.PersonFileTags(ctx, id)
 
 	// plan (read): force re-extract. A file error aborts before any write.
 	newV, newExtra, err := s.ext.BuildVideoFromFile(ctx, path)
@@ -178,7 +182,7 @@ func (s *Service) run(ctx context.Context, id int64, path string) (Report, error
 	report.Sources = append(report.Sources, SourceResult{
 		Source:  "file",
 		OK:      true,
-		Changed: fileLayerChanged(oldV, oldExtra, newV, newExtra),
+		Changed: fileLayerChanged(oldV, oldExtra, newV, newExtra, fromActors),
 	})
 
 	report.Sources = append(report.Sources, s.reEnrichLinked(ctx, id)...)
@@ -296,8 +300,10 @@ func (s *Service) warn(msg string, args ...any) {
 }
 
 // fileLayerChanged reports whether the re-extracted file layer differs from what
-// was stored. A nil old snapshot (read failure / brand-new) counts as changed.
-func fileLayerChanged(oldV *model.Video, oldExtra []model.ExtraMetadata, newV *model.Video, newExtra []model.ExtraMetadata) bool {
+// was stored. A nil old snapshot (read failure / brand-new) counts as changed. An actor's tag
+// is never a change (F102): neither one the video has only from them, nor a name on the file
+// that Holodex wrote only because of them (fromActors).
+func fileLayerChanged(oldV *model.Video, oldExtra []model.ExtraMetadata, newV *model.Video, newExtra []model.ExtraMetadata, fromActors []string) bool {
 	if oldV == nil || newV == nil {
 		return true
 	}
@@ -309,7 +315,7 @@ func fileLayerChanged(oldV *model.Video, oldExtra []model.ExtraMetadata, newV *m
 		return true
 	}
 	if !sameNames(personNames(oldV.People), personNames(newV.People)) ||
-		!sameNames(tagNames(oldV.Tags), tagNames(newV.Tags)) ||
+		!sameNames(ownTagNames(oldV.Tags, newV.Tags, fromActors)) ||
 		!sameNames(extraPairs(oldExtra), extraPairs(newExtra)) {
 		return true
 	}
@@ -324,12 +330,23 @@ func personNames(ps []model.Person) []string {
 	return out
 }
 
-func tagNames(ts []model.Tag) []string {
-	out := make([]string, len(ts))
-	for i, t := range ts {
-		out[i] = t.Name
+// ownTagNames is the names of stored and read with the actors' tags left out of both. A name
+// in fromActors that is also one of the video's own tags stays in.
+func ownTagNames(stored, read []model.Tag, fromActors []string) (storedNames, readNames []string) {
+	own := map[string]bool{}
+	for _, t := range stored {
+		if t.Source != model.TagSourcePerson {
+			own[repo.TagNameKey(t.Name)] = true
+			storedNames = append(storedNames, t.Name)
+		}
 	}
-	return out
+	written := repo.PersonFileTagKeys(fromActors)
+	for _, t := range read {
+		if k := repo.TagNameKey(t.Name); own[k] || !written[k] {
+			readNames = append(readNames, t.Name)
+		}
+	}
+	return storedNames, readNames
 }
 
 func extraPairs(extra []model.ExtraMetadata) []string {

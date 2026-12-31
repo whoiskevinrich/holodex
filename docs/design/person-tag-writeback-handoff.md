@@ -13,6 +13,10 @@ owns what the owner sees
 
 ![Mockup: the Details card at phone width with a failed save, the writeback dialog, the bulk menu, a video with many tags from actors, and the hover text of a tag from two sources](person-tag-writeback-states-mockup.svg)
 
+**Changed by F102:** [always-suggested-tags-handoff.md](always-suggested-tags-handoff.md) owns three things drawn here.
+A saved tag that is on the video sits among its chips, so "Saved to the file from actors" lists only what has no other place. The tag page's second
+line is reworded, and so is its empty sync line.
+
 ## Overview
 
 The tag page's File writeback row becomes two switches. The video page lists the tags its actors add to the

@@ -7,7 +7,7 @@
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { api, ApiError } from '#lib/api.ts';
 	import { peopleCount, toMessage, usageCount } from '#lib/format.ts';
-	import { deletedLine, matchText, quotedList, savedLine, type TagMappingResult } from '#lib/tagMapping.ts';
+	import { deletedLine, matchText, savedLine, type TagMappingResult } from '#lib/tagMapping.ts';
 	import type { EntityRef, Tag, TagGain, TagLoss, TagMappingCounts, TagMappingLosses, TagMappingValue } from '#lib/types.ts';
 	import TagAddInput from '../entity/TagAddInput.svelte';
 
@@ -77,7 +77,6 @@
 	const lookAlike = $derived(counts?.add.find((a) => a.near_miss && !addAnyway.includes(a.name)));
 	// One tag added and nothing else reads as a sentence. Any other change has a line per tag.
 	const onlyAdded = $derived(counts?.add.length === 1 && !counts.remove.length ? counts.add[0] : undefined);
-	const toFiles = $derived(counts?.add.filter((a) => a.saved_to_files).map((a) => a.name) ?? []);
 
 	let asking = $state(untrack(() => deleting));
 	let losses = $state<TagMappingLosses | null>(null);
@@ -587,15 +586,6 @@
 						{@render radio('refresh', 'Tag each one when it is next refreshed')}
 					{/if}
 				</fieldset>
-			{/if}
-
-			{#if toFiles.length}
-				<p class="text-muted wrap-anywhere">
-					{quotedList(toFiles)}
-					{toFiles.length === 1 ? 'is' : 'are'} saved to files. The next writeback adds {toFiles.length === 1
-						? 'it'
-						: 'them'} to the videos these people act in.
-				</p>
 			{/if}
 
 			<div class="flex flex-wrap items-center justify-end gap-3">

@@ -7996,7 +7996,7 @@ Spec [person-tags.md](specs/person-tags.md). Risks, highest first:
 |---|---|---|
 | L1 | `internal/db` `TestMigration0083PersonTags`: up, down with orphan stamps, up again | risk 2 |
 | L2 | `internal/repo` `TestPersonTags_AttachAndDetach`, `_AttachRefusals`: name, alias, spelling, twice, deny-list, category name, missing person | P0-1, P0-2 |
-| L3 | `internal/repo` `TestPersonTags_VideosUntouched`: video counts, count sort, the genres write set and the re-score queue, before and after | risk 1 |
+| L3 | `internal/repo` `TestPersonTags_VideosUntouched`, on Suggested tags (§71 has Always): video counts, count sort, the genres write set and the re-score queue, before and after | risk 1 |
 | L4 | `internal/repo` `TestPersonTags_RescanKeepsThem`, `_KeepTagAlive`, `_SweepSparesTagAndPerson` | risk 2 |
 | L5 | `internal/repo` `TestPersonTags_MergePeopleKeepsBothSides`, `_MergeTagsMovesPeople`, `_DeleteTagTakesItOffPeople` | risk 2 |
 | L6 | `internal/repo` `TestPersonTags_CountsAndPeopleOfATag`, `_CountedOnMergePrompts`: exact tag for the count, child tags for the list, hidden people | risks 3, 5 |
@@ -8128,7 +8128,7 @@ Back to a scrolled list. `[human]`: compare the built page with the mockup.
 
 Spec [person-tag-writeback.md](specs/person-tag-writeback.md); mechanism
 [writeback.md](architecture/writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
-Risks, highest first:
+Only an Always tag is saved (F102, §71), so these tests make each actor's tag Always first. Risks, highest first:
 
 1. A tag written for an actor is read back as the video's own, and never comes off again.
 2. The reverse: a tag of the video's own is taken for an actor's, and is lost at the next write.
@@ -8146,7 +8146,7 @@ Risks, highest first:
 | L4 | `internal/api` `TestPersonFileTags_WrittenOnceAndByItsOwnSwitch`: two actors, a tag that is also the video's, a director, a parent with and without its child's switch | P0-1, P0-2 |
 | L5 | `internal/api` `TestPersonFileTags_SpecExample`, `_ComesOff`: write, rescan, then the tag off the person, the person off the cast, the switch off, the tag deleted | P0-3, P0-4, risks 1, 3 |
 | L6 | `internal/api` `TestPersonFileTags_FailedWrite`; `_SeparatorInName`: a name the scanner splits adds no tag, and shows a visitor nothing | risks 1, 2, 4 |
-| L7 | `internal/api` `TestPersonFileTags_NothingElseChanges`: completeness, the tag filter and the tag's counts, before and after | P0-5, risk 5 |
+| L7 | `internal/api` `TestPersonFileTags_NothingElseChanges`: completeness, the tag filter and the tag's counts, before and after a save | P0-5, risk 5 |
 | L8 | `internal/api` `TestPersonFileTags_OwnerDetail`, `_VisitorSeesNothing`: each state; a visitor's fields byte-identical | P0-6, risk 4 |
 | L9 | `internal/api` `TestPersonFileTags_Sync`: which videos, each once, the counts first, the clean-up after "off" | P0-7 |
 | L10 | `internal/writequeue` `TestPersonTags_RecordedBeforeTheWriteAndExactAfter`, `_UndoRestoresTheRecord` (and undoing the undo), `_NothingToWriteStillSettles` | P0-2, P0-3, risk 1 |
@@ -8561,3 +8561,93 @@ Rule SEC-21 in [security-perimeter.md](architecture/security-perimeter.md). Risk
 `[agent]` the stress fixture served by `main` and by the change, side by side: a visitor's pages draw the same, and the
 owner's responses are identical. Run 2026-12-30: 240 owner reads, no difference; 24 visitor pages, no difference in
 what they draw. That run came before the owner's choice to stop marking values kept out of the file; D1 and D6 cover it.
+
+## 71. Always and suggested person tags (F102, HOLODEX-685)
+
+Spec [always-suggested-tags.md](specs/always-suggested-tags.md); mechanism
+[entity-relationships.md](architecture/entity-relationships.md#a-videos-full-tag-set-is-a-view-over-its-own-tags-and-its-actors-always-tags).
+Risks, highest first:
+
+1. The upgrade changes what a video's next write puts in its file.
+2. A tag taken off a video comes back: from a rescan, an enrichment, a new actor, a rename or a merge.
+3. A visitor learns whose a tag is, a person's setting, a suggestion or a removal.
+4. A count and its list disagree, because one reads own tags and the other all of them.
+5. An actor's tag is taken for the video's own: in completeness, in the file's own set, or by a refresh that
+   reports a change.
+6. Browsing gets slow.
+
+### 71.1 Go (`make test`)
+
+| # | Test | Covers |
+|---|---|---|
+| L1 | `internal/db` `TestMigration0088AlwaysTags`: each video's next write by the old query before and the new one after, with a parent saved only through a child tag; down, and up again | P0-9, risk 1 |
+| L2 | `internal/repo` `TestVideoTagReaders_Classified`: every function that names `video_tags` or `video_all_tags` is listed with its class; a new one fails until it is | P0-3, risk 4 |
+| L3 | `internal/repo` `TestAlwaysTags_CountsEqualLists`: for every tag, each count against the videos listed with that tag, with a shared tag, a tag that is both, a removal, a director, and missing and trashed videos | P0-2, P0-3, risk 4 |
+| L4 | `internal/repo` `TestAlwaysTags_Films`, `_Related`; `internal/api` `TestAlwaysTags_Search`: tag, bare word, star pattern, category, parent, smart playlist and `person:(tag:…)` | P0-3 |
+| L5 | `internal/repo` `TestAlwaysTags_SettingAndCredits`, `_Suggestions`; `internal/api` `TestAlwaysTags_Endpoints`, `_MappedTag` | P0-1, P0-2, P0-4, P0-6 |
+| L6 | `internal/repo` `TestAlwaysTags_TakenOffStaysOff`, `_OldSuppressDoesNotHold`, `_PutBack` | P0-5, P0-6, risk 2 |
+| L7 | `internal/api` `TestAlwaysTags_SavedToTheFile`, `_TakenOffLeavesTheFile`, and §58's tests, whose actors now have their tags as Always | P0-7, risk 2 |
+| L8 | `internal/repo` `TestAlwaysTags_MergePeople`, `_MergeAndRenameTags`, `_TrimmedCopy`, `_KeepOneCopy`, `_MovedFile`, `_DeletesCascade`; `internal/api` `TestAlwaysTags_MergeMappedPeople` | P0-8, risk 2 |
+| L9 | `internal/api` `TestAlwaysTags_VisitorSeesOnlyTheTag`: every endpoint that carries videos, and the person | P0-1, P0-10, risk 3 |
+| L10 | `internal/api` `TestAlwaysTags_CompletenessIsOwnOnly`, `_Updated`; `internal/repo` `TestAlwaysTags_WhatCountsAsAChange`; `internal/refresh` `TestRefreshIgnoresActorTags` | P0-11, risk 5 |
+| L11 | `internal/mcp` `TestAlwaysTagsReachVideos`: counts, search and a video's tags, with no source | P0-3, risk 3 |
+| L12 | `internal/repo` `TestAlwaysTags_TagFilterUsesIndexes`: the query plan reads no table from end to end | P0-12, risk 6 |
+| L13 | `testdata/stressseed` `TestActorTags`: `-always` gives the tags the timings below need | P0-12 |
+
+### 71.2 Speed
+
+The stress fixture (`stressseed -big`: about 2,000 of each kind, and 8 tags on each bulk person), served by `main` and by
+the branch on one machine. Median of nine requests after one warm-up, in ms, measured 2026-12-30 as the owner. The
+limit is twice the time before, or under 100 ms (P0-12).
+
+| Read | Before | 1 of 8 Always | 3 of 8 Always |
+|---|---|---|---|
+| Tags page, by name | 15.8 | 25.5 | 35.9 |
+| Tags page, by count | 14.5 | 24.0 | 35.1 |
+| A tag's page | 7.0 | 8.4 | 7.4 |
+| Tag filter | 8.3 | 13.5 | 14.0 |
+| Tag filter, typed as `tag:` | 10.9 | 13.6 | 14.5 |
+| Tag filter, `tag:stress*` (every bulk tag) | 244.0 | 39.1 | 52.5 |
+| Tag search | 13.8 | 9.7 | 9.2 |
+| Tag search with many hits | 12.7 | 14.0 | 14.8 |
+| A video's page | 4.6 | 4.8 | 4.9 |
+| A video's page, largest cast | 8.4 | 8.6 | 8.6 |
+| "More with" | 9.6 | 5.0 | 5.8 |
+| All media | 11.2 | 11.5 | 11.7 |
+
+All meet the limit. The Tags page with 3 of 8 Always takes 2.4 times what it did, and passes on the 100 ms: its cost
+grows with the number of Always tags times the videos they reach (8,115 pairs of video and tag here, 2,175 before). The
+filter's list also grew, from 1 video to 100.
+
+The table reads in `EXPLAIN QUERY PLAN` for a filter on one tag. L12 fails on a full scan of any of them:
+
+```
+SEARCH v USING COVERING INDEX idx_videos_active (active=? AND rowid=?)
+SEARCH video_tags USING INDEX idx_video_tags_tag (tag_id=?)
+SEARCH pt USING COVERING INDEX idx_person_tags_always (tag_id=?)
+SEARCH vp USING INDEX idx_video_people_person (person_id=?)
+SEARCH r USING PRIMARY KEY (video_id=? AND tag_id=?)
+```
+
+To repeat it: seed two folders with `-big -always 1` and `-big -always 3`, take the down migration of 0088 on a copy
+for `main`, and time the same reads on each.
+
+### 71.3 Frontend (`cd web && npm run test`)
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| W1 | `TagEditor.svelte.test.ts` | The owner's two groups and their limits; a move by keyboard, what is announced, focus after it, and a failed one; one plain list without `onmove` | P0-1 |
+| W2 | `people/[id]/page.svelte.test.ts` | A move re-reads the person and not their videos; a visitor gets one list with no labels or controls | P0-1, risk 3 |
+| W3 | `TagSuggestions.svelte.test.ts` | A row per actor, a shared tag once, eight then the rest; add, dismiss and Put back with the focus after each, a failure, the busy state; no card after a mouse click | P0-4, P0-6 |
+| W4 | `media/[id]/page.svelte.test.ts` | Add, take off, put back and dismiss from the page; every tag control off during a change, and the reason when one fails; a visitor gets plain chips and no other block | P0-4, P0-6, risk 3 |
+| W5 | `tagSource.test.ts`, `ActorTagList.svelte.test.ts`, `tags/[id]/page.svelte.test.ts` | The words on the cards, the list and the tag page's switches | P0-6, P0-7 |
+
+QA `[agent]`, on a seeded test library: the person, video and tag pages beside the mockups as owner and visitor, at
+1280, 1024 and 375 px, by mouse and keyboard; every control at least 24 px; no sideways scroll on a phone, also with a
+chip's menu open. `[human]`: compare the built pages with the mockups.
+
+### 71.4 Standing gaps
+
+- No unit test covers where a chip's ⋯ menu opens on a narrow screen; the QA above does.
+- The fixture's videos have one actor each apart from the cast ladder, so the timings don't show a library where most
+  videos have a large cast.

@@ -1126,11 +1126,18 @@ export const api = {
 	removeVideoTag: (videoId: number, tagId: number) =>
 		sendAuthed<Record<string, never>>('DELETE', `/media/${videoId}/tags/${tagId}`),
 
+	// Puts a tag taken off a video back, as its actors' tag (F102).
+	restoreVideoTag: (videoId: number, tagId: number) =>
+		sendAuthed<void>('POST', `/media/${videoId}/tags/${tagId}/restore`),
+
 	// The same pair for a person (F97), with addVideoTag's status contract.
 	addPersonTag: (personId: number, name: string) =>
 		sendAuthed<{ tag: Tag }>('POST', `/people/${personId}/tags`, { name }),
 	removePersonTag: (personId: number, tagId: number) =>
 		sendAuthed<Record<string, never>>('DELETE', `/people/${personId}/tags/${tagId}`),
+	// Makes a person's tag Always or Suggested (F102).
+	setPersonTagAlways: (personId: number, tagId: number, always: boolean) =>
+		sendAuthed<{ tag: Tag }>('PATCH', `/people/${personId}/tags/${tagId}`, { always }),
 
 	// Link and unlink two similar people (F99). Both answer with personId's updated list.
 	addSimilarPerson: (personId: number, similarId: number) =>

@@ -164,6 +164,8 @@ and gains:
 - **Film link.** If the kept copy has no link to that film, it takes the trashed copy's link, including the full-film flag and scene number. If it already has one, its own link stands.
 - **Field edits.** For each field the kept copy has no edit of its own on, it adopts the trashed copy's edit. This covers the owner's chosen source or value, added or removed values, and not-applicable marks. **Part and edition never carry** (RD5). A choice of provider carries only when the kept copy is matched to the same item by that provider; when the two files are matched to different items, it stays behind, because on the kept copy it would show the other item's value (owner decision, 2026-12-03, HOLODEX-645). A poster chosen as the file's own cover art stays behind too, because it names the trashed file's image (HOLODEX-700), and so does an overview chosen as the file's own (HOLODEX-705).
 - **Manual tags.** Tags the owner added by hand are added to the kept copy.
+- **Tags taken off.** A tag the owner took off the trashed copy is kept off the kept copy too, unless it is that
+  copy's own ([F102](always-suggested-tags.md)).
 
 Acceptance criteria:
 

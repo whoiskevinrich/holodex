@@ -1,11 +1,11 @@
 // What the owner reads about a tag and a video's file (F98, HOLODEX-690,
 // docs/design/person-tag-writeback-handoff.md): where a tag on a video came from, whether the
 // file has it, and what a tag's sync will write.
-import type { EntityRef, PersonFileTag, Tag, TagWritebackCounts } from '#lib/types.ts';
+import type { ActorTag, EntityRef, PersonFileTag, Tag, TagWritebackCounts } from '#lib/types.ts';
 import { videoCount } from '#lib/format.ts';
 
-// Tag.source of a tag that is on a video's file only because of an actor. The server never
-// sends it: personFileTagChip sets it, so one chip draws both kinds.
+// Tag.source of a tag that a video has only from its actors (F102). personFileTagChip sets it
+// too, on a tag that is only on the file because of one.
 export const PERSON_SOURCE = 'person';
 
 export function personFileTagChip(t: PersonFileTag): Tag {
@@ -43,14 +43,48 @@ export function tagSourceLines(tag: Tag): string[] {
 	return lines;
 }
 
+const NO_LONGER_SAVED = 'No longer saved — the next writeback removes it';
+
 // The file status line; undefined while the file's tags are unknown.
 export function tagFileStatus(tag: Tag): string | undefined {
 	if (tag.on_file === undefined || tag.written === undefined) return undefined;
 	if (tag.written) return tag.on_file ? 'On the file' : 'Pending file write';
-	if (!tag.on_file) return 'Kept in Holodex only — writeback is off for this tag';
+	if (!tag.on_file) {
+		return tag.source === PERSON_SOURCE
+			? 'Not saved from actors'
+			: 'Kept in Holodex only — writeback is off for this tag';
+	}
 	return tag.source === PERSON_SOURCE
-		? 'No longer saved — the next writeback removes it'
+		? NO_LONGER_SAVED
 		: 'On the file — writeback is off, so the next writeback removes it';
+}
+
+// The hover text of a suggestion on a video (F102).
+export function suggestionLines(tag: ActorTag): { source: string; status: string } {
+	return {
+		source: `Suggested from ${andList(tag.people.map((p) => p.name))}`,
+		status: tag.on_file ? NO_LONGER_SAVED : 'Adds it to this video'
+	};
+}
+
+// The suggestions by actor, in the page's People order (F102). One from several actors is under
+// the first of them only.
+export function suggestionRows(
+	tags: readonly ActorTag[],
+	people: readonly { id: number }[]
+): { person: EntityRef; tags: ActorTag[] }[] {
+	const rows = new Map<number, { person: EntityRef; tags: ActorTag[] }>();
+	for (const t of tags) {
+		const person = t.people[0];
+		const row = rows.get(person.id);
+		if (row) row.tags.push(t);
+		else rows.set(person.id, { person, tags: [t] });
+	}
+	const at = (id: number) => {
+		const i = people.findIndex((p) => p.id === id);
+		return i < 0 ? people.length : i;
+	};
+	return [...rows.values()].sort((a, b) => at(a.person.id) - at(b.person.id));
 }
 
 export function syncTotal(c: TagWritebackCounts): number {
@@ -72,5 +106,5 @@ export function syncScopeText(c: TagWritebackCounts, fromPeople: boolean): strin
 	}
 	if (c.leaving) parts.push(`${c.leaving} file${c.leaving === 1 ? '' : 's'} will lose it.`);
 	if (parts.length) return parts.join(' ');
-	return fromPeople ? 'No video has this tag or an actor who does.' : 'No video has this tag.';
+	return fromPeople ? 'No video has this tag, itself or from an actor.' : 'No video has this tag.';
 }

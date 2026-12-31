@@ -151,6 +151,8 @@ type CarryPreview struct {
 	Films      []FilmLink `json:"films"`
 	Edits      int        `json:"edits"`
 	ManualTags int        `json:"manual_tags"`
+	// TagsOff is how many tags taken off the trashed copy the kept one loses too (F102 P0-8).
+	TagsOff int `json:"tags_off"`
 }
 
 type carryQuerier interface {
@@ -360,6 +362,10 @@ const (
 	// file-sourced link on the kept copy is upgraded so the tag survives a rescan.
 	carryTagWhere = `t.video_id = ?2 AND t.source = 'manual' AND NOT EXISTS (
 		SELECT 1 FROM video_tags k WHERE k.video_id = ?1 AND k.tag_id = t.tag_id AND k.source <> 'file')`
+	// A tag taken off the trashed copy comes off the kept one, unless it is the kept copy's own.
+	carryRemovalWhere = `x.video_id = ?2
+		AND NOT EXISTS (SELECT 1 FROM video_tags k WHERE k.video_id = ?1 AND k.tag_id = x.tag_id)
+		AND NOT EXISTS (SELECT 1 FROM video_tag_removals k WHERE k.video_id = ?1 AND k.tag_id = x.tag_id)`
 	// A decision pinned to a provider carries only when the kept copy is matched to that
 	// provider, and to the same item as the trashed copy; one pinned to a film only when
 	// either copy is linked to it (the link moves first). Otherwise the kept copy would
@@ -443,6 +449,10 @@ func planCarry(ctx context.Context, q carryQuerier, keepID, trashID int64) (Carr
 		`SELECT count(*) FROM video_tags t WHERE `+carryTagWhere, keepID, trashID).Scan(&p.ManualTags); err != nil {
 		return p, nil, fmt.Errorf("plan carry tags: %w", err)
 	}
+	if err := q.QueryRowContext(ctx,
+		`SELECT count(*) FROM video_tag_removals x WHERE `+carryRemovalWhere, keepID, trashID).Scan(&p.TagsOff); err != nil {
+		return p, nil, fmt.Errorf("plan carry removed tags: %w", err)
+	}
 	rows, err := q.QueryContext(ctx, `SELECT field_key FROM (`+carryFieldsSQL+`)
 		WHERE field_key NOT IN (`+carryExcludedFields+`) ORDER BY field_key`, keepID, trashID)
 	if err != nil {
@@ -466,7 +476,7 @@ func planCarry(ctx context.Context, q carryQuerier, keepID, trashID int64) (Carr
 
 // applyCarry moves the planned work from trashID onto keepID inside tx. Playlist places
 // and film links MOVE (a film's scene number is unique, and the trashed copy leaves the
-// playlist); edits and manual tags are COPIED, so a restored copy keeps its own. decisionOK
+// playlist); edits, manual tags and removals of tags are COPIED, so a restored copy keeps its own. decisionOK
 // is the condition a decision row d must meet to be copied.
 func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields []string, decisionOK string) error {
 	steps := []struct{ name, sql string }{
@@ -475,11 +485,17 @@ func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields [
 		{"tags", `INSERT INTO video_tags (video_id, tag_id, source)
 			SELECT ?1, t.tag_id, 'manual' FROM video_tags t WHERE ` + carryTagWhere + `
 			ON CONFLICT (video_id, tag_id) DO UPDATE SET source = 'manual' WHERE video_tags.source = 'file'`},
+		{"removed tags", `INSERT INTO video_tag_removals (video_id, tag_id)
+			SELECT ?1, x.tag_id FROM video_tag_removals x WHERE ` + carryRemovalWhere},
 	}
 	for _, s := range steps {
 		if _, err := tx.ExecContext(ctx, s.sql, keepID, trashID); err != nil {
 			return fmt.Errorf("carry %s: %w", s.name, err)
 		}
+	}
+	// A manual tag that just carried may be one the kept copy had taken off.
+	if _, err := tx.ExecContext(ctx, dropOwnTagRemovals+` AND video_id = ?`, keepID); err != nil {
+		return fmt.Errorf("carry tags added back: %w", err)
 	}
 	if len(fields) == 0 {
 		return nil
@@ -511,6 +527,11 @@ func applyCarry(ctx context.Context, tx *sql.Tx, keepID, trashID int64, fields [
 	}
 	return nil
 }
+
+// dropOwnTagRemovals drops the removal of a tag that a carry or a merge made a video's own:
+// no video has both (F102 P0-8).
+const dropOwnTagRemovals = `DELETE FROM video_tag_removals WHERE EXISTS (
+	SELECT 1 FROM video_tags o WHERE o.video_id = video_tag_removals.video_id AND o.tag_id = video_tag_removals.tag_id)`
 
 func numberedPlaceholders(from, n int) string {
 	parts := make([]string, n)

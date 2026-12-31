@@ -18,6 +18,7 @@ const { api, activity } = vi.hoisted(() => ({
 		search: vi.fn(),
 		addPersonTag: vi.fn(),
 		removePersonTag: vi.fn(),
+		setPersonTagAlways: vi.fn(),
 		addSimilarPerson: vi.fn(),
 		removeSimilarPerson: vi.fn(),
 		personCard: vi.fn(() => new Promise(() => {})),
@@ -188,16 +189,56 @@ describe('/people/[id] tags (F97)', () => {
 		activity.effectiveOwner = true;
 		api.getPerson.mockImplementation(async (id) => detail(id, tags(10)));
 		const screen = await render(Page);
-		await screen.getByRole('button', { name: 'Show 2 more tags' }).click();
+		await screen.getByRole('button', { name: 'Show 2 more Suggested tags' }).click();
 		await screen.getByRole('button', { name: '+ Add tag' }).click();
 		params.set('id', '2');
 		await expect.element(screen.getByRole('heading', { name: 'Person 2' })).toBeInTheDocument();
 		await expect.element(screen.getByRole('button', { name: '+ Add tag' })).toBeInTheDocument();
-		await expect.element(screen.getByRole('button', { name: 'Show 2 more tags' })).toBeInTheDocument();
+		await expect.element(screen.getByRole('button', { name: 'Show 2 more Suggested tags' })).toBeInTheDocument();
 	});
 });
 
 // F99 (testing-strategy §61): the "Similar to" section and its dialog, wired to the page.
+// F102 P0-1 (HOLODEX-685, testing-strategy §71): the owner's two groups, a visitor's one list.
+describe('/people/[id] Always and Suggested tags (F102)', () => {
+	const mixed = () => tags(3).map((t, i) => ({ ...t, always: i === 1 }));
+	const lists = (c: HTMLElement) =>
+		[...c.querySelectorAll('h4')].map((h) => [
+			h.textContent,
+			[...(c.querySelector(`[aria-labelledby="${h.id}"]`)?.querySelectorAll('a') ?? [])].map((a) => a.textContent!.trim())
+		]);
+
+	it('groups them for the owner, and a move re-reads the person but not their videos', async () => {
+		activity.effectiveOwner = true;
+		api.getPerson.mockResolvedValueOnce(detail(1, mixed()));
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('heading', { name: 'Always on their videos' })).toBeInTheDocument();
+		expect(lists(screen.container)).toEqual([
+			['Always on their videos', ['tag 2']],
+			['Suggested for their videos', ['tag 1', 'tag 3']]
+		]);
+		await vi.waitFor(() => expect(api.listMedia).toHaveBeenCalled());
+		const reads = api.listMedia.mock.calls.length;
+
+		api.setPersonTagAlways.mockResolvedValue({ tag: { id: 3, name: 'tag 3', always: true } });
+		api.getPerson.mockResolvedValue(detail(1, tags(3).map((t, i) => ({ ...t, always: i > 0 }))));
+		await screen.getByRole('button', { name: 'Move tag tag 3' }).click();
+		await screen.getByRole('menuitem', { name: /Move to Always/ }).click();
+		await expect.element(screen.getByText('“tag 3” is now on all their videos.')).toBeInTheDocument();
+		expect(api.setPersonTagAlways).toHaveBeenCalledWith(1, 3, true);
+		expect(api.listMedia.mock.calls.length).toBe(reads);
+	});
+
+	it('gives a visitor one list, with no labels and no controls', async () => {
+		api.getPerson.mockResolvedValue(detail(1, tags(3)));
+		const screen = await render(Page);
+		await expect.element(screen.getByRole('link', { name: 'tag 1' })).toBeInTheDocument();
+		expect(screen.container.querySelector('h4')).toBeNull();
+		expect(screen.container.textContent).not.toMatch(/Always|Suggested/);
+		await expect.element(screen.getByRole('button', { name: /tag/ })).not.toBeInTheDocument();
+	});
+});
+
 describe('/people/[id] similar people (F99)', () => {
 	const p = (id: number, name: string) => ({ id, ref: `person:${id}`, name, video_count: id }) as Person;
 	const june = p(11, 'June Harlow');
@@ -519,7 +560,7 @@ describe('/people/[id] tag mappings (F100)', () => {
 		matches: 3,
 		more_specific: 0,
 		people: 3,
-		add: [{ sent: 'yorkshire', id: null, name: 'yorkshire', gain: 3, already: 0, removed: 0, saved_to_files: false, near_miss: null }],
+		add: [{ sent: 'yorkshire', id: null, name: 'yorkshire', gain: 3, already: 0, removed: 0, near_miss: null }],
 		remove: [],
 		outranked: []
 	};

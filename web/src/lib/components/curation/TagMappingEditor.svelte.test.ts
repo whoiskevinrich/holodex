@@ -53,7 +53,6 @@ const gain = (name = 'british', over: Partial<TagGain> = {}): TagGain => ({
 	gain: 39,
 	already: 3,
 	removed: 0,
-	saved_to_files: false,
 	near_miss: null,
 	...over
 });
@@ -164,7 +163,6 @@ describe('TagMappingEditor, a new mapping', () => {
 		['everyone has it', { people: 0, add: [gain('british', { gain: 0, already: 42 })] }, ['Everyone who matches already has “british”.'], null],
 		['nobody left but removals', { people: 0, add: [gain('british', { gain: 0, already: 40, removed: 2 })] }, ['Nobody else to tag.', 'You removed this tag from 2 of them'], null],
 		['nobody at all', { matches: 0, people: 0, add: [gain('british', { gain: 0, already: 0 })], more_specific: 1 }, ['Nobody else to tag.', '1 other matches a more specific mapping and keeps its tags.'], null],
-		['a tag saved to files', { add: [gain('british', { saved_to_files: true })] }, ['“british” is saved to files. The next writeback adds it to the videos these people act in.'], 'Tag the other 39 now'],
 		['a less specific mapping losing one', { outranked: [{ id: 5, name: 'islander', lose: 5 }] }, ['42 people match. 3 already have this tag. “islander”: 5 lose it, because a less specific mapping gave it.'], 'Tag the other 39 now'],
 		['only a less specific mapping changing', { people: 1, add: [gain('british', { gain: 0, already: 42 })], outranked: [{ id: 5, name: 'islander', lose: 1 }] }, ['42 people match. 42 already have this tag. “islander”: 1 loses it, because'], 'Change them now']
 	])('says so with %s', async (_, over, lines, choice) => {
@@ -280,7 +278,7 @@ describe('TagMappingEditor, several tags', () => {
 		api.previewTagMapping.mockImplementation(async ({ add }: Sent) =>
 			counts({
 				people: 42,
-				add: add.map((n) => (n === 'european' ? gain(n, { gain: 40, already: 0, removed: 2, saved_to_files: true }) : gain(n)))
+				add: add.map((n) => (n === 'european' ? gain(n, { gain: 40, already: 0, removed: 2 }) : gain(n)))
 			})
 		);
 		const { screen, pick, text, button, input, chips, ondone } = await mount([plain()]);
@@ -293,7 +291,6 @@ describe('TagMappingEditor, several tags', () => {
 			)
 		);
 		await expect.element(input).toHaveFocus();
-		expect(text()).toContain('“european” is saved to files.');
 		await expect.element(screen.getByRole('radio', { name: 'Tag them now' })).toBeChecked();
 		api.saveTagMapping.mockResolvedValue({ mapping: pair(), changed: 42 });
 		await button('Save mapping').click();
@@ -304,15 +301,15 @@ describe('TagMappingEditor, several tags', () => {
 		expect(ondone.mock.calls[0][0].line).toBe('Saved. Tags changed on 42 people.');
 	});
 
-	it('shares one file line, and has no choice when nobody would change', async () => {
+	it('has no choice when nobody would change, and says nothing about files', async () => {
 		api.previewTagMapping.mockImplementation(async ({ add }: Sent) =>
-			counts({ people: 0, add: add.map((n) => gain(n, { gain: 0, already: 42, saved_to_files: true })) })
+			counts({ people: 0, add: add.map((n) => gain(n, { gain: 0, already: 42 })) })
 		);
 		const { screen, pick, text } = await mount([plain()]);
 		await pick('british');
 		await pick('european');
 		await vi.waitFor(() => expect(text()).toContain('“british”: nobody gains it, 42 already have it.“european”: nobody gains it, 42 already have it.'));
-		expect(text()).toContain('“british” and “european” are saved to files. The next writeback adds them to the videos');
+		expect(text()).not.toContain('files');
 		expect(screen.container.querySelector('input[type="radio"]')).toBeNull();
 	});
 

@@ -104,8 +104,9 @@ func (r *Repo) FoldPairs(ctx context.Context) (pairs []FoldPair, ambiguousNewer 
 //     wins wherever it has one. That is "the newest edit wins" (P0-6): older
 //     was hidden from the move until now, so every edit on newer came after
 //     every edit on older;
-//   - playlist places, film links and manual tags: via applyCarry, as for a
-//     duplicate kept as one (older keeps its own position or link on a clash);
+//   - playlist places, film links, manual tags and tags taken off: via applyCarry,
+//     as for a duplicate kept as one (older keeps its own position or link on a
+//     clash, but a tag taken off newer comes off older, the newest edit again);
 //   - writeback history, snapshots, extraction reviews and job attribution:
 //     moved to older.
 //
@@ -150,6 +151,8 @@ func (r *Repo) FoldMovedVideo(ctx context.Context, older, newer int64) error {
 			                         WHERE entity_type = 'video' AND entity_id = ?1)`},
 		{"dismissals", `UPDATE OR IGNORE enrichment_dismissals SET entity_id = ?1
 			WHERE entity_type = 'video' AND entity_id = ?2`},
+		{"tags taken off newer", `DELETE FROM video_tags WHERE video_id = ?1
+			AND tag_id IN (SELECT tag_id FROM video_tag_removals WHERE video_id = ?2)`},
 	}
 	for _, s := range steps {
 		if _, err := tx.ExecContext(ctx, s.sql, older, newer); err != nil {
