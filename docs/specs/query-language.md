@@ -87,7 +87,8 @@ needs a well-defined query to translate into, and today there isn't one.
 ## Concepts
 
 - **Condition**: one test on a video, written `field:value`. Fields:
-  - **tag**: the video has this Tag or one of its descendants. A Tag's aliases are accepted.
+  - **tag**: the video has this Tag or one of its descendants. That is a Tag of its own, or one that is Always on
+    an actor in it ([F102](always-suggested-tags.md)). A Tag's aliases are accepted.
   - **person**: anyone credited on the video is this person (any credit).
   - **person:( … )**: anyone credited on the video (any credit) matches every condition inside the
     brackets, e.g. `person:(age:<30)`. The conditions inside are about the person, not the video:
@@ -332,9 +333,10 @@ fields inside `person:( … )`, and in `tag`, `person`, `studio` and `category` 
 - [ ] Visitor rules follow the field (P0-8): a pattern on an owner-only field is refused.
 
 **P0-15 A person's Tags inside `person:( … )`.** `person:(tag:comedian)` matches a video when someone
-credited on it has that Tag on them ([F97](person-tags.md)). Outside the brackets, `tag:` still means
-the video's own Tags.
-- [ ] `tag:comedian` returns the same videos before and after a person is given that Tag.
+credited on it has that Tag on them, Always or Suggested ([F97](person-tags.md)). Outside the brackets, `tag:`
+means the video's Tags, which include its actors' Always Tags ([F102](always-suggested-tags.md)).
+- [ ] `tag:comedian` returns the same videos before and after a person is given that Tag, until the owner sets it to
+      Always.
 - [ ] A person with a descendant Tag matches, as a video does. Aliases, patterns (`tag:com*`), unknown
       names and suggestions work as they do for `tag:` outside the brackets.
 - [ ] `person:(tag:comedian age:<40)` needs one person who meets both. `person:(tag:comedian)
@@ -434,8 +436,9 @@ None open. The P0-9 limits were confirmed and a rate limit rejected in the secur
 - **RD10 A pattern is measured against the whole value, and works on names too** (2026-12-21). *Why*:
   matching any word would be close to contains and couldn't ask for titles that begin with "The".
   *Rejected*: text fields only; `playlist:` patterns (loop, depth and privacy checks for little use).
-- **RD11 A person's Tag is asked for inside the brackets, and a plain `tag:` is unchanged**
-  (2026-12-23). *Why*: `tag:` keeps meaning the video's own Tags, so no saved query changes.
+- **RD11 A person's Tag is asked for inside the brackets; a plain `tag:` asks about the video**
+  (2026-12-23, changed 2026-12-30). *Why*: the two questions differ. A video has its own Tags and its actors'
+  Always Tags, so a saved query changes only when the owner sets a Tag to Always, or at the F102 upgrade.
 - **RD12 People are found by typing a Tag query on the People page** (2026-12-24). *Why*: it is the box
   and chips the owner already uses on Media. *Rejected*: a Tag dropdown in the People Filters panel,
   for one Tag or for several.

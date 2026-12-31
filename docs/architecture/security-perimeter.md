@@ -494,7 +494,8 @@ hiding those in the page alone is not enough.
   - It runs last because completeness and the tag comparison read some of what it removes.
   - It keeps every row, even one with no value, and each value's sources: the visitor's page uses them.
   - On a video it also covers the raw file tags and raw provider values, which only the owner's source panel shows, and
-    each tag's source and file status. The mapped file values (`fields`) are sent only when `resolved[]` is empty,
+    each tag's source, file status and the actors it comes from, with the suggested and taken-off tags. A person's tags
+    lose their Always setting. The mapped file values (`fields`) are sent only when `resolved[]` is empty,
     because the page falls back to them then.
   - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.
   - The keys are absent, not empty, as in SEC-15. The owner's read is untouched.

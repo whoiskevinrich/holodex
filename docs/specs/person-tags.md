@@ -8,7 +8,8 @@ which reserved this as P2-1.
 **Jira**: [HOLODEX-39](https://whoiskevinrich.atlassian.net/browse/HOLODEX-39)
 **Feature block**: **F97**. A person carries tags of their own, from the same tag vocabulary as videos.
 The owner adds and removes them on the person's page, and a tag's page shows the people who have it.
-[F100](provider-value-tags.md) also adds them from values the owner mapped.
+[F100](provider-value-tags.md) also adds them from values the owner mapped, and [F102](always-suggested-tags.md)
+says when one counts on the person's videos.
 
 **Design**: [person-tags-handoff.md](../design/person-tags-handoff.md)
 **Architecture**: [entity-relationships.md](../architecture/entity-relationships.md), "Person tags are
@@ -25,13 +26,12 @@ every one. There is also no way to see everyone who shares a trait.
 1. The owner can add or remove a person's tag without leaving the person's page.
 2. A tag's page answers "who has this tag?"
 3. A tag means the same thing on a person and on a video: one name, one set of aliases, one page.
-4. Nothing about videos changes: the same counts, search results and files as before. The one exception
-   is a tag the owner chooses to save to files ([F98](person-tag-writeback.md)).
+4. Adding or removing a person's tag changes nothing about their videos, unless the owner has set it to Always
+   ([F102](always-suggested-tags.md)).
 
 ## Non-Goals
 
-- **Videos matching a person's tag.** For now, a person's tag describes only the person. The owner
-  expects this to change, and HOLODEX-685 tracks it. It is today's scope, not a lasting rule.
+- **How a person's tag reaches their videos.** [F102](always-suggested-tags.md) owns it.
 - **Finding people or videos by a person's tag.** The query language owns it:
   [F87 P0-15 and P0-16](query-language.md).
 - **Tagging many people at once.** The owner tags one person at a time.
@@ -40,7 +40,9 @@ every one. There is also no way to see everyone who shares a trait.
 ## Resolved Decisions (owner, 2026-12-23)
 
 - **RD1. One vocabulary.** Restates F50 RD1: there is no separate list of person tags.
-- **RD2. No effect on videos for now.** See Non-Goals. [F98](person-tag-writeback.md) adds saving chosen tags to files.
+- **RD2. No effect on videos until the owner says so** (changed 2026-12-30). A tag starts as Suggested, which
+  changes nothing. Setting it to Always puts it on the person's videos ([F102](always-suggested-tags.md)), and
+  [F98](person-tag-writeback.md) saves chosen ones to files.
 - **RD3. Visitors see a person's tags**, read-only, as they do a video's.
 
 ## User Stories
@@ -82,12 +84,12 @@ number counts people who have that exact tag, as the video count beside it does.
       owner still sees them counted when deleting it (P0-8).
 - [ ] The tag list that AI tools read gives the people count for every tag, 0 included.
 
-**P0-6 Nothing about videos changes.** After any person tag is added or removed:
+**P0-6 A Suggested tag changes nothing about videos.** After a person tag is added, or a Suggested one is removed:
 
 - [ ] `tag:` search, the tag filter and smart playlists return the same videos.
 - [ ] Every tag's video count is the same, and so is the sort by count.
-- [ ] Tags written to files are the same, unless the owner saves that tag from people ([F98](person-tag-writeback.md)).
-- [ ] No video's completeness is worked out again.
+- [ ] Tags written to files are the same.
+- [ ] No video's completeness is worked out again. This holds for an Always tag too.
 
 **P0-7 Person tags survive.**
 
@@ -105,8 +107,7 @@ the videos. That number includes people the People list hides.
 
 ### Future Considerations (P2)
 
-- **P2-1** Videos match a person's tag (HOLODEX-685).
-- **P2-2** Tags on the person hover card.
+- **P2-1** Tags on the person hover card.
 
 ## Success Metrics
 

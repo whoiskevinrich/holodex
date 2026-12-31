@@ -1,7 +1,8 @@
 # Entity relationships
 
 This doc owns how entities link to videos and to each other: derived person and studio links, the
-tag join with its hierarchy, deny-list and categories, person tags that follow a mapped value, and films as owner-asserted groupings of
+tag join with its hierarchy, deny-list and categories, person tags and how they reach videos, those that follow a
+mapped value, and films as owner-asserted groupings of
 videos with their field vocabulary. What makes two rows the same entity belongs to
 [entity-identity.md](entity-identity.md); how a resolved value is chosen, including the sole-linked-film
 default, to [field-resolution.md](field-resolution.md); how a value reaches the file to
@@ -124,9 +125,11 @@ Decided in [`f4ec870e`](https://github.com/whoiskevinrich/holodex/commit/f4ec870
 
 ## Person tags are their own join, read through credits and never copied to videos
 
-`person_tags (person_id, tag_id, source)` links a person to a tag. The two ids are the primary key and
+`person_tags (person_id, tag_id, source, always)` links a person to a tag. The two ids are the primary key and
 cascade on delete. `source` is `manual` for the owner's own, or `mapping`: see
-[Mapped tags keep their reasons](#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links).
+[Mapped tags keep their reasons](#mapped-tags-keep-their-reasons-in-a-ledger-beside-the-tag-links). `always`
+puts the tag on the person's videos: see
+[A video's full tag set](#a-videos-full-tag-set-is-a-view-over-its-own-tags-and-its-actors-always-tags).
 Attaching goes through `resolveOrCreateByName`, so aliases, spelling and the deny-list hold with no second
 check. What the feature does belongs to [person-tags.md](../specs/person-tags.md).
 
@@ -143,12 +146,173 @@ check. What the feature does belongs to [person-tags.md](../specs/person-tags.md
   [writeback.md](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file).
 
 **Rejected:** copying a person's tags into `video_tags`. Every credit change would have to add or remove
-rows, and an inherited row would be hard to tell from the owner's own. Should videos ever match a person's
-tag, `video_people` joined to `person_tags` answers it at read time with no data to undo.
+rows, and an inherited row would be hard to tell from the owner's own. `video_people` joined to `person_tags`
+answers it at read time with no data to undo.
 **Rejected:** one polymorphic `entity_tags (entity_type, entity_id, tag_id)`. It would replace `video_tags`
 under every reader, and lose the foreign-key cascade that purge and merge rely on.
 
 Decided in [`63a4d698`](https://github.com/whoiskevinrich/holodex/commit/63a4d698) (HOLODEX-39).
+
+## A video's full tag set is a view over its own tags and its actors' Always tags
+
+[always-suggested-tags.md](../specs/always-suggested-tags.md) puts a person's Always tags on the videos they act in.
+A video therefore has two tag sets. Its **own tags** are the `video_tags` rows, as before. **All tags** adds what its
+actors give it, worked out on read. Nothing is copied, so a credit, a setting or a merge that changes needs no
+second write.
+
+- **The setting** is `person_tags.always` (`INTEGER NOT NULL DEFAULT 0`), beside `source` and independent of it: who
+  added a tag and whether it counts on videos are separate facts. `restoreMappedLinks` inserts with the default and
+  never updates it, and taking over a mapped link keeps it. Its partial index, `person_tags(tag_id) WHERE always = 1`,
+  serves a read by tag.
+- **The removals** are `video_tag_removals(video_id, tag_id)`, `WITHOUT ROWID`, both ids cascading, with an index on
+  `tag_id`. A row means "not on this video". It names no person, so it holds against any actor. Taking a tag off and
+  dismissing a suggestion write the same row, because they are the same statement.
+- **All tags** is a view:
+
+  ```sql
+  CREATE VIEW video_all_tags AS
+  SELECT video_id, tag_id FROM video_tags
+  UNION
+  SELECT vp.video_id, pt.tag_id
+    FROM video_people vp JOIN person_tags pt ON pt.person_id = vp.person_id AND pt.always = 1
+   WHERE vp.role = 'actor'
+     AND NOT EXISTS (SELECT 1 FROM video_tag_removals r
+                      WHERE r.video_id = vp.video_id AND r.tag_id = pt.tag_id);
+  ```
+
+  `UNION`, not `UNION ALL`: one row per video and tag is what makes a count right when two actors share a tag. An own
+  tag is in the set whatever `video_tag_removals` says, so a stale removal can't hide one.
+- **One write takes a tag off.** `DetachTagFromVideo` deletes the own link if there is one, suppresses the tag's
+  spellings in the video's genres as it already did, and adds the removal row, in one transaction. The suppress is what
+  stops a rescan, an enrichment and the raw-genres union from putting it back. The row is what stops an actor. It is
+  `ErrNotFound` only when the tag is neither the video's own nor on any of its actors.
+- **Automatic writers skip a removed tag.** `replaceAssociations` and `AttachMaterializedTags` add no link for a tag with
+  a `video_tag_removals` row on the video. The suppress alone holds only the spellings the tag had when it was taken
+  off, so a later rename, alias or merge would let a file or provider bring the tag back as an own link, which outranks
+  the row.
+- **Two writes undo it.** `AttachTagToVideo` lifts the suppress and the removal and adds a `manual` link. Putting back
+  lifts both and adds no link.
+
+### Which set each reader takes
+
+`video_tags` means own tags and `video_all_tags` means all tags, so the name in the query says which was meant. A test
+lists every non-test file and function in `internal/` that names either one, with its class, and fails on one that isn't
+listed, as `TestCloneClassifiesEveryTable` does for tables.
+
+| Reader | Set | Why |
+|---|---|---|
+| `query_compile.go`: `tagClause`, `seededTagClause` (bare word, star pattern), `categoryClause`, the category case of `namePatternClause` | all | Search and smart playlists |
+| `repo.go`: `build()`'s `TagIDsAny` | all | The same filter by several tags |
+| `repo.go`: `ListTagsFiltered`, `CountTags`, `GetTag`'s count, `tagHiddenCounts`, `fillSearchVideoCounts` | all | Counts that sit beside those lists |
+| `review_queue.go`: `reviewJunction` | all | The same count in duplicate and near-miss prompts |
+| `jobruns.go`: `LibraryCounts` | all | The number of tags in use |
+| `repo.go`: `Related` (pick, count and siblings) | all | A shelf titled with a tag must hold videos with it |
+| `films.go`: `ListFilmsForEntity`, `FilmTags` | all | Each links to the other, so they must agree |
+| `repo.go`: `attachAssociations` | all | What a video's payload lists, for the page, lists and MCP. `source` is `person` on a row that isn't an own tag |
+| `repo.go`: `GetTag`'s file-tagged count | own | Asks about `source = 'file'` |
+| `repo.go`: `replaceAssociations`; every writer in `video_tags.go` | own | They write own links |
+| `tag_hierarchy.go`: `videoTagAncestorsQuery` | own | The own write set, which completeness scores |
+| `person_file_tags.go`: `MarkPersonFileTags`, reason 0 of `tagSyncScopes` | own | Own links only. `SavedPersonTags` and reason 1 read Always tags themselves ([writeback.md](writeback.md#tags-written-because-of-an-actor-are-recorded-per-video-and-never-linked-from-the-file)) |
+| `resolved_values.go`: `videoChangeSigs` | own | A change to a person isn't a change to the video. A removal still counts, through its suppress |
+| `video_pairs.go`: work counts and the manual-tag carry; `missing.go` | own | The owner's hand-made links |
+| `video_clone.go`; the tag's `moveAssocSQL` and affected videos in `identity_ops.go` | own | They move or copy rows |
+| `video_tags` orphan and completeness triggers | own | A person's link keeps the tag alive by itself, and no score reads one |
+| `query_compile.go`: `personTagClause`; `tagPeopleCounts` and the other `person_tags` readers | neither | They ask about the person, whatever the setting |
+
+The code that takes `model.Video.Tags` as the video's own must skip rows whose `source` is `person`:
+`stampTagSetSync`, `withoutPersonOnly` and `addPersonFileTags`, and `fileLayerChanged` in `internal/refresh`, which
+would otherwise report every refresh of such a video as a change to its file.
+
+### Counts equal their lists
+
+A count and its list read the same view with the same live-video condition, so they can only differ by the tag's
+descendants, which the list adds and the count never has. A test compares, for every tag in a seeded library, the
+count from each reader above with the videos that have exactly that tag. The seed has a shared tag on two actors, an
+own tag that is also Always, a removal, a non-actor credit, and missing and trashed videos.
+
+### Merges, copies and moves
+
+- **Merging people.** The `person_tags` move keeps the survivor's row, so a step before it sets `always = 1` there where
+  the loser's is, beside the one that keeps `manual`. Removals name no person and don't move.
+- **Merging tags.** The same step on the tag side. `video_tag_removals` joins `idMoves`. A removal that lands on a video
+  with the survivor as an own tag is ignored by the view.
+- **Trims.** `video_tag_removals` is a `Copied` table in `CloneTables`.
+- **Duplicates.** `applyCarry` copies the trashed row's removals, except for tags the kept row has as own. The preview
+  counts them from the same `WHERE`.
+- **A recognised move** folds two rows into one, and joins their removals, as it joins their `person_file_tags`. The
+  newer row's edits win, so the fold first deletes the older row's own link to each tag the newer row has a removal for.
+  An older removal of a tag that is the newer row's own is dropped.
+
+### Upgrade
+
+The migration adds the column, the table, the index and the view, then sets `always = 1` on each person tag that has
+`writeback_from_people = 1` itself **or on any ancestor**. The second half matters because `SavedPersonTags` climbs to
+parents: a child whose own switch is off can be the only reason a parent is on a file. The saved set of every video is
+then what it was, since a tag left at 0 has no ancestor-or-self with the switch on and so saved nothing. Removals
+start empty; earlier genres suppressions aren't turned into rows, because that would take saved tags off files.
+
+The down migration drops the view, then the table, index and column. The settings and removals are lost, and every
+person tag with its switch on is saved again.
+
+### Speed
+
+- **A filter is `v.id IN (SELECT video_id FROM video_all_tags WHERE tag_id IN (…))`**, not a correlated `EXISTS`. The
+  subquery stands alone, so both arms start from their `tag_id` index and it runs once.
+- **The Tags list groups before it joins**: one row per tag from the view and `videos`, then a left join from `tags`.
+  Joining the view row by row, as `namedBaseQuery` does for its junction table, sorts the whole set for the outer
+  grouping as well. `namedBaseQuery` is shared with people and studios, whose SQL stays as it is.
+
+Measured on synthetic data with the app's driver (20,000 videos with 6 own tags and 3 actors each, 4,000 people with 8
+tags), median in ms:
+
+| Read | Own tags, before | 1 of 8 Always | 3 of 8 Always |
+|---|---|---|---|
+| Tag filter, `EXISTS` on `video_tags` | 25 | | |
+| Tag filter, `IN` on the view | | 5 | 7 |
+| Tag filter, `EXISTS` on a `UNION ALL` view, or two `EXISTS` | | | 122 |
+| Tags list, joined row by row | 282 | 830 | 1,114 |
+| Tags list, grouped first | | 322 | 516 |
+
+These chose the query's form. They aren't the acceptance figures. Those come from the real queries on the stress
+fixture (`stressseed -big`): `main` and the branch, same machine, the median of nine runs after one warm-up, with one
+and then three of each person's tags set to Always. The seeder gains that option. The backend slice records them in
+the testing strategy, with `EXPLAIN QUERY PLAN` showing no full scan of `video_people` for a filter on one tag.
+
+**Rejected:** copying Always tags into `video_tags` with a `person` source, or into a table kept by triggers. Credits,
+settings, removals, tag merges and person merges would each have to maintain it, and a missed one leaves a wrong tag
+with nothing to show why. It is the fallback if a real library misses the spec's limit, as a cache that can be rebuilt,
+never as `video_tags` rows. **Rejected:** a Go helper that adds an `OR EXISTS` to each query. It was the slowest form,
+and counts would still need their own de-duplication. **Rejected:** using the genres suppression alone as the removal.
+It is a spelling, not a tag, so renames and merges break it, and every tag read would match names. **Rejected:** a
+removal per actor. A new actor with the same tag would bring it back. **Rejected:** a separate table for dismissed
+suggestions. Changing the person's setting would turn one answer into the other. **Rejected:** `always` as a value of
+`person_tags.source`. It would lose who added the tag.
+
+Decided in: pending squash (HOLODEX-685).
+
+### Calls the pages make
+
+| Call | Who | Does |
+|---|---|---|
+| `PATCH /people/{id}/tags/{tagID}` `{"always": bool}` | owner | Moves a tag between the groups. 404 if the person doesn't have it |
+| `POST /media/{id}/tags` `{"name"}` | owner | As today. Adds a suggestion too |
+| `DELETE /media/{id}/tags/{tagID}` | owner | Takes a tag off, whichever kind, and dismisses a suggestion |
+| `POST /media/{id}/tags/{tagID}/restore` | owner | Puts a tag back. 404 if there is no removal |
+
+- `GET /people/{id}`: for the owner, each tag gains `always` and `saved_from_people` (its actor switch).
+- `GET /media/{id}`: `video.tags` is all tags. For the owner, `source` is `person` on one that isn't an own tag, and
+  `from_people` names the actors who have it as Always, on own tags too.
+- For the owner it also gains `tag_suggestions` and `tags_off`, each `[{"id", "name", "people", "on_file"}]`, in name
+  order with `people` in the order the page lists them. `person_file_tags` keeps only names that aren't in any of the
+  other three lists.
+  - `tag_suggestions` is each tag an actor has as Suggested, less those in `video_all_tags` for the video, those with a
+    `video_tag_removals` row and those on the deny-list.
+  - `tags_off` is each tag with a `video_tag_removals` row that an actor has as Always, less the video's own tags. A
+    dismissed suggestion has a row too, and isn't in either list.
+- `redactTagsForVisitor` also clears `from_people`, and the owner-only keys are absent for a visitor
+  ([SEC-21](security-perimeter.md)). It has to run on every response that carries videos, not only the detail read:
+  `/media`, playlists and related videos send each tag's `source` too, and `person` there would tell a visitor.
+- A mapping preview drops `saved_to_files`: a tag it adds is never Always.
 
 ## Mapped tags keep their reasons in a ledger beside the tag links
 
@@ -304,8 +468,7 @@ counts the people who have at least one of those listed.
 Preview counts are `{"matches", "more_specific", "people", "add": [...], "remove": [...], "outranked": [...]}`.
 `people` counts everyone who would gain or lose any tag, once each. At 0 the page shows no choice and sends `"now"`.
 
-- `add`, one per name sent and in that order: `{"sent", "id", "name", "gain", "already", "removed", "saved_to_files",
-  "near_miss"}`. `sent` is the text as sent, `name` the tag it leads to, and `id` is `null` for a new tag. A name that
+- `add`, one per name sent and in that order: `{"sent", "id", "name", "gain", "already", "removed", "near_miss"}`. `sent` is the text as sent, `name` the tag it leads to, and `id` is `null` for a new tag. A name that
   leads to a tag the mapping has, or to an earlier entry's, comes back too with `gain` 0, and the page drops it by `id`
   or `name`.
 - `remove`: `{"id", "name", "lose", "keep", "keep_reason": "manual"|"other"|""}`.
@@ -333,7 +496,7 @@ settle after a tag's deletion would each have to cover the new ledger.
 What stands in the way today:
 
 - **Age in a video** belongs to one person in one video. `person_tags` has no video, and `video_tags` has one `source`
-  per link, no ledger and no removals. Tagging videos needs those first, and a rescan and writeback that respect them.
+  per link and no ledger. Tagging videos needs that first, and a rescan and writeback that respect it.
 - **Tag combinations** read the table they write. Settling runs when a value moves, not when a tag does, so a rule on
   tags needs a settle after every `person_tags` write, and a check that refuses rules that feed each other in a circle.
 

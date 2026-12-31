@@ -1,0 +1,491 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 2032" width="960" height="2032" font-family="Archivo, 'Archivo Variable', system-ui, sans-serif" font-size="14" fill="#f3ece1" role="img">
+<title>Always and Suggested person tags: the person page and the video page</title>
+<desc>Twelve panels. The person page's two groups with the menu that moves a tag, after a move, with many tags, with none, and as a visitor. The video page with tags from actors and suggestions, after removing one and adding one, with many suggestions, and with tags leaving the file. Hover text, the visitor's video page, the tag page's switches, and both pages at phone width.</desc>
+<defs><path id="doc" d="M9 1H3.5A1.5 1.5 0 0 0 2 2.5v11A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V6z"/></defs>
+<rect width="960" height="2032" fill="#0c0a09"/>
+<text x="24" y="34" font-size="12" fill="#e8a33d">1 · Person page, owner. The menu on a suggested tag</text>
+<rect x="24" y="46" width="444" height="212" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="72" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<text x="40" y="92" font-size="12" fill="#9b9082">Always on their videos</text>
+<rect x="40" y="100" width="97.3666" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="119">british</text>
+<text x="95.3666" y="119" fill="#9b9082">⋯</text>
+<text x="115.367" y="119" fill="#9b9082">×</text>
+<rect x="145.367" y="100" width="121.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="155.367" y="119">comedian</text>
+<text x="224.959" y="119" fill="#9b9082">⋯</text>
+<text x="244.959" y="119" fill="#9b9082">×</text>
+<text x="40" y="150" font-size="12" fill="#9b9082">Suggested for their videos</text>
+<rect x="40" y="158" width="124.765" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="177">brown hair</text>
+<text x="122.765" y="177" fill="#e8a33d">⋯</text>
+<text x="142.765" y="177" fill="#9b9082">×</text>
+<rect x="172.765" y="158" width="97.5108" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="182.765" y="177">singer</text>
+<text x="228.275" y="177" fill="#9b9082">⋯</text>
+<text x="248.275" y="177" fill="#9b9082">×</text>
+<rect x="278.275" y="158" width="129.379" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="288.275" y="177">stage actor</text>
+<text x="365.654" y="177" fill="#9b9082">⋯</text>
+<text x="385.654" y="177" fill="#9b9082">×</text>
+<text x="44" y="213" fill="#9b9082">+ Add tag</text>
+<rect x="40" y="190" width="211.714" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="44" y="194" width="203.714" height="44" rx="2" fill="#181310" stroke="#181310"/>
+<text x="56" y="212">Move to Always</text>
+<text x="56" y="229" font-size="12" fill="#9b9082">Counts on every video they act in</text>
+<text x="492" y="34" font-size="12" fill="#e8a33d">2 · After the move, and the menu on an Always tag</text>
+<rect x="492" y="46" width="444" height="306" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="72" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<text x="508" y="92" font-size="12" fill="#9b9082">Always on their videos</text>
+<rect x="508" y="100" width="97.3666" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="119">british</text>
+<text x="563.367" y="119" fill="#9b9082">⋯</text>
+<text x="583.367" y="119" fill="#9b9082">×</text>
+<rect x="613.367" y="100" width="124.765" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="623.367" y="119">brown hair</text>
+<text x="696.131" y="119" fill="#9b9082">⋯</text>
+<text x="716.131" y="119" fill="#9b9082">×</text>
+<rect x="746.131" y="100" width="121.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="756.131" y="119">comedian</text>
+<text x="825.723" y="119" fill="#9b9082">⋯</text>
+<text x="845.723" y="119" fill="#9b9082">×</text>
+<text x="508" y="150" font-size="12" fill="#9b9082">Suggested for their videos</text>
+<rect x="508" y="158" width="97.5108" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="177">singer</text>
+<text x="563.511" y="177" fill="#9b9082">⋯</text>
+<text x="583.511" y="177" fill="#9b9082">×</text>
+<rect x="613.511" y="158" width="129.379" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="623.511" y="177">stage actor</text>
+<text x="700.89" y="177" fill="#9b9082">⋯</text>
+<text x="720.89" y="177" fill="#9b9082">×</text>
+<text x="754.89" y="177" fill="#9b9082">+ Add tag</text>
+<text x="508" y="206" font-size="12" fill="#9b9082">“brown hair” is now on all their videos.</text>
+<path d="M508 220h412" stroke="#2a2622"/>
+<text x="508" y="242" font-size="12" fill="#9b9082">The menu on an Always tag</text>
+<rect x="508" y="252" width="97.3666" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="271">british</text>
+<text x="563.367" y="271" fill="#e8a33d">⋯</text>
+<text x="583.367" y="271" fill="#9b9082">×</text>
+<rect x="508" y="284" width="298.234" height="52" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="512" y="288" width="290.234" height="44" rx="2" fill="#181310" stroke="#181310"/>
+<text x="524" y="306">Move to Suggested</text>
+<text x="524" y="323" font-size="12" fill="#9b9082">Offered on each video. You choose where it goes</text>
+<text x="24" y="386" font-size="12" fill="#e8a33d">3 · Many tags. 8 of each kind at rest</text>
+<rect x="24" y="398" width="444" height="264" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="424" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<text x="40" y="444" font-size="12" fill="#9b9082">Always on their videos</text>
+<rect x="40" y="452" width="117.843" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="471">american</text>
+<text x="115.843" y="471" fill="#9b9082">⋯</text>
+<text x="135.843" y="471" fill="#9b9082">×</text>
+<rect x="165.843" y="452" width="121.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="175.843" y="471">comedian</text>
+<text x="245.435" y="471" fill="#9b9082">⋯</text>
+<text x="265.435" y="471" fill="#9b9082">×</text>
+<rect x="295.435" y="452" width="102.414" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="305.435" y="471">dancer</text>
+<text x="355.849" y="471" fill="#9b9082">⋯</text>
+<text x="375.849" y="471" fill="#9b9082">×</text>
+<rect x="40" y="488" width="130.821" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="507">left-handed</text>
+<text x="128.821" y="507" fill="#9b9082">⋯</text>
+<text x="148.821" y="507" fill="#9b9082">×</text>
+<rect x="178.821" y="488" width="115.68" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="188.821" y="507">producer</text>
+<text x="252.501" y="507" fill="#9b9082">⋯</text>
+<text x="272.501" y="507" fill="#9b9082">×</text>
+<text x="40" y="538" font-size="12" fill="#9b9082">Suggested for their videos</text>
+<rect x="40" y="546" width="95.0594" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="565">beard</text>
+<text x="93.0594" y="565" fill="#9b9082">⋯</text>
+<text x="113.059" y="565" fill="#9b9082">×</text>
+<rect x="143.059" y="546" width="118.997" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="153.059" y="565">blue eyes</text>
+<text x="220.056" y="565" fill="#9b9082">⋯</text>
+<text x="240.056" y="565" fill="#9b9082">×</text>
+<rect x="270.056" y="546" width="124.765" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="280.056" y="565">brown hair</text>
+<text x="352.821" y="565" fill="#9b9082">⋯</text>
+<text x="372.821" y="565" fill="#9b9082">×</text>
+<rect x="40" y="582" width="107.316" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="601">glasses</text>
+<text x="105.316" y="601" fill="#9b9082">⋯</text>
+<text x="125.316" y="601" fill="#9b9082">×</text>
+<rect x="155.316" y="582" width="112.796" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="165.316" y="601">long hair</text>
+<text x="226.112" y="601" fill="#9b9082">⋯</text>
+<text x="246.112" y="601" fill="#9b9082">×</text>
+<rect x="276.112" y="582" width="115.968" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="286.112" y="601">musician</text>
+<text x="350.081" y="601" fill="#9b9082">⋯</text>
+<text x="370.081" y="601" fill="#9b9082">×</text>
+<rect x="40" y="618" width="97.5108" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="637">singer</text>
+<text x="95.5108" y="637" fill="#9b9082">⋯</text>
+<text x="115.511" y="637" fill="#9b9082">×</text>
+<rect x="145.511" y="618" width="129.379" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="155.511" y="637">stage actor</text>
+<text x="232.89" y="637" fill="#9b9082">⋯</text>
+<text x="252.89" y="637" fill="#9b9082">×</text>
+<text x="286.89" y="637" fill="#9b9082">+6 more</text>
+<text x="356.532" y="637" fill="#9b9082">+ Add tag</text>
+<text x="492" y="386" font-size="12" fill="#e8a33d">4 · No tags, and what a visitor sees</text>
+<rect x="492" y="398" width="444" height="232" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="422" font-size="12" fill="#9b9082">New person, no tags yet</text>
+<text x="508" y="446" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<text x="512" y="473" fill="#9b9082">+ Add tag</text>
+<path d="M508 494h412" stroke="#2a2622"/>
+<text x="508" y="516" font-size="12" fill="#9b9082">Visitor: one list, as today</text>
+<text x="508" y="540" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="508" y="550" width="59.3666" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="569">british</text>
+<rect x="575.367" y="550" width="86.7646" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="585.367" y="569">brown hair</text>
+<rect x="670.131" y="550" width="83.5922" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="680.131" y="569">comedian</text>
+<rect x="761.723" y="550" width="59.5108" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="771.723" y="569">singer</text>
+<rect x="508" y="586" width="91.379" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="605">stage actor</text>
+<text x="24" y="696" font-size="12" fill="#e8a33d">5 · Video page, owner. The person mark means “from an actor”</text>
+<rect x="24" y="708" width="444" height="202" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="734" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="40" y="744" width="113.367" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(50 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(68 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
+<text x="86" y="763">british</text>
+<text x="131.367" y="763" fill="#9b9082">×</text>
+<rect x="161.367" y="744" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(171.367 751) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="189.367" y="763">heist</text>
+<text x="226.37" y="763" fill="#9b9082">×</text>
+<rect x="256.37" y="744" width="137.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(266.37 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(284.37 751) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M1 1l14 14"/></g>
+<text x="302.37" y="763">comedian</text>
+<text x="371.962" y="763" fill="#9b9082">×</text>
+<text x="44" y="799" fill="#9b9082">+ Add tag</text>
+<path d="M40 820h412" stroke="#2a2622"/>
+<text x="40" y="848" font-size="12" fill="#9b9082">Suggested from Mara Ellison</text>
+<rect x="206.084" y="830" width="125.765" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="216.084" y="849" fill="#e8a33d">+</text>
+<text x="230.084" y="849">brown hair</text>
+<path d="M304.849 837v14" stroke="#2a2622"/>
+<text x="313.849" y="849" fill="#9b9082">×</text>
+<rect x="339.849" y="830" width="98.5108" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="349.849" y="849" fill="#e8a33d">+</text>
+<text x="363.849" y="849">singer</text>
+<path d="M411.36 837v14" stroke="#2a2622"/>
+<text x="420.36" y="849" fill="#9b9082">×</text>
+<text x="40" y="884" font-size="12" fill="#9b9082">Suggested from Jon Reyes</text>
+<rect x="196.691" y="866" width="96.0594" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="206.691" y="885" fill="#e8a33d">+</text>
+<text x="220.691" y="885">beard</text>
+<path d="M265.75 873v14" stroke="#2a2622"/>
+<text x="274.75" y="885" fill="#9b9082">×</text>
+<text x="492" y="696" font-size="12" fill="#e8a33d">6 · The same video after × on “comedian” and + on “beard”</text>
+<rect x="492" y="708" width="444" height="188" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="734" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="508" y="744" width="93.0594" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(518 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
+<text x="536" y="763">beard</text>
+<text x="579.059" y="763" fill="#9b9082">×</text>
+<rect x="609.059" y="744" width="113.367" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(619.059 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(637.059 751) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
+<text x="655.059" y="763">british</text>
+<text x="700.426" y="763" fill="#9b9082">×</text>
+<rect x="730.426" y="744" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(740.426 751) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="758.426" y="763">heist</text>
+<text x="795.429" y="763" fill="#9b9082">×</text>
+<text x="829.429" y="763" fill="#9b9082">+ Add tag</text>
+<path d="M508 784h412" stroke="#2a2622"/>
+<text x="508" y="812" font-size="12" fill="#9b9082">Suggested from Mara Ellison</text>
+<rect x="674.084" y="794" width="125.765" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="684.084" y="813" fill="#e8a33d">+</text>
+<text x="698.084" y="813">brown hair</text>
+<path d="M772.849 801v14" stroke="#2a2622"/>
+<text x="781.849" y="813" fill="#9b9082">×</text>
+<rect x="807.849" y="794" width="98.5108" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="817.849" y="813" fill="#e8a33d">+</text>
+<text x="831.849" y="813">singer</text>
+<path d="M879.36 801v14" stroke="#2a2622"/>
+<text x="888.36" y="813" fill="#9b9082">×</text>
+<text x="508" y="844" font-size="12" fill="#9b9082">Not on this video</text>
+<rect x="508" y="852" width="83.5922" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="518" y="871" fill="#9b9082">comedian</text>
+<text x="599.592" y="870" font-size="12" fill="#9b9082">Mara Ellison</text>
+<text x="859.906" y="871" fill="#9b9082">Put back</text>
+<text x="24" y="944" font-size="12" fill="#e8a33d">7 · Many suggestions. 8 at rest, all actors together</text>
+<rect x="24" y="956" width="444" height="274" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="982" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="40" y="992" width="133.843" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(50 999) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(68 999) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="86" y="1011">american</text>
+<text x="151.843" y="1011" fill="#9b9082">×</text>
+<rect x="181.843" y="992" width="113.367" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(191.843 999) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(209.843 999) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="227.843" y="1011">british</text>
+<text x="273.21" y="1011" fill="#9b9082">×</text>
+<rect x="303.21" y="992" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(313.21 999) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="331.21" y="1011">heist</text>
+<text x="368.213" y="1011" fill="#9b9082">×</text>
+<rect x="40" y="1028" width="118.414" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(50 1035) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(68 1035) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M1 1l14 14"/></g>
+<text x="86" y="1047">dancer</text>
+<text x="136.414" y="1047" fill="#9b9082">×</text>
+<rect x="166.414" y="1028" width="146.821" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(176.414 1035) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(194.414 1035) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M1 1l14 14"/></g>
+<text x="212.414" y="1047">left-handed</text>
+<text x="291.235" y="1047" fill="#9b9082">×</text>
+<text x="325.235" y="1047" fill="#9b9082">+ Add tag</text>
+<path d="M40 1068h412" stroke="#2a2622"/>
+<text x="40" y="1096" font-size="12" fill="#9b9082">Suggested from Mara Ellison</text>
+<rect x="206.084" y="1078" width="125.765" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="216.084" y="1097" fill="#e8a33d">+</text>
+<text x="230.084" y="1097">brown hair</text>
+<path d="M304.849 1085v14" stroke="#2a2622"/>
+<text x="313.849" y="1097" fill="#9b9082">×</text>
+<rect x="339.849" y="1078" width="108.316" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="349.849" y="1097" fill="#e8a33d">+</text>
+<text x="363.849" y="1097">glasses</text>
+<path d="M421.165 1085v14" stroke="#2a2622"/>
+<text x="430.165" y="1097" fill="#9b9082">×</text>
+<rect x="40" y="1114" width="98.5108" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="50" y="1133" fill="#e8a33d">+</text>
+<text x="64" y="1133">singer</text>
+<path d="M111.511 1121v14" stroke="#2a2622"/>
+<text x="120.511" y="1133" fill="#9b9082">×</text>
+<rect x="146.511" y="1114" width="130.379" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="156.511" y="1133" fill="#e8a33d">+</text>
+<text x="170.511" y="1133">stage actor</text>
+<path d="M249.89 1121v14" stroke="#2a2622"/>
+<text x="258.89" y="1133" fill="#9b9082">×</text>
+<text x="40" y="1168" font-size="12" fill="#9b9082">Suggested from Jon Reyes</text>
+<rect x="196.691" y="1150" width="96.0594" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="206.691" y="1169" fill="#e8a33d">+</text>
+<text x="220.691" y="1169">beard</text>
+<path d="M265.75 1157v14" stroke="#2a2622"/>
+<text x="274.75" y="1169" fill="#9b9082">×</text>
+<rect x="300.75" y="1150" width="119.997" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="310.75" y="1169" fill="#e8a33d">+</text>
+<text x="324.75" y="1169">blue eyes</text>
+<path d="M393.747 1157v14" stroke="#2a2622"/>
+<text x="402.747" y="1169" fill="#9b9082">×</text>
+<rect x="40" y="1186" width="113.796" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="50" y="1205" fill="#e8a33d">+</text>
+<text x="64" y="1205">long hair</text>
+<path d="M126.796 1193v14" stroke="#2a2622"/>
+<text x="135.796" y="1205" fill="#9b9082">×</text>
+<rect x="161.796" y="1186" width="116.968" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="171.796" y="1205" fill="#e8a33d">+</text>
+<text x="185.796" y="1205">musician</text>
+<path d="M251.764 1193v14" stroke="#2a2622"/>
+<text x="260.764" y="1205" fill="#9b9082">×</text>
+<text x="290.764" y="1205" fill="#9b9082">+11 more</text>
+<text x="492" y="944" font-size="12" fill="#e8a33d">8 · With files: what is left of “Saved to the file from actors”</text>
+<rect x="492" y="956" width="444" height="303" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="982" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="508" y="992" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(518 999) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="536" y="1011">heist</text>
+<text x="573.003" y="1011" fill="#9b9082">×</text>
+<rect x="603.003" y="992" width="124.47" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(613.003 999) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(631.003 999) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="649.003" y="1011">scottish</text>
+<text x="705.473" y="1011" fill="#9b9082">×</text>
+<text x="739.473" y="1011" fill="#9b9082">+ Add tag</text>
+<path d="M508 1032h412" stroke="#2a2622"/>
+<text x="508" y="1060" font-size="12" fill="#9b9082">Suggested from Jon Reyes</text>
+<rect x="664.691" y="1042" width="114.059" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="674.691" y="1061" fill="#e8a33d">+</text>
+<g transform="translate(688.691 1049) scale(.875)" fill="none" stroke="#e2603f" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10h5"/></g>
+<text x="706.691" y="1061">beard</text>
+<path d="M751.75 1049v14" stroke="#2a2622"/>
+<text x="760.75" y="1061" fill="#9b9082">×</text>
+<text x="508" y="1092" font-size="12" fill="#9b9082">Not on this video</text>
+<rect x="508" y="1100" width="77.3666" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<g transform="translate(518 1107) scale(.875)" fill="none" stroke="#e2603f" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10h5"/></g>
+<text x="536" y="1119" fill="#9b9082">british</text>
+<text x="859.906" y="1119" fill="#9b9082">Put back</text>
+<text x="508" y="1144" font-size="12" fill="#9b9082">Mara Ellison · Comes off the file on the next writeback</text>
+<text x="508" y="1173" font-size="12" fill="#9b9082">Saved to the file from actors</text>
+<rect x="508" y="1181" width="75.0594" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<g transform="translate(518 1188) scale(.875)" fill="none" stroke="#e2603f" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10h5"/></g>
+<text x="536" y="1200" fill="#9b9082">welsh</text>
+<text x="591.059" y="1199" font-size="12" fill="#9b9082">No longer saved · removed on the next writeback</text>
+<rect x="508" y="1215" width="99.1408" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<g transform="translate(518 1222) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="536" y="1234">european</text>
+<text x="615.141" y="1233" font-size="12" fill="#9b9082">Mara Ellison · On the file</text>
+<text x="24" y="1293" font-size="12" fill="#e8a33d">9 · Hover text</text>
+<rect x="24" y="1305" width="444" height="234" rx="2" fill="#15110e" stroke="#2a2622"/>
+<rect x="40" y="1321" width="113.367" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(50 1328) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(68 1328) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><use href="#doc"/><path d="M8 7.5v5M5.5 10h5"/></g>
+<text x="86" y="1340">british</text>
+<text x="131.367" y="1340" fill="#9b9082">×</text>
+<rect x="40" y="1355" width="174.298" height="50" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="52" y="1375" font-size="12">From Mara Ellison, an actor</text>
+<text x="52" y="1393" font-size="12" fill="#9b9082">Pending file write</text>
+<rect x="248" y="1321" width="137.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(258 1328) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(276 1328) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M1 1l14 14"/></g>
+<text x="294" y="1340">comedian</text>
+<text x="363.592" y="1340" fill="#9b9082">×</text>
+<rect x="248" y="1355" width="174.298" height="50" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="260" y="1375" font-size="12">From Mara Ellison, an actor</text>
+<text x="260" y="1393" font-size="12" fill="#9b9082">Not saved from actors</text>
+<rect x="40" y="1421" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(50 1428) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="68" y="1440">heist</text>
+<text x="105.003" y="1440" fill="#9b9082">×</text>
+<rect x="40" y="1455" width="164.904" height="68" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="52" y="1475" font-size="12">From the media file</text>
+<text x="52" y="1493" font-size="12">From Jon Reyes, an actor</text>
+<text x="52" y="1511" font-size="12" fill="#9b9082">On the file</text>
+<rect x="248" y="1421" width="96.0594" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="258" y="1440" fill="#e8a33d">+</text>
+<text x="272" y="1440">beard</text>
+<path d="M317.059 1428v14" stroke="#2a2622"/>
+<text x="326.059" y="1440" fill="#9b9082">×</text>
+<rect x="248" y="1455" width="172.691" height="68" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="260" y="1475" font-size="12">Suggested from Jon Reyes</text>
+<text x="260" y="1493" font-size="12">and Mara Ellison</text>
+<text x="260" y="1511" font-size="12" fill="#9b9082">Adds it to this video</text>
+<text x="492" y="1293" font-size="12" fill="#e8a33d">10 · Visitor, and the tag page’s second switch</text>
+<rect x="492" y="1305" width="444" height="248" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="1329" font-size="12" fill="#9b9082">Visitor, video page</text>
+<text x="508" y="1353" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="508" y="1363" width="59.3666" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="518" y="1382">british</text>
+<rect x="575.367" y="1363" width="83.5922" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="585.367" y="1382">comedian</text>
+<rect x="666.959" y="1363" width="51.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="676.959" y="1382">heist</text>
+<path d="M508 1405h412" stroke="#2a2622"/>
+<text x="508" y="1429" font-size="12" fill="#9b9082">Owner, the tag’s page</text>
+<text x="508" y="1455">File writeback</text>
+<text x="508" y="1474" font-size="12" fill="#9b9082">Save “british” to a video&#x27;s file:</text>
+<text x="524" y="1503">when the video is tagged “british”</text>
+<rect x="876" y="1493.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="889.5" cy="1499" r="4" fill="#e8a33d"/>
+<text x="902" y="1503" font-size="12" fill="#e8a33d">On</text>
+<text x="524" y="1533">when “british” comes from one of its actors</text>
+<rect x="876" y="1523.5" width="19" height="11" rx="5.5" fill="none" stroke="#e8a33d"/><circle cx="889.5" cy="1529" r="4" fill="#e8a33d"/>
+<text x="902" y="1533" font-size="12" fill="#e8a33d">On</text>
+<text x="24" y="1587" font-size="12" fill="#e8a33d">11 · Phone width, person</text>
+<rect x="24" y="1599" width="375" height="300" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="40" y="1625" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<text x="40" y="1645" font-size="12" fill="#9b9082">Always on their videos</text>
+<rect x="40" y="1653" width="117.843" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1672">american</text>
+<text x="115.843" y="1672" fill="#9b9082">⋯</text>
+<text x="135.843" y="1672" fill="#9b9082">×</text>
+<rect x="165.843" y="1653" width="121.592" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="175.843" y="1672">comedian</text>
+<text x="245.435" y="1672" fill="#9b9082">⋯</text>
+<text x="265.435" y="1672" fill="#9b9082">×</text>
+<rect x="40" y="1689" width="102.414" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1708">dancer</text>
+<text x="100.414" y="1708" fill="#9b9082">⋯</text>
+<text x="120.414" y="1708" fill="#9b9082">×</text>
+<text x="40" y="1739" font-size="12" fill="#9b9082">Suggested for their videos</text>
+<rect x="40" y="1747" width="95.0594" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1766">beard</text>
+<text x="93.0594" y="1766" fill="#9b9082">⋯</text>
+<text x="113.059" y="1766" fill="#9b9082">×</text>
+<rect x="143.059" y="1747" width="118.997" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="153.059" y="1766">blue eyes</text>
+<text x="220.056" y="1766" fill="#9b9082">⋯</text>
+<text x="240.056" y="1766" fill="#9b9082">×</text>
+<rect x="40" y="1783" width="124.765" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1802">brown hair</text>
+<text x="122.765" y="1802" fill="#9b9082">⋯</text>
+<text x="142.765" y="1802" fill="#9b9082">×</text>
+<rect x="172.765" y="1783" width="107.316" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="182.765" y="1802">glasses</text>
+<text x="238.081" y="1802" fill="#9b9082">⋯</text>
+<text x="258.081" y="1802" fill="#9b9082">×</text>
+<rect x="40" y="1819" width="112.796" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1838">long hair</text>
+<text x="110.796" y="1838" fill="#9b9082">⋯</text>
+<text x="130.796" y="1838" fill="#9b9082">×</text>
+<rect x="160.796" y="1819" width="115.968" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="170.796" y="1838">musician</text>
+<text x="234.764" y="1838" fill="#9b9082">⋯</text>
+<text x="254.764" y="1838" fill="#9b9082">×</text>
+<rect x="284.764" y="1819" width="97.5108" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="294.764" y="1838">singer</text>
+<text x="340.275" y="1838" fill="#9b9082">⋯</text>
+<text x="360.275" y="1838" fill="#9b9082">×</text>
+<rect x="40" y="1855" width="129.379" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<text x="50" y="1874">stage actor</text>
+<text x="127.379" y="1874" fill="#9b9082">⋯</text>
+<text x="147.379" y="1874" fill="#9b9082">×</text>
+<text x="181.379" y="1874" fill="#9b9082">+6 more</text>
+<text x="251.021" y="1874" fill="#9b9082">+ Add tag</text>
+<text x="492" y="1587" font-size="12" fill="#e8a33d">12 · Phone width, video. Every × always shows</text>
+<rect x="492" y="1599" width="375" height="413" rx="2" fill="#15110e" stroke="#2a2622"/>
+<text x="508" y="1625" font-size="12" fill="#9b9082" letter-spacing="0.6">TAGS</text>
+<rect x="508" y="1635" width="133.843" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(518 1642) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(536 1642) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="554" y="1654">american</text>
+<text x="619.843" y="1654" fill="#9b9082">×</text>
+<rect x="649.843" y="1635" width="87.003" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(659.843 1642) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="677.843" y="1654">heist</text>
+<text x="714.846" y="1654" fill="#9b9082">×</text>
+<rect x="508" y="1671" width="118.414" height="28" rx="14" fill="#181310" stroke="#2a2622"/>
+<g transform="translate(518 1678) scale(.875)" fill="none" stroke="#e8a33d" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14.5c.5-3.5 2.6-5 5.5-5s5 1.5 5.5 5"/></g>
+<g transform="translate(536 1678) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M1 1l14 14"/></g>
+<text x="554" y="1690">dancer</text>
+<text x="604.414" y="1690" fill="#9b9082">×</text>
+<text x="638.414" y="1690" fill="#9b9082">+ Add tag</text>
+<path d="M508 1711h343" stroke="#2a2622"/>
+<text x="508" y="1739" font-size="12" fill="#9b9082">Suggested from Mara Ellison</text>
+<rect x="674.084" y="1721" width="125.765" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="684.084" y="1740" fill="#e8a33d">+</text>
+<text x="698.084" y="1740">brown hair</text>
+<path d="M772.849 1728v14" stroke="#2a2622"/>
+<text x="781.849" y="1740" fill="#9b9082">×</text>
+<rect x="508" y="1757" width="108.316" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="518" y="1776" fill="#e8a33d">+</text>
+<text x="532" y="1776">glasses</text>
+<path d="M589.316 1764v14" stroke="#2a2622"/>
+<text x="598.316" y="1776" fill="#9b9082">×</text>
+<rect x="624.316" y="1757" width="98.5108" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="634.316" y="1776" fill="#e8a33d">+</text>
+<text x="648.316" y="1776">singer</text>
+<path d="M695.827 1764v14" stroke="#2a2622"/>
+<text x="704.827" y="1776" fill="#9b9082">×</text>
+<text x="508" y="1811" font-size="12" fill="#9b9082">Suggested from Jon Reyes</text>
+<rect x="664.691" y="1793" width="96.0594" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="674.691" y="1812" fill="#e8a33d">+</text>
+<text x="688.691" y="1812">beard</text>
+<path d="M733.75 1800v14" stroke="#2a2622"/>
+<text x="742.75" y="1812" fill="#9b9082">×</text>
+<rect x="508" y="1829" width="113.796" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<text x="518" y="1848" fill="#e8a33d">+</text>
+<text x="532" y="1848">long hair</text>
+<path d="M594.796 1836v14" stroke="#2a2622"/>
+<text x="603.796" y="1848" fill="#9b9082">×</text>
+<text x="508" y="1879" font-size="12" fill="#9b9082">Not on this video</text>
+<rect x="508" y="1887" width="77.3666" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<g transform="translate(518 1894) scale(.875)" fill="none" stroke="#e2603f" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10h5"/></g>
+<text x="536" y="1906" fill="#9b9082">british</text>
+<text x="790.906" y="1906" fill="#9b9082">Put back</text>
+<text x="508" y="1931" font-size="12" fill="#9b9082">Mara Ellison · Comes off the file on the next writeback</text>
+<text x="508" y="1960" font-size="12" fill="#9b9082">Saved to the file from actors</text>
+<rect x="508" y="1968" width="134.326" height="28" rx="14" fill="none" stroke="#2a2622"/>
+<g transform="translate(518 1975) scale(.875)" fill="none" stroke="#9b9082" stroke-width="1.6"><use href="#doc"/><path d="M5.5 10l2 2 3-4"/></g>
+<text x="536" y="1987">north american</text>
+<text x="650.326" y="1986" font-size="12" fill="#9b9082">Mara Ellison · On the file</text>
+</svg>

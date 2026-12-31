@@ -11,6 +11,9 @@ Attached keys list), [person-tags-handoff.md](person-tags-handoff.md),
 
 ![Mockup: the attribute row at rest, mapped to two tags, to many tags and with a blocked tag; the editor for a new mapping, a value with commas, picking another tag, a saved mapping, adding and removing in one save, the last tag taken off, deleting, nobody to change and a refused name; the hover card; phone width; deleting a tag; and the owner list](provider-value-tags-mockup.svg)
 
+**Changed by F102:** the editor's file line (item 5 under the editor) goes. A mapping adds tags as Suggested, which are
+never saved to files ([always-suggested-tags-handoff.md](always-suggested-tags-handoff.md)).
+
 ## Overview
 
 An attribute on a person's page gains a **Map to tag** pill. It opens an inline editor under the

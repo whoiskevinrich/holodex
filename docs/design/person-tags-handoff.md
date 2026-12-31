@@ -13,6 +13,9 @@ and the delete dialog)
 
 ![Mockup: the person header with tags above the bio, adding a tag, many tags, a visitor without a bio, a tag page's People section, 0 counts and the delete dialog](person-tags-mockup.svg)
 
+**Changed by F102:** [always-suggested-tags-handoff.md](always-suggested-tags-handoff.md) splits the owner's tags
+in the person header into two groups. The visitor's list, the add form and the tag page are as drawn here.
+
 ## Overview
 
 Tags join the bio in the right-hand column of the person header. A tag's page gains a People section.

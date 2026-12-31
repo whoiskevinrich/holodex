@@ -79,7 +79,10 @@ playlist reads unchanged.
   fragment function that both the flat key and the tree compiler call, so `tag:12` and `?tag=12`
   cannot drift (descendant Tags included). The compiler recurses: `And` joins with `AND`, `Or` with
   `OR`, `Not` wraps `NOT (…)`, all parenthesised, with positional args. A bare word compiles to the
-  title MATCH (through `ftsPrefixQuery`) `OR` an exact-Tag subtree `EXISTS`. `matched:` compiles to an
+  title MATCH (through `ftsPrefixQuery`) `OR` an exact-Tag subtree match. A tag or category fragment is
+  `v.id IN (…)` over
+  [`video_all_tags`](entity-relationships.md#a-videos-full-tag-set-is-a-view-over-its-own-tags-and-its-actors-always-tags),
+  so a video's own Tags and its actors' Always Tags both match. `matched:` compiles to an
   `EXISTS` on the enrichment store's video rows for that provider, limited to declared providers for
   `any` ([field-resolution.md](field-resolution.md#field-presence-and-provider-contribution-are-cached-in-entity_field_state-for-all-three-entity-types)),
   and `has:` to an `EXISTS` on `entity_field_state` from the same section.

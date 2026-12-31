@@ -287,7 +287,7 @@ Decided in [`4e86e31f`](https://github.com/whoiskevinrich/holodex/commit/4e86e31
 
 ## Tags written because of an actor are recorded per video and never linked from the file
 
-A genres write can carry an actor's tag that the video doesn't have itself
+A genres write can carry an actor's Always tag that isn't one of the video's own
 ([person-tag-writeback.md](../specs/person-tag-writeback.md)). The read-back would then link it as a
 `source='file'` tag. `videos.person_file_tags` (JSON array of names, default `[]`) prevents that: it holds
 the names on the file that Holodex wrote **only** because of an actor.
@@ -305,6 +305,12 @@ the names on the file that Holodex wrote **only** because of an actor.
   The person set P is the saved person tags minus that own set. A genres job writes own ∪ P and carries P as
   its own list, computed by the server and never taken from a client. A visitor's media read leaves out P and
   the recorded names, `file_only` included.
+- **What is saved.** `SavedPersonTags` starts from the actors' links with `always = 1`, leaves out any with a
+  `video_tag_removals` row for this video, then climbs to parents and keeps the names whose switch is on. The removal is
+  checked before the climb, so a parent goes with the child that led to it and stays if another one does. Reason 1 of
+  `tagSyncScopes` applies the same two conditions. A tag that drops out is still on the record, so reason 2 finds the
+  file and the next write takes it off. The two tag sets are
+  [entity-relationships.md](entity-relationships.md#a-videos-full-tag-set-is-a-view-over-its-own-tags-and-its-actors-always-tags)'s.
 - **Marked before the write, settled after it.** Before the write, one transaction adds P to the record and
   turns the video's `file` links to those tags into `manual`. After a successful write and before the
   read-back, the record becomes exactly P. A crash or failed write leaves extra names, never missing ones,
@@ -316,14 +322,13 @@ the names on the file that Holodex wrote **only** because of an actor.
 - **The switch** is `tags.writeback_from_people`, default 0. It doesn't fire the completeness trigger
   `cd_tags_au`, because no score reads it.
 
-**Rejected:** a `person` value for `video_tags.source`. Every reader of `video_tags` (search, counts,
-playlists, completeness) would have to exclude it, and one missed reader breaks the rule that nothing in
-Holodex changes. **Rejected:** working it out at read time from the current actors. Once the actor loses the
+**Rejected:** a `person` value for `video_tags.source`. The row would outlive the actor's credit or setting unless
+every one of those writes removed it, and completeness and the own write set would have to exclude it. **Rejected:** working it out at read time from the current actors. Once the actor loses the
 tag, nothing says why it is on the file, so it becomes the video's own. **Rejected:** a marker inside the
 file. It would survive a rebuilt library, but needs a private key that round-trips in every container and
 survives other tools, and it leaves a Holodex-only tag in the owner's files.
 
-Decided in: pending squash (HOLODEX-690).
+Decided in: pending squash (HOLODEX-690). Which tags are saved: pending squash (HOLODEX-685).
 
 ## The file's cast is recorded from its write tag; actors gets a set-valued `in_sync`
 

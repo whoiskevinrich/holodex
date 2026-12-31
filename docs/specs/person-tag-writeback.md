@@ -7,7 +7,8 @@
 **Date**: 2026-12-25
 **Jira**: [HOLODEX-690](https://whoiskevinrich.atlassian.net/browse/HOLODEX-690)
 **Feature block**: **F98**. The owner chooses, tag by tag, whether a person's tag is saved to the files
-of the videos that person acts in.
+of the videos that person acts in. Only a tag that is Always on the person is saved
+([F102](always-suggested-tags.md)).
 
 **Design**: [person-tag-writeback-handoff.md](../design/person-tag-writeback-handoff.md)
 
@@ -19,17 +20,16 @@ can be saved, short of tagging every video by hand.
 
 ## Goals
 
-1. The owner decides once per tag, and the decision covers every person who has it.
+1. The owner decides once per tag, and the decision covers every person who has it as Always.
 2. No file gains a tag from a person until the owner turns that tag on.
 3. Turning a tag off, or taking it off a person, lets the next writeback remove it from the file.
 4. Saving a tag to a file never turns it into the video's own tag.
 
 ## Non-Goals
 
-- **Videos matching a person's tag in Holodex.** Search, counts and smart playlists don't change.
-  HOLODEX-685 tracks that.
-- **A choice per person or per video.** The choice is made per tag. "british" can't be saved for one person and
-  not another.
+- **Videos matching a person's tag in Holodex.** [F102](always-suggested-tags.md) owns it.
+- **A file choice per person or per video.** The switch is per tag. Setting a tag to Suggested on one person, or
+  taking it off one video, keeps it out of those files because it is no longer on those videos.
 - **Credits other than actors.** A director's tags are never saved.
 - **Writing files automatically.** As today, a file changes only when the owner writes it.
 - **Telling a person's tags apart in other tools.** In the file they sit with the video's own tags,
@@ -41,14 +41,16 @@ can be saved, short of tagging every video by hand.
   other when an actor does. Neither overrides the other. The actor switch is off by default, so no tag
   already on a person is saved until the owner asks.
 - **RD2. Saved with the video's own tags,** so other players and tools show them.
-- **RD3. File only.** Inside Holodex the tag stays the person's.
+- **RD3. The switch is about files only** (changed 2026-12-30). Whether the tag counts on the video inside Holodex is
+  the Always setting's job ([F102](always-suggested-tags.md)). Either way it never becomes the video's own.
 - **RD4. Actors only.**
 
 ## Definitions
 
 - **Own tag**: a tag on the video itself, whether the owner, the file or a provider put it there.
 - **Saved person tag**: a tag that should be on the video's file because of its actors. An actor on the
-  video has the tag or one of its child tags, and the tag's actor switch is on (P0-1).
+  video has the tag or one of its child tags as Always, that tag wasn't taken off the video, and the saved tag's
+  actor switch is on (P0-1).
 
 ## User Stories
 
@@ -67,22 +69,22 @@ file, and names the tag in both answers:
 > **File writeback**
 > Save "british" to a video's file:
 > - when the video is tagged "british" (the **video switch**)
-> - when an actor in it is tagged "british" (the **actor switch**)
+> - when "british" comes from one of its actors (the **actor switch**)
 
 The tag is saved if either switch that is on applies to the video:
 
 | Video switch | Actor switch | Saved to the files of |
 |---|---|---|
 | On | Off | videos with the tag, as today |
-| On | On | videos with the tag, and videos with an actor who has it |
-| Off | On | only videos with an actor who has it |
+| On | On | videos with the tag, and videos with an actor who has it as Always |
+| Off | On | only videos with an actor who has it as Always |
 | Off | Off | no videos |
 
 - [ ] The video switch is today's File writeback switch. Every tag keeps its current setting.
 - [ ] The actor switch is off for every existing and every new tag.
 - [ ] Either can be changed whatever the other is set to. Changing one never changes the other.
 - [ ] With the video switch off and the actor switch on, a video that has the tag itself still gets it if
-      one of its actors has it too.
+      one of its actors has it as Always too.
 - [ ] Changing either writes no files.
 - [ ] Each tag follows its own switches, parents included. With the actor switch on for "british" and off
       for its parent "european", only "british" is saved from an actor.
@@ -115,12 +117,14 @@ write, and on every rescan. It remembers which tags it wrote only because of a p
 from a person is removed if any of these happened. It stays if it is also the video's own tag and the
 video switch is on.
 
-- [ ] The tag was taken off the person.
+- [ ] The tag was taken off the person, or moved to Suggested.
+- [ ] The tag was taken off the video.
 - [ ] The person was removed from the video's actors.
 - [ ] The actor switch was turned off.
 - [ ] The tag was deleted.
 
-**P0-5 Nothing else about videos changes.** With a tag saved to files:
+**P0-5 The switch changes nothing else about videos.** After the actor switch is turned on or off, and after the
+files are written:
 
 - [ ] `tag:` search, the tag filter and smart playlists return the same videos.
 - [ ] Tag video counts are the same.
@@ -129,9 +133,10 @@ video switch is on.
 
 **P0-6 The owner sees where a tag comes from.**
 
-- [ ] The video page lists saved person tags after the video's own tags, and names the actors each
-      comes from. It also shows whether each is on the file yet.
-- [ ] A tag that is both the video's own and saved from an actor is listed once, with the video's own tags.
+- [ ] The video page shows whether each tag from an actor is on the file yet, and names the actors it comes from.
+- [ ] Each tag is listed once. An Always tag is among the video's tags, and one taken off is with the others taken
+      off ([F102](always-suggested-tags.md)). What is left is listed apart: a parent saved through a child tag, and
+      a tag still on the file that no actor saves any more.
 - [ ] Hovering anywhere on a tag says where it came from, then whether it is on the file:
       - "From the media file"
       - "From Mara Ellison, an actor", naming every actor it comes from
@@ -143,11 +148,10 @@ video switch is on.
 - [ ] The same text shows on keyboard focus and is read by screen readers.
 - [ ] A tag still on the file that is no longer saved shows that the next writeback removes it. Its hover
       text says it came from an actor.
-- [ ] Tags listed as saved from actors can't be removed on the video page. Each links to its tag.
+- [ ] Tags listed apart can't be removed on the video page. Each links to its tag.
 - [ ] The writeback dialog includes them in what will be written, marked as coming from a person.
 - [ ] A video whose saved person tags differ from its file shows as having something to write.
-- [ ] Visitors don't see them on the video page, because searching for the tag there wouldn't find the
-      video.
+- [ ] Visitors don't see the tags listed apart, or any tag's file status or source.
 
 **P0-7 Sync covers people's videos.** "Sync writeback now" on a tag also writes:
 
@@ -162,17 +166,13 @@ video switch is on.
 - **P1-1** Turn the actor switch on or off for several selected tags on the Tags page.
 - **P1-2** On a person's page, the owner sees which of their tags are saved to files.
 
-### Future Considerations (P2)
-
-- **P2-1** Videos match a person's tag inside Holodex (HOLODEX-685).
-
 ## Example
 
-Actor One has "british" and "blonde". The actor switch is on for "british" only. Their video has one tag of
-its own, "heist".
+Actor One has "british" and "blonde", both Always. The actor switch is on for "british" only. Their video has one
+tag of its own, "heist".
 
 1. The owner writes the video. The file has "heist" and "british".
-2. After a rescan, the video's own tag is still only "heist", and `tag:british` doesn't find it.
+2. After a rescan, the video's own tag is still only "heist". `tag:british` finds the video because of Actor One.
 3. The owner takes "british" off Actor One. The video page says the next writeback removes it.
 4. The owner writes the video again. The file has only "heist".
 
