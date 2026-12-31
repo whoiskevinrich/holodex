@@ -74,18 +74,17 @@ The coordinator keeps the worklog, Jira, `/implement`, `/handoff`, and pushing a
 - [x] architecture `architecture` → `docs/architecture/**`
 - [x] design `design-handoff` → `docs/design/**`
 - [x] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [/] testing `testing-strategy`
-- [ ] security `security-review`
+- [x] frontend → `web/src/**`
+- [x] testing `testing-strategy`
+- [x] security `security-review`
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Slice 3: person, video and tag pages — `web/src/`
-2. [ ] [testing] Add the web tests to section 71 — `docs/testing-strategy.md`  ⛔ blocked on #1
-3. [ ] [security] Review what a visitor is sent (spec P0-10)  ⛔ blocked on #1
+1. [ ] [—] After the merge, check that HOLODEX-685 moved to Done and clean up the slice branches
+2. [ ] [—] Tidy three wording leftovers → HOLODEX-720
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2026-12-30 · session
-- skills: implement, handoff, testing-strategy, code-review
-- handoff: Slice 2, the backend, is merged at 582a9f5d with every Go test passing and P0-12 met. Start slice 3, the web pages.
+- skills: implement, handoff, testing-strategy, code-review, security-review
+- handoff: All three slices are on this branch and the owner confirmed the pages match the mockup. The security review found nothing. Next, the owner merges the PR into main.
