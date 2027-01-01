@@ -2963,7 +2963,7 @@
 		<section class="space-y-1.5">
 			<h2 class="text-xs uppercase tracking-wide text-muted">File</h2>
 			<div class="field-grid gap-2 rounded-theme border border-rule bg-surface p-4 text-sm">
-			<div><span class="text-muted">File size:</span> {formatBytes(video.file_size)}</div>
+			<div><span class="text-muted">File size:</span> {formatBytes(video.file_size ?? 0)}</div>
 			{#if video.container}<div><span class="text-muted">Container:</span> {video.container}</div>{/if}
 			{#if video.video_codec}<div><span class="text-muted">Video codec:</span> {video.video_codec}</div>{/if}
 			{#if video.audio_codec}<div><span class="text-muted">Audio codec:</span> {video.audio_codec}</div>{/if}

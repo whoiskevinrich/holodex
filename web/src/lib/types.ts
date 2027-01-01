@@ -421,7 +421,7 @@ export interface Video {
 	enriched?: number;
 	/** Owner-only decisions-left summary (F91); absent for a visitor. */
 	decisions?: VideoDecisions;
-	file_size: number;
+	file_size?: number; // owner reads only
 	title: string;
 	duration_sec: number;
 	width: number;
@@ -763,9 +763,8 @@ export interface CurationRequest {
 
 export interface MediaDetailResponse {
 	video: Video;
-	// metadata and enriched are owner reads only (SEC-21). A visitor gets fields only when
-	// resolved is empty, and a resolved field without the owner's keys (decision, candidates,
-	// in_sync and the like).
+	// metadata, fields and enriched are owner reads only (SEC-21). A visitor gets a resolved
+	// field without the owner's keys (decision, candidates, in_sync and the like).
 	metadata?: ExtraMetadata[] | null;
 	fields?: MappedField[] | null;
 	resolved?: ResolvedField[] | null; // unified merged view (F27); supersedes fields when present

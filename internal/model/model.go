@@ -45,7 +45,7 @@ type VideoDecisions struct {
 type Video struct {
 	ID       int64  `json:"id"`
 	FilePath string `json:"file_path"` // canonical absolute path (ADR-011)
-	FileSize int64  `json:"file_size"`
+	FileSize int64  `json:"file_size,omitempty"`
 	Title    string `json:"title"`
 	Duration int    `json:"duration_sec"`
 	Width    int    `json:"width"`

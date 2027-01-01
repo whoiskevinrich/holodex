@@ -252,8 +252,9 @@ func TestVisitorLists_CarryNoResolvedWorkingData(t *testing.T) {
 	}
 }
 
-// The video page shows the mapped file values when no field resolved at all, so a visitor still gets them then.
-func TestVisitorDetail_FileValuesOnlyAsTheFallback(t *testing.T) {
+// HOLODEX-719: once the owner has removed every value, nothing resolves. The file still holds them, and a
+// visitor must not get them back from there.
+func TestVisitorDetail_RemovedFileValuesStayHidden(t *testing.T) {
 	srv, _, id := studioServer(t, visitorDetailToken)
 	path := srv.URL + "/api/v1/media/" + itoa(id)
 	if _, body := getTok(t, path, ""); body["fields"] != nil {
@@ -268,7 +269,36 @@ func TestVisitorDetail_FileValuesOnlyAsTheFallback(t *testing.T) {
 	if rows, _ := body["resolved"].([]any); len(rows) != 0 {
 		t.Fatalf("resolved = %v, want none", rows)
 	}
-	if fields, _ := body["fields"].([]any); len(fields) != 1 {
-		t.Errorf("with nothing resolved, fields = %v, want the one mapped file value", body["fields"])
+	if b, _ := json.Marshal(body); body["fields"] != nil || strings.Contains(string(b), "Acme") {
+		t.Errorf("a visitor got a removed value back: %s", b)
+	}
+	if _, owner := getTok(t, path, visitorDetailToken); owner["fields"] == nil {
+		t.Error("the owner's read lost fields")
+	}
+}
+
+// HOLODEX-718: a file's size is the owner's, in every response that carries a video.
+func TestVisitorReads_NoFileSize(t *testing.T) {
+	base, paths := visitorDetailServer(t)
+	video := paths[model.EnrichEntityVideo]
+	for _, path := range []string{video, video + "/related", paths[model.EnrichEntityFilm], base + "/media", base + "/search?q=a"} {
+		sizes := func(token string) []any {
+			code, body := getTok(t, path, token)
+			if code != http.StatusOK {
+				t.Fatalf("%s = %d", path, code)
+			}
+			found := map[string][]any{}
+			findKeysAnywhere(body, map[string]bool{"file_size": true}, found)
+			return found["file_size"]
+		}
+		if got := sizes(""); len(got) != 0 {
+			t.Errorf("%s: a visitor got file_size %v", path, got)
+		}
+		// The fixture has one video, so /related has no sibling to carry a size, and a film's
+		// scenes are read without one.
+		noSize := strings.HasSuffix(path, "/related") || path == paths[model.EnrichEntityFilm]
+		if got := sizes(visitorDetailToken); len(got) == 0 && !noSize {
+			t.Errorf("%s: the owner's read lost file_size", path)
+		}
 	}
 }

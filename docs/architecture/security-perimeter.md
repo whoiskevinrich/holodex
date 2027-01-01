@@ -231,8 +231,9 @@ Decided in: pending squash (HOLODEX-599).
 Reads of mixed public/private content are not router-gated; the handler computes
 `isOwner := h.auth.authorized(r)` once and passes it down so the repo or response filter applies it.
 
-- **Field redaction:** file-metadata fields are stripped for visitors by `redactFileMetadataForVisitors`
-  before a video list or detail is serialized. Never wrap whole content in an owner check.
+- **Field redaction:** file-metadata fields, the file's size included, are stripped for visitors by
+  `redactFileMetadataForVisitors` before a video list or detail is serialized. The MCP `get_video` tool strips the same
+  fields and the raw file tags. Never wrap whole content in an owner check.
 - **Detail pages:** a visitor's read of a person, studio, film or video carries only what that page draws
   ([SEC-21](#detail-pages-a-visitor-is-sent-only-what-the-page-draws)).
 - **Private rows (playlists):** `playlists.visibility ∈ {private, public}`, default `private`, validated
@@ -495,8 +496,8 @@ hiding those in the page alone is not enough.
   - It keeps every row, even one with no value, and each value's sources: the visitor's page uses them.
   - On a video it also covers the raw file tags and raw provider values, which only the owner's source panel shows, and
     each tag's source, file status and the actors it comes from, with the suggested and taken-off tags. A person's tags
-    lose their Always setting. The mapped file values (`fields`) are sent only when `resolved[]` is empty,
-    because the page falls back to them then.
+    lose their Always setting. The mapped file values (`fields`) are the owner's too, even when `resolved[]` is
+    empty: a mapped value nobody removed always resolves, so what is left then is what the owner removed.
   - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.
   - The keys are absent, not empty, as in SEC-15. The owner's read is untouched.
 

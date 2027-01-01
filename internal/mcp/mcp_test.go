@@ -262,12 +262,26 @@ func TestGetVideo(t *testing.T) {
 }
 
 // TestGetVideoRedactsForVisitor confirms get_video blanks file_path/codec/bitrate/
-// container for a non-owner caller (HOLODEX-114 follow-up), mirroring the REST
-// API's redactFileMetadataForVisitor — without an owner context (as an
+// container, and leaves out the file's size and raw tags (HOLODEX-718), for a
+// non-owner caller (HOLODEX-114 follow-up), mirroring the REST API's
+// redactFileMetadataForVisitor — without an owner context (as an
 // unauthenticated MCP HTTP client would see), while leaving title/people intact.
 func TestGetVideoRedactsForVisitor(t *testing.T) {
 	s, r := newTestServer(t)
-	seed(t, r, "/m/a.mp4", "Clip", 90, 1920, []string{"Alice"}, []string{"demo"})
+	if _, err := r.UpsertVideo(context.Background(), &model.Video{
+		FilePath: "/m/a.mp4", FileSize: 7, Title: "Clip", Width: 1920, Duration: 90,
+		VideoCodec: "h264", AudioCodec: "aac", Container: "MP4", BitrateKbps: 5000,
+		People: []model.Person{{Name: "Alice"}},
+	}, []model.ExtraMetadata{{SourceKey: "Description", Value: "File text"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.ReconcileVideoPeople(context.Background(), 1, []repo.PersonRoleName{{Name: "Alice", Role: "actor"}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	owner := resultText(t, call(t, s.getVideo, map[string]any{"id": "1"}))
+	if !strings.Contains(owner, `"file_size":7`) || !strings.Contains(owner, "File text") {
+		t.Errorf("the owner's detail lost the size or the raw tags: %s", owner)
+	}
 
 	var req mcp.CallToolRequest
 	req.Params.Arguments = map[string]any{"id": "1"}
@@ -282,6 +296,9 @@ func TestGetVideoRedactsForVisitor(t *testing.T) {
 	}
 	if d.FilePath != "" || d.VideoCodec != "" || d.AudioCodec != "" || d.Container != "" || d.BitrateKbps != 0 {
 		t.Errorf("non-owner detail should have file metadata redacted: %+v", d)
+	}
+	if got := resultText(t, res); strings.Contains(got, "file_size") || strings.Contains(got, "metadata") || strings.Contains(got, "File text") {
+		t.Errorf("non-owner detail carries the file's size or raw tags: %s", got)
 	}
 	if d.Title != "Clip" || len(d.People) != 1 || d.People[0].Name != "Alice" {
 		t.Errorf("non-owner detail should keep non-file fields: %+v", d)
