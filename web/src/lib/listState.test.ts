@@ -306,6 +306,15 @@ describe('S1–S3 sort lists', () => {
 		]);
 		expect(MEDIA_SORTS.filter((s) => s.value.startsWith('updated')).some((s) => s.ownerOnly)).toBe(false);
 	});
+	it('S5 every Films sort is public, name first and by default (HOLODEX-724)', () => {
+		expect(FILM_SORTS.map((s) => s.value)).toEqual([
+			'name', 'scenes_desc', 'scenes_asc', 'full_desc', 'full_asc', 'year_desc', 'year_asc', 'random'
+		]);
+		for (const { value } of FILM_SORTS) {
+			expect(parseList(filmsSchema, q(`sort=${value}`), false)).toEqual({ state: { sort: value, query: {} }, syncUrl: false });
+		}
+		expect(parseList(filmsSchema, q(''), false).state.sort).toBe('name');
+	});
 	it('S3 a page state has exactly one sort field', () => {
 		expectTypeOf<keyof ListState<'a' | 'b', object>>().toEqualTypeOf<'sort' | 'query'>();
 	});

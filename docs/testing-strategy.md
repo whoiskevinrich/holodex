@@ -8653,3 +8653,13 @@ chip's menu open. `[human]`: compare the built pages with the mockups.
 - No unit test covers where a chip's ⋯ menu opens on a narrow screen; the QA above does.
 - The fixture's videos have one actor each apart from the cast ladder, so the timings don't show a library where most
   videos have a large cast.
+
+## 72. Films page sorts (HOLODEX-724)
+
+Spec [films-entity.md](specs/films-entity.md) P0-6. Main risks: a missing file counts toward an order,
+and a film with no year leads the oldest-first list.
+
+| File | Case |
+|---|---|
+| `internal/repo/films_test.go` (`TestListFilmsSorts`) | Every sort across page boundaries, ties A→Z ignoring case, missing files not counted, no year last both ways, an unknown sort reads as name |
+| `web/src/lib/listState.test.ts` (S5) | The list's order and default; a visitor's URL keeps each sort |

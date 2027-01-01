@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"holodex/internal/db"
@@ -346,6 +347,89 @@ func TestFilmHasFullFilm(t *testing.T) {
 		check(c.when, false, 1)
 		if _, err := sqlDB.Exec(`UPDATE videos SET `+c.on+` WHERE id = ?`, full); err != nil {
 			t.Fatalf("%s, undo: %v", c.when, err)
+		}
+	}
+}
+
+// TestListFilmsSorts: each /films order (films-entity spec P0-6), ties A to Z, a film with
+// no year last both ways, read two at a time so a page boundary can't hide a wrong order.
+func TestListFilmsSorts(t *testing.T) {
+	sqlDB, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { sqlDB.Close() })
+	r := repo.New(sqlDB)
+	ctx := context.Background()
+
+	// Created out of name order, so an order by id can't pass for a tie broken by name.
+	for _, f := range []struct {
+		name         string
+		year, scenes int
+		full, gone   bool // gone: one more scene and a full film, both missing
+	}{
+		{"Far", 2019, 1, false, false},
+		{"blue", 2006, 0, true, false},
+		{"Evening", 1994, 0, false, true},
+		{"Dust", 2023, 2, true, false},
+		{"Cold", 0, 3, false, false},
+		{"Amber", 2019, 1, false, false},
+	} {
+		film, err := r.CreateFilm(ctx, f.name, f.year)
+		if err != nil {
+			t.Fatalf("create %s: %v", f.name, err)
+		}
+		attach := func(file string, full bool) {
+			t.Helper()
+			path := "/m/" + f.name + file
+			id, err := r.UpsertVideo(ctx, sampleVideo(path, path, nil, nil), nil)
+			if err != nil {
+				t.Fatalf("seed video: %v", err)
+			}
+			if _, err := r.AttachFilmVideo(ctx, film, id, nil, full); err != nil {
+				t.Fatalf("attach: %v", err)
+			}
+			if f.gone {
+				if _, err := sqlDB.Exec(`UPDATE videos SET active = 0 WHERE id = ?`, id); err != nil {
+					t.Fatalf("mark missing: %v", err)
+				}
+			}
+		}
+		for i := range f.scenes {
+			attach(fmt.Sprintf("-%d.mkv", i), false)
+		}
+		if f.full || f.gone {
+			attach("-full.mkv", true)
+		}
+		if f.gone {
+			attach("-gone.mkv", false)
+		}
+	}
+
+	byName := "Amber blue Cold Dust Evening Far"
+	for sort, want := range map[string]string{
+		"":            byName,
+		"name":        byName,
+		"bogus":       byName,
+		"scenes_desc": "Cold Dust Amber Far blue Evening",
+		"scenes_asc":  "blue Evening Amber Far Dust Cold",
+		"full_desc":   "blue Dust Amber Cold Evening Far",
+		"full_asc":    "Amber Cold Evening Far blue Dust",
+		"year_desc":   "Dust Amber Far blue Evening Cold",
+		"year_asc":    "Evening blue Amber Far Dust Cold",
+	} {
+		var got []string
+		for offset := 0; offset < 6; offset += 2 {
+			films, total, err := r.ListFilmsPage(ctx, repo.FilmListFilter{Sort: sort, Limit: 2, Offset: offset})
+			if err != nil || total != 6 {
+				t.Fatalf("%q: total %d, err %v", sort, total, err)
+			}
+			for _, f := range films {
+				got = append(got, f.Name)
+			}
+		}
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("%q = %s, want %s", sort, s, want)
 		}
 	}
 }

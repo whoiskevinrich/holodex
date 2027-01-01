@@ -15,11 +15,11 @@
 
 	// Films index (F56, design handoff §1): poster-forward grid, closer to the
 	// media-browse density than the People/Studio logo-well rows — a film's default
-	// image IS the portrait poster. No A–Z jump bar, no search and no "Most videos" sort;
-	// only name/random. Sort state follows the F73 list contract (ADR-114): URL + saved
-	// preference, via ListController. The whole-list scroll (F80 EL11/EL14, HOLODEX-604):
-	// one list as tall as every film, read a page at a time where it's viewed, Random with
-	// the session seed so pages tile (SP2).
+	// image IS the portrait poster. No A–Z jump bar and no search. Sort state
+	// follows the F73 list contract (ADR-114): URL + saved preference, via ListController.
+	// The whole-list scroll (F80 EL11/EL14, HOLODEX-604): one list as tall as every film,
+	// read a page at a time where it's viewed, Random with the session seed so pages tile
+	// (SP2).
 	const list = listController(filmsSchema, '/films');
 	const sortBy = $derived(list.state.sort);
 	const films = new SparseList<Film>((offset, limit) =>

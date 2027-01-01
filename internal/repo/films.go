@@ -234,9 +234,9 @@ func scanFilms(rows *sql.Rows) ([]model.Film, error) {
 // those rows instead (HOLODEX-683).
 const filmSelectCols = `f.id, f.name, f.year,
 	(SELECT COUNT(*) FROM film_videos fv JOIN videos v ON v.id = fv.video_id
-	 WHERE fv.film_id = f.id AND fv.is_full_film = 0 AND v.active = 1 AND v.deleted_at IS NULL),
+	 WHERE fv.film_id = f.id AND fv.is_full_film = 0 AND v.active = 1 AND v.deleted_at IS NULL) AS video_count,
 	EXISTS (SELECT 1 FROM film_videos fv JOIN videos v ON v.id = fv.video_id
-	 WHERE fv.film_id = f.id AND fv.is_full_film = 1 AND v.active = 1 AND v.deleted_at IS NULL)`
+	 WHERE fv.film_id = f.id AND fv.is_full_film = 1 AND v.active = 1 AND v.deleted_at IS NULL) AS has_full_film`
 
 // CreateFilm is films' resolve-or-create (ADR-096 D3 / spec RD4), the film-shaped
 // counterpart of resolveOrCreateByName. A `year` of 0 means "no year given". In order:
@@ -472,8 +472,19 @@ func (r *Repo) SetFilmYear(ctx context.Context, filmID int64, year int) (*FilmYe
 	return nil, nil
 }
 
-// FilmListFilter pages the /films list (F80): Sort is "name" (default) or "random",
-// whose Seed fixes the shuffle (ADR-045) so pages tile.
+// filmOrders are the /films sorts that come before the name (films-entity spec P0-6), by
+// their ?sort= value. The names are filmSelectCols' aliases.
+var filmOrders = map[string]string{
+	"scenes_desc": "video_count DESC",
+	"scenes_asc":  "video_count",
+	"full_desc":   "has_full_film DESC",
+	"full_asc":    "has_full_film",
+	"year_desc":   "f.year DESC NULLS LAST",
+	"year_asc":    "f.year NULLS LAST",
+}
+
+// FilmListFilter pages the /films list (F80): Sort is "name" (default), a filmOrders key,
+// or "random", whose Seed fixes the shuffle (ADR-045) so pages tile.
 type FilmListFilter struct {
 	Sort          string
 	Seed          int64
@@ -493,6 +504,8 @@ func (r *Repo) ListFilmsPage(ctx context.Context, f FilmListFilter) ([]model.Fil
 	order, args := "f.name COLLATE NOCASE, f.id", []any{}
 	if f.Sort == "random" {
 		order, args = "holo_shuffle(f.id, ?), f.id", []any{f.Seed}
+	} else if by, ok := filmOrders[f.Sort]; ok {
+		order = by + ", " + order
 	}
 	args = append(args, f.Limit, max(f.Offset, 0))
 	rows, err := r.db.QueryContext(ctx, `SELECT `+filmSelectCols+` FROM films f WHERE `+liveFilm+

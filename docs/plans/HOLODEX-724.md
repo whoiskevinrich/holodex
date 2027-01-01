@@ -3,6 +3,10 @@ key: HOLODEX-724
 status: in-progress
 profile: feature
 depends-on: []
+approved:
+  design:
+    on: 2027-01-01
+    at: 1ea44242
 release_note: Sort the Films page by number of scenes, full film or release year, in either direction.
 ---
 
@@ -19,18 +23,18 @@ existing Sort dropdown, with Name and Random working as before.
 
 - [x] spec `write-spec` → `docs/specs/**` — films-entity P0-6
 - [x] design `design-handoff` → `docs/design/**` — films-entity-handoff §1 and its mockup
-- [ ] backend → `{cmd,internal,providers}/**`
-- [ ] frontend → `web/src/**`
-- [ ] testing `testing-strategy`
+- [x] backend → `{cmd,internal,providers}/**` — `filmOrders` in `internal/repo/films.go`
+- [/] frontend → `web/src/**` — `FILM_SORTS`; every sort, Back, the visitor view and 375px checked on the stress fixture
+- [x] testing `testing-strategy` — §72
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Build the six sorts — `internal/repo/films.go`, `web/src/lib/listState.ts`
+1. [ ] [frontend] Owner compares the built page with the mockup — `docs/design/films-sort-mockup.svg`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2027-01-01 · session
-- skills: manager-check, implement
+- skills: manager-check, implement, code-review, handoff
 - handoff: the design is written; build the six sorts next.
 
 ## Dropped — newest first (the reason is the point)
