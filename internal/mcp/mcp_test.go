@@ -69,7 +69,7 @@ func (f *fakeIndex) QueryFields(context.Context) query.Fields {
 	return query.Fields{"director": {Kind: query.KindText, Label: "Director"}}
 }
 
-func (f *fakeIndex) ShowTitles(context.Context, []model.Video) {}
+func (f *fakeIndex) ShowTitles(context.Context, []model.Video) error { return nil }
 
 func (f *fakeIndex) DrainForQuery(ctx context.Context, _ query.Node, _ ...repo.MappedFilter) {
 	f.drains++
@@ -371,6 +371,26 @@ func TestSearchMappedFields(t *testing.T) {
 		json.Unmarshal([]byte(resultText(t, call(t, s.searchVideos, film(name)))), &resp)
 		if resp.Total != want || (want == 1 && resp.Results[0].Title != "Shown Title") {
 			t.Errorf("collection=%s: %+v, want %d", name, resp, want)
+		}
+	}
+	// HOLODEX-726: while the video waits to be indexed again, only the owner still finds it by its old value.
+	if _, err := database.Exec(`CREATE TRIGGER stuck BEFORE DELETE ON completeness_dirty BEGIN SELECT RAISE(ABORT, 'stuck'); END`); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetDecision(ctx, model.EnrichEntityVideo, id, "collection", "manual", "Newer Film"); err != nil {
+		t.Fatal(err)
+	}
+	for owner, want := range map[bool]int{false: 0, true: 1} {
+		var req mcp.CallToolRequest
+		req.Params.Arguments = film("New Film")
+		res, err := s.searchVideos(withOwner(ctx, owner), req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp = searchResponse{}
+		json.Unmarshal([]byte(resultText(t, res)), &resp)
+		if resp.Total != want {
+			t.Errorf("owner %v: a replaced value found %d, want %d", owner, resp.Total, want)
 		}
 	}
 	if got := resultText(t, call(t, s.getVideo, map[string]any{"id": model.Ref(model.KindVideo, id)})); !strings.Contains(got, "Shown Title") || strings.Contains(got, `"title":"Studio Film"`) {

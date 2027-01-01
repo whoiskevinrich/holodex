@@ -437,7 +437,7 @@ func TestMetadataFacetsKeysAndFilter(t *testing.T) {
 
 	// The studio facet counts the linked studios. The indexed fields are covered where the
 	// index is filled, in internal/api's shown_values_test.go.
-	fv, err := r.FacetValues(ctx, "studio", false)
+	fv, err := r.FacetValues(ctx, "studio", false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -634,12 +634,12 @@ func TestNilSliceRegressions(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
 
-	if fv, err := r.FacetValues(ctx, "studio", true); err != nil {
+	if fv, err := r.FacetValues(ctx, "studio", true, false); err != nil {
 		t.Fatalf("facet values (no studios): %v", err)
 	} else if fv == nil || len(fv) != 0 {
 		t.Errorf("facet values (no studios) = %#v, want empty non-nil slice", fv)
 	}
-	if fv, err := r.FacetValues(ctx, "director", true); err != nil {
+	if fv, err := r.FacetValues(ctx, "director", true, false); err != nil {
 		t.Fatalf("facet values (no matches): %v", err)
 	} else if fv == nil || len(fv) != 0 {
 		t.Errorf("facet values (no matches) = %#v, want empty non-nil slice", fv)
@@ -702,7 +702,7 @@ func TestNilSliceRegressions(t *testing.T) {
 	// from `[]` (json.Unmarshal("null", ...) also leaves a slice nil with no
 	// error), so assert on the actual marshaled bytes for one representative
 	// field — this is the check the in-memory-only assertions above cannot do.
-	fv, err := r.FacetValues(ctx, "director", false)
+	fv, err := r.FacetValues(ctx, "director", false, false)
 	if err != nil {
 		t.Fatalf("facet values for marshal check: %v", err)
 	}

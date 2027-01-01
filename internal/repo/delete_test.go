@@ -86,7 +86,7 @@ func TestSoftDeleteHidesFromEverySurface(t *testing.T) {
 		t.Errorf("ListTags count includes soft-deleted: %+v", tags)
 	}
 	// FacetValues / MetadataKeys → count only the live item
-	facets, _ := r.FacetValues(ctx, "studio", false)
+	facets, _ := r.FacetValues(ctx, "studio", false, false)
 	if len(facets) != 1 || facets[0].Count != 1 {
 		t.Errorf("FacetValues includes soft-deleted: %+v", facets)
 	}

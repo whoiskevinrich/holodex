@@ -140,7 +140,10 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 	for i, fv := range fvs {
 		titled[i] = fv.Video
 	}
-	h.browseTitles(r.Context(), titled)
+	if err := h.browseTitles(r.Context(), titled, authorized); err != nil {
+		h.fail(w, "film videos", err)
+		return
+	}
 	for i := range fvs {
 		fvs[i].Video.Title = titled[i].Title
 	}

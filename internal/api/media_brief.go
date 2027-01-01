@@ -45,8 +45,9 @@ func (h *Handlers) mediaBriefs(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "media brief", err)
 		return
 	}
-	if h.mappings != nil {
-		h.applyBrowseTitles(r.Context(), videos, h.mappings.Current().Fields())
+	if err := h.browseTitles(r.Context(), videos, h.auth.authorized(r)); err != nil {
+		h.fail(w, "media brief", err)
+		return
 	}
 	byID := make(map[int64]mediaBrief, len(videos))
 	for i := range videos {
