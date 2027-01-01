@@ -19,12 +19,12 @@ provider's value and the page shows it. The decision endpoint knew only the buil
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner merges the PR
+1. [ ] [—] Merge PR 689 once CI passes (the owner asked for this)
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2027-01-01 · session
 - skills: code-review, handoff
-- handoff: Fixed, reviewed, tested, and checked in the running app on the stress fixture. Next is the owner merging the PR.
+- handoff: Fixed, reviewed, tested, and checked in the running app on the stress fixture. PR 689 passed CI, then took in main after PR 690 landed. Next is merging it once CI passes again.
 
 ## Dropped — newest first (the reason is the point)
