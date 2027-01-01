@@ -16,6 +16,7 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"holodex/internal/api"
+	"holodex/internal/cache"
 	"holodex/internal/db"
 	"holodex/internal/mapping"
 	"holodex/internal/model"
@@ -68,7 +69,9 @@ func (f *fakeIndex) QueryFields(context.Context) query.Fields {
 	return query.Fields{"director": {Kind: query.KindText, Label: "Director"}}
 }
 
-func (f *fakeIndex) DrainForQuery(ctx context.Context, _ query.Node) {
+func (f *fakeIndex) ShowTitles(context.Context, []model.Video) {}
+
+func (f *fakeIndex) DrainForQuery(ctx context.Context, _ query.Node, _ ...repo.MappedFilter) {
 	f.drains++
 	_, _ = f.db.ExecContext(ctx, `INSERT OR IGNORE INTO entity_field_state (entity_type, entity_id, field_key, shown) VALUES ('video', ?, 'director', 1)`, f.videoID)
 }
@@ -315,12 +318,19 @@ func TestSearchMappedFields(t *testing.T) {
 
 	rec := time.Date(2023, 1, 15, 12, 0, 0, 0, time.UTC)
 	v := &model.Video{FilePath: "/m/a.mkv", Title: "Studio Film", Width: 1920, FileMtime: time.Now().UTC().Truncate(time.Second), RecordedAt: &rec}
-	if _, err := r.UpsertVideo(context.Background(), v, []model.ExtraMetadata{{SourceKey: "Publisher", Value: "Acme"}}); err != nil {
+	ctx := context.Background()
+	id, err := r.UpsertVideo(ctx, v, []model.ExtraMetadata{{SourceKey: "Publisher", Value: "Acme"}, {SourceKey: "Album", Value: "Old Film"}})
+	if err != nil {
 		t.Fatalf("seed: %v", err)
+	}
+	if err := r.ReconcileVideoStudios(ctx, id, []string{"Acme"}, nil); err != nil {
+		t.Fatal(err)
 	}
 
 	path := filepath.Join(t.TempDir(), "metadata-mappings.yaml")
-	if err := os.WriteFile(path, []byte("fields:\n  - canonical: studio\n    label: Studio\n    sources: [Publisher, Label]\n    filterable: true\n"), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte("fields:\n  - canonical: studio\n    label: Studio\n    sources: [Publisher, Label]\n    filterable: true\n"+
+		"  - canonical: collection\n    label: Film\n    sources: [Album]\n    filterable: true\n"+
+		"  - canonical: title\n    label: Title\n    sources: [file:title]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	store, err := mapping.NewStore(path)
@@ -339,6 +349,32 @@ func TestSearchMappedFields(t *testing.T) {
 	json.Unmarshal([]byte(resultText(t, call(t, s.searchVideos, map[string]any{"fields": map[string]any{"studio": "Other"}}))), &resp)
 	if resp.Total != 0 {
 		t.Errorf("studio=Other should be empty: %+v", resp)
+	}
+
+	// HOLODEX-723: other fields read the resolved-value index, which stdio can't drain.
+	film := func(name string) map[string]any { return map[string]any{"fields": map[string]any{"collection": name}} }
+	if res := call(t, s.searchVideos, film("Old Film")); !res.IsError || !strings.Contains(resultText(t, res), "/mcp") {
+		t.Errorf("stdio collection = %+v, want a refusal naming /mcp", res)
+	}
+
+	// Over HTTP a replaced value finds nothing, and both tools give the title the pages show.
+	h := api.NewHandlers(r, slog.New(slog.NewTextHandler(io.Discard, nil)), nil, t.TempDir(), nil, nil)
+	h.SetMetadataFields(store, cache.Noop{})
+	s.WithIndex(h)
+	for field, value := range map[string]string{"collection": "New Film", "title": "Shown Title"} {
+		if err := r.SetDecision(ctx, model.EnrichEntityVideo, id, field, "manual", value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, want := range map[string]int{"Old Film": 0, "New Film": 1} {
+		resp = searchResponse{}
+		json.Unmarshal([]byte(resultText(t, call(t, s.searchVideos, film(name)))), &resp)
+		if resp.Total != want || (want == 1 && resp.Results[0].Title != "Shown Title") {
+			t.Errorf("collection=%s: %+v, want %d", name, resp, want)
+		}
+	}
+	if got := resultText(t, call(t, s.getVideo, map[string]any{"id": model.Ref(model.KindVideo, id)})); !strings.Contains(got, "Shown Title") || strings.Contains(got, `"title":"Studio Film"`) {
+		t.Errorf("get_video title: %s", got)
 	}
 }
 

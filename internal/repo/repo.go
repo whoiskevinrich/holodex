@@ -455,12 +455,33 @@ type VideoFilter struct {
 	Now time.Time
 }
 
-// MappedFilter matches videos carrying a metadata row whose source_key is one of
-// SourceKeys (case-insensitive) and whose value equals Value (F20.5).
+// MappedFilter matches videos that show Value for the mapped field Field (F20.5): a winning
+// value, never one the owner replaced or removed (SEC-8). Value is in query.NormValue's form,
+// except for studio, which is a studio's name. An empty Value matches nothing.
 type MappedFilter struct {
-	SourceKeys []string
-	Value      string
+	Field string
+	Value string
 }
+
+// mappedFilterClause reads the resolved-value index, which the caller has drained. Studio
+// isn't in it: the pages show the linked studio, so the filter follows the link.
+func mappedFilterClause(mf MappedFilter) (string, []any) {
+	if mf.Value == "" {
+		return "0", nil
+	}
+	if mf.Field == query.FieldStudio {
+		return "EXISTS (SELECT 1 FROM video_studios vs WHERE vs.video_id = v.id AND vs.studio_id IN (" + studioByNameQuery + "))",
+			[]any{mf.Value, mf.Value}
+	}
+	return "EXISTS (SELECT 1 FROM resolved_values rv WHERE rv.video_id = v.id AND rv.field_key = ? AND rv.norm_value = ?)",
+		[]any{mf.Field, mf.Value}
+}
+
+// studioByNameQuery selects the studio whose name or alias is the bound name, given twice.
+var studioByNameQuery = fmt.Sprintf(
+	`SELECT id FROM studios WHERE %s = %s UNION SELECT entity_id FROM entity_aliases WHERE entity_type = '%s' AND alias_key = %s`,
+	nameKeyExpr(model.EnrichEntityStudio, "name"), nameKeyExpr(model.EnrichEntityStudio, "?"),
+	model.EnrichEntityStudio, nameKeyExpr(model.EnrichEntityStudio, "?"))
 
 // orderBy maps the sort key to a safe ORDER BY clause (whitelist — the key is
 // never interpolated) plus any bound args the clause needs. The id tiebreaker
@@ -771,16 +792,7 @@ func (f VideoFilter) build(providers []string) (string, []any) {
 		clauses = append(clauses, hideFullFilmVideosClause)
 	}
 	for _, mf := range f.MappedFilters {
-		if mf.Value == "" || len(mf.SourceKeys) == 0 {
-			continue
-		}
-		clauses = append(clauses,
-			"EXISTS (SELECT 1 FROM video_metadata m WHERE m.video_id = v.id"+
-				" AND m.source_key COLLATE NOCASE IN ("+placeholders(len(mf.SourceKeys))+") AND m.value = ?)")
-		for _, k := range mf.SourceKeys {
-			args = append(args, k)
-		}
-		args = append(args, mf.Value)
+		add(mappedFilterClause(mf))
 	}
 	if f.Expr != nil {
 		env := compileEnv{now: f.Now, refs: f.Refs, providers: providers}
@@ -1124,26 +1136,34 @@ type FacetValue struct {
 	Count int    `json:"count"`
 }
 
-// FacetValues returns the distinct values (with counts) for a mapped field across
-// active videos — the union of metadata rows whose source_key is in sourceKeys
-// (case-insensitive). Drives the filter facet value list (F20.4).
-func (r *Repo) FacetValues(ctx context.Context, sourceKeys []string) ([]FacetValue, error) {
-	// Non-nil so a facet with zero (or no configured) sources marshals its
-	// `values` as `[]`, never `null` — MappedFacets.svelte reads
-	// facet.values.length unconditionally (HOLODEX-275).
-	if len(sourceKeys) == 0 {
-		return []FacetValue{}, nil
+// FacetValues returns the distinct values (with counts) that videos show for a mapped
+// field, over the same rows MappedFilter matches, so a count is what picking the value
+// finds. hideFullFilm is VideoFilter.HideFullFilmVideos. Drives the filter facet value
+// list (F20.4).
+func (r *Repo) FacetValues(ctx context.Context, field string, hideFullFilm bool) ([]FacetValue, error) {
+	visible := "v.active = 1 AND v.deleted_at IS NULL"
+	if hideFullFilm {
+		visible += " AND " + hideFullFilmVideosClause
 	}
-	q := `SELECT m.value, COUNT(DISTINCT m.video_id) AS cnt
-	      FROM video_metadata m
-	      JOIN videos v ON v.id = m.video_id AND v.active = 1 AND v.deleted_at IS NULL
-	      WHERE m.source_key COLLATE NOCASE IN (` + placeholders(len(sourceKeys)) + `)
-	      GROUP BY m.value ORDER BY cnt DESC, m.value COLLATE NOCASE`
-	rows, err := r.db.QueryContext(ctx, q, toAnySlice(sourceKeys)...)
+	q := `SELECT MIN(rv.value) AS value, COUNT(*) AS cnt
+	      FROM resolved_values rv JOIN videos v ON v.id = rv.video_id
+	      WHERE rv.field_key = ? AND ` + visible + `
+	      GROUP BY rv.norm_value ORDER BY cnt DESC, rv.norm_value`
+	args := []any{field}
+	if field == query.FieldStudio {
+		q = `SELECT s.name AS value, COUNT(DISTINCT v.id) AS cnt
+		     FROM video_studios vs JOIN studios s ON s.id = vs.studio_id JOIN videos v ON v.id = vs.video_id
+		     WHERE ` + visible + `
+		     GROUP BY s.id ORDER BY cnt DESC, s.name COLLATE NOCASE`
+		args = nil
+	}
+	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("facet values: %w", err)
 	}
 	defer rows.Close()
+	// Non-nil so a facet with no values marshals as `[]`, never `null`: MappedFacets.svelte
+	// reads facet.values.length unconditionally (HOLODEX-275).
 	out := []FacetValue{}
 	for rows.Next() {
 		var fv FacetValue

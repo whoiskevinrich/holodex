@@ -342,6 +342,10 @@ them. The spec cites these rules by number.
     displays.
   - A field redacted for visitors (the file-metadata fields `redactFileMetadataForVisitor` blanks)
     is an owner-only condition.
+  - The mapped-field filters follow it too: `GET /facets`, the field parameters on `/media`, a playlist saved from
+    them, and `fields` in the MCP `search_videos` tool. `studio` compares with the linked studio's name, which is
+    what the pages show. A technical file field is never offered as a filter, to the owner either.
+  - Not yet: title search and the title sort still read the title stored from the file (HOLODEX-725).
   - `_`-prefixed enrichment keys are never query fields.
   - A field name reaches SQL only after a lookup in the registry's allowlist, never as text from the
     request. That includes a JSON path into stored values.
@@ -498,6 +502,9 @@ hiding those in the page alone is not enough.
     each tag's source, file status and the actors it comes from, with the suggested and taken-off tags. A person's tags
     lose their Always setting. The mapped file values (`fields`) are the owner's too, even when `resolved[]` is
     empty: a mapped value nobody removed always resolves, so what is left then is what the owner removed.
+  - On a video, `video.title` is the title the page shows, not the one stored from the file. Every card a visitor
+    sees takes its title the same way as browse, and the MCP video tools give the shown title (over stdio,
+    which is the owner's alone, the file's).
   - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.
   - The keys are absent, not empty, as in SEC-15. The owner's read is untouched.
 

@@ -280,7 +280,8 @@ media detail page still resolves live.
   that one pass. Mark-all events (mapping reload, promotion, claim, hint, trust-order change, the
   boot fingerprint) cover both.
 - **Drain.** Draining the dirty set before evaluation applies to any query whose expression holds a
-  resolved condition or `updated:`, or that sorts by Updated, including a visitor's. That is the one exception to "visitors never drain";
+  resolved condition or `updated:`, or that sorts by Updated, including a visitor's. The mapped-field
+  filters (`GET /facets` and the `?<canonical>=` parameters) read the index too, so they drain the same way. That is the one exception to "visitors never drain";
   the work is the same idempotent recompute under `writeMu`. While the boot background drain
   runs, request-path drains return at once and the query reads the index as it is.
 - **The change stamp.** `videos.changed_at` (`updated:` and the Updated sort, F89 RD2) is set by

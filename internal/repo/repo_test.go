@@ -422,18 +422,22 @@ func TestStatByPathFileTagsKnown(t *testing.T) {
 func TestMetadataFacetsKeysAndFilter(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	mk := func(path string, extra []model.ExtraMetadata) {
+	mk := func(path string, studios []string, extra []model.ExtraMetadata) {
 		v := &model.Video{FilePath: path, Title: "t", FileMtime: time.Now().UTC().Truncate(time.Second)}
-		if _, err := r.UpsertVideo(ctx, v, extra); err != nil {
+		id, err := r.UpsertVideo(ctx, v, extra)
+		if err != nil {
 			t.Fatalf("seed %s: %v", path, err)
 		}
+		if err := r.ReconcileVideoStudios(ctx, id, studios, nil); err != nil {
+			t.Fatal(err)
+		}
 	}
-	mk("/m/a.mkv", []model.ExtraMetadata{{SourceKey: "Publisher", Value: "Acme"}, {SourceKey: "Comment", Value: "hi"}})
-	mk("/m/b.mkv", []model.ExtraMetadata{{SourceKey: "Label", Value: "Acme"}, {SourceKey: "Publisher", Value: "Globex"}})
+	mk("/m/a.mkv", []string{"Acme"}, []model.ExtraMetadata{{SourceKey: "Publisher", Value: "Acme"}, {SourceKey: "Comment", Value: "hi"}})
+	mk("/m/b.mkv", []string{"Acme", "Globex"}, []model.ExtraMetadata{{SourceKey: "Label", Value: "Acme"}, {SourceKey: "Publisher", Value: "Globex"}})
 
-	// FacetValues over the studio sources [Publisher, Label]: Acme spans both
-	// videos (a via Publisher, b via Label) → 2; Globex → 1.
-	fv, err := r.FacetValues(ctx, []string{"Publisher", "Label"})
+	// The studio facet counts the linked studios. The indexed fields are covered where the
+	// index is filled, in internal/api's shown_values_test.go.
+	fv, err := r.FacetValues(ctx, "studio", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -459,11 +463,26 @@ func TestMetadataFacetsKeysAndFilter(t *testing.T) {
 	}
 
 	// Mapped filter: studio=Acme matches both; studio=Globex matches only b.
-	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{SourceKeys: []string{"Publisher", "Label"}, Value: "Acme"}}}); total != 2 {
+	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{Field: "studio", Value: "acme"}}}); total != 2 {
 		t.Errorf("studio=Acme total = %d, want 2", total)
 	}
-	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{SourceKeys: []string{"Publisher", "Label"}, Value: "Globex"}}}); total != 1 {
+	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{Field: "studio", Value: "Globex"}}}); total != 1 {
 		t.Errorf("studio=Globex total = %d, want 1", total)
+	}
+	// A studio's other name finds it too, as the page it came from may still be bookmarked.
+	sid, _, err := r.LookupEntityIDByName(ctx, model.EnrichEntityStudio, "Globex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.AddEntityAlias(ctx, model.EnrichEntityStudio, sid, "Globex Films"); err != nil {
+		t.Fatal(err)
+	}
+	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{Field: "studio", Value: "Globex Films"}}}); total != 1 {
+		t.Errorf("studio alias total = %d, want 1", total)
+	}
+	// A value the field can't hold matches nothing, rather than dropping the filter.
+	if _, total, _ := r.ListVideos(ctx, repo.VideoFilter{MappedFilters: []repo.MappedFilter{{Field: "release_date"}}}); total != 0 {
+		t.Errorf("empty value total = %d, want 0", total)
 	}
 }
 
@@ -615,12 +634,12 @@ func TestNilSliceRegressions(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
 
-	if fv, err := r.FacetValues(ctx, nil); err != nil {
-		t.Fatalf("facet values (no sources): %v", err)
+	if fv, err := r.FacetValues(ctx, "studio", true); err != nil {
+		t.Fatalf("facet values (no studios): %v", err)
 	} else if fv == nil || len(fv) != 0 {
-		t.Errorf("facet values (no sources) = %#v, want empty non-nil slice", fv)
+		t.Errorf("facet values (no studios) = %#v, want empty non-nil slice", fv)
 	}
-	if fv, err := r.FacetValues(ctx, []string{"Publisher"}); err != nil {
+	if fv, err := r.FacetValues(ctx, "director", true); err != nil {
 		t.Fatalf("facet values (no matches): %v", err)
 	} else if fv == nil || len(fv) != 0 {
 		t.Errorf("facet values (no matches) = %#v, want empty non-nil slice", fv)
@@ -683,7 +702,7 @@ func TestNilSliceRegressions(t *testing.T) {
 	// from `[]` (json.Unmarshal("null", ...) also leaves a slice nil with no
 	// error), so assert on the actual marshaled bytes for one representative
 	// field — this is the check the in-memory-only assertions above cannot do.
-	fv, err := r.FacetValues(ctx, nil)
+	fv, err := r.FacetValues(ctx, "director", false)
 	if err != nil {
 		t.Fatalf("facet values for marshal check: %v", err)
 	}
