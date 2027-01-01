@@ -45,7 +45,7 @@ Expose the full library query capability via a Model Context Protocol (MCP) serv
 |----|-------------|---------------------|
 | F10.1 | MCP server runs as part of the same Docker service, toggled via `MCP_ENABLED=true` env var | Setting env var starts MCP listener; absence skips it |
 | F10.2 | `search_videos` tool: accepts `query` (title substring), `people` (array), `tags` (array), `duration_min` (seconds), `duration_max`, `resolution` (SD/HD/FHD/4K), `date_from` (ISO date), `date_to`, `page`, `page_size`; returns array of video objects + pagination | Claude Desktop can call this tool and receive results |
-| F10.3 | `get_video` tool: accepts `id`; returns full video metadata object including file path, all people, all tags, technical metadata | Returns 404-equivalent error for unknown ID |
+| F10.3 | `get_video` tool: accepts `id`; returns the video's metadata with all people and tags; the file path, size, technical metadata and raw file tags are the owner's only | Returns 404-equivalent error for unknown ID |
 | F10.4 | `list_people` tool: accepts optional `query` (name substring), `sort` (name/count); returns array of `{id, name, video_count}` | Returns all people when no query provided |
 | F10.5 | `list_tags` tool: accepts optional `query` (name substring), `sort` (name/count); returns array of `{id, ref, name, video_count, people_count}`, where `people_count` is how many people have the tag ([person tags](person-tags.md)) | Returns all tags when no query provided |
 | F10.6 | MCP transport: stdio for local desktop use | Claude Desktop config with `command: docker exec -i holodex mcp` works |
@@ -157,9 +157,13 @@ Maps one or more raw file tag keys to a single canonical Holodex field with a us
   "indexed_at": "string",
   "people": [{"id": "string", "name": "string"}],
   "tags": [{"id": "string", "name": "string"}],
+  "metadata": [{"source_key": "string", "value": "string"}],
   "thumbnail_url": "string | null"
 }
 ```
+
+For a visitor `file_path` is empty, and `file_size`, `video_codec`, `audio_codec`, `bitrate_kbps`, `container` and
+`metadata` are absent.
 
 ---
 

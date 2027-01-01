@@ -150,7 +150,7 @@ func (s *Server) register(m *mcpserver.MCPServer) {
 	), s.searchVideos)
 
 	m.AddTool(mcp.NewTool("get_video",
-		mcp.WithDescription("Fetch full metadata for one video by id, including file path, technical stream details, people, and tags."),
+		mcp.WithDescription("Fetch full metadata for one video by id, including people and tags, and for the owner the file path, size, technical stream details, and raw file tags."),
 		mcp.WithString("id", mcp.Required(), mcp.Description("Video id, bare (`42`) or as the `video:42` reference every result carries")),
 	), s.getVideo)
 
@@ -387,7 +387,7 @@ type videoDetail struct {
 	Ref          string                `json:"ref"`
 	Title        string                `json:"title"`
 	FilePath     string                `json:"file_path"`
-	FileSize     int64                 `json:"file_size"`
+	FileSize     int64                 `json:"file_size,omitempty"`
 	DurationSec  int                   `json:"duration_sec"`
 	Width        int                   `json:"width"`
 	Height       int                   `json:"height"`
@@ -453,8 +453,8 @@ func toVideoDetail(v *model.Video, extra []model.ExtraMetadata) videoDetail {
 	return d
 }
 
-// redactFileMetadataForVisitor blanks the technical file fields on a videoDetail
-// for a non-owner MCP caller — mirrors internal/api/handlers.go's
+// redactFileMetadataForVisitor blanks the technical file fields and the raw file tags on a
+// videoDetail for a non-owner MCP caller — mirrors internal/api/handlers.go's
 // redactFileMetadataForVisitor for the REST API (F52, HOLODEX-114): "hide file
 // metadata unless in owner mode" must hold for MCP clients too, not just the SPA.
 func redactFileMetadataForVisitor(d *videoDetail) {
@@ -463,6 +463,8 @@ func redactFileMetadataForVisitor(d *videoDetail) {
 	d.AudioCodec = ""
 	d.BitrateKbps = 0
 	d.Container = ""
+	d.FileSize = 0
+	d.Metadata = nil // raw tags hold values the owner replaced or removed (SEC-21)
 }
 
 // thumbnailURL returns the REST serving path when an image exists, else nil. The

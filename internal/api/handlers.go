@@ -763,11 +763,11 @@ func (h *Handlers) completenessFacets(w http.ResponseWriter, r *http.Request) {
 // and detail page fetch a never-before-seen URL instead of a stale browser-cached
 // copy. Paired with the endpoint's no-cache header for revalidation.
 // redactFileMetadataForVisitor blanks the technical file fields (codec, container,
-// bitrate, on-disk path) for a non-owner caller (F52, HOLODEX-249's owner-mode
+// bitrate, size, on-disk path) for a non-owner caller (F52, HOLODEX-249's owner-mode
 // editing bundle): "hide file metadata unless in owner mode" must hold at the API
 // response, not just the SPA render — a visitor reading the JSON directly (or the
 // list/detail response before the SPA gates its own display) must not see it
-// either. video_codec/audio_codec/bitrate_kbps/container all carry `omitempty`, so
+// either. video_codec/audio_codec/bitrate_kbps/container/file_size all carry `omitempty`, so
 // zeroing them drops the key entirely rather than serializing a misleading zero.
 func redactFileMetadataForVisitor(v *model.Video, isOwner bool) {
 	if isOwner {
@@ -778,6 +778,7 @@ func redactFileMetadataForVisitor(v *model.Video, isOwner bool) {
 	v.BitrateKbps = 0
 	v.Container = ""
 	v.FilePath = ""
+	v.FileSize = 0
 }
 
 // redactFileMetadataForVisitors applies redactFileMetadataForVisitor and
@@ -1133,8 +1134,9 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 		playlists = []model.Playlist{}
 	}
 
-	// SEC-21, after everything above that reads the fields. The page falls back to the
-	// mapped file values only when nothing resolved, so a visitor gets them only then.
+	// SEC-21, after everything above that reads the fields. The mapped file values are the
+	// owner's: a mapped value that nobody removed always resolves, so with nothing resolved
+	// they are the ones the owner removed (HOLODEX-719).
 	redactResolvedForVisitor(resolved, authorized)
 	redactTagsForVisitor(v.Tags, authorized)
 	resp := map[string]any{
@@ -1148,10 +1150,8 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 		"writeback_status": wbStatus,
 		"external_links":   links,
 	}
-	if authorized || len(resolved) == 0 {
-		resp["fields"] = fields
-	}
 	if authorized {
+		resp["fields"] = fields
 		resp["metadata"] = extra
 		resp["enriched"] = enriched
 		resp["tag_suggestions"] = suggestedTags

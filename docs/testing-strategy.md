@@ -8552,9 +8552,11 @@ Rule SEC-21 in [security-perimeter.md](architecture/security-perimeter.md). Risk
 | D1 | `internal/api` `TestVisitorDetail_OnlyWhatThePageDraws`: person, studio, film and video, each read as owner and as visitor after the owner replaced a value; on the video also the file's own value, a tag taken off, a value kept out of the file, and the raw source blocks, and on the film the billed cast | risks 1, 4 |
 | D2 | `internal/api` `TestVisitorDetail_KeepsWhatThePageDraws`: both readers get the same rows, values, sources and flags | risk 3 |
 | D3 | `internal/api` `TestRedactResolvedForVisitor_KeepsOnlyListedKeys`: with every key set, a visitor keeps exactly the listed ones and the owner keeps all; a new key fails the test until it is classified | risks 2, 4 |
-| D4 | `internal/api` `TestVisitorDetail_FileValuesOnlyAsTheFallback`: `fields` only when nothing resolved | risks 1, 3 |
+| D4 | `internal/api` `TestVisitorDetail_RemovedFileValuesStayHidden`: with every value removed, a visitor doesn't get them back from the file, and the owner still has `fields` (HOLODEX-719) | risks 1, 4 |
 | D5 | `internal/api` `TestVisitorLists_CarryNoResolvedWorkingData`: the lists and search | risk 1 |
 | D6 | `web` `CurationFieldRow.svelte.test.ts`: a value kept out of the file is marked for the owner only | risk 1 |
+| D7 | `internal/api` `TestVisitorReads_NoFileSize`: the video, its shelves, a film, the list and search (HOLODEX-718) | risks 1, 4 |
+| D8 | `internal/mcp` `TestGetVideoRedactsForVisitor`: no file size or raw tags for a visitor, both for the owner (HOLODEX-718) | risks 1, 4 |
 
 ### 70.2 QA
 
