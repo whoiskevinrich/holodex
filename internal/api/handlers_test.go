@@ -348,6 +348,9 @@ func TestMetadataFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("seed: %v", err)
 	}
+	if err := r.ReconcileVideoStudios(context.Background(), id, []string{"Acme"}, nil); err != nil {
+		t.Fatal(err)
+	}
 
 	mpath := filepath.Join(dir, "metadata-mappings.yaml")
 	if err := os.WriteFile(mpath, []byte("fields:\n  - canonical: studio\n    label: Studio\n    sources: [Publisher, Label]\n    filterable: true\n"), 0o644); err != nil {

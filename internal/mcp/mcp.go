@@ -41,13 +41,15 @@ type Server struct {
 	mcp          *mcpserver.MCPServer
 }
 
-// QueryIndex is the in-process server's query catalogue and drain (*api.Handlers), so
-// search_videos answers has:, updated:, released: and mapped-field conditions as /media
-// does (F90 P0-9). The stdio process has none: draining there would make it a second
-// writer on the database, so it refuses those conditions instead.
+// QueryIndex is the in-process server's query catalogue, drain and shown titles
+// (*api.Handlers), so search_videos answers has:, updated:, released: and mapped-field
+// conditions as /media does (F90 P0-9), and both video tools give the title the pages show.
+// The stdio process has none: draining there would make it a second writer on the database,
+// so it refuses those conditions instead, and gives the title stored from the file.
 type QueryIndex interface {
 	QueryFields(ctx context.Context) query.Fields
-	DrainForQuery(ctx context.Context, expr query.Node)
+	DrainForQuery(ctx context.Context, expr query.Node, mapped ...repo.MappedFilter)
+	ShowTitles(ctx context.Context, items []model.Video)
 }
 
 // WithIndex gives the HTTP transport the server's catalogue and drain.
@@ -145,7 +147,7 @@ func (s *Server) register(m *mcpserver.MCPServer) {
 		mcp.WithString("date_to", mcp.Description("Latest recorded date, ISO YYYY-MM-DD")),
 		mcp.WithNumber("page", mcp.Description("1-based page number"), mcp.DefaultNumber(1)),
 		mcp.WithNumber("page_size", mcp.Description("Results per page, 1-100"), mcp.DefaultNumber(20)),
-		mcp.WithObject("fields", mcp.Description(`Filterable configurable metadata fields keyed by canonical name, e.g. {"studio":"Acme"} (F20.6)`)),
+		mcp.WithObject("fields", mcp.Description(`Filterable configurable metadata fields keyed by canonical name, e.g. {"studio":"Acme"} (F20.6). Matches the value the pages show. Fields other than studio need the HTTP endpoint.`)),
 		mcp.WithString("expr", mcp.Description(`An F87 query, ANDed with the other arguments. Conditions are field:value with fields tag, person, studio, category, resolution (SD|HD|FHD|4K), year and duration (<, <=, >, >=, or a..b; durations take s, m or h), plus matched:any or matched:<provider> for the owner. Over the HTTP endpoint updated:, released: and mapped fields also work, and for the owner has:<field> (the video shows a value for it; -has: for missing). Adjacent parts must all match; OR, a leading - (or NOT) and parentheses combine them; quote names with spaces. In tag, person, studio, category and mapped text fields a * outside quotes stands for any text: tag:sci* starts with, person:*ford ends with. A bare word matches the title or the Tag of exactly that name. Names may be aliases. Example: ((tag:science-fiction tag:fantasy) OR tag:action) -tag:comedy person:"Harrison Ford". The response's expr is the canonical form, with ids in place of names.`)),
 	), s.searchVideos)
 
@@ -259,22 +261,36 @@ func (s *Server) searchVideos(ctx context.Context, req mcp.CallToolRequest) (*mc
 	// Filterable mapped fields (F20.6): {canonical: value}, resolved via the config.
 	if s.mappings != nil {
 		if raw, ok := req.GetArguments()["fields"].(map[string]any); ok {
-			cur := s.mappings.Current()
 			for canonical, v := range raw {
 				val := strings.TrimSpace(fmt.Sprintf("%v", v))
 				if val == "" {
 					continue
 				}
-				if fld, ok := cur.ByCanonical(canonical); ok && fld.Filterable {
-					f.MappedFilters = append(f.MappedFilters, repo.MappedFilter{SourceKeys: fld.Sources, Value: val})
+				canonical = strings.ToLower(strings.TrimSpace(canonical))
+				for _, fld := range api.FilterFields(s.mappings) {
+					if fld.Canonical != canonical {
+						continue
+					}
+					// As for expr: nothing over stdio can bring the values up to date. A
+					// studio is a link, which is always current.
+					if s.index == nil && canonical != query.FieldStudio {
+						return mcp.NewToolResultError("fields other than studio need the HTTP endpoint (/mcp); this stdio tool can't bring their data up to date."), nil
+					}
+					f.MappedFilters = append(f.MappedFilters, api.NewMappedFilter(fld, val))
 				}
 			}
 		}
+	}
+	if s.index != nil && len(f.MappedFilters) > 0 {
+		s.index.DrainForQuery(ctx, nil, f.MappedFilters...)
 	}
 
 	vids, total, err := s.repo.ListVideos(ctx, f)
 	if err != nil {
 		return nil, err
+	}
+	if s.index != nil {
+		s.index.ShowTitles(ctx, vids)
 	}
 	resp := searchResponse{Results: make([]searchItem, 0, len(vids)), Total: total, Page: page, PageSize: pageSize, Expr: canonical}
 	for i := range vids {
@@ -298,6 +314,11 @@ func (s *Server) getVideo(ctx context.Context, req mcp.CallToolRequest) (*mcp.Ca
 	}
 	if err != nil {
 		return nil, err
+	}
+	if s.index != nil {
+		shown := []model.Video{*v}
+		s.index.ShowTitles(ctx, shown)
+		v.Title = shown[0].Title
 	}
 	d := toVideoDetail(v, extra)
 	if !isOwner(ctx) {

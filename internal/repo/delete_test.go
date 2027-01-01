@@ -32,6 +32,11 @@ func TestSoftDeleteHidesFromEverySurface(t *testing.T) {
 		t.Fatalf("upsert live: %v", err)
 	}
 	linkPeople(t, r, liveID, "Alice")
+	for _, v := range []int64{id, liveID} {
+		if err := r.ReconcileVideoStudios(ctx, v, []string{"Acme"}, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	if err := r.SoftDelete(ctx, id); err != nil {
 		t.Fatalf("soft delete: %v", err)
@@ -81,7 +86,7 @@ func TestSoftDeleteHidesFromEverySurface(t *testing.T) {
 		t.Errorf("ListTags count includes soft-deleted: %+v", tags)
 	}
 	// FacetValues / MetadataKeys → count only the live item
-	facets, _ := r.FacetValues(ctx, []string{"Studio"})
+	facets, _ := r.FacetValues(ctx, "studio", false)
 	if len(facets) != 1 || facets[0].Count != 1 {
 		t.Errorf("FacetValues includes soft-deleted: %+v", facets)
 	}

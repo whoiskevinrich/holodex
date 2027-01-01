@@ -604,9 +604,7 @@ func (h *Handlers) listMedia(w http.ResponseWriter, r *http.Request) {
 func (h *Handlers) hydrateTiles(ctx context.Context, items []model.Video, isOwner bool) error {
 	h.prepareThumbnails(items)
 	h.prepareMontages(ctx, items)
-	if h.mappings != nil {
-		h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields())
-	}
+	h.browseTitles(ctx, items)
 	h.applyPartsTo(ctx, items)
 	if isOwner {
 		// Decisions first: it drains, so the enriched counts after it are current too, even
@@ -643,7 +641,7 @@ func (h *Handlers) mediaFilterFor(w http.ResponseWriter, r *http.Request, q url.
 		h.writeQueryError(w, "media filter", err)
 		return f, false
 	}
-	h.drainForFilter(r.Context(), nil, f.Sort, f.MissingFacets)
+	h.drainForFilter(r.Context(), nil, f.Sort, f.MissingFacets, f.MappedFilters...)
 	return f, true
 }
 
@@ -710,11 +708,9 @@ func (h *Handlers) videoFilterFromQuery(q url.Values) repo.VideoFilter {
 	}
 	// Filterable mapped fields become query params keyed by canonical name (F20.5),
 	// e.g. ?studio=Acme.
-	if h.mappings != nil {
-		for _, fld := range h.mappings.Current().Filterable() {
-			if val := q.Get(fld.Canonical); val != "" {
-				f.MappedFilters = append(f.MappedFilters, repo.MappedFilter{SourceKeys: fld.Sources, Value: val})
-			}
+	for _, fld := range FilterFields(h.mappings) {
+		if val := q.Get(fld.Canonical); val != "" {
+			f.MappedFilters = append(f.MappedFilters, NewMappedFilter(fld, val))
 		}
 	}
 	return f
@@ -1139,6 +1135,10 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 	// they are the ones the owner removed (HOLODEX-719).
 	redactResolvedForVisitor(resolved, authorized)
 	redactTagsForVisitor(v.Tags, authorized)
+	// The stored title is the file's, which the owner may have replaced (HOLODEX-723).
+	if rf, ok := resolvedByCanonical(resolved, "title"); ok && !authorized && len(rf.Values) > 0 {
+		v.Title = rf.Values[0]
+	}
 	resp := map[string]any{
 		"video":            v,
 		"playlists":        playlists,
@@ -1195,6 +1195,7 @@ func (h *Handlers) getRelated(w http.ResponseWriter, r *http.Request) {
 		if shelf != nil {
 			h.prepareThumbnails(shelf.Items)
 			h.prepareMontages(r.Context(), shelf.Items)
+			h.browseTitles(r.Context(), shelf.Items)
 			h.applyPartsTo(r.Context(), shelf.Items)
 			if isOwner {
 				if err := h.attachWatched(r.Context(), shelf.Items); err != nil {
@@ -1442,7 +1443,9 @@ func (h *Handlers) adminReloadConfig(w http.ResponseWriter, r *http.Request) {
 
 const facetCachePrefix = "facet:"
 
-// facets returns the filterable mapped fields with their distinct values (F20.4).
+// facets returns the filterable mapped fields with the distinct values videos show for them
+// (F20.4). It drains first, a visitor's request included, so a value the owner has just
+// removed isn't offered.
 func (h *Handlers) facets(w http.ResponseWriter, r *http.Request) {
 	type facet struct {
 		Canonical string            `json:"canonical"`
@@ -1451,22 +1454,25 @@ func (h *Handlers) facets(w http.ResponseWriter, r *http.Request) {
 		Values    []repo.FacetValue `json:"values"`
 	}
 	out := []facet{}
-	if h.mappings != nil {
-		for _, fld := range h.mappings.Current().Filterable() {
-			vals, err := h.facetValues(r.Context(), fld)
-			if err != nil {
-				h.fail(w, "facets", err)
-				return
-			}
-			out = append(out, facet{Canonical: fld.Canonical, Label: fld.Label, Multi: fld.Multi, Values: vals})
+	fields := FilterFields(h.mappings)
+	if len(fields) > 0 {
+		h.drainCompleteness(r.Context())
+	}
+	for _, fld := range fields {
+		vals, err := h.facetValues(r.Context(), fld)
+		if err != nil {
+			h.fail(w, "facets", err)
+			return
 		}
+		out = append(out, facet{Canonical: fld.Canonical, Label: fld.Label, Multi: fld.Multi, Values: vals})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"facets": out})
 }
 
 // facetValues returns a field's distinct values, served from cache when available
 // (F20.8). With the Noop cache (ADR-022) this recomputes; the seam + TTL +
-// reload-invalidation are in place for when a real backend is enabled.
+// reload-invalidation are in place for when a real backend is enabled; that backend must
+// also be invalidated by the drain, or a removed value is offered until the TTL ends.
 func (h *Handlers) facetValues(ctx context.Context, fld mapping.Field) ([]repo.FacetValue, error) {
 	key := facetCachePrefix + strings.ToLower(fld.Canonical)
 	if h.cache != nil {
@@ -1481,7 +1487,7 @@ func (h *Handlers) facetValues(ctx context.Context, fld mapping.Field) ([]repo.F
 			}
 		}
 	}
-	v, err := h.repo.FacetValues(ctx, fld.Sources)
+	v, err := h.repo.FacetValues(ctx, fld.Canonical, h.filmsEnabled)
 	if err != nil {
 		return nil, err
 	}
@@ -1750,6 +1756,7 @@ func (h *Handlers) search(w http.ResponseWriter, r *http.Request) {
 	if h.metrics != nil {
 		h.metrics.ObserveSearch(time.Since(start))
 	}
+	h.browseTitles(r.Context(), res.Videos)
 	h.applyPartsTo(r.Context(), res.Videos)
 	redactFileMetadataForVisitors(res.Videos, h.auth.authorized(r))
 	for i := range res.Studios {
@@ -1936,6 +1943,14 @@ func (h *Handlers) filmsForVideos(ctx context.Context, ids []int64) (map[int64][
 		h.log.Warn("film display names", "err", err)
 	}
 	return byVideo, nil
+}
+
+// browseTitles is applyBrowseTitles with the current mapping, for every read whose cards draw
+// video.Title, so a card says the same wherever it is.
+func (h *Handlers) browseTitles(ctx context.Context, items []model.Video) {
+	if h.mappings != nil {
+		h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields())
+	}
 }
 
 // applyBrowseTitles resolves the highest-precedence title for each video (F27) and

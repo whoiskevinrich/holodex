@@ -8653,3 +8653,20 @@ chip's menu open. `[human]`: compare the built pages with the mockups.
 - No unit test covers where a chip's ⋯ menu opens on a narrow screen; the QA above does.
 - The fixture's videos have one actor each apart from the cast ladder, so the timings don't show a library where most
   videos have a large cast.
+
+## 72. Filters and titles use the values the pages show (HOLODEX-723)
+
+Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimeter.md). Risks, highest first:
+
+1. A visitor can list, or find a video by, a file value the owner replaced or removed.
+2. A visitor is sent a title the owner replaced.
+3. A filter offers a value that finds nothing, or misses one that is shown.
+4. A filter answers from values that are out of date.
+
+| # | Test | Covers |
+|---|---|---|
+| S1 | `internal/api` `TestMappedFilters_UseShownValues`: as visitor and owner, with sources written with and without `file:`: what each filter offers and finds after a replaced value, a removed one and a linked studio; a technical field isn't offered; a filter and a snapshot straight after a change | risks 1, 3, 4 |
+| S2 | `internal/api` `TestMappedFilters_SkipFullFilmVideos`: a video that browse hides adds no values | risk 3 |
+| S3 | `internal/api` `TestVisitorReads_NoReplacedTitle`: the video, its shelves, the list, search and a film; the owner's detail read keeps the file's title | risk 2 |
+| S4 | `internal/mcp` `TestSearchMappedFields`: shown values and titles over HTTP; over stdio, `studio` works and other fields are refused | risks 1, 2, 4 |
+| S5 | `internal/repo` `TestMetadataFacetsKeysAndFilter`: studio names and aliases; an empty value finds nothing | risk 3 |
