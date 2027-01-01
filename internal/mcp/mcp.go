@@ -49,7 +49,7 @@ type Server struct {
 type QueryIndex interface {
 	QueryFields(ctx context.Context) query.Fields
 	DrainForQuery(ctx context.Context, expr query.Node, mapped ...repo.MappedFilter)
-	ShowTitles(ctx context.Context, items []model.Video)
+	ShowTitles(ctx context.Context, items []model.Video) error
 }
 
 // WithIndex gives the HTTP transport the server's catalogue and drain.
@@ -285,12 +285,15 @@ func (s *Server) searchVideos(ctx context.Context, req mcp.CallToolRequest) (*mc
 		s.index.DrainForQuery(ctx, nil, f.MappedFilters...)
 	}
 
+	f.SkipOutOfDate = !isOwner(ctx)
 	vids, total, err := s.repo.ListVideos(ctx, f)
 	if err != nil {
 		return nil, err
 	}
 	if s.index != nil {
-		s.index.ShowTitles(ctx, vids)
+		if err := s.index.ShowTitles(ctx, vids); err != nil && !isOwner(ctx) {
+			return nil, err
+		}
 	}
 	resp := searchResponse{Results: make([]searchItem, 0, len(vids)), Total: total, Page: page, PageSize: pageSize, Expr: canonical}
 	for i := range vids {
@@ -317,7 +320,9 @@ func (s *Server) getVideo(ctx context.Context, req mcp.CallToolRequest) (*mcp.Ca
 	}
 	if s.index != nil {
 		shown := []model.Video{*v}
-		s.index.ShowTitles(ctx, shown)
+		if err := s.index.ShowTitles(ctx, shown); err != nil && !isOwner(ctx) {
+			return nil, err
+		}
 		v.Title = shown[0].Title
 	}
 	d := toVideoDetail(v, extra)

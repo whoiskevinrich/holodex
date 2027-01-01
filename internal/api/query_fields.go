@@ -88,14 +88,16 @@ func (h *Handlers) DrainForQuery(ctx context.Context, expr query.Node, mapped ..
 
 // ShowTitles puts each video's shown title over the one stored from its file, for the
 // in-process MCP tools. The title field's browse setting is about cards, so it isn't asked.
-func (h *Handlers) ShowTitles(ctx context.Context, items []model.Video) {
+// After an error the titles may be the stored ones, which only the owner may see.
+func (h *Handlers) ShowTitles(ctx context.Context, items []model.Video) error {
 	if h.mappings == nil {
-		return
+		return nil
 	}
 	if f, ok := h.mappings.Current().ByCanonical("title"); ok {
 		f.Browse = true
-		h.applyBrowseTitles(ctx, items, []mapping.Field{f})
+		return h.applyBrowseTitles(ctx, items, []mapping.Field{f})
 	}
+	return nil
 }
 
 // promotedVideoFields is the owner's promoted video fields that hold a value and aren't

@@ -604,7 +604,9 @@ func (h *Handlers) listMedia(w http.ResponseWriter, r *http.Request) {
 func (h *Handlers) hydrateTiles(ctx context.Context, items []model.Video, isOwner bool) error {
 	h.prepareThumbnails(items)
 	h.prepareMontages(ctx, items)
-	h.browseTitles(ctx, items)
+	if err := h.browseTitles(ctx, items, isOwner); err != nil {
+		return err
+	}
 	h.applyPartsTo(ctx, items)
 	if isOwner {
 		// Decisions first: it drains, so the enriched counts after it are current too, even
@@ -642,6 +644,7 @@ func (h *Handlers) mediaFilterFor(w http.ResponseWriter, r *http.Request, q url.
 		return f, false
 	}
 	h.drainForFilter(r.Context(), nil, f.Sort, f.MissingFacets, f.MappedFilters...)
+	f.SkipOutOfDate = !h.auth.authorized(r)
 	return f, true
 }
 
@@ -900,8 +903,12 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 	// precedent, same as studios below). Gated on filmsEnabled: reads are suppressed,
 	// never destructive, when the flag is off.
 	films := []repo.FilmAttachment{}
+	// readErr is a failed read behind resolved[]. Without it a value the owner replaced or
+	// removed can win again, so a visitor's request fails (SEC-21); the owner's degrades.
+	var readErr error
 	if h.filmsEnabled {
 		if fa, ferr := h.repo.FilmsForVideo(r.Context(), id); ferr != nil {
+			readErr = ferr
 			h.log.Warn("films for media detail", "id", id, "err", ferr)
 		} else {
 			// Posters are loaded here rather than inside FilmsForVideo(s): this is the only
@@ -937,6 +944,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 		// avoiding two identical DB round-trips for the same entity.
 		enrichRows, err2 := h.repo.EnrichmentForEntity(r.Context(), model.EnrichEntityVideo, id)
 		if err2 != nil {
+			readErr = err2
 			h.log.Warn("enrichment for detail", "id", id, "err", err2)
 		} else {
 			enr := enrichmentFromRows(enrichRows)
@@ -953,7 +961,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			choicesRead := true // false when the owner's removals or decisions failed to load
 			var cur resolver.Curation
 			if curRows, curErr := h.repo.CurationForEntity(r.Context(), model.EnrichEntityVideo, id); curErr != nil {
-				choicesRead = false
+				choicesRead, readErr = false, curErr
 				h.log.Warn("curation for detail", "id", id, "err", curErr)
 			} else {
 				cur = curationFromRows(curRows)
@@ -962,7 +970,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			// short-circuits mapping order without a per-field query (pure resolution).
 			var dec resolver.Decisions
 			if decRows, decErr := h.repo.DecisionsForEntity(r.Context(), model.EnrichEntityVideo, id); decErr != nil {
-				choicesRead = false
+				choicesRead, readErr = false, decErr
 				h.log.Warn("decisions for detail", "id", id, "err", decErr)
 			} else {
 				dec = decisionsFromRows(decRows)
@@ -1057,6 +1065,10 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			// HOLODEX-394 (F63 P0-7, ADR-098 D4): the header pill from the winning
 			// external_provider_id, over the enrichment rows fetched above.
 			links = h.externalLinksForVideo(r.Context(), resolved, enrichRows)
+		}
+		if readErr != nil && !authorized {
+			h.fail(w, "get media", readErr)
+			return
 		}
 	} else if h.enrich != nil {
 		enriched = h.videoEnrichment(r, id)
@@ -1195,7 +1207,10 @@ func (h *Handlers) getRelated(w http.ResponseWriter, r *http.Request) {
 		if shelf != nil {
 			h.prepareThumbnails(shelf.Items)
 			h.prepareMontages(r.Context(), shelf.Items)
-			h.browseTitles(r.Context(), shelf.Items)
+			if err := h.browseTitles(r.Context(), shelf.Items, isOwner); err != nil {
+				h.fail(w, "related media", err)
+				return
+			}
 			h.applyPartsTo(r.Context(), shelf.Items)
 			if isOwner {
 				if err := h.attachWatched(r.Context(), shelf.Items); err != nil {
@@ -1444,8 +1459,8 @@ func (h *Handlers) adminReloadConfig(w http.ResponseWriter, r *http.Request) {
 const facetCachePrefix = "facet:"
 
 // facets returns the filterable mapped fields with the distinct values videos show for them
-// (F20.4). It drains first, a visitor's request included, so a value the owner has just
-// removed isn't offered.
+// (F20.4). It drains first, a visitor's request included, and a visitor's values leave out
+// the videos still waiting, so a value the owner has just removed isn't offered (SEC-8).
 func (h *Handlers) facets(w http.ResponseWriter, r *http.Request) {
 	type facet struct {
 		Canonical string            `json:"canonical"`
@@ -1458,8 +1473,9 @@ func (h *Handlers) facets(w http.ResponseWriter, r *http.Request) {
 	if len(fields) > 0 {
 		h.drainCompleteness(r.Context())
 	}
+	skipOutOfDate := !h.auth.authorized(r)
 	for _, fld := range fields {
-		vals, err := h.facetValues(r.Context(), fld)
+		vals, err := h.facetValues(r.Context(), fld, skipOutOfDate)
 		if err != nil {
 			h.fail(w, "facets", err)
 			return
@@ -1473,8 +1489,11 @@ func (h *Handlers) facets(w http.ResponseWriter, r *http.Request) {
 // (F20.8). With the Noop cache (ADR-022) this recomputes; the seam + TTL +
 // reload-invalidation are in place for when a real backend is enabled; that backend must
 // also be invalidated by the drain, or a removed value is offered until the TTL ends.
-func (h *Handlers) facetValues(ctx context.Context, fld mapping.Field) ([]repo.FacetValue, error) {
+func (h *Handlers) facetValues(ctx context.Context, fld mapping.Field, skipOutOfDate bool) ([]repo.FacetValue, error) {
 	key := facetCachePrefix + strings.ToLower(fld.Canonical)
+	if skipOutOfDate {
+		key += ":visitor" // never the owner's list, which may hold a removed value
+	}
 	if h.cache != nil {
 		if b, ok := h.cache.Get(ctx, key); ok {
 			var v []repo.FacetValue
@@ -1487,7 +1506,7 @@ func (h *Handlers) facetValues(ctx context.Context, fld mapping.Field) ([]repo.F
 			}
 		}
 	}
-	v, err := h.repo.FacetValues(ctx, fld.Canonical, h.filmsEnabled)
+	v, err := h.repo.FacetValues(ctx, fld.Canonical, h.filmsEnabled, skipOutOfDate)
 	if err != nil {
 		return nil, err
 	}
@@ -1756,9 +1775,13 @@ func (h *Handlers) search(w http.ResponseWriter, r *http.Request) {
 	if h.metrics != nil {
 		h.metrics.ObserveSearch(time.Since(start))
 	}
-	h.browseTitles(r.Context(), res.Videos)
+	isOwner := h.auth.authorized(r)
+	if err := h.browseTitles(r.Context(), res.Videos, isOwner); err != nil {
+		h.fail(w, "search", err)
+		return
+	}
 	h.applyPartsTo(r.Context(), res.Videos)
-	redactFileMetadataForVisitors(res.Videos, h.auth.authorized(r))
+	redactFileMetadataForVisitors(res.Videos, isOwner)
 	for i := range res.Studios {
 		setStudioImageURLs(&res.Studios[i])
 	}
@@ -1946,19 +1969,26 @@ func (h *Handlers) filmsForVideos(ctx context.Context, ids []int64) (map[int64][
 }
 
 // browseTitles is applyBrowseTitles with the current mapping, for every read whose cards draw
-// video.Title, so a card says the same wherever it is.
-func (h *Handlers) browseTitles(ctx context.Context, items []model.Video) {
-	if h.mappings != nil {
-		h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields())
+// video.Title, so a card says the same wherever it is. A visitor's read fails when a title
+// can't be resolved, since the one stored may be one the owner replaced (SEC-21); the owner's
+// keeps the stored titles.
+func (h *Handlers) browseTitles(ctx context.Context, items []model.Video, isOwner bool) error {
+	if h.mappings == nil {
+		return nil
 	}
+	if err := h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields()); err != nil && !isOwner {
+		return err
+	}
+	return nil
 }
 
 // applyBrowseTitles resolves the highest-precedence title for each video (F27) and
 // overwrites video.Title when a provider source wins. Extra-metadata is not loaded
 // for list pages, so only file:title (already in Video.Title) and provider sources
 // participate; file:<Key> sources are skipped unless the video already has that
-// data in memory (it doesn't in the list path).
-func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, fields []mapping.Field) {
+// data in memory (it doesn't in the list path). A failed read is logged and returned, and the
+// titles are then set from what could be read.
+func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, fields []mapping.Field) error {
 	var browseFields []mapping.Field
 	for _, f := range fields {
 		if f.Browse {
@@ -1966,7 +1996,7 @@ func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, f
 		}
 	}
 	if len(browseFields) == 0 {
-		return
+		return nil
 	}
 	ids := make([]int64, len(items))
 	for i, v := range items {
@@ -1975,19 +2005,22 @@ func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, f
 	batchEnrich, err := h.repo.EnrichmentForVideos(ctx, ids)
 	if err != nil {
 		h.log.Warn("batch enrichment for browse titles", "err", err)
-		return
+		return err
 	}
+	var failed error
 	// Curation can override/suppress the browse title too (F30); batch-load it
 	// alongside enrichment to keep the list path free of N+1 queries.
 	batchCuration, err := h.repo.CurationForVideos(ctx, ids)
 	if err != nil {
 		h.log.Warn("batch curation for browse titles", "err", err)
+		failed = err
 	}
 	// A standing per-field decision (F36) drives the browse title just as it drives
 	// the detail view, so an adopted-provider or custom title shows on the card.
 	batchDecisions, err := h.repo.DecisionsForVideos(ctx, ids)
 	if err != nil {
 		h.log.Warn("batch decisions for browse titles", "err", err)
+		failed = err
 	}
 	// A full-film link decides the title by default (ADR-122), so the card shows
 	// what the media page shows. Same films_enabled gate as the detail read.
@@ -1999,6 +2032,7 @@ func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, f
 	}) {
 		if batchFilms, err = h.repo.FilmsForVideos(ctx, ids); err != nil {
 			h.log.Warn("batch films for browse titles", "err", err)
+			failed = err
 		}
 	}
 	for i := range items {
@@ -2009,4 +2043,5 @@ func (h *Handlers) applyBrowseTitles(ctx context.Context, items []model.Video, f
 			items[i].Title = t
 		}
 	}
+	return failed
 }

@@ -205,7 +205,7 @@ func (h *Handlers) videoPairFacts(ctx context.Context, ids []int64) (map[int64]r
 		items = append(items, model.Video{ID: id, Title: facts[id].Title})
 	}
 	if h.mappings != nil {
-		h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields())
+		_ = h.applyBrowseTitles(ctx, items, h.mappings.Current().Fields()) // owner-only: the stored titles do
 	}
 	titles := make(map[int64]string, len(items))
 	for _, v := range items {

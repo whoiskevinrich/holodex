@@ -413,6 +413,11 @@ type VideoFilter struct {
 	// MappedFilters constrain by configurable mapped fields (F20.5); each must
 	// match (AND), like People/Tags.
 	MappedFilters []MappedFilter
+	// SkipOutOfDate leaves out a video whose resolved_values rows may be out of date, when
+	// the filter reads them: a visitor's read, which must not match a value the owner has
+	// just replaced or removed (SEC-8). The owner's reads keep such videos, so a list saved
+	// from one is complete.
+	SkipOutOfDate bool
 	// UnattachedToAnyFilm excludes videos already attached to any film (F56) —
 	// the film→video picker's default scope (design handoff §4).
 	UnattachedToAnyFilm bool
@@ -461,6 +466,29 @@ type VideoFilter struct {
 type MappedFilter struct {
 	Field string
 	Value string
+}
+
+// videoUpToDate is true of a video whose resolved_values rows are what its page shows.
+const videoUpToDate = "NOT EXISTS (SELECT 1 FROM completeness_dirty cd WHERE cd.entity_type = '" + model.EnrichEntityVideo + "' AND cd.entity_id = v.id)"
+
+// readsResolvedValues reports whether f, or a playlist it names, matches on the
+// resolved-value index.
+func (f VideoFilter) readsResolvedValues() bool {
+	reads := func(g VideoFilter) bool {
+		return slices.ContainsFunc(g.MappedFilters, func(mf MappedFilter) bool { return mf.Field != query.FieldStudio }) ||
+			(g.Expr != nil && slices.ContainsFunc(query.Conds(g.Expr), func(c *query.Cond) bool {
+				return !c.InPerson && (c.Kind != "" || c.Field == query.FieldReleased)
+			}))
+	}
+	if reads(f) {
+		return true
+	}
+	for _, ref := range f.Refs {
+		if reads(ref.Filter) {
+			return true
+		}
+	}
+	return false
 }
 
 // mappedFilterClause reads the resolved-value index, which the caller has drained. Studio
@@ -793,6 +821,10 @@ func (f VideoFilter) build(providers []string) (string, []any) {
 	}
 	for _, mf := range f.MappedFilters {
 		add(mappedFilterClause(mf))
+	}
+	// On the whole filter, never inside a playlist condition, where a NOT would turn it round.
+	if f.SkipOutOfDate && f.readsResolvedValues() {
+		clauses = append(clauses, videoUpToDate)
 	}
 	if f.Expr != nil {
 		env := compileEnv{now: f.Now, refs: f.Refs, providers: providers}
@@ -1138,12 +1170,15 @@ type FacetValue struct {
 
 // FacetValues returns the distinct values (with counts) that videos show for a mapped
 // field, over the same rows MappedFilter matches, so a count is what picking the value
-// finds. hideFullFilm is VideoFilter.HideFullFilmVideos. Drives the filter facet value
-// list (F20.4).
-func (r *Repo) FacetValues(ctx context.Context, field string, hideFullFilm bool) ([]FacetValue, error) {
+// finds. hideFullFilm and skipOutOfDate are VideoFilter's HideFullFilmVideos and
+// SkipOutOfDate. Drives the filter facet value list (F20.4).
+func (r *Repo) FacetValues(ctx context.Context, field string, hideFullFilm, skipOutOfDate bool) ([]FacetValue, error) {
 	visible := "v.active = 1 AND v.deleted_at IS NULL"
 	if hideFullFilm {
 		visible += " AND " + hideFullFilmVideosClause
+	}
+	if skipOutOfDate && field != query.FieldStudio {
+		visible += " AND " + videoUpToDate
 	}
 	q := `SELECT MIN(rv.value) AS value, COUNT(*) AS cnt
 	      FROM resolved_values rv JOIN videos v ON v.id = rv.video_id
