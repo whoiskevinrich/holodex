@@ -24,18 +24,18 @@ existing Sort dropdown, with Name and Random working as before.
 - [x] spec `write-spec` → `docs/specs/**` — films-entity P0-6
 - [x] design `design-handoff` → `docs/design/**` — films-entity-handoff §1 and its mockup
 - [x] backend → `{cmd,internal,providers}/**` — `filmOrders` in `internal/repo/films.go`
-- [/] frontend → `web/src/**` — `FILM_SORTS`; every sort, Back, the visitor view and 375px checked on the stress fixture
-- [x] testing `testing-strategy` — §72
+- [x] frontend → `web/src/**` — `FILM_SORTS`; every sort, Back, the visitor view and 375px checked on the stress fixture
+- [x] testing `testing-strategy` — §73
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [frontend] Owner compares the built page with the mockup — `docs/design/films-sort-mockup.svg`
+1. [ ] [—] Merge the PR once CI is green — `docs/plans/HOLODEX-724.md`
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2027-01-01 · session
 - skills: manager-check, implement, code-review, handoff
-- handoff: the six sorts are built and tested; the owner still has to compare the page with the mockup.
+- handoff: the six sorts are built and tested, and the owner confirmed the page matches the mockup. The PR needs green CI and a merge.
 
 ## Dropped — newest first (the reason is the point)
 
