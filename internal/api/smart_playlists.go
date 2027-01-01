@@ -141,7 +141,9 @@ type staleRef struct {
 // is set on the filter, so every read of it — page, count, ids, freeze, a reference —
 // sees the capped set (F89 P0-2, P0-3).
 func (h *Handlers) smartPlaylistFilter(ctx context.Context, p *model.Playlist, isOwner bool) (repo.VideoFilter, []staleRef, error) {
-	return h.smartFilterAt(ctx, p, isOwner, newRefExpansion(p.ID))
+	f, stale, err := h.smartFilterAt(ctx, p, isOwner, newRefExpansion(p.ID))
+	f.SkipOutOfDate = !isOwner // the playlist being read, not the ones it names
+	return f, stale, err
 }
 
 func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner bool, x *refExpansion) (repo.VideoFilter, []staleRef, error) {

@@ -8680,3 +8680,18 @@ and a film with no year leads the oldest-first list.
 |---|---|
 | `internal/repo/films_test.go` (`TestListFilmsSorts`) | Every sort across page boundaries, ties A→Z ignoring case, missing files not counted, no year last both ways, an unknown sort reads as name |
 | `web/src/lib/listState.test.ts` (S5) | The list's order and default; a visitor's URL keeps each sort |
+
+## 74. Visitors and values that are out of date or missing (HOLODEX-726)
+
+Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimeter.md). Risks, highest first:
+
+1. A visitor is offered a value the owner just replaced or removed, or finds a video by it.
+2. A failed read sends a visitor a title the owner replaced.
+3. Leaving videos out reaches the owner, who then saves a short list, or a query that reads no stored value.
+
+| # | Test | Covers |
+|---|---|---|
+| T1 | `internal/api` `TestMappedFilters_VisitorSkipsOutOfDate`: during the startup re-score and with a drain that fails: the values offered, a filter, a typed query, and a playlist that leaves out another; the owner's results are whole, `updated:` is unaffected, and it recovers | risks 1, 3 |
+| T2 | `internal/api` `TestVisitorReads_TitleReadFails`: each table behind the title unreadable, on the video, its shelves, the list, search and a film | risk 2 |
+| T3 | `internal/api` `TestVisitorReads_NoTitleToShow`: a removed title, and a chosen source with none, give the file's title (the owner's choice) | SEC-21, accepted |
+| T4 | `internal/mcp` `TestSearchMappedFields`: a visitor's search leaves out a video that is out of date, the owner's doesn't | risks 1, 3 |

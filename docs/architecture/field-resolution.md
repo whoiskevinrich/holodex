@@ -283,7 +283,8 @@ media detail page still resolves live.
   resolved condition or `updated:`, or that sorts by Updated, including a visitor's. The mapped-field
   filters (`GET /facets` and the `?<canonical>=` parameters) read the index too, so they drain the same way. That is the one exception to "visitors never drain";
   the work is the same idempotent recompute under `writeMu`. While the boot background drain
-  runs, request-path drains return at once and the query reads the index as it is.
+  runs, request-path drains return at once and the query reads the index as it is, less the videos
+  still waiting when a visitor asks ([SEC-8](security-perimeter.md)).
 - **The change stamp.** `videos.changed_at` (`updated:` and the Updated sort, F89 RD2) is set by
   the drain when `videos.change_sig` differs: a fingerprint of the video's links, enrichment, curation
   and decisions, without timestamps or `_` keys. `UpsertVideo` sets it when the file changed, as it
