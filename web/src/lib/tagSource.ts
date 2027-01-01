@@ -92,7 +92,7 @@ export function syncTotal(c: TagWritebackCounts): number {
 }
 
 // The tag page's Sync to files text. fromPeople is the tag's actor switch: with it off the
-// counts say nothing about actors, so the empty line doesn't either.
+// counts leave out videos that have the tag from an actor, so the empty line says "itself".
 export function syncScopeText(c: TagWritebackCounts, fromPeople: boolean): string {
 	const parts: string[] = [];
 	if (c.tagged && c.from_actors) {
@@ -106,5 +106,5 @@ export function syncScopeText(c: TagWritebackCounts, fromPeople: boolean): strin
 	}
 	if (c.leaving) parts.push(`${c.leaving} file${c.leaving === 1 ? '' : 's'} will lose it.`);
 	if (parts.length) return parts.join(' ');
-	return fromPeople ? 'No video has this tag, itself or from an actor.' : 'No video has this tag.';
+	return fromPeople ? 'No video has this tag, itself or from an actor.' : 'No video has this tag itself.';
 }

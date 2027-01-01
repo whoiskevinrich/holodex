@@ -133,9 +133,6 @@
 					onclick={() => onremove?.(tag.id)}
 					disabled={busy}
 					aria-label={fromActor ? `Take ${tag.name} off this video only` : `Remove tag ${tag.name}`}
-					title={tag.source === 'file'
-						? 'Removing a file-sourced tag may reappear on the next rescan'
-						: undefined}
 					class="rounded text-muted hover:text-accent focus-visible:text-accent {onmove
 						? 'h-6 w-6'
 						: 'relative p-0.5 -m-0.5 after:absolute after:-inset-x-1.5 after:inset-y-0'}"

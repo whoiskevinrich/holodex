@@ -78,7 +78,7 @@ describe('syncScopeText', () => {
 	});
 	it('claims nothing about actors while their switch is off', () => {
 		expect(text(0, 0, 0)).toBe('No video has this tag, itself or from an actor.');
-		expect(text(0, 0, 0, false)).toBe('No video has this tag.');
+		expect(text(0, 0, 0, false)).toBe('No video has this tag itself.');
 		expect(syncTotal({ tagged: 1, from_actors: 2, leaving: 3 })).toBe(6);
 	});
 });

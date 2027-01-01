@@ -69,7 +69,7 @@ actor.
 | Tagged videos and through actors | "Writes 41 videos: 12 with this tag, 29 through their actors." |
 | Actors only | "Writes 29 videos through their actors." |
 | Files that still hold it from an actor | Adds "3 files will lose it." |
-| None | "No video has this tag or an actor who does." With the actor switch off, "No video has this tag.", because an actor may still have it. The button is disabled |
+| None | "No video has this tag, itself or from an actor." With the actor switch off, "No video has this tag itself.", because a video may still have it from an actor. The button is disabled |
 
 A video that has the tag and also has an actor with it counts once, under "with this tag".
 
