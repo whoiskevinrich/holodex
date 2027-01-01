@@ -380,9 +380,7 @@ func (h *Handlers) createPlaylist(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		f.Limit, f.Offset = 0, 0 // the set, not a page
-		if wantsCompleteness(f.Sort, f.MissingFacets) {
-			h.drainCompleteness(r.Context()) // drain before ranking, as listMedia does
-		}
+		h.drainForFilter(r.Context(), nil, f.Sort, f.MissingFacets, f.MappedFilters...)
 		ids, err = h.repo.ListVideoIDs(r.Context(), f)
 		if err != nil {
 			h.fail(w, "snapshot playlist", err)

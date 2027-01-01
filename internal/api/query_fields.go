@@ -50,13 +50,52 @@ func MappedQueryFields(m *mapping.Store) query.Fields {
 	return out
 }
 
+// FilterFields is the filterable mapped fields a filter can read (F20.4, F20.5): those with
+// indexed winning values, and studio, which follows the video's link. A technical file field
+// is left out for everyone, as it is hidden from visitors (SEC-8).
+func FilterFields(m *mapping.Store) []mapping.Field {
+	if m == nil {
+		return nil
+	}
+	var out []mapping.Field
+	for _, f := range m.Current().Filterable() {
+		spec, ok := queryFieldSpec(f)
+		if f.Canonical == query.FieldStudio || (ok && !spec.OwnerOnly && !query.IsBuiltin(f.Canonical)) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// NewMappedFilter is the filter for one value of a FilterFields field. A value the field
+// can't hold matches nothing.
+func NewMappedFilter(f mapping.Field, value string) repo.MappedFilter {
+	if f.Canonical != query.FieldStudio {
+		spec, _ := queryFieldSpec(f)
+		value, _ = query.NormValue(spec.Kind, value)
+	}
+	return repo.MappedFilter{Field: f.Canonical, Value: value}
+}
+
 // QueryFields and DrainForQuery are what the in-process HTTP search tool uses to parse
 // and answer index-reading conditions as /media does (F90 P0-9): the full catalogue,
 // promotions included, and the drain before the read.
 func (h *Handlers) QueryFields(ctx context.Context) query.Fields { return h.queryFields(ctx) }
 
-func (h *Handlers) DrainForQuery(ctx context.Context, expr query.Node) {
-	h.drainForFilter(ctx, expr, "", nil)
+func (h *Handlers) DrainForQuery(ctx context.Context, expr query.Node, mapped ...repo.MappedFilter) {
+	h.drainForFilter(ctx, expr, "", nil, mapped...)
+}
+
+// ShowTitles puts each video's shown title over the one stored from its file, for the
+// in-process MCP tools. The title field's browse setting is about cards, so it isn't asked.
+func (h *Handlers) ShowTitles(ctx context.Context, items []model.Video) {
+	if h.mappings == nil {
+		return
+	}
+	if f, ok := h.mappings.Current().ByCanonical("title"); ok {
+		f.Browse = true
+		h.applyBrowseTitles(ctx, items, []mapping.Field{f})
+	}
 }
 
 // promotedVideoFields is the owner's promoted video fields that hold a value and aren't
@@ -219,9 +258,9 @@ func personResolvedValueRows(fields []mapping.Field, resolved []resolver.Resolve
 // drainForFilter brings the index and the change stamp up to date before a read that
 // depends on them, a visitor's included: the one exception to "visitors never drain". An
 // enriched sort reads the field-state cache (F90 P0-4) and missing_facet the missing-facet
-// store, so both drain too; both are owner-only.
-func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string, missingFacets []string) {
-	if sort == "updated_desc" || sort == "updated_asc" || wantsCompleteness(sort, missingFacets) || (expr != nil && query.NeedsIndex(expr)) {
+// store, so both drain too; both are owner-only. A mapped-field filter reads the index.
+func (h *Handlers) drainForFilter(ctx context.Context, expr query.Node, sort string, missingFacets []string, mapped ...repo.MappedFilter) {
+	if len(mapped) > 0 || sort == "updated_desc" || sort == "updated_asc" || wantsCompleteness(sort, missingFacets) || (expr != nil && query.NeedsIndex(expr)) {
 		h.drainCompleteness(ctx)
 	}
 }

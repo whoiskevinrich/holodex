@@ -63,6 +63,7 @@ func (h *Handlers) filmVideoCandidates(w http.ResponseWriter, r *http.Request) {
 	if !f.UnattachedToAnyFilm {
 		f.ExcludeAttachedToFilmID = filmID
 	}
+	h.drainForFilter(r.Context(), nil, "", nil, f.MappedFilters...)
 
 	videos, total, err := h.repo.ListVideos(r.Context(), f)
 	if err != nil {

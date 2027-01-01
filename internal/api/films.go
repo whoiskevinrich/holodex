@@ -136,6 +136,14 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	titled := make([]model.Video, len(fvs))
+	for i, fv := range fvs {
+		titled[i] = fv.Video
+	}
+	h.browseTitles(r.Context(), titled)
+	for i := range fvs {
+		fvs[i].Video.Title = titled[i].Title
+	}
 	scenes := []repo.FilmVideo{}
 	fullFilms := []repo.FilmVideo{}
 	for _, fv := range fvs {

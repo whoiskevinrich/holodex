@@ -33,10 +33,8 @@ var (
 // filterableKeys returns the current filterable mapped canonical keys (F20.5).
 func (h *Handlers) filterableKeys() map[string]bool {
 	keys := map[string]bool{}
-	if h.mappings != nil {
-		for _, fld := range h.mappings.Current().Filterable() {
-			keys[fld.Canonical] = true
-		}
+	for _, fld := range FilterFields(h.mappings) {
+		keys[fld.Canonical] = true
 	}
 	return keys
 }
@@ -228,7 +226,7 @@ func (h *Handlers) smartFilterAt(ctx context.Context, p *model.Playlist, isOwner
 		stale = append(stale, staleRef{Kind: staleOwnerOnly})
 	}
 	if len(stale) == 0 {
-		h.drainForFilter(ctx, f.Expr, f.Sort, f.MissingFacets)
+		h.drainForFilter(ctx, f.Expr, f.Sort, f.MissingFacets, f.MappedFilters...)
 	}
 	return f, stale, nil
 }
