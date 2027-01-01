@@ -1,6 +1,7 @@
 // Typed client for the Holodex REST API. In dev, Vite proxies /api -> :7800;
 // in production the Go binary serves both from the same origin (ADR-007).
 import { filtersToParams } from './filters';
+import type { FilmSort } from './listState';
 import type { ParsedQuery, QueryError, QueryFieldInfo, QueryParseResult } from './query';
 import { reauth, editing } from './reauth.svelte';
 import { markDataChanged } from './navSnapshot.svelte';
@@ -402,7 +403,7 @@ export interface EntityListOpts {
 }
 export type EntityListPage<T> = QueuePage<T> & { letters?: Record<string, number>; attr_label?: string };
 
-function entityListQuery(o: EntityListOpts): string {
+function entityListQuery(o: Omit<EntityListOpts, 'sort'> & { sort?: EntityListOpts['sort'] | FilmSort }): string {
 	return queueQuery({
 		sort: o.sort && o.sort !== 'name' ? o.sort : undefined,
 		q: o.q?.trim() || undefined,
@@ -762,9 +763,9 @@ export const api = {
 	// Reads are public (gated on films_enabled server-side at Mount); mutations are
 	// owner-gated. ?q= name-searches (FTS); ?person_id=/?studio_id=/?tag_id= filter to
 	// films whose video union includes that entity (mutually exclusive with ?q).
-	// The /films list itself: one page, name order or the seeded shuffle (F80). The
+	// The /films list itself: one page in a FILM_SORTS order (F80). The
 	// search and entity reads below stay unpaged (bounded / scoped server-side).
-	pageFilms: (opts: Pick<EntityListOpts, 'sort' | 'seed' | 'limit' | 'offset'>, fetchFn?: typeof fetch) =>
+	pageFilms: (opts: Pick<EntityListOpts, 'seed' | 'limit' | 'offset'> & { sort?: FilmSort }, fetchFn?: typeof fetch) =>
 		get<EntityListPage<Film>>(`/films${entityListQuery(opts)}`, fetchFn),
 
 	listFilms: (

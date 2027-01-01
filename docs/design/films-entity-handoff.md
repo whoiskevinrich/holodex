@@ -61,10 +61,14 @@ closer to a media-browse card than a People/Studio row.
   studio handoff) but sized to the poster aspect (`aspect-[2/3]`) instead of the fixed 40×26
   well — first glyph of the name, `font-display`, `text-logo-plate-ink` on `bg-logo-plate`. Keeps
   the grid rhythm identical whether or not a poster exists yet, same rationale as Studio §1b.
-- No A–Z jump bar in v1 — a film library plausibly sorts by year or name but poster grids don't
-  scan alphabetically the way name-only rows do; defer to a future pass if it's requested. Sort
-  reuses `PEOPLE_TAG_SORTS` (`name` | `random`) with a new `films` sort-preference key, same as
-  Studio.
+- No A–Z jump bar: poster grids don't scan alphabetically the way name-only rows do.
+- **Sort:** the toolbar's `SortDropdown` (compact) with `FILM_SORTS`, in this order: Name — A→Z
+  (default), Scenes — most, Scenes — fewest, Full film — first, Full film — last, Released — newest,
+  Released — oldest, Random. Everyone gets all of them, so there is no Owner group. The card is the
+  same under every sort: its muted line already shows the year, the scenes and the full film. What
+  each one orders by is in [films-entity.md P0-6](../specs/films-entity.md).
+
+![Films sort options, and the order under four of them](films-sort-mockup.svg)
 
 ### States
 | State | Render |

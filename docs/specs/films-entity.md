@@ -293,6 +293,14 @@ asserts and the system must remember durably, distinct from anything a rescan ca
   Each card on the `/films` list says what the library holds: `Full film`, `Full film - 2 scenes`,
   `2 scenes`, or `Unavailable` when it holds neither. A file that is missing or in Trash doesn't
   count.
+  Everyone can sort the list, and each sort covers every film (`?sort=`, default `name`):
+  - `name`: A→Z. `random`: a shuffle.
+  - `scenes_desc` / `scenes_asc`: by the number of scenes on the card, most or fewest first.
+  - `full_desc` / `full_asc`: films with the full film first, or last.
+  - `year_desc` / `year_asc`: by release year, newest or oldest first. A film with no year comes last
+    both ways.
+
+  Films that tie go A→Z in every sort. An unknown sort is read as `name`.
 - **P0-7 — Film resolver source for Album/Title (RD7).** A film's name becomes a candidate
   value for a linked video's `album` field (and `title`, only for that film's full-film-flagged
   video) inside the existing per-field decision precedence (`field_source_decisions`,

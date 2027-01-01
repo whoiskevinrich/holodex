@@ -8670,3 +8670,13 @@ Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimete
 | S3 | `internal/api` `TestVisitorReads_NoReplacedTitle`: the video, its shelves, the list, search and a film; the owner's detail read keeps the file's title | risk 2 |
 | S4 | `internal/mcp` `TestSearchMappedFields`: shown values and titles over HTTP; over stdio, `studio` works and other fields are refused | risks 1, 2, 4 |
 | S5 | `internal/repo` `TestMetadataFacetsKeysAndFilter`: studio names and aliases; an empty value finds nothing | risk 3 |
+
+## 73. Films page sorts (HOLODEX-724)
+
+Spec [films-entity.md](specs/films-entity.md) P0-6. Main risks: a missing file counts toward an order,
+and a film with no year leads the oldest-first list.
+
+| File | Case |
+|---|---|
+| `internal/repo/films_test.go` (`TestListFilmsSorts`) | Every sort across page boundaries, ties A→Z ignoring case, missing files not counted, no year last both ways, an unknown sort reads as name |
+| `web/src/lib/listState.test.ts` (S5) | The list's order and default; a visitor's URL keeps each sort |

@@ -213,7 +213,8 @@ actions as they are today. Where a list has more to it than People and Studios:
   shelf above it is unchanged. After a scan finishes, the list refreshes where it is (EL9). Back from
   a video lands on the same video, and the videos seen just before leaving show at once rather than
   as placeholders. Play all and Save as playlist act on the whole match set, as today.
-- **Films.** The name and Random sorts, as today. No search and no A–Z.
+- **Films.** Every sort ([`films-entity.md`](films-entity.md) P0-6) applies to the whole list. No
+  search and no A–Z.
 - **Playlist.** Smart and snapshot playlists both scroll the whole list, and a snapshot fetches only
   what's in view, like a smart one. Changing the playlist's sort or re-rolling its shuffle returns to
   the top. Freezing a smart playlist keeps the scroll where it is. The owner's remove (×) on a

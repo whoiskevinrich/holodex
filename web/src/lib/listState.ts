@@ -136,7 +136,15 @@ const ENRICHED_SORTS = [
 ] as const;
 
 export type EntitySort = PeopleTagSort | 'enriched_asc' | 'enriched_desc';
-export type FilmSort = 'name' | 'random';
+export type FilmSort =
+	| 'name'
+	| 'scenes_desc'
+	| 'scenes_asc'
+	| 'full_desc'
+	| 'full_asc'
+	| 'year_desc'
+	| 'year_asc'
+	| 'random';
 export type TagType = 'all' | 'tags' | 'categories';
 
 export const ENTITY_SORTS: readonly SortOption<EntitySort>[] = [
@@ -151,6 +159,12 @@ export const TAG_SORTS: readonly SortOption<PeopleTagSort>[] = ENTITY_SORTS.filt
 );
 export const FILM_SORTS: readonly SortOption<FilmSort>[] = [
 	{ value: 'name', label: 'Name — A→Z' },
+	{ value: 'scenes_desc', label: 'Scenes — most' },
+	{ value: 'scenes_asc', label: 'Scenes — fewest' },
+	{ value: 'full_desc', label: 'Full film — first' },
+	{ value: 'full_asc', label: 'Full film — last' },
+	{ value: 'year_desc', label: 'Released — newest' },
+	{ value: 'year_asc', label: 'Released — oldest' },
 	{ value: 'random', label: 'Random' }
 ];
 

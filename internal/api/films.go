@@ -41,7 +41,7 @@ func (h *Handlers) mountFilms(r chi.Router) {
 	h.mountFilmDelete(r)
 }
 
-// listFilms handles GET /films (F56): name-sorted films with active-video counts.
+// listFilms handles GET /films (F56): films with active-video counts, in ?sort= order.
 // Public, mirroring listStudios' unfiltered posture. Unlike studios, empty films
 // are never excluded -- film_videos has no prune-on-empty (see films.go's package doc).
 // ?person_id=/?studio_id=/?tag_id= filter to films whose video union includes that
