@@ -93,7 +93,10 @@ describe('TagLinkChip source card', () => {
 	it("draws an own tag as before when an actor has it too (F102)", async () => {
 		const { container } = await render(TagLinkChip, { tag: own(), onremove: () => {} });
 		expect(container.querySelector('[data-from-actor]')).toBeNull();
-		expect(container.querySelector('button')!.getAttribute('aria-label')).toBe('Remove tag comedy');
+		const remove = container.querySelector('button')!;
+		expect(remove.getAttribute('aria-label')).toBe('Remove tag comedy');
+		// A tag taken off stays off, so the × has nothing to warn of (HOLODEX-720).
+		expect(remove.hasAttribute('title')).toBe(false);
 	});
 
 	it('gives a visitor a plain link with no source', async () => {

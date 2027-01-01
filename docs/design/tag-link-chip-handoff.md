@@ -90,7 +90,6 @@ let sourceLabel = $derived(sourceIsProvider ? providerOf(tag.source!) : tag.sour
 				onclick={() => onremove?.(tag.id)}
 				disabled={busy}
 				aria-label={`Remove tag ${tag.name}`}
-				title={tag.source === 'file' ? 'Removing a file-sourced tag may reappear on the next rescan' : undefined}
 				class="rounded p-0.5 -m-0.5 text-muted hover:text-accent focus-visible:text-accent"
 			>
 				×
@@ -182,7 +181,7 @@ No new tokens. `rg 'zinc-|sky-|rounded-(lg|md|sm|xl)'` over the new file must st
 | Read-only (`onremove` absent) | Name link only, no remove control, no provenance suffix — Film always, Media visitors always |
 | Owner (`onremove` set) | Name link + remove `×` button, `curation-actions` hover-reveal idiom; provenance suffix shown per the rules below |
 | `source === 'manual'` or unset (owner) | No provenance suffix shown |
-| `source === 'file'` (owner) | `·file` suffix, `text-muted`; remove button gets a title warning it may reappear on rescan |
+| `source === 'file'` (owner) | `·file` suffix, `text-muted` |
 | `source` starts with `provider:` (owner) | `·{provider}` suffix (prefix stripped), `text-accent` |
 | `busy` | Remove button disabled; glyph stays a static `×` (page-level flag, not per-tag) |
 | Hover / focus | Name turns `text-accent` independently of the remove button, which has its own hover/focus treatment |
