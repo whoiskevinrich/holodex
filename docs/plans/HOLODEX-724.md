@@ -35,7 +35,7 @@ existing Sort dropdown, with Name and Random working as before.
 
 ### 2027-01-01 · session
 - skills: manager-check, implement, code-review, handoff
-- handoff: the design is written; build the six sorts next.
+- handoff: the six sorts are built and tested; the owner still has to compare the page with the mockup.
 
 ## Dropped — newest first (the reason is the point)
 
