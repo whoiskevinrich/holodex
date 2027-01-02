@@ -44,7 +44,7 @@ func TestPersonFields_Synthesis(t *testing.T) {
 	if fields[2].Label != "Born" || fields[1].Label != "Bio" {
 		t.Errorf("registry labels not applied: %q %q", fields[1].Label, fields[2].Label)
 	}
-	if _, ok := personFieldByCanonical("photo"); ok {
+	if _, ok := fieldByCanonical(fields, "photo"); ok {
 		t.Error("photo must not be a synthesized field")
 	}
 }

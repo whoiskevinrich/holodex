@@ -3,7 +3,6 @@ package api
 import (
 	"net/http"
 	"slices"
-	"strings"
 
 	"holodex/internal/mapping"
 	"holodex/internal/model"
@@ -76,23 +75,6 @@ func providerSources(providers []string, key string) []mapping.Source {
 		out[i] = mapping.Source{Namespace: p, Key: key}
 	}
 	return out
-}
-
-// personSchema is the provider-independent synthesized schema used for field
-// validation. Field identity is static — the provider list only widens
-// sources — so it is built once, not per request.
-var personSchema = personFields(nil)
-
-// personFieldByCanonical resolves a canonical name against the synthesized
-// person schema.
-func personFieldByCanonical(canonical string) (mapping.Field, bool) {
-	canonical = strings.ToLower(strings.TrimSpace(canonical))
-	for _, f := range personSchema {
-		if f.Canonical == canonical {
-			return f, true
-		}
-	}
-	return mapping.Field{}, false
 }
 
 // personDecisionSource maps a person-payload decision source to the internal
