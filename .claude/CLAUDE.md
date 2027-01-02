@@ -25,6 +25,26 @@ worktree, so **copy `.claude/launch.json.example` into a fresh worktree first**,
 silently serve another worktree's code. Profile table and port rules: the `holodex-preview` skill.
 **Drive playback only through a `web*` dev server**, never a backend port (see Gotchas: no audio).
 
+## Build and test
+
+`make` isn't installed on the owner's Windows machine, so run what its targets run:
+
+```powershell
+# from the repo root
+go vet ./... ./testdata/stressseed
+go test ./... ./testdata/stressseed    # about 5 min; use ./internal/<pkg> while iterating
+node --test "scripts/**/*.test.mjs" "testdata/enrich-stub/**/*.test.mjs"
+# from web/
+npm run check
+npx vitest run --project=server        # unit
+npx vitest run --project=client        # components, headless Chromium
+```
+
+- `./...` skips `testdata/`, so name `./testdata/stressseed` too.
+- Run `npm ci` in `web/` in each worktree, and again when the lockfile changes. A missing-package
+  error means `node_modules` is stale.
+- PowerShell drops the `--` in `npm run test -- --project=x`. Call `npx vitest` directly.
+
 ## Codebase map
 
 Go backend + SvelteKit SPA. Where things live, and the one model that ties them together:
@@ -36,6 +56,9 @@ Go backend + SvelteKit SPA. Where things live, and the one model that ties them 
 | `internal/repo` | SQLite data access; a single writer serialized under `writeMu` (WAL reads lock-free). Tag names/aliases are spelled by `tagNorm` (lowercase, whitespace runs → one space) at each write and conflict check — never normalize a tag elsewhere |
 | `internal/resolver` | **Pure** unified field resolution over `BaselineSource` + enrichment + curation + decisions; entity-generic (video/person/studio) |
 | `internal/enrich` | Provider HTTP client + `entity_enrichment` shadow store; the SSRF/asset perimeter. Providers are declared (not compiled in) in `metadata-sources.yaml` — `base_url` **is** the SSRF allowlist, `asset_hosts` the image-download allowlist |
+| `internal/scanner` | Walks `MEDIA_PATH`, extracts metadata, reconciles the index |
+| `internal/writeback`, `internal/writequeue` | Writes values into media files; the durable queue that runs batches |
+| `internal/query`, `internal/mcp` | The search query language; the library over MCP |
 | `internal/mapping`, `internal/registry` | Canonical field mapping (`metadata-mappings.yaml`, see `field-resolution.md`) + per-field metadata (labels/display) |
 | `internal/db/migrations` | golang-migrate, numbered `NNNN_name.{up,down}.sql` (see `.claude/rules/migrations.md`) |
 | `providers/tmdb` | Standalone metadata-provider **sidecar** (see `.claude/rules/provider-sidecar.md`) |

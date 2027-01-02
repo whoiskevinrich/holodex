@@ -37,7 +37,7 @@ load-bearing:
   it lands at ~2.9:1 against `--surface`. Withdraw the affordance
   instead (drop the border, demote accent to neutral) and leave the label at full contrast;
   the `.btn-*` classes already do this. Quick check:
-  `rg 'text-muted[^"]*disabled:opacity' web/src --glob '*.svelte'` should be empty.
+  `rg '(^|[^:])text-muted[^"]*disabled:opacity' web/src --glob '*.svelte'` should be empty.
 - **An owner "add / set" affordance for a missing value is the text CTA:**
   `btn-quiet px-3 py-1.5 text-sm`, labelled `+ Add <noun>` (or `+ Set <noun>` for a single
   scalar), and never accent. This holds whatever the value will look like once filled (prose, a pill,
