@@ -8696,3 +8696,5 @@ Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimete
 | T2 | `internal/api` `TestVisitorReads_TitleReadFails`: each table behind the title unreadable, on the video, its shelves, the list, search and a film | risk 2 |
 | T3 | `internal/api` `TestVisitorReads_NoTitleToShow`: a removed title, and a chosen source with none, give the file's title (the owner's choice) | SEC-21, accepted |
 | T4 | `internal/mcp` `TestSearchMappedFields`: a visitor's search leaves out a video that is out of date, the owner's doesn't | risks 1, 3 |
+| T5 | `internal/api` `TestQueryValues_VisitorSkipsOutOfDate` (HOLODEX-728): a value just removed is no longer suggested to a visitor | risk 1 |
+| T6 | `internal/api` `TestPersonCondition_VisitorSkipsOutOfDate` (HOLODEX-728): during the startup re-score and with a drain that fails: a person's old value, its NOT, and a playlist that leaves out another; the owner's results are whole, a condition on Tags is unaffected, and it recovers | risks 1, 3 |

@@ -223,12 +223,16 @@ func collapseSpaces(s string) string {
 // ResolvedFieldValues lists a field's existing values containing text, the most used
 // first, for suggestions after `director:` (P0-6). It reads only videos browse would show:
 // a row can outlive its video's soft delete until the next drain, and full-film videos are
-// indexed but hidden (hideFullFilm, as VideoFilter.HideFullFilmVideos).
-func (r *Repo) ResolvedFieldValues(ctx context.Context, field, text string, hideFullFilm bool, limit int) ([]string, error) {
+// indexed but hidden (hideFullFilm, as VideoFilter.HideFullFilmVideos). skipOutOfDate leaves
+// out a video waiting for that drain, as VideoFilter.SkipOutOfDate.
+func (r *Repo) ResolvedFieldValues(ctx context.Context, field, text string, hideFullFilm, skipOutOfDate bool, limit int) ([]string, error) {
 	norm, _ := query.NormValue(query.KindText, text)
 	visible := "v.active = 1 AND v.deleted_at IS NULL"
 	if hideFullFilm {
 		visible += " AND " + hideFullFilmVideosClause
+	}
+	if skipOutOfDate {
+		visible += " AND " + videoUpToDate
 	}
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT MIN(rv.value) FROM resolved_values rv

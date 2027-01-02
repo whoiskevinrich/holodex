@@ -351,11 +351,12 @@ func (h *Handlers) queryFieldValues(w http.ResponseWriter, r *http.Request) {
 	spec, ok := h.queryFields(r.Context())[field]
 	listable := ok && !query.IsBuiltin(field) && !strings.HasPrefix(field, query.PersonFieldPrefix) && (spec.Kind == query.KindText || spec.Kind == query.KindList) &&
 		registry.Lookup(field).Display != "long_text"
-	if !listable || (spec.OwnerOnly && !h.auth.authorized(r)) {
+	isOwner := h.auth.authorized(r)
+	if !listable || (spec.OwnerOnly && !isOwner) {
 		writeJSON(w, http.StatusOK, map[string]any{"values": []string{}})
 		return
 	}
-	values, err := h.repo.ResolvedFieldValues(r.Context(), field, r.URL.Query().Get("q"), h.filmsEnabled, 20)
+	values, err := h.repo.ResolvedFieldValues(r.Context(), field, r.URL.Query().Get("q"), h.filmsEnabled, !isOwner, 20)
 	if err != nil {
 		h.fail(w, "query field values", err)
 		return
