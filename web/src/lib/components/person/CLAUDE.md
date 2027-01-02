@@ -21,7 +21,7 @@ image pieces are reused by studio.
 | `PersonPoster.svelte` | 2:3 poster card for the video-credits surface — thin wrapper over `PersonImageFrame`. |
 | `PersonPosterCard.svelte` | Poster-grid card for the People index (F93) — `PersonPoster`'s frame + a name/count block below, mirroring `VideoCard`'s title-below-thumbnail layout; conditional border/hover-lift/focus-ring chrome. The caption's count line is the video count alone (the ring was removed, F90 P0-6). |
 | `personImages.ts` | `/people/{id}/images` cached per session — the same contract as `personCard.svelte.ts` (one request per person, a rejected promise evicted so a Retry re-requests), added because `api.getPersonImages` had none of its own and the F70 compare panel re-fetched the set on every reopen. Also `stripGallery`, the compare strip's slice rule: gallery minus the headshot, capped at 4, **no `+N`**. Pinned by `personImages.test.ts`. |
-| `personCard.svelte.ts` | The person card's loader (F68): `loadPersonCard` (key `person:{id}`, one request per person; failures not cached) and `invalidatePersonCard` after a ring refresh, over the shared cache in `entity/hoverCard.svelte.ts` — where the open latch, `cannotHover`, timing constants and `placeCard` moved in F94 (pinned by `entity/hoverCard.test.ts`). Also read by the duplicates compare panel. |
+| `personCard.svelte.ts` | The person card's loader (F68): `loadPersonCard` (key `person:{id}`, one request per person; failures not cached) and `invalidatePersonCard` after a duplicates merge, over the shared cache in `entity/hoverCard.svelte.ts` — where the open latch, `cannotHover`, timing constants and `placeCard` moved in F94 (pinned by `entity/hoverCard.test.ts`). Also read by the duplicates compare panel. |
 
 ## Rules
 
@@ -32,5 +32,3 @@ image pieces are reused by studio.
 - **Card facts come from `GET /people/{id}/card` only** (`api.personCard`), which runs the same
   `personResolve` the profile does — never assemble age/nationality client-side, and never feed
   the card the detail read. Absent keys are absent segments: no "—", no "unknown".
-- **The ring inside the card is a sibling of the header link** (F65.8: a button may not nest in
-  an anchor); `onrefreshed` invalidates the cache and the chip re-fetches so the card redraws.
