@@ -30,6 +30,6 @@ the "picked for you" state, [handoff](../design/writeback-preselect-empty-handof
 ### 2027-01-01 · build
 - skills: code-review, handoff
 - decisions: the only image opens picked and is written by Write, never in the background; a file whose cover art Holodex can't read refuses the automatic image
-- handoff: Built and checked on real files, every gate is settled and origin/main is merged in. Next: the owner merges the PR (squash).
+- handoff: Built and checked on real files, and every gate is settled. origin/main is merged in through #694, keeping both sides where docs/testing-strategy.md conflicted (section 74 rows, then section 75), and all Go tests pass on the result. Next: the owner merges the PR (squash).
 
 ## Dropped — newest first (the reason is the point)

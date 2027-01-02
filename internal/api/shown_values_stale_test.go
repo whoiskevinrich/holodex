@@ -374,35 +374,42 @@ func TestFilmYear_NotFilledWhenChoicesUnreadable(t *testing.T) {
 	}
 }
 
+// hiddenTags is a video whose file names two genres the owner hid: "Old one" is a later alias
+// of a tag taken off it, so the removal's own spellings don't have it, and "Old two" is denied.
+func (e *rvEnv) hiddenTags(t *testing.T) int64 {
+	t.Helper()
+	ctx := context.Background()
+	if err := os.WriteFile(e.mpath, []byte(rvMappings+
+		"  - canonical: genres\n    label: Genres\n    merge: true\n    sources: [file:Genre]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.store.Reload(); err != nil {
+		t.Fatal(err)
+	}
+	v := e.video(t, "/m/1.mkv", tag("Genre", "Old one"), tag("Genre", "Old two"))
+	removed, err := e.repo.AttachTagToVideo(ctx, v, "First tag")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.repo.DetachTagFromVideo(ctx, v, removed.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.repo.AddEntityAlias(ctx, "tag", removed.ID, "Old one"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.repo.DenyTag(ctx, "Old two"); err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
 // HOLODEX-729: the tags the owner took off a video or denied are left out of its genres when
 // the page is built, so a visitor doesn't get them while either list can't be read.
 func TestVisitorReads_RemovedTagsReadFails(t *testing.T) {
-	ctx := context.Background()
 	for _, table := range []string{"video_tag_removals", "denied_tags"} {
 		t.Run(table, func(t *testing.T) {
 			e := newRVEnv(t)
-			if err := os.WriteFile(e.mpath, []byte(rvMappings+
-				"  - canonical: genres\n    label: Genres\n    merge: true\n    sources: [file:Genre]\n"), 0o644); err != nil {
-				t.Fatal(err)
-			}
-			if err := e.store.Reload(); err != nil {
-				t.Fatal(err)
-			}
-			v := e.video(t, "/m/1.mkv", tag("Genre", "Old one"), tag("Genre", "Old two"))
-			removed, err := e.repo.AttachTagToVideo(ctx, v, "First tag")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := e.repo.DetachTagFromVideo(ctx, v, removed.ID); err != nil {
-				t.Fatal(err)
-			}
-			// An alias added later, which the removal's own spellings don't have.
-			if _, err := e.repo.AddEntityAlias(ctx, "tag", removed.ID, "Old one"); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.repo.DenyTag(ctx, "Old two"); err != nil {
-				t.Fatal(err)
-			}
+			v := e.hiddenTags(t)
 			read := func(token string) (int, string) {
 				t.Helper()
 				code, body := getTok(t, e.srv.URL+"/api/v1/media/"+itoa(v), token)
@@ -418,6 +425,63 @@ func TestVisitorReads_RemovedTagsReadFails(t *testing.T) {
 			}
 			if code, body := read("s3cret"); code != http.StatusOK {
 				t.Errorf("the owner's page = %d %s", code, body)
+			}
+		})
+	}
+}
+
+// HOLODEX-731: a table behind the shown values can't be read while the index is brought up to
+// date. The entity keeps waiting, so visitors' filters leave it out (SEC-8), and no hidden
+// value, each starting with "Old", is stored. It recovers once the table can be read.
+func TestDrain_StopsWhenShownValuesUnreadable(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct{ entity, table string }{
+		{"video", "video_tag_removals"}, {"video", "denied_tags"},
+		{"video", "field_promotions"}, {"video", "field_claims"},
+		{"person", "field_promotions"}, {"person", "field_claims"},
+		{"studio", "field_promotions"}, {"studio", "field_claims"},
+	} {
+		t.Run(tc.entity+"/"+tc.table, func(t *testing.T) {
+			e := newRVEnv(t)
+			id := e.hiddenTags(t)
+			must := func(err error) {
+				t.Helper()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			target := "title"
+			switch tc.entity {
+			case "person":
+				linkPeople(t, e.repo, id, "Person One")
+				id, target = personByName(t, e.repo, "Person One"), "nationality"
+			case "studio":
+				must(e.repo.ReconcileVideoStudios(ctx, id, []string{"Studio One"}, nil))
+				must(e.db.QueryRow(`SELECT id FROM studios WHERE name = 'Studio One'`).Scan(&id))
+				target = "country"
+			}
+			e.enrich(t, tc.entity, id, "fake", map[string][]string{"stage_note": {"Old three"}, "other_name": {"Old four"}})
+			must(e.repo.SetPromotion(ctx, tc.entity, "stage_note", "Stage note", "", "", 0))
+			must(e.repo.SetDecision(ctx, tc.entity, id, "stage_note", "manual", "New three"))
+			must(e.repo.SetClaim(ctx, tc.entity, "fake", "other_name", target))
+			must(e.repo.SetDecision(ctx, tc.entity, id, target, "manual", "New four"))
+
+			drain := func() (waiting bool, old string) {
+				t.Helper()
+				<-e.h.DrainCompletenessInBackground(ctx)
+				must(e.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM completeness_dirty WHERE entity_type = ? AND entity_id = ?)`,
+					tc.entity, id).Scan(&waiting))
+				must(e.db.QueryRow(`SELECT COALESCE(group_concat(f || value), '') FROM (SELECT field_key || '=' AS f, value FROM resolved_values
+					UNION ALL SELECT field_key || '=', value FROM person_resolved_values) WHERE value LIKE 'Old%'`).Scan(&old))
+				return waiting, old
+			}
+			e.exec(t, `ALTER TABLE `+tc.table+` RENAME TO gone`)
+			if waiting, old := drain(); !waiting || old != "" {
+				t.Errorf("unreadable: waiting = %v, stored %q", waiting, old)
+			}
+			e.exec(t, `ALTER TABLE gone RENAME TO `+tc.table)
+			if waiting, old := drain(); waiting || old != "" {
+				t.Errorf("readable again: waiting = %v, stored %q", waiting, old)
 			}
 		})
 	}

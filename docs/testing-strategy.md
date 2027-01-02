@@ -8701,6 +8701,7 @@ Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimete
 | T7 | `internal/api` `TestVisitorReads_EntityFieldReadFails` (HOLODEX-729): each table behind a person's, studio's or film's values unreadable, on the page and the hover card, and promoted fields and attached keys on a video too: a visitor's request fails, the owner's still opens (a person's page can fail on its tag mappings) | risk 2 |
 | T8 | `internal/api` `TestFilmYear_NotFilledWhenChoicesUnreadable` (HOLODEX-729): a film's year isn't stored from a date the owner replaced | risk 2 |
 | T9 | `internal/api` `TestVisitorReads_RemovedTagsReadFails` (HOLODEX-729): a video's removed or denied tags unreadable: a visitor's request fails instead of listing them under genres, the owner's page opens | risk 2 |
+| T10 | `internal/api` `TestDrain_StopsWhenShownValuesUnreadable` (HOLODEX-731): promoted fields, attached keys, or a video's removed or denied tags unreadable while a video, person or studio is indexed: it keeps waiting, no hidden value is stored, and it recovers | risk 1 |
 
 ## 75. The automatic poster reaches the file (F85 P0-7, HOLODEX-730)
 

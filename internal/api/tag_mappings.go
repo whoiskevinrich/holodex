@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"maps"
 	"net/http"
 	"slices"
@@ -405,23 +406,29 @@ func (h *Handlers) personShownValues(ctx context.Context, ids []int64) (map[int6
 	out := make(map[int64][]repo.ResolvedValue, len(ids))
 	for _, id := range ids {
 		// The name is the only baseline field, and it can't be mapped.
-		fields, resolved := h.resolvePersonBatch(ctx, &model.Person{ID: id}, batch)
+		fields, resolved, err := h.resolvePersonBatch(ctx, &model.Person{ID: id}, batch)
+		if err != nil {
+			return nil, err
+		}
 		out[id] = personResolvedValueRows(fields, resolved)
 	}
 	return out, nil
 }
 
-// resolvePersonBatch is personResolve over batch-loaded inputs.
-func (h *Handlers) resolvePersonBatch(ctx context.Context, p *model.Person, batch entityCompletenessBatch) ([]mapping.Field, []resolver.ResolvedField) {
+// resolvePersonBatch is personResolve over batch-loaded inputs, and gives nothing when the
+// promoted fields or attached keys can't be read.
+func (h *Handlers) resolvePersonBatch(ctx context.Context, p *model.Person, batch entityCompletenessBatch) ([]mapping.Field, []resolver.ResolvedField, error) {
 	rows := batch.enrichment[p.ID]
 	fields := personFields(h.personProviders(rows))
-	fields, promoted := h.mergePromotions(ctx, model.EnrichEntityPerson, fields, rows)
-	fields = h.mergeClaims(ctx, model.EnrichEntityPerson, fields)
+	fields, promoted, err := h.effectiveFields(ctx, model.EnrichEntityPerson, fields, rows)
+	if err != nil {
+		return nil, nil, fmt.Errorf("fields for person: %w", err)
+	}
 	resolved := resolver.ResolveFields(resolver.NewPersonBaseline(p), enrichmentFromRows(rows),
 		curationFromRows(batch.curation[p.ID]), fields, h.resolveOptions(decisionsFromRows(batch.decisions[p.ID])))
 	h.markPromoted(resolved, promoted)
 	resolved = h.appendAutoRegistered(ctx, rows, fields, personizeResolved(resolved))
-	return fields, resolver.Derive(resolved, h.clock())
+	return fields, resolver.Derive(resolved, h.clock()), nil
 }
 
 // settlePerson makes a person's mapped tags follow their page after a write that already
