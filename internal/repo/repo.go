@@ -471,24 +471,32 @@ type MappedFilter struct {
 // videoUpToDate is true of a video whose resolved_values rows are what its page shows.
 const videoUpToDate = "NOT EXISTS (SELECT 1 FROM completeness_dirty cd WHERE cd.entity_type = '" + model.EnrichEntityVideo + "' AND cd.entity_id = v.id)"
 
+// creditsUpToDate is true of a video whose credited people's person_resolved_values rows
+// are what their pages show.
+const creditsUpToDate = "NOT EXISTS (SELECT 1 FROM video_people vp JOIN completeness_dirty cd ON cd.entity_type = '" + model.EnrichEntityPerson +
+	"' AND cd.entity_id = vp.person_id WHERE vp.video_id = v.id)"
+
 // readsResolvedValues reports whether f, or a playlist it names, matches on the
-// resolved-value index.
-func (f VideoFilter) readsResolvedValues() bool {
-	reads := func(g VideoFilter) bool {
-		return slices.ContainsFunc(g.MappedFilters, func(mf MappedFilter) bool { return mf.Field != query.FieldStudio }) ||
-			(g.Expr != nil && slices.ContainsFunc(query.Conds(g.Expr), func(c *query.Cond) bool {
-				return !c.InPerson && (c.Kind != "" || c.Field == query.FieldReleased)
-			}))
-	}
-	if reads(f) {
-		return true
-	}
-	for _, ref := range f.Refs {
-		if reads(ref.Filter) {
-			return true
+// resolved-value index, and on the people's one (`person:( … )`).
+func (f VideoFilter) readsResolvedValues() (videos, people bool) {
+	read := func(g VideoFilter) {
+		videos = videos || slices.ContainsFunc(g.MappedFilters, func(mf MappedFilter) bool { return mf.Field != query.FieldStudio })
+		if g.Expr == nil {
+			return
+		}
+		for _, c := range query.Conds(g.Expr) {
+			if c.InPerson {
+				people = people || c.Kind != "" // a person's Tags have no kind, and aren't in the index
+			} else {
+				videos = videos || c.Kind != "" || c.Field == query.FieldReleased
+			}
 		}
 	}
-	return false
+	read(f)
+	for _, ref := range f.Refs {
+		read(ref.Filter)
+	}
+	return videos, people
 }
 
 // mappedFilterClause reads the resolved-value index, which the caller has drained. Studio
@@ -823,8 +831,14 @@ func (f VideoFilter) build(providers []string) (string, []any) {
 		add(mappedFilterClause(mf))
 	}
 	// On the whole filter, never inside a playlist condition, where a NOT would turn it round.
-	if f.SkipOutOfDate && f.readsResolvedValues() {
-		clauses = append(clauses, videoUpToDate)
+	if f.SkipOutOfDate {
+		videos, people := f.readsResolvedValues()
+		if videos {
+			clauses = append(clauses, videoUpToDate)
+		}
+		if people {
+			clauses = append(clauses, creditsUpToDate)
+		}
 	}
 	if f.Expr != nil {
 		env := compileEnv{now: f.Now, refs: f.Refs, providers: providers}

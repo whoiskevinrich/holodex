@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -165,5 +166,86 @@ func TestVisitorReads_TitleReadFails(t *testing.T) {
 				t.Errorf("/media/brief = %d sends the file's title: %v", code, body)
 			}
 		})
+	}
+}
+
+// HOLODEX-728: the values offered after `director:` come from the same index, and this read
+// never drains it, so a value removed a moment ago is still there.
+func TestQueryValues_VisitorSkipsOutOfDate(t *testing.T) {
+	e := newShownEnv(t, "")
+	v1 := e.titled(t, "/m/1.mkv", "One", tag("Director", "Removed One"))
+	e.titled(t, "/m/2.mkv", "Two", tag("Director", "Kept One"))
+	e.facets(t, "s3cret") // both are indexed
+	offered := func(token string) string {
+		t.Helper()
+		code, body := getJSONTok(t, e.srv.URL+"/api/v1/query/values?field=director&q=one", token)
+		if code != http.StatusOK {
+			t.Fatalf("values = %d %v", code, body)
+		}
+		return fmt.Sprint(body["values"])
+	}
+	if got := offered(""); got != "[Kept One Removed One]" {
+		t.Fatalf("before the removal a visitor is offered %s", got)
+	}
+	e.suppress(t, v1, "director", "Removed One")
+	if got := offered(""); got != "[Kept One]" {
+		t.Errorf("after the removal a visitor is offered %s", got)
+	}
+	if got := offered("s3cret"); got != "[Kept One Removed One]" {
+		t.Errorf("after the removal the owner is offered %s", got)
+	}
+}
+
+// HOLODEX-728: `person:( … )` reads the people's index. While a credited person waits to be
+// indexed again, a visitor doesn't find their videos by the old value, nor through a NOT.
+func TestPersonCondition_VisitorSkipsOutOfDate(t *testing.T) {
+	f := newPersonFixture(t)
+	e := f.e
+	all := []int64{f.v1, f.v2, f.v3, f.v4, f.v5, f.v6, f.v7, f.v8}
+	withOne := []int64{f.v1, f.v2, f.v4} // P One's videos
+	rest := []int64{f.v3, f.v5, f.v6, f.v7, f.v8}
+	e.want(t, `person:(nationality:iceland)`, withOne...) // everyone is indexed
+	playlist := func(query string) int64 {
+		t.Helper()
+		code, body := postTok(t, e.srv.URL+"/api/v1/playlists", "s3cret", map[string]any{"name": query, "query": query, "visibility": "public"})
+		if code >= 300 {
+			t.Fatalf("playlist %s = %d %v", query, code, body)
+		}
+		return int64(body["playlist"].(map[string]any)["id"].(float64))
+	}
+	french := playlist("expr=" + url.QueryEscape("person:(nationality:france)"))
+
+	check := func(when string) {
+		t.Helper()
+		for _, tc := range []struct {
+			expr           string
+			visitor, owner []int64
+		}{
+			{`person:(nationality:iceland)`, nil, withOne},
+			{`-person:(nationality:iceland)`, rest, rest},
+			{`-person:(nationality:france)`, rest, all},
+			{fmt.Sprintf(`-playlist:%d`, french), rest, all},
+			{`person:(age:25)`, []int64{f.v8}, []int64{f.v8}},
+			{`-person:(tag:zzz*)`, all, all}, // a person's Tags aren't in the index
+		} {
+			if got := e.ids(t, tc.expr, ""); !slices.Equal(got, tc.visitor) {
+				t.Errorf("%s: a visitor's %s = %v, want %v", when, tc.expr, got, tc.visitor)
+			}
+			if got := e.ids(t, tc.expr, "s3cret"); !slices.Equal(got, tc.owner) {
+				t.Errorf("%s: the owner's %s = %v, want %v", when, tc.expr, got, tc.owner)
+			}
+		}
+	}
+
+	e.h.SetBootDrain(true)
+	e.enrich(t, "person", personByName(t, e.repo, "P One"), "fake", map[string][]string{"nationality": {"France"}})
+	check("the boot re-score is running")
+	e.h.SetBootDrain(false)
+
+	e.exec(t, `CREATE TRIGGER stuck BEFORE DELETE ON completeness_dirty BEGIN SELECT RAISE(ABORT, 'stuck'); END`)
+	check("the drain fails")
+	e.exec(t, `DROP TRIGGER stuck`)
+	if got := e.ids(t, `person:(nationality:france)`, ""); !slices.Equal(got, withOne) {
+		t.Errorf("recovered: France = %v, want %v", got, withOne)
 	}
 }

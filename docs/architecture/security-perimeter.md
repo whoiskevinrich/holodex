@@ -351,7 +351,9 @@ them. The spec cites these rules by number.
     match and covers the whole filter, so a NOT can't let such a video back in. The owner's reads keep it, or a playlist
     saved from one would be short for good. **Rejected:** SEC-17's `503`. One waiting video would stop every visitor's
     filter, and the list of playlists with it.
-  - Not yet: value suggestions, and the people behind `person:( … )`, may be out of date (HOLODEX-728).
+  - The same goes for the values suggested while typing a query (`GET /query/values`), which never bring the index up
+    to date themselves, and for `person:( … )`, which leaves out a video when a person credited on it is waiting. A
+    condition on a person's Tags reads no stored value, so it leaves nothing out.
   - Not yet: title search and the title sort still read the title stored from the file (HOLODEX-725).
   - `_`-prefixed enrichment keys are never query fields.
   - A field name reaches SQL only after a lookup in the registry's allowlist, never as text from the
