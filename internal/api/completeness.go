@@ -79,8 +79,9 @@ func injectSyntheticFacet(fields []mapping.Field, resolved []resolver.ResolvedFi
 // completenessForVideos resolves and scores every active video matching f —
 // the drain's dirty ids (f.IDs) or the queue's whole library. Mirrors getMedia's
 // resolve pipeline per video, batch-loading each input instead of the detail
-// handler's per-entity queries. Critically,
-// unlike applyBrowseTitles, it loads ExtraMetadataForVideos: studio/actors
+// handler's per-entity queries. A failed read fails the call, so the drain keeps the
+// entity waiting rather than index a value the owner replaced or removed (SEC-8).
+// Critically, unlike applyBrowseTitles, it loads ExtraMetadataForVideos: studio/actors
 // (both critical facets) resolve from file tags that live only in
 // ExtraMetadata, not on model.Video, so skipping it would misreport them as
 // missing.
@@ -151,8 +152,10 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 		cur := curationFromRows(curByVideo[v.ID])
 		dec := decisionsFromRows(decByVideo[v.ID])
 
-		fields, promoted := h.mergePromotions(ctx, model.EnrichEntityVideo, baseFields, rows)
-		fields = h.mergeClaims(ctx, model.EnrichEntityVideo, fields)
+		fields, promoted, err := h.effectiveFields(ctx, model.EnrichEntityVideo, baseFields, rows)
+		if err != nil {
+			return nil, fmt.Errorf("fields for videos: %w", err)
+		}
 		opts := h.resolveOptions(dec)
 		if forDrain {
 			opts = posterOptions(opts, h.heldLocalPosters(v.ID, postersByVideo[v.ID]), h.fileCoverMarker(v.ID))
@@ -166,11 +169,11 @@ func (h *Handlers) completenessForVideos(ctx context.Context, f repo.VideoFilter
 		// page showing them (see applyGenreWriteback's doc comment).
 		if field, ok := m.ByCanonical("genres"); ok {
 			rawGenres, rawOK := resolvedByCanonical(resolved, "genres")
-			if items, gerr := h.genreWritebackItemsFrom(ctx, v.ID, rawGenres, rawOK); gerr != nil {
-				h.log.Warn("genre writeback items for completeness", "id", v.ID, "err", gerr)
-			} else {
-				resolved = applyGenreWriteback(resolved, field, items)
+			items, err := h.genreWritebackItemsFrom(ctx, v.ID, rawGenres, rawOK)
+			if err != nil {
+				return nil, fmt.Errorf("genres for video %d: %w", v.ID, err)
 			}
+			resolved = applyGenreWriteback(resolved, field, items)
 		}
 
 		out[i] = VideoCompleteness{
@@ -249,7 +252,10 @@ func (h *Handlers) completenessForPeople(ctx context.Context, f repo.NamedListFi
 	aliasLabel := registry.Lookup("alternate_names").Label
 	out := make([]PersonCompleteness, len(people))
 	for i, p := range people {
-		fields, resolved := h.resolvePersonBatch(ctx, &p, batch)
+		fields, resolved, err := h.resolvePersonBatch(ctx, &p, batch)
+		if err != nil {
+			return nil, err
+		}
 		states := append(fieldStates(fields, resolved, batch.enrichment[p.ID], declared), repo.FieldState{Key: photoStateKey, Shown: p.HeadshotVersion != 0})
 		// Indexed before the synthetic facets below, which are scoring-only rows.
 		values := personResolvedValueRows(fields, resolved)
@@ -304,8 +310,10 @@ func (h *Handlers) completenessForStudios(ctx context.Context, f repo.NamedListF
 		dec := decisionsFromRows(batch.decisions[s.ID])
 
 		fields := studioFields(h.studioProviders(rows))
-		fields, promoted := h.mergePromotions(ctx, model.EnrichEntityStudio, fields, rows)
-		fields = h.mergeClaims(ctx, model.EnrichEntityStudio, fields)
+		fields, promoted, err := h.effectiveFields(ctx, model.EnrichEntityStudio, fields, rows)
+		if err != nil {
+			return nil, fmt.Errorf("fields for studios: %w", err)
+		}
 		resolved := resolver.ResolveFields(resolver.NewStudioBaseline(&s), enrichmentFromRows(rows), cur, fields, h.resolveOptions(dec))
 		h.markPromoted(resolved, promoted)
 		resolved = h.appendAutoRegistered(ctx, rows, fields, recordizeResolved(resolved))
