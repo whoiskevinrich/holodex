@@ -37,14 +37,21 @@ import (
 // "value suppressed with nowhere to go" is unrepresentable rather than guarded against.
 // The warning repeats per resolve, which is the intent: it stops the moment the target
 // reappears or the claim is removed from the owner's Attached keys list.
+//
+// A failed read logs and gives base; effectiveFields also reports it.
 func (h *Handlers) mergeClaims(ctx context.Context, entityType string, base []mapping.Field) []mapping.Field {
+	merged, _ := h.tryClaims(ctx, entityType, base)
+	return merged
+}
+
+func (h *Handlers) tryClaims(ctx context.Context, entityType string, base []mapping.Field) ([]mapping.Field, error) {
 	claims, err := h.repo.ClaimsForEntityType(ctx, entityType)
 	if err != nil {
 		h.log.Warn("claims for entity type", "entity_type", entityType, "err", err)
-		return base
+		return base, err
 	}
 	if len(claims) == 0 {
-		return base
+		return base, nil
 	}
 
 	merged := slices.Clone(base)
@@ -78,7 +85,7 @@ func (h *Handlers) mergeClaims(ctx context.Context, entityType string, base []ma
 		f.Sources = rawSources(f.ParsedSources)
 		merged[i] = f
 	}
-	return merged
+	return merged, nil
 }
 
 // entityTypeFields returns the effective (post-promotion) field set for an entity *type*,

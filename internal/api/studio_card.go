@@ -54,7 +54,11 @@ func (h *Handlers) getStudioCard(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	resolved, _ := h.studioResolved(r, id, s, false)
+	resolved, _, readErr := h.studioResolved(r, id, s, false)
+	if readErr != nil && !h.auth.authorized(r) {
+		h.fail(w, "studio card", readErr)
+		return
+	}
 	for _, f := range resolved {
 		// The resolved spelling is the display name when a standing decision picks
 		// something other than the canonical column (F60 RD9).

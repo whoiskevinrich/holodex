@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -247,5 +248,177 @@ func TestPersonCondition_VisitorSkipsOutOfDate(t *testing.T) {
 	e.exec(t, `DROP TRIGGER stuck`)
 	if got := e.ids(t, `person:(nationality:france)`, ""); !slices.Equal(got, withOne) {
 		t.Errorf("recovered: France = %v, want %v", got, withOne)
+	}
+}
+
+// HOLODEX-729: the owner replaced, removed, promoted or attached a provider's values on a
+// person, studio, film or video, and a table that says so can't be read. Every replaced value
+// starts with "Old".
+func TestVisitorReads_EntityFieldReadFails(t *testing.T) {
+	ctx := context.Background()
+	for _, entity := range []string{"person", "studio", "film", "video"} {
+		tables := []string{"entity_enrichment", "metadata_curation", "field_source_decisions"}
+		if entity != "film" { // a film has neither
+			tables = append(tables, "field_promotions", "field_claims")
+		}
+		if entity == "video" { // TestVisitorReads_TitleReadFails has the others
+			tables = tables[3:]
+		}
+		for _, table := range tables {
+			t.Run(entity+"/"+table, func(t *testing.T) {
+				e := newRVEnv(t)
+				v := e.video(t, "/m/1.mkv")
+				var id int64
+				var paths []string
+				replaced, removed := "country", "description"
+				switch entity {
+				case "person":
+					linkPeople(t, e.repo, v, "Person One")
+					id = personByName(t, e.repo, "Person One")
+					replaced, removed = "nationality", "bio"
+					paths = []string{"/people/" + itoa(id), "/people/" + itoa(id) + "/card"}
+				case "studio":
+					if err := e.repo.ReconcileVideoStudios(ctx, v, []string{"Studio One"}, nil); err != nil {
+						t.Fatal(err)
+					}
+					if err := e.db.QueryRow(`SELECT id FROM studios WHERE name = 'Studio One'`).Scan(&id); err != nil {
+						t.Fatal(err)
+					}
+					paths = []string{"/studios/" + itoa(id), "/studios/" + itoa(id) + "/card"}
+				case "video":
+					id, replaced, removed = v, "title", "director"
+					paths = []string{"/media/" + itoa(id)}
+				case "film":
+					var err error
+					if id, err = e.repo.CreateFilm(ctx, "Film One", 2024); err != nil {
+						t.Fatal(err)
+					}
+					replaced = "release_date"
+					paths = []string{"/films/" + itoa(id)}
+				}
+				e.enrich(t, entity, id, "fake", map[string][]string{
+					replaced: {"Old one"}, removed: {"Old two"}, "stage_note": {"Old three"}, "other_name": {"Old four"}})
+				must := func(err error) {
+					t.Helper()
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				must(e.repo.SetDecision(ctx, entity, id, replaced, "manual", "New one"))
+				must(e.repo.SetCuration(ctx, entity, id, removed, "Old two", "suppress"))
+				if entity == "film" {
+					must(e.repo.UpsertEnrichment(ctx, entity, id, "fake", "x", map[string][]string{replaced: {"Old one"}, removed: {"Old two"}}))
+				} else {
+					must(e.repo.SetPromotion(ctx, entity, "stage_note", "Stage note", "", "", 0))
+					must(e.repo.SetDecision(ctx, entity, id, "stage_note", "manual", "New three"))
+					must(e.repo.SetClaim(ctx, entity, "fake", "other_name", replaced))
+				}
+
+				read := func(path, token string) (int, string) {
+					t.Helper()
+					code, body := getTok(t, e.srv.URL+"/api/v1"+path, token)
+					b, _ := json.Marshal(body)
+					return code, string(b)
+				}
+				if table != "field_promotions" && table != "field_claims" { // a good read would cache those two
+					for _, path := range paths {
+						if code, body := read(path, ""); code != http.StatusOK || strings.Contains(body, "Old") {
+							t.Fatalf("before: %s = %d %s", path, code, body)
+						}
+					}
+				}
+				e.exec(t, `ALTER TABLE `+table+` RENAME TO gone`)
+				for _, path := range paths {
+					if code, body := read(path, ""); code != http.StatusInternalServerError || strings.Contains(body, "Old") {
+						t.Errorf("a visitor's %s = %d %s", path, code, body)
+					}
+					// The owner's person page needs these tables for its tag mappings too.
+					if code, body := read(path, "s3cret"); code != http.StatusOK && path != "/people/"+itoa(id) {
+						t.Errorf("the owner's %s = %d %s", path, code, body)
+					}
+				}
+			})
+		}
+	}
+}
+
+// HOLODEX-729: a film's year is stored from its release date, once, so it is never taken
+// from a date the owner replaced.
+func TestFilmYear_NotFilledWhenChoicesUnreadable(t *testing.T) {
+	ctx := context.Background()
+	e := newRVEnv(t)
+	id, err := e.repo.CreateFilm(ctx, "Film One", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.enrich(t, "film", id, "fake", map[string][]string{"release_date": {"1990-01-01"}})
+	if err := e.repo.SetDecision(ctx, "film", id, "release_date", "manual", "2001-01-01"); err != nil {
+		t.Fatal(err)
+	}
+	year := func() (y int) {
+		t.Helper()
+		if err := e.db.QueryRow(`SELECT COALESCE(year, 0) FROM films WHERE id = ?`, id).Scan(&y); err != nil {
+			t.Fatal(err)
+		}
+		return y
+	}
+	e.exec(t, `ALTER TABLE field_source_decisions RENAME TO gone`)
+	e.h.SyncFilmYear(ctx, id)
+	if y := year(); y != 0 {
+		t.Errorf("year = %d, filled from the replaced date", y)
+	}
+	e.exec(t, `ALTER TABLE gone RENAME TO field_source_decisions`)
+	e.h.SyncFilmYear(ctx, id)
+	if y := year(); y != 2001 {
+		t.Errorf("year = %d, want 2001", y)
+	}
+}
+
+// HOLODEX-729: the tags the owner took off a video or denied are left out of its genres when
+// the page is built, so a visitor doesn't get them while either list can't be read.
+func TestVisitorReads_RemovedTagsReadFails(t *testing.T) {
+	ctx := context.Background()
+	for _, table := range []string{"video_tag_removals", "denied_tags"} {
+		t.Run(table, func(t *testing.T) {
+			e := newRVEnv(t)
+			if err := os.WriteFile(e.mpath, []byte(rvMappings+
+				"  - canonical: genres\n    label: Genres\n    merge: true\n    sources: [file:Genre]\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := e.store.Reload(); err != nil {
+				t.Fatal(err)
+			}
+			v := e.video(t, "/m/1.mkv", tag("Genre", "Old one"), tag("Genre", "Old two"))
+			removed, err := e.repo.AttachTagToVideo(ctx, v, "First tag")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.repo.DetachTagFromVideo(ctx, v, removed.ID); err != nil {
+				t.Fatal(err)
+			}
+			// An alias added later, which the removal's own spellings don't have.
+			if _, err := e.repo.AddEntityAlias(ctx, "tag", removed.ID, "Old one"); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.repo.DenyTag(ctx, "Old two"); err != nil {
+				t.Fatal(err)
+			}
+			read := func(token string) (int, string) {
+				t.Helper()
+				code, body := getTok(t, e.srv.URL+"/api/v1/media/"+itoa(v), token)
+				b, _ := json.Marshal(body)
+				return code, string(b)
+			}
+			if code, body := read(""); code != http.StatusOK || strings.Contains(body, "Old") {
+				t.Fatalf("before: %d %s", code, body)
+			}
+			e.exec(t, `ALTER TABLE `+table+` RENAME TO gone`)
+			if code, body := read(""); code != http.StatusInternalServerError || strings.Contains(body, "Old") {
+				t.Errorf("a visitor's page = %d %s", code, body)
+			}
+			if code, body := read("s3cret"); code != http.StatusOK {
+				t.Errorf("the owner's page = %d %s", code, body)
+			}
+		})
 	}
 }

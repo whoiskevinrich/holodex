@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -45,14 +46,30 @@ var promotableEntityTypes = []string{model.EnrichEntityVideo, model.EnrichEntity
 // A promotion whose key no present provider supplies simply contributes an empty field
 // that ResolveFields drops for that entity — the promotion is global, but only manifests
 // where the key has a value.
+//
+// A failed read logs and gives base; effectiveFields also reports it.
 func (h *Handlers) mergePromotions(ctx context.Context, entityType string, base []mapping.Field, rows []repo.EnrichmentRow) (merged []mapping.Field, promoted map[string]bool) {
+	merged, promoted, _ = h.tryPromotions(ctx, entityType, base, rows)
+	return merged, promoted
+}
+
+// effectiveFields is mergePromotions then mergeClaims, reporting a failed read of either: a
+// promoted or attached key then shows its raw provider value on a row of its own, past the
+// owner's choices, which a visitor must not get (SEC-21).
+func (h *Handlers) effectiveFields(ctx context.Context, entityType string, base []mapping.Field, rows []repo.EnrichmentRow) ([]mapping.Field, map[string]bool, error) {
+	fields, promoted, perr := h.tryPromotions(ctx, entityType, base, rows)
+	fields, cerr := h.tryClaims(ctx, entityType, fields)
+	return fields, promoted, errors.Join(perr, cerr)
+}
+
+func (h *Handlers) tryPromotions(ctx context.Context, entityType string, base []mapping.Field, rows []repo.EnrichmentRow) (merged []mapping.Field, promoted map[string]bool, err error) {
 	promos, err := h.repo.PromotionsForEntityType(ctx, entityType)
 	if err != nil {
 		h.log.Warn("promotions for entity type", "entity_type", entityType, "err", err)
-		return base, nil
+		return base, nil, err
 	}
 	if len(promos) == 0 {
-		return base, nil
+		return base, nil, nil
 	}
 
 	// Tier-3 provider hints, for the empty-column inherit fold.
@@ -133,7 +150,7 @@ func (h *Handlers) mergePromotions(ctx context.Context, entityType string, base 
 		promoted[key] = true
 	}
 	if len(synth) == 0 {
-		return base, promoted
+		return base, promoted, nil
 	}
 
 	// Position the promoted fields among themselves by (group rank, order, key).
@@ -160,7 +177,7 @@ func (h *Handlers) mergePromotions(ctx context.Context, entityType string, base 
 			merged = append(merged, sf.field)
 		}
 	}
-	return merged, promoted
+	return merged, promoted, nil
 }
 
 // markPromoted stamps ResolvedField.Promoted on the keys materialized from a promotion

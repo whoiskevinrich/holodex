@@ -64,8 +64,19 @@ func (h *Handlers) syncFilmYear(ctx context.Context, id int64) *repo.FilmYearCol
 		return nil // fill-only; skip the resolve entirely.
 	}
 
+	// The fill is stored for good, so never from a date the owner may have replaced. Both
+	// reads log their own failure.
+	rows, err := h.filmEnrichmentRows(ctx, id)
+	if err != nil {
+		return nil
+	}
+	resolved, err := h.resolveFilm(ctx, id, film, rows)
+	if err != nil {
+		return nil
+	}
+
 	var year int
-	for _, f := range h.resolveFilm(ctx, id, film, h.filmEnrichmentRows(ctx, id)) {
+	for _, f := range resolved {
 		if f.Canonical != "release_date" {
 			continue
 		}

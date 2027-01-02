@@ -976,8 +976,10 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 				dec = decisionsFromRows(decRows)
 			}
 			var promoted map[string]bool
-			mfields, promoted = h.mergePromotions(r.Context(), model.EnrichEntityVideo, m.Fields(), enrichRows)
-			mfields = h.mergeClaims(r.Context(), model.EnrichEntityVideo, mfields)
+			var fieldsErr error
+			if mfields, promoted, fieldsErr = h.effectiveFields(r.Context(), model.EnrichEntityVideo, m.Fields(), enrichRows); fieldsErr != nil {
+				readErr = fieldsErr
+			}
 			opts := h.resolveOptions(dec)
 			// ADR-101: the write ledger is the sync witness for image fields (nothing reads
 			// cover art back). Loaded only here, on the detail the writeback dialog reads —
@@ -1017,6 +1019,7 @@ func (h *Handlers) getMedia(w http.ResponseWriter, r *http.Request) {
 			if field, ok := m.ByCanonical("genres"); ok {
 				rawGenres, rawOK := resolvedByCanonical(resolved, "genres")
 				if items, gerr := h.genreWritebackItemsFrom(r.Context(), v.ID, rawGenres, rawOK); gerr != nil {
+					readErr = gerr // the raw genres still list removed and denied tags
 					h.log.Warn("genre writeback items for detail", "id", id, "err", gerr)
 				} else {
 					resolved = applyGenreWriteback(resolved, field, items)
@@ -1627,7 +1630,11 @@ func (h *Handlers) getPerson(w http.ResponseWriter, r *http.Request) {
 	// The person's videos are not embedded: the page loads them through GET
 	// /media?person=<id> with paging (ADR-121 D6, HOLODEX-501).
 	authorized := h.auth.authorized(r)
-	resolved, fields := h.personResolve(r, id, p, authorized)
+	resolved, fields, readErr := h.personResolve(r, id, p, authorized)
+	if readErr != nil && !authorized {
+		h.fail(w, "get person", readErr)
+		return
+	}
 	markFilterable(resolved)
 	images := h.personImageSet(r, id) // F25: per-role presence + version + gallery
 	var completeness *resolver.Completeness

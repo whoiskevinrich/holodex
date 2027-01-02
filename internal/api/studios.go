@@ -100,39 +100,46 @@ func (h *Handlers) studioProviders(rows []repo.EnrichmentRow) []string {
 // failing layer. Also returns the synthesized field list, so callers (e.g. the F55
 // completeness breakdown panel) can score the same resolve pass instead of
 // re-resolving from scratch. owner lists each merge field's removals (F30.3g); pass
-// it only for an authorized read.
-func (h *Handlers) studioResolved(r *http.Request, id int64, s *model.Studio, owner bool) ([]resolver.ResolvedField, []mapping.Field) {
+// it only for an authorized read. A visitor's request fails on the error, as for
+// personResolve.
+func (h *Handlers) studioResolved(r *http.Request, id int64, s *model.Studio, owner bool) ([]resolver.ResolvedField, []mapping.Field, error) {
 	return h.resolveStudio(r.Context(), id, s, owner)
 }
 
 // resolveStudio is the ctx-based core of studioResolved, so it is callable off the
-// request path. Degraded reads log and resolve without the failing layer.
-func (h *Handlers) resolveStudio(ctx context.Context, id int64, s *model.Studio, owner bool) ([]resolver.ResolvedField, []mapping.Field) {
+// request path. Degraded reads log and resolve without the failing layer, and readErr
+// reports one.
+func (h *Handlers) resolveStudio(ctx context.Context, id int64, s *model.Studio, owner bool) (_ []resolver.ResolvedField, _ []mapping.Field, readErr error) {
 	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityStudio, id)
 	if err != nil {
+		readErr = err
 		h.log.Warn("enrichment for studio detail", "id", id, "err", err)
 		rows = nil
 	}
 	var cur resolver.Curation
 	if curRows, curErr := h.repo.CurationForEntity(ctx, model.EnrichEntityStudio, id); curErr != nil {
+		readErr = curErr
 		h.log.Warn("curation for studio detail", "id", id, "err", curErr)
 	} else {
 		cur = curationFromRows(curRows)
 	}
 	var dec resolver.Decisions
 	if decRows, decErr := h.repo.DecisionsForEntity(ctx, model.EnrichEntityStudio, id); decErr != nil {
+		readErr = decErr
 		h.log.Warn("decisions for studio detail", "id", id, "err", decErr)
 	} else {
 		dec = decisionsFromRows(decRows)
 	}
 	fields := studioFields(h.studioProviders(rows))
-	fields, promoted := h.mergePromotions(ctx, model.EnrichEntityStudio, fields, rows)
-	fields = h.mergeClaims(ctx, model.EnrichEntityStudio, fields)
+	fields, promoted, fieldsErr := h.effectiveFields(ctx, model.EnrichEntityStudio, fields, rows)
+	if fieldsErr != nil {
+		readErr = fieldsErr
+	}
 	opts := h.resolveOptions(dec)
 	opts.ListRemoved = owner
 	resolved := resolver.ResolveFields(resolver.NewStudioBaseline(s), enrichmentFromRows(rows), cur, fields, opts)
 	h.markPromoted(resolved, promoted)
-	return h.appendAutoRegistered(ctx, rows, fields, recordizeResolved(resolved)), fields
+	return h.appendAutoRegistered(ctx, rows, fields, recordizeResolved(resolved)), fields, readErr
 }
 
 // listStudios handles GET /studios (F38): name-sorted (or count-, random- or enriched-sorted)
@@ -192,7 +199,11 @@ func (h *Handlers) getStudio(w http.ResponseWriter, r *http.Request) {
 	setStudioImageURLs(s)
 	// Videos load through GET /media?studio_id=<id> with paging (ADR-121 D6, HOLODEX-501).
 	authorized := h.auth.authorized(r)
-	resolved, fields := h.studioResolved(r, id, s, authorized)
+	resolved, fields, readErr := h.studioResolved(r, id, s, authorized)
+	if readErr != nil && !authorized {
+		h.fail(w, "get studio", readErr)
+		return
+	}
 	var completeness *resolver.Completeness
 	if authorized {
 		na, naErr := h.repo.FacetsNotApplicableForEntity(r.Context(), model.EnrichEntityStudio, id)

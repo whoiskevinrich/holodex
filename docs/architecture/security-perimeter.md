@@ -355,6 +355,8 @@ them. The spec cites these rules by number.
     to date themselves, and for `person:( … )`, which leaves out a video when a person credited on it is waiting. A
     condition on a person's Tags reads no stored value, so it leaves nothing out.
   - Not yet: title search and the title sort still read the title stored from the file (HOLODEX-725).
+  - Not yet: when promoted fields, attached keys or a video's removed or denied tags can't be read, the index can store a
+    replaced or removed value (HOLODEX-731).
   - `_`-prefixed enrichment keys are never query fields.
   - A field name reaches SQL only after a lookup in the registry's allowlist, never as text from the
     request. That includes a JSON path into stored values.
@@ -514,10 +516,11 @@ hiding those in the page alone is not enough.
   - On a video, `video.title` is the title the page shows, not the one stored from the file. Every card a visitor
     sees takes its title the same way as browse, and the MCP video tools give the shown title (over stdio,
     which is the owner's alone, the file's).
-  - On a video's page and wherever a card's title is resolved, if a read behind the shown values fails (the film links,
-    provider values, removals or choices), a visitor's request fails too, as a replaced value could otherwise win again.
-    The owner's page still opens with what could be read. Not yet on a person, studio or film page's own fields
-    (HOLODEX-729).
+  - On a video, person, studio or film page, on the person and studio hover cards, and wherever a card's title is
+    resolved, if a read behind the shown values fails (the film links, provider values, removals, choices, promoted
+    fields, attached keys, or the tags taken off a video or denied), a visitor's request fails too, as a replaced or
+    removed value could otherwise show again. The owner's page still opens with what could be read. A film's stored
+    year isn't filled from such a read. (The owner's person page also needs its tag mappings, and fails without them.)
   - **Accepted:** with no title to show, because the owner removed it or chose a source that has none now, a visitor gets
     the title stored from the file. A page needs a title, and the owner chose it over "Untitled video" (2027-01-01).
   - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.
