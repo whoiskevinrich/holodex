@@ -85,37 +85,40 @@ func (h *Handlers) filmProviders(rows []repo.EnrichmentRow) []string {
 // completeness machinery studio accumulated across F44/F55 -- not required by the
 // films spec.
 // filmEnrichmentRows reads a film's shadow enrichment, logging and degrading to nil on
-// error. Split out so getFilm can fetch once and share the result with both consumers
-// (resolveFilm and filmBilledCast) — they previously issued the same query twice per
-// detail read, which was wasted work and let the two be computed from different
-// snapshots if a write landed between them.
-func (h *Handlers) filmEnrichmentRows(ctx context.Context, id int64) []repo.EnrichmentRow {
+// error, which it also reports. Split out so getFilm can fetch once and share the
+// result with both consumers (resolveFilm and filmBilledCast) — they previously issued
+// the same query twice per detail read, which was wasted work and let the two be
+// computed from different snapshots if a write landed between them.
+func (h *Handlers) filmEnrichmentRows(ctx context.Context, id int64) ([]repo.EnrichmentRow, error) {
 	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityFilm, id)
 	if err != nil {
 		h.log.Warn("enrichment for film detail", "id", id, "err", err)
-		return nil
+		return nil, err
 	}
-	return rows
+	return rows, nil
 }
 
 // resolveFilm resolves a film's fields from already-fetched enrichment rows. Callers
 // that need the rows for anything else pass the same slice, so one read serves both.
-func (h *Handlers) resolveFilm(ctx context.Context, id int64, f *model.Film, rows []repo.EnrichmentRow) []resolver.ResolvedField {
+// readErr is a failed read of the owner's choices, as for personResolve.
+func (h *Handlers) resolveFilm(ctx context.Context, id int64, f *model.Film, rows []repo.EnrichmentRow) (_ []resolver.ResolvedField, readErr error) {
 	var cur resolver.Curation
 	if curRows, curErr := h.repo.CurationForEntity(ctx, model.EnrichEntityFilm, id); curErr != nil {
+		readErr = curErr
 		h.log.Warn("curation for film detail", "id", id, "err", curErr)
 	} else {
 		cur = curationFromRows(curRows)
 	}
 	var dec resolver.Decisions
 	if decRows, decErr := h.repo.DecisionsForEntity(ctx, model.EnrichEntityFilm, id); decErr != nil {
+		readErr = decErr
 		h.log.Warn("decisions for film detail", "id", id, "err", decErr)
 	} else {
 		dec = decisionsFromRows(decRows)
 	}
 	fields := filmFields(h.filmProviders(rows))
 	resolved := resolver.ResolveFields(resolver.NewFilmBaseline(f), enrichmentFromRows(rows), cur, fields, h.resolveOptions(dec))
-	return recordizeResolved(resolved)
+	return recordizeResolved(resolved), readErr
 }
 
 // filmLookupError translates a GetFilm error into a response.

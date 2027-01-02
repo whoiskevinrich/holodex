@@ -110,16 +110,20 @@ func (h *Handlers) getFilm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setFilmImageURLs(f)
+	authorized := h.auth.authorized(r)
 	// One read of the shadow serves both the resolver and the billed-cast complement.
-	enrichRows := h.filmEnrichmentRows(r.Context(), id)
-	resolved := h.resolveFilm(r.Context(), id, f, enrichRows)
+	enrichRows, enrichErr := h.filmEnrichmentRows(r.Context(), id)
+	resolved, readErr := h.resolveFilm(r.Context(), id, f, enrichRows)
+	if err := errors.Join(enrichErr, readErr); err != nil && !authorized {
+		h.fail(w, "get film", err)
+		return
+	}
 
 	fvs, err := h.repo.FilmVideos(r.Context(), id)
 	if err != nil {
 		h.fail(w, "film videos", err)
 		return
 	}
-	authorized := h.auth.authorized(r)
 	var watched map[int64]bool
 	var decisions map[int64]*model.VideoDecisions // F91's chip, owner-only like watched
 	if authorized {
