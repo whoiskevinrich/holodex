@@ -57,7 +57,12 @@ It stays under Other values on offer with a dashed choice, exactly as today:
   choice and the provider's is picked
 - this container has no tag for the field
 
-Title and every other field never open picked, and neither does a field where the file has a value.
+Title and every other text field never open picked, and neither does a field where the file has a
+value.
+
+The Poster row follows the same pattern with its own condition (HOLODEX-730,
+[F85 P0-7](../specs/writeback-poster-sources.md)): the `·automatic` tile opens picked, with the same
+label and group, only when it is the one image in the row.
 
 ## States
 

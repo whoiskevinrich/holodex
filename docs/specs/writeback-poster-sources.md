@@ -42,8 +42,8 @@ cover art.
 3. **A choice reaches the file on the next writeback.** Picking a frame or uploading stages that
    image, and the next Write embeds it. Nothing is written behind the owner's back. Once it is in
    the file, the file's cover art is the choice (P0-5a).
-4. **The file is left alone when nothing is chosen.** The automatic frame is only what the page
-   shows. It reaches the file only when the owner picks it.
+4. **Nothing is written until the owner presses Write.** The automatic frame reaches the file when
+   the owner picks it, or when it is the only image there is and the owner presses Write (P0-7).
 
 ## Non-goals
 
@@ -62,7 +62,8 @@ cover art.
 - As the owner, I want to switch back to my upload, or to the frame I picked earlier, without
   redoing either one.
 - As the owner, I want to see every candidate poster side by side before I write one.
-- As the owner, I want a file with no cover art left untouched unless I choose something for it.
+- As the owner, I want a file with no cover art to get the automatic frame when I write it and
+  there is no other image, so that other players show a poster too.
 - As a visitor, I want to see the poster the owner chose, not whatever was generated last.
 
 ## Requirements
@@ -110,9 +111,22 @@ cover art.
   - Given an uploaded poster is chosen, when any writeback for the video completes, then the page
     still shows the upload. (Today the file's cover art can replace it. Reproduce this with a
     failing test first.)
-- **P0-7 Automatic is a fallback only.** With no choice made, the page shows the file's cover art,
-  or the automatic frame when the file has none, as it does today. Writeback never embeds the
-  automatic frame unless the owner chose `·automatic`.
+- **P0-7 Automatic is a fallback.** With no choice made, the page shows the file's cover art,
+  or the automatic frame when the file has none, as it does today. Writeback embeds the automatic
+  frame in two cases ([HOLODEX-730](https://whoiskevinrich.atlassian.net/browse/HOLODEX-730)): the
+  owner chose `·automatic`, or it is the only image there is. In the second case the Poster row
+  opens with `·automatic` already picked, marked "picked for you", and Write embeds it. Opening the
+  dialog or cancelling saves and writes nothing.
+  - Given a file with no cover art and only the automatic frame, when the owner opens the dialog
+    and presses Write without clicking anything else, then the frame is the file's cover art.
+  - Given the same video, when the owner clicks `·file` and presses Write, then the file is left
+    alone, and the next time the dialog opens nothing is picked for the poster.
+  - Given the file has cover art, or a picked frame, an upload or a provider's poster is on offer,
+    then the automatic frame is not picked.
+  - Given one of those other images is on offer, when the owner picks `·automatic`, then the row
+    says "Will write" and Write embeds it.
+  - Given the file has cover art that Holodex couldn't read, when Write would embed the automatic
+    frame, then nothing is saved or written, and the dialog says why.
 - **P0-8 Newest of each kind.** A new picked frame replaces the previous `·frame` image. A new
   upload replaces the previous `·upload` image. Each keeps its own tile, so picking a frame never
   discards the upload, and the other way round.

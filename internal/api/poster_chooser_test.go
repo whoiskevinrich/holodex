@@ -11,13 +11,16 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"holodex/internal/api"
 	"holodex/internal/cache"
 	"holodex/internal/db"
 	"holodex/internal/mapping"
+	"holodex/internal/model"
 	"holodex/internal/repo"
 	"holodex/internal/thumbnail"
+	"holodex/internal/writeback"
 )
 
 // F85 (HOLODEX-599) poster chooser: the frame and upload routes, upload removal,
@@ -27,6 +30,7 @@ import (
 const chooserToken = "secret"
 
 type chooser struct {
+	h        *api.Handlers
 	srv      *httptest.Server
 	repo     *repo.Repo
 	thumbDir string
@@ -64,7 +68,7 @@ func chooserServer(t *testing.T) chooser {
 	h.SetPersonImages(filepath.Join(dir, "person-images"), 10<<20, 2000)
 	srv := httptest.NewServer(api.Router(log, api.NewHealth(), h, nil))
 	t.Cleanup(srv.Close)
-	return chooser{srv: srv, repo: r, thumbDir: thumbDir, id: seedThumbVideo(t, r, "/m/a.mkv")}
+	return chooser{h: h, srv: srv, repo: r, thumbDir: thumbDir, id: seedThumbVideo(t, r, "/m/a.mkv")}
 }
 
 func (c chooser) url(path string) string { return c.srv.URL + "/api/v1/media/" + itoa(c.id) + path }
@@ -308,5 +312,77 @@ func TestPosterChooser_LocalDecisions(t *testing.T) {
 	// The file tile carries its slot's image.
 	if file := candidates(c.posterField(t, chooserToken))["file"]; file == nil || file["image_url"] == nil {
 		t.Fatalf("file candidate = %v", file)
+	}
+}
+
+// HOLODEX-730: an undecided poster resolves to no value when the file has no cover art, but
+// every image Holodex holds for it can still be written, so the row names its file tag.
+func TestPosterChooser_UndecidedLocalImageIsWritable(t *testing.T) {
+	for _, kind := range []string{"automatic", "frame", "upload"} {
+		t.Run(kind, func(t *testing.T) {
+			c := chooserServer(t)
+			if _, err := c.repo.UpsertVideo(context.Background(), &model.Video{
+				FilePath: "/m/a.mkv", FileSize: 1, Title: "x", Duration: 60, Container: "Matroska", FileMtime: time.Now().UTC(),
+			}, nil); err != nil {
+				t.Fatal(err)
+			}
+			img := []byte("IMAGE")
+			slot, _ := thumbnail.SlotForKind(kind)
+			if err := os.WriteFile(thumbnail.SlotPath(c.thumbDir, c.id, slot), img, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := c.repo.SetPosterSource(context.Background(), c.id, kind, thumbnail.ContentHash(img), nil, false); err != nil {
+				t.Fatal(err)
+			}
+			row := c.posterField(t, chooserToken)
+			if row == nil {
+				t.Fatal("no Poster row")
+			}
+			if row["write_target"] != "cover.jpg" || row["display"] != "image_url" {
+				t.Fatalf("write_target = %v, display = %v", row["write_target"], row["display"])
+			}
+			if vals, _ := row["values"].([]any); len(vals) != 0 {
+				t.Fatalf("values = %v, want none until the owner decides", vals)
+			}
+			if dec, _ := row["decision"].(map[string]any); dec["standing"] == true {
+				t.Fatalf("decision = %v, want undecided", dec)
+			}
+		})
+	}
+}
+
+// HOLODEX-730: an automatic image also exists for a file whose cover art couldn't be
+// extracted. Writing it there would replace art the owner was never shown, so it is refused.
+func TestPosterChooser_AutomaticNeverReplacesUnreadCoverArt(t *testing.T) {
+	c := chooserServer(t)
+	if _, err := c.repo.UpsertVideo(context.Background(), &model.Video{
+		FilePath: "/m/a.mkv", FileSize: 1, Title: "x", Duration: 60, Container: "Matroska", FileMtime: time.Now().UTC(),
+	}, nil); err != nil {
+		t.Fatal(err)
+	}
+	img := []byte("IMAGE")
+	for _, slot := range []string{thumbnail.SlotAuto, thumbnail.SlotFrame} {
+		if err := os.WriteFile(thumbnail.SlotPath(c.thumbDir, c.id, slot), img, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeback.SetLocalPosterDir(c.thumbDir)
+	t.Cleanup(func() { writeback.SetLocalPosterDir("") })
+	writes, hasArt := 0, true
+	c.h.SetWriteback(func(context.Context, string, []writeback.FieldWrite) error { writes++; return nil })
+	c.h.SetCoverArtCheck(func(context.Context, string) (bool, error) { return hasArt, nil })
+	write := func(kind string) int {
+		return c.do(t, http.MethodPost, c.url("/writeback"), chooserToken, bytes.NewReader([]byte(
+			`{"fields":[{"field":"poster_url","values":["local:`+kind+`#`+thumbnail.ContentHash(img)+`"]}]}`)), "application/json")
+	}
+	if code := write("automatic"); code != http.StatusUnprocessableEntity || writes != 0 {
+		t.Fatalf("automatic over unread art = %d after %d writes, want 422 and none", code, writes)
+	}
+	if code := write("frame"); code != http.StatusOK || writes != 1 {
+		t.Fatalf("frame = %d after %d writes: the owner's own image may replace it", code, writes)
+	}
+	hasArt = false
+	if code := write("automatic"); code != http.StatusOK || writes != 2 {
+		t.Fatalf("automatic on a file with no art = %d after %d writes", code, writes)
 	}
 }

@@ -8702,3 +8702,24 @@ Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimete
 | T8 | `internal/api` `TestFilmYear_NotFilledWhenChoicesUnreadable` (HOLODEX-729): a film's year isn't stored from a date the owner replaced | risk 2 |
 | T9 | `internal/api` `TestVisitorReads_RemovedTagsReadFails` (HOLODEX-729): a video's removed or denied tags unreadable: a visitor's request fails instead of listing them under genres, the owner's page opens | risk 2 |
 | T10 | `internal/api` `TestDrain_StopsWhenShownValuesUnreadable` (HOLODEX-731): promoted fields, attached keys, or a video's removed or denied tags unreadable while a video, person or studio is indexed: it keeps waiting, no hidden value is stored, and it recovers | risk 1 |
+
+## 75. The automatic poster reaches the file (F85 P0-7, HOLODEX-730)
+
+Spec [writeback-poster-sources.md](specs/writeback-poster-sources.md) P0-7. Risks, highest first:
+
+1. The automatic image replaces a poster the owner has, or is written when a better one is on offer.
+2. Picking it is saved in Holodex only, and the file never gets it.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| A1 | `internal/api` `TestPosterChooser_UndecidedLocalImageIsWritable` | An undecided automatic image, frame or upload on a file with no cover art names the file tag, and stays undecided | risk 2 |
+| A2 | `internal/api` `TestPosterChooser_AutomaticNeverReplacesUnreadCoverArt` | A file whose cover art couldn't be extracted refuses the automatic image and writes nothing; the owner's own frame is still written | risk 1 |
+| A3 | `internal/writeback` `TestHasCoverAttachment` (integration) | An MKV's cover is found beside a font in either order, and when it is labelled as plain data | risk 1 |
+| W3 | `f36.test.ts` `needsWriteback` | A decided poster with no image isn't counted as something to write | the page's count matches the dialog |
+| W1 | `writebackCockpit.test.ts` `pickedForOwner on the Poster row` | Picked only when it is the one image; never beside cover art, a frame, an upload or a provider's poster, nor on a decided, unwritable or unreadable row | risk 1 |
+| W2 | `WritebackFormDialog.svelte.test.ts` | It opens picked and Write alone saves and writes it; picking the empty file tile writes nothing | risks 1, 2 |
+
+### 75.1 QA
+
+1. `[agent]` On a real file with no cover art and only the automatic image: open the dialog, Write, and
+   read the cover art back from the file. The row then reads On file.

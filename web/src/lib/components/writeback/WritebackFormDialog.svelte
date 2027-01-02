@@ -4,8 +4,9 @@
 	// resolved fields, each replace field with its candidate CHOOSER (chips, stacked rows or
 	// image tiles). One pick decides a field and selects it for writing (HOLODEX-699): a filled
 	// choice is always a decision, so an undecided row opens with nothing chosen, except a
-	// release date, overview or studio the file is missing, which opens picked and says so
-	// (HOLODEX-693, pickedForOwner). Picks stay local until Write, which sends the choices and
+	// release date, overview or studio the file is missing, or an automatic poster that is the
+	// only image, which opens picked and says so (HOLODEX-693, HOLODEX-730, pickedForOwner).
+	// Picks stay local until Write, which sends the choices and
 	// the values in ONE request; the server saves and queues all of it or none. A standing
 	// decision that lags the file is always written, and a row nobody picked never is. Each
 	// row says in words what Write will do (rowStatus). The dialog is the cockpit for the GOLDEN
@@ -103,7 +104,7 @@
 		// undecided row is written (and decided) only once touched. Never reset within a dialog
 		// lifetime; Cancel is the undo.
 		touched: boolean;
-		// The provider whose value this row opened already picked on, or null (HOLODEX-693).
+		// The source whose value this row opened already picked on, or null (HOLODEX-693).
 		// Fixed at open, so the row keeps its group; `pickedLabel` goes on the first click.
 		pickedSource: string | null;
 		pickedLabel: boolean;

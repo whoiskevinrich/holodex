@@ -384,6 +384,13 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 	// A local poster (F85) is embedded from its slot here, never fetched.
 	writeback.SetLocalPosterDir(cfg.ThumbnailPath)
 	handlers.SetWriteback(writeback.WriteBatch)
+	handlers.SetCoverArtCheck(func(ctx context.Context, path string) (bool, error) {
+		ex, err := extractor.Extract(ctx, path)
+		if err != nil || ex.HasCoverArt {
+			return ex.HasCoverArt, err
+		}
+		return writeback.HasCoverAttachment(ctx, path)
+	})
 	// Durable batch-writeback queue (F30, ADR-048): owner "write to file" actions are
 	// enqueued and drained by a bounded worker pool (WRITEBACK_CONCURRENCY, default 1)
 	// so bulk curation can't thrash the filesystem. Survives restart; on boot it

@@ -421,6 +421,24 @@ func sameCoverRole(filename, tagName string) bool {
 	return filename != "" && strings.EqualFold(stem(filename), stem(tagName))
 }
 
+// HasCoverAttachment reports whether a Matroska file holds an attachment that a cover write
+// would replace, by the same name rule the write uses. exiftool's tags can't answer this: of
+// several attachments it reports one, so a cover beside a font can go unseen (HOLODEX-730).
+func HasCoverAttachment(ctx context.Context, path string) (bool, error) {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".mkv", ".mka", ".mks", ".webm":
+	default:
+		return false, nil
+	}
+	streams, err := probeStreams(ctx, path)
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(streams, func(s probedStream) bool {
+		return sameCoverRole(s.filename, imageFormatMap["Matroska"]["poster_url"])
+	}), nil
+}
+
 // ffmpegSpecifierSafe reports whether ffmpeg's stream-specifier tokenizer takes
 // filename verbatim in -map -0:m:filename:NAME. One with ':', '\' or a quote
 // could silently miss, leaving the new cover's labels on the wrong stream again

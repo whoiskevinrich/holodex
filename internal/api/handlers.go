@@ -83,6 +83,7 @@ type Handlers struct {
 	cache      cache.Cache       // facet-value cache (F20.8); nil disables caching
 	enrich     *enrich.Service   // metadata source plugins (F22, ADR-033); nil disables them
 	writeback  WriteBatchFunc    // file tag write (F28, ADR-041); nil disables the endpoint
+	hasCover   CoverArtFunc      // does the file itself carry cover art (HOLODEX-730); nil skips the check
 	writeQueue *writequeue.Queue // durable batch-write queue (F30, ADR-048); nil → synchronous write
 	maint      Maintenance       // video file maintenance (F77); nil → maintenance routes 503
 	refresh    *refresh.Service  // per-item forced re-extract + re-enrich (F31, ADR-047); nil disables it

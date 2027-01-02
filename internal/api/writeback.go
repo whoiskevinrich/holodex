@@ -15,6 +15,7 @@ import (
 	"holodex/internal/registry"
 	"holodex/internal/repo"
 	"holodex/internal/resolver"
+	"holodex/internal/thumbnail"
 	"holodex/internal/writeback"
 	"holodex/internal/writequeue"
 )
@@ -27,6 +28,13 @@ type WriteBatchFunc func(ctx context.Context, path string, fields []writeback.Fi
 // SetWriteback wires the file-write function (F28, ADR-041). A nil fn disables
 // the writeback endpoint (503). Called once at startup before serving.
 func (h *Handlers) SetWriteback(fn WriteBatchFunc) { h.writeback = fn }
+
+// CoverArtFunc reports whether a media file carries embedded cover art, read from the file.
+type CoverArtFunc func(ctx context.Context, path string) (bool, error)
+
+// SetCoverArtCheck wires the check that keeps the automatic poster from replacing cover art
+// Holodex couldn't extract (F85 P0-7). Called once at startup before serving.
+func (h *Handlers) SetCoverArtCheck(fn CoverArtFunc) { h.hasCover = fn }
 
 // SetWriteQueue wires the durable batch-write queue (F30, ADR-048). When set, the
 // writeback endpoint enqueues (202) instead of writing synchronously. Nil keeps the
@@ -122,9 +130,11 @@ func (h *Handlers) markWriteTargets(fields []resolver.ResolvedField, container s
 		// An empty tag set row (the last tag removed while the file still has it) is
 		// written as a Genre delete (ADR-110 D6), so it needs its target too. So is an
 		// empty cast set row: removing everyone clears the cast tag (F72 P0-8b).
+		// A poster with an image on offer but none resolved needs it as well: an image
+		// Holodex holds never wins undecided, yet picking it writes it (HOLODEX-730).
 		offered := len(vals) == 0 && ((!f.Multi && (f.Decision == nil || !f.Decision.Standing) &&
 			registry.OffersWhenEmpty(f.Canonical)) || isClearedField(f) ||
-			isKeptEmpty(f) || (f.Multi && writeback.IsSetField(strings.ToLower(f.Canonical))))
+			isKeptEmpty(f) || offersPoster(f) || (f.Multi && writeback.IsSetField(strings.ToLower(f.Canonical))))
 		if offered {
 			vals = []string{""}
 		}
@@ -138,6 +148,18 @@ func (h *Handlers) markWriteTargets(fields []resolver.ResolvedField, container s
 	for i := range fields {
 		fields[i].WriteTarget = targets[fields[i].Canonical]
 	}
+}
+
+// writesAutomaticPoster reports whether f writes the automatic poster image.
+func writesAutomaticPoster(f writebackField) bool {
+	return resolver.NormKey(f.Field) == fieldsource.LocalField && len(f.Values) > 0 &&
+		strings.HasPrefix(f.Values[0], fieldsource.LocalToken(fieldsource.LocalAutomatic, ""))
+}
+
+// offersPoster reports whether f is the Poster row with an image to choose from.
+func offersPoster(f resolver.ResolvedField) bool {
+	return resolver.NormKey(f.Canonical) == fieldsource.LocalField &&
+		slices.ContainsFunc(f.Candidates, func(c resolver.FieldCandidate) bool { return c.Value != "" })
 }
 
 // isKeptEmpty reports whether the owner chose the file's own value for a field the file is
@@ -360,6 +382,22 @@ func (h *Handlers) writebackMedia(w http.ResponseWriter, r *http.Request) {
 		return resolver.NormKey(f.Field) == fieldsource.LocalField && len(f.Values) == 1 &&
 			strings.HasPrefix(f.Values[0], fieldsource.File+"#")
 	})
+
+	// The automatic poster is generated for a file with no cover art, and also for one whose
+	// art couldn't be extracted. Only the file can tell them apart, so ask it before replacing
+	// art the owner was never shown (HOLODEX-730).
+	if h.hasCover != nil && !h.posterSlotHeld(id, thumbnail.SlotFile) && slices.ContainsFunc(body.Fields, writesAutomaticPoster) {
+		held, err := h.hasCover(r.Context(), v.FilePath)
+		if err != nil {
+			h.fail(w, "check the file for cover art", err)
+			return
+		}
+		if held {
+			writeError(w, http.StatusUnprocessableEntity,
+				"The file already has cover art that Holodex can't read, so the automatic poster wasn't written. Choose ·file to keep it, or another image to replace it.")
+			return
+		}
+	}
 
 	// P0-10 (F50, ADR-075 RD9): a "genres" field write is sourced from the union of
 	// the video's attached tags (ancestor-expanded) and the deny-list-filtered raw

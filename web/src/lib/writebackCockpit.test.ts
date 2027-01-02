@@ -400,6 +400,47 @@ describe('pickedForOwner', () => {
 	});
 });
 
+// testing-strategy §75 W1 (HOLODEX-730, F85 P0-7): the automatic image opens picked when the
+// file has no cover art and nothing else is on offer.
+describe('pickedForOwner on the Poster row', () => {
+	const AUTO = { source: 'local:automatic', value: 'local:automatic#cc', image_url: '/auto' };
+	function poster(candidates: object[], over: Partial<ResolvedField> = {}): ResolvedField {
+		return field({
+			canonical: 'poster_url',
+			label: 'Poster',
+			display: 'image_url',
+			values: [],
+			winning_source: undefined,
+			write_target: 'cover.jpg',
+			decision: { source: 'file', standing: false },
+			candidates: candidates as ResolvedField['candidates'],
+			...over
+		});
+	}
+	const NO_COVER = { source: 'file', value: '' };
+	const pick = (f: ResolvedField) => pickedForOwner(f, sourceChips(f))?.key ?? null;
+
+	it('picks the automatic image when it is the only one', () => {
+		expect(pick(poster([NO_COVER, AUTO]))).toBe('local:automatic');
+	});
+	it('picks nothing when any other image exists', () => {
+		expect(pick(poster([{ source: 'file', value: 'file#ff', image_url: '/file' }, AUTO]))).toBeNull();
+		expect(pick(poster([{ source: 'file', value: '', image_url: '/file' }, AUTO]))).toBeNull();
+		expect(pick(poster([NO_COVER, { source: 'provider:provider-1', provider: 'provider-1', value: 'https://img.example/p.jpg' }, AUTO]))).toBeNull();
+		for (const kind of ['frame', 'upload']) {
+			const own = { source: `local:${kind}`, value: `local:${kind}#aa`, image_url: '/own' };
+			expect(pick(poster([NO_COVER, own, AUTO]))).toBeNull();
+			expect(pick(poster([NO_COVER, own]))).toBeNull();
+		}
+	});
+	it('leaves a decided poster, an unwritable file and unread choices alone', () => {
+		expect(pick(poster([NO_COVER, AUTO], { decision: { source: 'file', standing: true } }))).toBeNull();
+		expect(pick(poster([NO_COVER, AUTO], { write_target: undefined }))).toBeNull();
+		expect(pick(poster([NO_COVER, { ...AUTO, no_pick: true }]))).toBeNull();
+		expect(pick(poster([NO_COVER]))).toBeNull();
+	});
+});
+
 // §59 W2: the write history names the source that was picked, not the one that won at open.
 describe('writeEntry source', () => {
 	const f = field({ winning_source: 'file:Title' });
