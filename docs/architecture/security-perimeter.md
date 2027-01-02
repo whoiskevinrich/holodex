@@ -519,8 +519,8 @@ hiding those in the page alone is not enough.
   - On a video, person, studio or film page, on the person and studio hover cards, and wherever a card's title is
     resolved, if a read behind the shown values fails (the film links, provider values, removals, choices, promoted
     fields, attached keys, or the tags taken off a video or denied), a visitor's request fails too, as a replaced or
-    removed value could otherwise show again. The owner's page still opens with what could be read. A film's stored year isn't filled
-    from such a read.
+    removed value could otherwise show again. The owner's page still opens with what could be read. A film's stored
+    year isn't filled from such a read. (The owner's person page also needs its tag mappings, and fails without them.)
   - **Accepted:** with no title to show, because the owner removed it or chose a source that has none now, a visitor gets
     the title stored from the file. A page needs a title, and the owner chose it over "Untitled video" (2027-01-01).
   - On a film the provider's billed cast is left out too: only the owner's scene coverage shows it.

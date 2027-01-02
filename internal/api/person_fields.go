@@ -96,28 +96,34 @@ func personizeResolved(fields []resolver.ResolvedField) []resolver.ResolvedField
 // Also returns the synthesized field list, so callers (e.g. the F55
 // completeness breakdown panel) can score the same resolve pass instead of
 // re-resolving from scratch. owner lists each merge field's removals (F30.3g); pass
-// it only for an authorized read.
-func (h *Handlers) personResolve(r *http.Request, id int64, p *model.Person, owner bool) ([]resolver.ResolvedField, []mapping.Field) {
+// it only for an authorized read. readErr is a failed read behind the values: without it
+// one the owner replaced or removed can win again, so a visitor's request fails (SEC-21).
+func (h *Handlers) personResolve(r *http.Request, id int64, p *model.Person, owner bool) (_ []resolver.ResolvedField, _ []mapping.Field, readErr error) {
 	rows, err := h.repo.EnrichmentForEntity(r.Context(), model.EnrichEntityPerson, id)
 	if err != nil {
+		readErr = err
 		h.log.Warn("enrichment for person detail", "id", id, "err", err)
 		rows = nil
 	}
 	var cur resolver.Curation
 	if curRows, curErr := h.repo.CurationForEntity(r.Context(), model.EnrichEntityPerson, id); curErr != nil {
+		readErr = curErr
 		h.log.Warn("curation for person detail", "id", id, "err", curErr)
 	} else {
 		cur = curationFromRows(curRows)
 	}
 	var dec resolver.Decisions
 	if decRows, decErr := h.repo.DecisionsForEntity(r.Context(), model.EnrichEntityPerson, id); decErr != nil {
+		readErr = decErr
 		h.log.Warn("decisions for person detail", "id", id, "err", decErr)
 	} else {
 		dec = decisionsFromRows(decRows)
 	}
 	fields := personFields(h.personProviders(rows))
-	fields, promoted := h.mergePromotions(r.Context(), model.EnrichEntityPerson, fields, rows)
-	fields = h.mergeClaims(r.Context(), model.EnrichEntityPerson, fields)
+	fields, promoted, fieldsErr := h.effectiveFields(r.Context(), model.EnrichEntityPerson, fields, rows)
+	if fieldsErr != nil {
+		readErr = fieldsErr
+	}
 	opts := h.resolveOptions(dec)
 	opts.ListRemoved = owner
 	resolved := resolver.ResolveFields(resolver.NewPersonBaseline(p), enrichmentFromRows(rows), cur, fields, opts)
@@ -126,7 +132,7 @@ func (h *Handlers) personResolve(r *http.Request, id int64, p *model.Person, own
 	// F45 (ADR-063 §D5): append the derived rows (Age / Age at death) last, with the
 	// clock injected here so the resolver stays pure. Derive positions each computed
 	// row directly under its dependency (Age under Born, spec D2).
-	return resolver.Derive(resolved, h.clock()), fields
+	return resolver.Derive(resolved, h.clock()), fields, readErr
 }
 
 // personProviders lists the provider namespaces the synthesized person fields

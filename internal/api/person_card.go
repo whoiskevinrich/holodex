@@ -63,7 +63,11 @@ func (h *Handlers) getPersonCard(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	resolved, _ := h.personResolve(r, id, p, false)
+	resolved, _, readErr := h.personResolve(r, id, p, false)
+	if readErr != nil && !h.auth.authorized(r) {
+		h.fail(w, "person card", readErr)
+		return
+	}
 	for _, f := range resolved {
 		switch f.Canonical {
 		case "name":
