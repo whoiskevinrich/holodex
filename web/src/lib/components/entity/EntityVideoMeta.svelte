@@ -4,9 +4,8 @@
 	import { videoCount, sortExternalLinks } from '#lib/format.ts';
 
 	// The muted video-count line under an entity's title, with its provider-link badges
-	// (HOLODEX-266, ADR-083 DD1) appended after a `·` separator. Shared by EntityVideos'
-	// own default title block (studio/tag) and the person page's `hero` snippet, which
-	// renders its own title/portrait layout but wants this identical meta row beneath it.
+	// (HOLODEX-266, ADR-083 DD1) appended after a `·` separator. Mounted by the person and
+	// studio pages in their `hero` snippets, so both show the identical meta row.
 	// `count` is null until the grid's first load reports it (HOLODEX-501): render no number
 	// rather than a "0 videos" flash.
 	let {
