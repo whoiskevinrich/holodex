@@ -230,3 +230,42 @@ func TestPromotion_OwnerGated(t *testing.T) {
 		t.Errorf("PUT promotion with token: want 204, got %d", code)
 	}
 }
+
+// TestPromotion_PersonDecision: a promoted replace field carries the source picker on the
+// person page, so picking another provider there must store and show that value.
+func TestPromotion_PersonDecision(t *testing.T) {
+	srv, r, pid := promotionServer(t, "")
+	if err := r.UpsertEnrichment(context.Background(), model.EnrichEntityPerson, pid, "other", "ext-1", map[string][]string{
+		"measurements": {"35-25-37"},
+	}); err != nil {
+		t.Fatalf("seed second provider: %v", err)
+	}
+	decision := srv.URL + "/api/v1/people/" + itoa(pid) + "/fields/measurements/decision"
+
+	// Not promoted, it has no picker and stays undecidable.
+	if code := sendDecision(t, http.MethodPut, decision, "", map[string]string{"source": "provider:other"}); code != 404 {
+		t.Errorf("unpromoted field: want 404, got %d", code)
+	}
+	if code := sendDecision(t, http.MethodPut, promoteURL(srv, "person", "measurements"), "", map[string]any{"label": "Measurements"}); code != 204 {
+		t.Fatalf("promote: want 204, got %d", code)
+	}
+
+	before, _ := personResolvedField(t, srv, pid, "measurements")
+	for source, want := range map[string]string{"provider:tmdb": "34-24-36", "provider:other": "35-25-37"} {
+		if code := sendDecision(t, http.MethodPut, decision, "", map[string]string{"source": source}); code != 204 {
+			t.Fatalf("pick %s: want 204, got %d", source, code)
+		}
+		f, _ := personResolvedField(t, srv, pid, "measurements")
+		if got := f["values"].([]any)[0]; got != want {
+			t.Errorf("pick %s: want %s, got %v", source, want, got)
+		}
+	}
+
+	if code := sendDecision(t, http.MethodDelete, decision, "", nil); code != 204 {
+		t.Fatalf("clear: want 204, got %d", code)
+	}
+	after, _ := personResolvedField(t, srv, pid, "measurements")
+	if got, want := after["values"].([]any)[0], before["values"].([]any)[0]; got != want {
+		t.Errorf("after clear: want %v, got %v", want, got)
+	}
+}

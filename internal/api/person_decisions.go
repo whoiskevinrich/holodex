@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -97,22 +98,31 @@ func (h *Handlers) personDecisionTarget(w http.ResponseWriter, r *http.Request) 
 		h.personLookupError(w, err)
 		return 0, mapping.Field{}, false
 	}
-	field, ok = h.personReplaceField(w, chi.URLParam(r, "canonical"))
+	field, ok = h.personReplaceField(r.Context(), w, id, chi.URLParam(r, "canonical"))
 	return id, field, ok
 }
 
-// personReplaceField resolves a canonical name against the synthesized person
-// schema and confirms a decision may target it: computed → 400 (F45, ADR-063 §D3 —
-// a derived field is never adoptable), unknown → 404, merge (aliases) → 400. name is
-// an ordinary replace field here (F60 RD9): its decision picks the display spelling.
-func (h *Handlers) personReplaceField(w http.ResponseWriter, canonical string) (mapping.Field, bool) {
+// personReplaceField resolves a canonical name against the fields this person's page
+// resolves (the synthesized schema plus promotions, F44) and confirms a decision may
+// target it: computed → 400 (F45, ADR-063 §D3 — a derived field is never adoptable),
+// unknown → 404, merge (promoted chips) → 400. name is an ordinary replace field here
+// (F60 RD9): its decision picks the display spelling.
+func (h *Handlers) personReplaceField(ctx context.Context, w http.ResponseWriter, id int64, canonical string) (mapping.Field, bool) {
 	// A computed field is source-less and read-only: reject a pin explicitly rather
 	// than relying on it being absent from the synthesized schema (structural guard).
 	if registry.Lookup(canonical).Computed {
 		writeError(w, http.StatusBadRequest, "computed fields are read-only and cannot be pinned")
 		return mapping.Field{}, false
 	}
-	f, ok := personFieldByCanonical(canonical)
+	// The rows matter: a promotion with no render of its own takes its provider's hint,
+	// which decides whether the field merges.
+	rows, err := h.repo.EnrichmentForEntity(ctx, model.EnrichEntityPerson, id)
+	if err != nil {
+		h.fail(w, "enrichment for person decision", err)
+		return mapping.Field{}, false
+	}
+	fields, _ := h.mergePromotions(ctx, model.EnrichEntityPerson, personFields(nil), rows)
+	f, ok := fieldByCanonical(fields, strings.TrimSpace(canonical))
 	if !ok {
 		writeError(w, http.StatusNotFound, "unknown field")
 		return mapping.Field{}, false

@@ -225,17 +225,9 @@ func TestPersonDecisionAPI_Validation(t *testing.T) {
 	if code := sendDecision(t, http.MethodDelete, fields+"name/decision", "", nil); code != 204 {
 		t.Errorf("name decision clear: want 204, got %d", code)
 	}
-	// A field outside the synthesized person schema 404s before any other check — which
-	// now includes a promoted merge field like `nicknames`, since personFieldByCanonical
-	// only knows the hardcoded set.
-	//
-	// personReplaceField's own "merge fields take no source decision" branch
-	// (person_decisions.go) is consequently unreachable for a person as of F58: retiring
-	// `aliases` (ADR-088 D1) left personFields with no Multi entry at all. The guard stays
-	// — it is structural, and the schema could gain one — and the identical branch is
-	// still exercised on the video side (decisions_test.go, "merge field: want 400").
-	if code := sendDecision(t, http.MethodPut, fields+"nicknames/decision", "", map[string]string{"source": "provider:tmdb"}); code != 404 {
-		t.Errorf("promoted field is outside the person schema: want 404, got %d", code)
+	// A promoted merge field takes value-level curation, never a source decision.
+	if code := sendDecision(t, http.MethodPut, fields+"nicknames/decision", "", map[string]string{"source": "provider:tmdb"}); code != 400 {
+		t.Errorf("promoted merge field: want 400, got %d", code)
 	}
 	// Bad source shape / manual without a value.
 	if code := sendDecision(t, http.MethodPut, fields+"bio/decision", "", map[string]string{"source": "bogus"}); code != 400 {
