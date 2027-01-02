@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The hover card body of a tag chip on a video (F98, HOLODEX-690,
 	// docs/design/person-tag-writeback-handoff.md D4), or of a mapped tag on a person (F100): one
-	// line per source, then, on a video, whether the file has the tag. Mounted only by
-	// TagLinkChip. aria-hidden, because the chip's own hidden text already says the same.
+	// line per source, then, on a video, whether the file has the tag. Mounted by TagLinkChip
+	// and TagSuggestions. aria-hidden, because their own hidden text already says the same.
 	let { sources, status, cardId }: { sources: string[]; status?: string; cardId: string } = $props();
 </script>
 

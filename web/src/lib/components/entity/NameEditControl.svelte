@@ -11,7 +11,8 @@
 	// Generic over the conflict payload (HOLODEX-270): Person/Studio/Tag all resolve
 	// {conflict: EntityRef} and get TConflict=EntityRef for free via the default type
 	// parameter — no call-site changes. Video Title's onCommit resolves
-	// {conflict: VideoCollisionRef} instead, which Svelte infers from that prop alone.
+	// {conflict: VideoCollisionRef} instead, which Svelte infers from that prop alone. Film's
+	// name adds a second shape, FilmYearCollision, for a film in Trash.
 	import type { Snippet } from 'svelte';
 	import type { EntityRef } from '#lib/types.ts';
 	import { toMessage } from '#lib/format.ts';
@@ -52,7 +53,7 @@
 		// no action a user would recognise.
 		editLabel?: string;
 		// Resting text when `name` is empty, e.g. "No year set". The edit input still opens
-		// empty (it binds `name`, not this), so the placeholder never becomes a value the owner
+		// empty (it starts from `name`, not this), so the placeholder never becomes a value the owner
 		// has to delete before typing. Callers whose value cannot be empty omit it and are
 		// unaffected.
 		placeholder?: string;
@@ -67,15 +68,17 @@
 		// applied to the root wrapper since the rendered element differs by editing state.
 		id?: string;
 		// Optional note shown under the open edit form (e.g. "kept as an alias") — entities on
-		// the identity spine (person/studio/tag) pass one, Video Title (no alias mechanism) omits it.
+		// the identity spine (person/studio/film/tag) pass one; Video Title and the playlist name
+		// (no alias mechanism) omit it.
 		hint?: string;
 		// Optional content rendered beside the heading, inside the same hover-reveal row (e.g.
 		// Person's nationality flags) — kept out of the edit form, which takes over the row.
 		trailing?: Snippet;
 		verdict?: Snippet<[TConflict, () => void]>;
 		// Skip the default hover/focus-reveal and keep the pencil fully opaque at rest (Video
-		// Title, HOLODEX request: the title's edit affordance should never be hidden). Person/
-		// Studio/Tag headers omit this and keep the docked hover reveal.
+		// Title, HOLODEX request: the title's edit affordance should never be hidden; the
+		// playlist name does the same). Person/Studio/Film/Tag headers omit this and keep the
+		// docked hover reveal.
 		pencilAlwaysVisible?: boolean;
 		// Edit in place (HOLODEX-512, docs/design/title-edit-in-place-handoff.md): a wrapping
 		// textarea that grows with its text and wears `headingClass`, with Save/Cancel beneath.
@@ -125,13 +128,13 @@
 		Promise.resolve().then(() => pencil?.focus());
 	}
 
-	// Opens the rename form from outside the control (bind:this + open()). The one caller
-	// is DisplayNameLine (HOLODEX-378): when a display decision stands, the record spelling
-	// on its "In files as" line is the visible trigger for a rename — the docked pencil is
-	// hover-revealed and, next to a heading that is no longer the record spelling, was not
-	// found (QA 4.3 follow-up). Same form, same prefill (`editValue`), same commit path.
-	// `start` opens the form holding other text instead (F92: the media page's Title Case
-	// suggestion); the prefill becomes the undo, so "Undo Title Case" puts it back.
+	// Opens the rename form from outside the control (bind:this + open()), for two callers.
+	// DisplayNameLine's `onRename` (HOLODEX-378): when a display decision stands, the record
+	// spelling on its "In files as" line is the visible trigger for a rename — the docked
+	// pencil is hover-revealed and, next to a heading that is no longer the record spelling,
+	// was not found (QA 4.3 follow-up). Same form, same prefill (`editValue`), same commit path.
+	// The media page's Title Case suggestion (F92) passes `start`, which opens the form holding
+	// that text instead; the prefill becomes the undo, so "Undo Title Case" puts it back.
 	export function open(start?: string) {
 		if (!isOwner || editing || busy) return;
 		startEdit(start);
