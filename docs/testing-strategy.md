@@ -8696,3 +8696,23 @@ Rules SEC-8 and SEC-21 in [security-perimeter.md](architecture/security-perimete
 | T2 | `internal/api` `TestVisitorReads_TitleReadFails`: each table behind the title unreadable, on the video, its shelves, the list, search and a film | risk 2 |
 | T3 | `internal/api` `TestVisitorReads_NoTitleToShow`: a removed title, and a chosen source with none, give the file's title (the owner's choice) | SEC-21, accepted |
 | T4 | `internal/mcp` `TestSearchMappedFields`: a visitor's search leaves out a video that is out of date, the owner's doesn't | risks 1, 3 |
+
+## 75. The automatic poster reaches the file (F85 P0-7, HOLODEX-730)
+
+Spec [writeback-poster-sources.md](specs/writeback-poster-sources.md) P0-7. Risks, highest first:
+
+1. The automatic image replaces a poster the owner has, or is written when a better one is on offer.
+2. Picking it is saved in Holodex only, and the file never gets it.
+
+| # | File | Case | Covers |
+|---|---|---|---|
+| A1 | `internal/api` `TestPosterChooser_UndecidedLocalImageIsWritable` | An undecided automatic image, frame or upload on a file with no cover art names the file tag, and stays undecided | risk 2 |
+| A2 | `internal/api` `TestPosterChooser_AutomaticNeverReplacesUnreadCoverArt` | A file whose cover art couldn't be extracted refuses the automatic image and writes nothing; the owner's own frame is still written | risk 1 |
+| W3 | `f36.test.ts` `needsWriteback` | A decided poster with no image isn't counted as something to write | the page's count matches the dialog |
+| W1 | `writebackCockpit.test.ts` `pickedForOwner on the Poster row` | Picked only when it is the one image; never beside cover art, a frame, an upload or a provider's poster, nor on a decided, unwritable or unreadable row | risk 1 |
+| W2 | `WritebackFormDialog.svelte.test.ts` | It opens picked and Write alone saves and writes it; picking the empty file tile writes nothing | risks 1, 2 |
+
+### 75.1 QA
+
+1. `[agent]` On a real file with no cover art and only the automatic image: open the dialog, Write, and
+   read the cover art back from the file. The row then reads On file.

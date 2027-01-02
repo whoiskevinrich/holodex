@@ -545,6 +545,12 @@ describe('needsWriteback', () => {
 		expect(needsWriteback(poster)).toBe(false);
 	});
 
+	it('is false for a decided poster with no image to write (HOLODEX-730)', () => {
+		const kept = { canonical: 'poster_url', display: 'image_url' as const, decision: { source: 'file' as const, standing: true }, in_sync: false, write_target: 'cover.jpg' };
+		expect(needsWriteback(field({ ...kept, values: [] }))).toBe(false);
+		expect(needsWriteback(field({ ...kept, decision: { source: 'local:frame', standing: true }, values: ['local:frame#aa'] }))).toBe(true);
+	});
+
 	it('is false for a merge field even when the backend marks it out of sync (RD1)', () => {
 		expect(needsWriteback(field({ multi: true, in_sync: false }))).toBe(false);
 	});

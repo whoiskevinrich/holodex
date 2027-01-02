@@ -346,6 +346,9 @@ export function isWritable(field: ResolvedField): boolean {
 // not a value to write — the dialog lists it under To decide, never To write.
 export function needsWriteback(field: ResolvedField): boolean {
 	if (!outOfSync(field) || !isWritable(field)) return false;
+	// An image row with no image has nothing to write, whatever the write ledger last saw
+	// (HOLODEX-730): the owner kept the empty file, or the chosen image is gone.
+	if (field.display === 'image_url' && field.values.length === 0) return false;
 	return isSetRow(field) || (isReplaceField(field) && !!field.decision?.standing);
 }
 

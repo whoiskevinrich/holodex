@@ -83,8 +83,19 @@ export function cockpitSelection(field: ResolvedField, chips: SourceChip[]): { k
 	return resolveSelection(field, chips);
 }
 
-// The fields that open already picked when the file has no value (HOLODEX-693, F36 P1-7).
+// The fields that open already picked when the file has no value (HOLODEX-693, F36 P1-7). The
+// poster has its own rule, onlyAutomaticPoster.
 const PICKED_WHEN_MISSING = new Set(['release_date', 'overview', 'studio']);
+
+// onlyAutomaticPoster: the Poster row's own pick (HOLODEX-730, F85 P0-7). The automatic image opens
+// picked when it is the only image there is: no cover art in the file, no frame or upload, and no
+// provider's poster. The server marks it no_pick when the owner's saved choices couldn't be read.
+function onlyAutomaticPoster(field: ResolvedField, chips: SourceChip[]): ReturnType<typeof pickedForOwner> {
+	if (!isWritable(field) || field.decision?.standing) return null;
+	const images = (field.candidates ?? []).filter((c) => c.value.trim() !== '' || c.image_url);
+	if (images.length !== 1 || images[0].source !== 'local:automatic' || images[0].no_pick) return null;
+	return { key: images[0].source, source: images[0].source, chips };
+}
 
 // pickedForOwner: the chip an undecided row opens already picked on, and the provider it comes
 // from, or null when the row waits for a click. The file must be KNOWN to be empty (a read-back
@@ -96,6 +107,7 @@ export function pickedForOwner(
 	field: ResolvedField,
 	chips: SourceChip[]
 ): { key: string; source: string; chips: SourceChip[] } | null {
+	if (isImageRow(field)) return onlyAutomaticPoster(field, chips);
 	if (!PICKED_WHEN_MISSING.has(field.canonical) || !isCockpitRow(field) || !isWritable(field)) return null;
 	if (field.decision?.standing || field.readback_gap || isUnverifiable(field)) return null;
 	if (!field.candidates || fileCandidateValue(field).trim() !== '') return null;

@@ -84,6 +84,40 @@ describe('WritebackFormDialog Poster row', () => {
 		expect(document.querySelector('[data-seg=file]')?.textContent).toContain('no cover');
 	});
 
+	// testing-strategy §75 W2 (HOLODEX-730).
+	const onlyAutomatic = () =>
+		poster({
+			values: [],
+			winning_source: undefined,
+			decision: { source: 'file', standing: false },
+			in_sync: true,
+			candidates: [
+				{ source: 'file', value: '' },
+				{ source: 'local:automatic', value: 'local:automatic#cc', image_url: IMG }
+			]
+		});
+
+	it('opens the only image, the automatic one, already picked; Write alone saves and writes it', async () => {
+		const { writeback } = await mount(onlyAutomatic());
+		expect(seg('local:automatic').getAttribute('aria-checked')).toBe('true');
+		expect(status('poster_url')).toBe('Will write');
+		expect(document.getElementById('wb-picked-poster_url')?.textContent).toBe('picked for you');
+		button('Save and write')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalledTimes(1));
+		expect(writeback).toHaveBeenCalledWith(7, {
+			decisions: [{ field: 'poster_url', source: 'local:automatic' }],
+			fields: [{ field: 'poster_url', values: ['local:automatic#cc'], source: 'local:automatic:poster_url' }]
+		});
+	});
+
+	it('writes nothing once the owner picks the file with no cover art instead', async () => {
+		const { writeback } = await mount(onlyAutomatic());
+		seg('file').click();
+		await vi.waitFor(() => expect(status('poster_url')).toBe('Keeps file value'));
+		button('Save')!.click();
+		await vi.waitFor(() => expect(writeback).toHaveBeenCalledWith(7, { decisions: [{ field: 'poster_url', source: 'file' }], fields: [] }));
+	});
+
 	it('opens an undecided poster with no tile chosen, and the first one reachable by Tab', async () => {
 		const { writeback } = await mount(
 			poster({
