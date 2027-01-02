@@ -22,7 +22,7 @@ person's old value.
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner merges the PR
+1. [ ] [—] Owner merges PR #691
 2. [ ] [—] Person, studio and film pages when a read fails → HOLODEX-729
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
@@ -30,4 +30,4 @@ person's old value.
 ### 2027-01-01 · session
 - skills: security-review, code-review, handoff
 - decisions: same rule as HOLODEX-726, leave the video out for visitors; no 503
-- handoff: Built, reviewed and tested; the PR is open. Next is the owner merging it.
+- handoff: Built, reviewed and tested; PR #691 is open with main (#689) merged in. Next is the owner merging it once CI passes.
