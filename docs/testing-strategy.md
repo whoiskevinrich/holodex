@@ -8708,6 +8708,7 @@ Spec [writeback-poster-sources.md](specs/writeback-poster-sources.md) P0-7. Risk
 |---|---|---|---|
 | A1 | `internal/api` `TestPosterChooser_UndecidedLocalImageIsWritable` | An undecided automatic image, frame or upload on a file with no cover art names the file tag, and stays undecided | risk 2 |
 | A2 | `internal/api` `TestPosterChooser_AutomaticNeverReplacesUnreadCoverArt` | A file whose cover art couldn't be extracted refuses the automatic image and writes nothing; the owner's own frame is still written | risk 1 |
+| A3 | `internal/writeback` `TestHasCoverAttachment` (integration) | An MKV's cover is found beside a font in either order, and when it is labelled as plain data | risk 1 |
 | W3 | `f36.test.ts` `needsWriteback` | A decided poster with no image isn't counted as something to write | the page's count matches the dialog |
 | W1 | `writebackCockpit.test.ts` `pickedForOwner on the Poster row` | Picked only when it is the one image; never beside cover art, a frame, an upload or a provider's poster, nor on a decided, unwritable or unreadable row | risk 1 |
 | W2 | `WritebackFormDialog.svelte.test.ts` | It opens picked and Write alone saves and writes it; picking the empty file tile writes nothing | risks 1, 2 |

@@ -386,7 +386,10 @@ func run(configPath string, migrateOnly bool, overrides config.Overrides) error 
 	handlers.SetWriteback(writeback.WriteBatch)
 	handlers.SetCoverArtCheck(func(ctx context.Context, path string) (bool, error) {
 		ex, err := extractor.Extract(ctx, path)
-		return ex.HasCoverArt, err
+		if err != nil || ex.HasCoverArt {
+			return ex.HasCoverArt, err
+		}
+		return writeback.HasCoverAttachment(ctx, path)
 	})
 	// Durable batch-writeback queue (F30, ADR-048): owner "write to file" actions are
 	// enqueued and drained by a bounded worker pool (WRITEBACK_CONCURRENCY, default 1)

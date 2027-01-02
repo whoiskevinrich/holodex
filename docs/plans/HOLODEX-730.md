@@ -23,13 +23,14 @@ the "picked for you" state, [handoff](../design/writeback-preselect-empty-handof
 
 ## Up next — ordered (position = priority)
 
-1. [ ] [—] Owner merges the PR
+1. [ ] [testing] Merge origin/main, keeping both sides of the conflict — `docs/testing-strategy.md` §74–75  ⛔ owner confirms the resolution
+2. [ ] [—] Owner merges the PR  ⛔ blocked on #1
 
 ## Session log — append-only (cap: last 8 sessions; older → archive/)
 
 ### 2027-01-01 · build
 - skills: code-review, handoff
 - decisions: the only image opens picked and is written by Write, never in the background; a file whose cover art Holodex can't read refuses the automatic image
-- handoff: Built, reviewed and checked on real files; every gate is settled. Next: the owner merges the PR (squash).
+- handoff: Built and checked on real files; every gate is settled, but origin/main conflicts in docs/testing-strategy.md (both sides added text at the same spot). Next: merge origin/main keeping both, once the owner confirms.
 
 ## Dropped — newest first (the reason is the point)
