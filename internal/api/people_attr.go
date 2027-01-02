@@ -99,7 +99,10 @@ func (h *Handlers) attrLabel(ctx context.Context, key, norm string) (string, err
 	if err != nil {
 		return "", err
 	}
-	_, resolved := h.resolvePersonBatch(ctx, &model.Person{ID: id}, batch)
+	_, resolved, err := h.resolvePersonBatch(ctx, &model.Person{ID: id}, batch)
+	if err != nil {
+		return "", err
+	}
 	rf, _ := resolvedByCanonical(resolved, key)
 	return rf.Label, nil
 }

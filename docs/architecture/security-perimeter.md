@@ -355,8 +355,8 @@ them. The spec cites these rules by number.
     to date themselves, and for `person:( … )`, which leaves out a video when a person credited on it is waiting. A
     condition on a person's Tags reads no stored value, so it leaves nothing out.
   - Not yet: title search and the title sort still read the title stored from the file (HOLODEX-725).
-  - Not yet: when promoted fields, attached keys or a video's removed or denied tags can't be read, the index can store a
-    replaced or removed value (HOLODEX-731).
+  - If a read behind the shown values fails while the index is brought up to date (the list under SEC-21), nothing is
+    stored and the video, person or studio keeps waiting, so a hidden value never becomes one visitors can filter by.
   - `_`-prefixed enrichment keys are never query fields.
   - A field name reaches SQL only after a lookup in the registry's allowlist, never as text from the
     request. That includes a JSON path into stored values.
